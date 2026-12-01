@@ -1,6 +1,6 @@
 # ADR 0023: La spline per punti di passaggio come AutoCAD, e le curve unite in una spline
 
-- **Stato:** Proposto
+- **Stato:** Accettato
 - **Data:** 2026-12-01
 - **Richiesta:** #326 — da Tecnigrafo: tappa 0.8.2, Matleyx78/tecnigrafo#1079
 - **Esito:** 3 pezzo nostro
