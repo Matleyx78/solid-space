@@ -178,10 +178,11 @@ struct ChainPiece {
 ///   (#361): n spans, with n the smallest integer such that the exact sweep
 ///   (the angle of the arc, the parameter sweep of the elliptical arc) is at
 ///   most n quarter turns. When the exact sweep is within kRelativeFitError
-///   radians of a multiple of a quarter turn, n or n + 1 spans (band). Each is
-///   the
-///   rational quadratic arc (weights 1, cos(d / 2), 1) raised to degree 3,
-///   of parameter length d; a spline keeps its knots, shifted so that they go
+///   radians of k quarter turns, with k a positive integer, k or k + 1 spans
+///   (band: the two answers on either side of that threshold, whichever side
+///   the exact sweep lies on; never k + 2). Each span is the rational
+///   quadratic arc (weights 1, cos(d / 2), 1) raised to degree 3, of
+///   parameter length d; a spline keeps its knots, shifted so that they go
 ///   on from the piece before (a reversed spline has its knots mirrored);
 /// - the first piece starts at parameter 0 unless it is a spline, which keeps
 ///   its first knot; each junction is a knot repeated degree times with one
