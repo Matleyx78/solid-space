@@ -1,6 +1,6 @@
 # ADR 0022: Tangenti, perpendicolari, curve parallele e raccordi con ellissi e spline
 
-- **Stato:** Proposto
+- **Stato:** Accettato
 - **Data:** 2026-12-01
 - **Richiesta:** #328 — da Tecnigrafo: tappa 0.8.2, Matleyx78/tecnigrafo#1079
 - **Esito:** 3 pezzo nostro

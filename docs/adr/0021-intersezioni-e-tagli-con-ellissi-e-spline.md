@@ -1,6 +1,6 @@
 # ADR 0021: Intersezioni e tagli con ellissi e spline
 
-- **Stato:** Proposto
+- **Stato:** Accettato
 - **Data:** 2026-12-01
 - **Richiesta:** #324 — da Tecnigrafo: tappa 0.8.2, Matleyx78/tecnigrafo#1079
 - **Esito:** 3 pezzo nostro
