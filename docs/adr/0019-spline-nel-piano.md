@@ -101,7 +101,8 @@ issue #325; blocca PT12, PT13, PT15, PT17 e PT23 della 0.8.2 di Tecnigrafo.
 | T4 di `autocad-curve-modifica` | il pezzo tenuto con `part` (le posizioni dei tagli vengono dalla #324) |
 | spline di ezdxf con i nodi non agganciati | valida, gli estremi non sono punti di controllo: `endpoints` li calcola |
 | finestra con i punti di controllo fuori e la curva dentro | `withinRectangle` vero, `meetsRectangle` vero |
-| nodo interno ripetuto più del grado | `invalidValue`: la curva si spezzerebbe in due |
+| nodo interno ripetuto `grado` + 1 volte fra due punti di controllo uguali (F9, *Kink*, di `autocad-splinedit`) | valida: la curva resta intera, con uno spigolo |
+| nodo interno ripetuto `grado` + 1 volte fra due punti di controllo diversi, o più di `grado` + 1 volte | `invalidValue`: la curva si spezzerebbe in due |
 | pesi 1e-7 e 1 | `outOfDomain`: rapporto oltre 2^20 |
 
 Le risposte con i valori le scrive il pacchetto di riferimenti (Verifica).
@@ -173,8 +174,10 @@ Le risposte con i valori le scrive il pacchetto di riferimenti (Verifica).
 5. **Controllo dei dati** nell'ordine di `curves.hpp`: `invalidValue` per un
    grado fuori da 1–10, troppi pochi punti di controllo, un numero di nodi o di
    pesi sbagliato, valori non finiti, nodi decrescenti, intervallo utile vuoto,
-   un nodo interno ripetuto più del grado (la curva si spezzerebbe), un peso non
-   positivo; `outOfDomain` per coordinate o nodi oltre `kMaxCoordinate` e per
+   un nodo interno ripetuto più di `grado` + 1 volte, o `grado` + 1 volte fra
+   due punti di controllo diversi (la curva si spezzerebbe; `grado` + 1 volte
+   fra due punti uguali è lo spigolo che scrive *Kink*, F9 di
+   `autocad-splinedit`), un peso non positivo; `outOfDomain` per coordinate o nodi oltre `kMaxCoordinate` e per
    un rapporto fra il peso più grande e il più piccolo oltre
    `kMaxSplineWeightRatio` = 2^20; `degenerateCurve` quando tutti i punti di
    controllo coincidono (la curva è un punto). Nessun codice di diagnosi nuovo.
@@ -261,7 +264,8 @@ controlla che l'intestazione compili con le firme e le costanti dichiarate e che
     punti di controllo e pesi; i segnali e i dati di passaggio restano in
     Tecnigrafo;
   - il controllo di `geom2d` è più stretto di `supported()` dell'ADR 0059,
-    punto 1, in tre casi: un nodo interno ripetuto più del grado
+    punto 1, in tre casi: un nodo interno ripetuto più di `grado` + 1 volte, o
+    `grado` + 1 volte fra due punti di controllo diversi
     (`invalidValue`), coordinate o nodi oltre `kMaxCoordinate` e pesi con un
     rapporto oltre 2^20 (`outOfDomain`). Tecnigrafo decide se una spline così
     resta non gestita o si legge senza selezione, snap e comandi;
@@ -273,8 +277,8 @@ controlla che l'intestazione compili con le firme e le costanti dichiarate e che
   - `SPLINEDIT` *Refine*: *Add control point* con `nearest` sul punto indicato
     e poi `insertKnot`; *Elevate order* con `elevateDegree(spline, ordine − 1)`.
 - **Rischi.** Lo strumento delle spline è la parte nuova e delicata: radici
-  vicine, spigoli (un nodo interno ripetuto `grado` volte), nodi non agganciati,
-  pesi molto diversi. La tappa gli dedica un pacchetto a sé, con riferimenti di
+  vicine, spigoli (un nodo interno ripetuto `grado` o `grado` + 1 volte), nodi
+  non agganciati, pesi molto diversi. La tappa gli dedica un pacchetto a sé, con riferimenti di
   fascia forte.
 - **Pacchetti, in via indicativa** (il piano lo scrive il responsabile
   all'apertura), dopo la revisione del contratto `[0.4-C]`, ognuno con i suoi
@@ -295,7 +299,7 @@ controlla che l'intestazione compili con le firme e le costanti dichiarate e che
     AutoCAD come verità, confrontati con la tolleranza dichiarata
     ([ADR 0013](0013-esatto-dove-serve.md), punto 5);
   - il significato: gradi 1, 2, 3, 5 e 10, nodi agganciati e no, nodi interni
-    ripetuti fino al grado (spigoli), razionali con pesi da 2^-10 a 2^10, chiuse
+    ripetuti fino a `grado` + 1 volte (spigoli, F9 di `autocad-splinedit`), razionali con pesi da 2^-10 a 2^10, chiuse
     con i nodi agganciati e no, alle scale dell'ADR 0009;
   - il controllo dei dati: ogni diagnosi, nell'ordine;
   - `nearest`: punti fuori, sulla curva, vicino agli spigoli, alla stessa

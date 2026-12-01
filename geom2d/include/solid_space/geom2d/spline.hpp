@@ -32,8 +32,13 @@
 //   that is NaN or infinite; knots that decrease; an empty useful interval
 //   (see Spline); an inner knot (one of knots[degree + 1] ...
 //   knots[n - 1], with n the number of control points) repeated more than
-//   degree times, which would break the curve in two; a weight that is not
-//   greater than zero;
+//   degree + 1 times, or repeated degree + 1 times between two control
+//   points that are not exactly the same point (with knots[j] the first of
+//   the repeated knots, the control points j - 1 and j), either of which
+//   would break the curve in two; a weight that is not greater than zero.
+//   An inner knot repeated degree + 1 times between two equal control points
+//   is the corner that Kink of SPLINEDIT writes (F9 of autocad-splinedit):
+//   the curve stays whole;
 // - outOfDomain: a coordinate of a control point or a knot of magnitude
 //   beyond robust::kMaxCoordinate; a largest weight more than
 //   kMaxSplineWeightRatio times the smallest;
@@ -227,7 +232,7 @@ struct SplineNearest {
 /// The candidates are the ends of an open spline and the feet of the
 /// perpendiculars from p: the points q of the curve where p - q is orthogonal
 /// to the tangent, and the points where the curve has a corner (an inner knot
-/// repeated degree times may give one). Let d* be the exact distance from p
+/// repeated degree or degree + 1 times may give one). Let d* be the exact distance from p
 /// to the curve and N the largest of the magnitude M of the spline, |p.x| and
 /// |p.y|. The result stands for a candidate q with
 /// - |p - q| <= d* + kRelativeNearestError * N;
