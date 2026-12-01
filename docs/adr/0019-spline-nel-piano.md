@@ -2,6 +2,13 @@
 
 - **Stato:** Accettato
 - **Data:** 2026-12-01
+- **Corretto:** 2026-12-01 — decisioni della revisione del contratto
+  (#333): nodi di bordo ripetuti più di grado + 1 volte ammessi, curva
+  degenere decisa sui punti di controllo usati (#335); estremo stazionario
+  (#336); parametri che i `double` non sanno tenere (#337) e nodi di `part`
+  oltre il dominio (#338), ingressi fuori dall'uso reale; nodi esterni di
+  `elevateDegree` (#339); una sola posizione per la cucitura di una chiusa
+  (#354). Dove il testo sotto dice altro vale `spline.hpp`.
 - **Richiesta:** #325 — da Tecnigrafo: tappa 0.8.2, Matleyx78/tecnigrafo#1079
 - **Esito:** 3 pezzo nostro
 - **Tappa:** 0.4, per Tecnigrafo 0.8.2 (scheda da scrivere all'apertura)

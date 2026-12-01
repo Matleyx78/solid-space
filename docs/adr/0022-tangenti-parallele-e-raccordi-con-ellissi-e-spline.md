@@ -2,6 +2,17 @@
 
 - **Stato:** Accettato
 - **Data:** 2026-12-01
+- **Corretto:** 2026-12-01 — decisioni della revisione del contratto
+  (#333): fascia della parallela sui punti rimossi e sui loro confini, con la
+  parallela regolare obbligatoria (#347); cuspide dentro uno span come
+  spigolo (#348); dominio dei pezzi deciso sui pezzi esatti (#349) e del
+  raccordo misto sui dati, punto m compreso (#353), ingressi fuori dall'uso
+  reale; tratti di soluzioni in `tangentsFrom` e `perpendicularFeet`, con il
+  tipo `SplineSolutions` (#350); lato a uno spigolo (#351); fasce del
+  raccordo decisione per decisione (#352); parte da tenere a raggio zero su
+  un'ellisse intera e su una spline chiusa (#355); uno spigolo non è un
+  piede (#363). Dove il testo sotto dice altro valgono `free_offset.hpp` e
+  `any_tangency.hpp`.
 - **Richiesta:** #328 — da Tecnigrafo: tappa 0.8.2, Matleyx78/tecnigrafo#1079
 - **Esito:** 3 pezzo nostro
 - **Tappa:** 0.4, per Tecnigrafo 0.8.2 (scheda da scrivere all'apertura)

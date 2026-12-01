@@ -85,6 +85,14 @@ struct EllipseStation {
 /// ellipse goes around it again: deciding whether the new arc overlaps itself
 /// is left to the caller, with length().
 ///
+/// A whole turn (#341, an input outside any real use: docs/CONTRATTI.md,
+/// "Buchi visibili e no"). The caller compares the length of the new arc (the
+/// total distance it asks for) with length() of the whole carrying ellipse.
+/// Within kRelativeLengthError * max(M, L) of the exact length L of the
+/// carrying ellipse, whether the new arc reaches a whole turn is free (band):
+/// a reference case does not impose either answer there. The parameter, in
+/// [0, kFullTurn), never tells how many turns were made.
+///
 /// Diagnosis invalidValue, outOfDomain or degenerateCurve about the ellipse
 /// (input 0); invalidValue for a distance that is NaN or infinite, outOfDomain
 /// for one of magnitude beyond robust::kMaxCoordinate (input 1).
@@ -98,9 +106,12 @@ struct SplineStation {
     /// kRelativeLengthError * max(M, |distance|).
     Point2 point;
     /// Its position: parameter within the same bound (pointAt(parameter) is
-    /// within kRelativePointError of the exact point). atStart or atEnd only
-    /// for a distance of exactly zero or exactly the length that length()
-    /// returns, with point equal to the end of endpoints(), bit for bit.
+    /// within kRelativePointError of the exact point, or as SplinePosition
+    /// says when the doubles of the parameter cannot hold the point, #337).
+    /// atStart or atEnd only for a distance of exactly zero or exactly the
+    /// length that length() returns, with point equal to the end of
+    /// endpoints(), bit for bit; on a closed spline the end is atStart with
+    /// parameter u_p (SplinePosition).
     SplinePosition position;
 };
 
@@ -111,6 +122,14 @@ struct SplineStation {
 /// command places along the curve. The distance runs from 0 to the length that
 /// length() returns, both included; a spline is never measured beyond its
 /// ends (the prolongation of EXTEND is part() in spline.hpp).
+///
+/// The limit of the distance is the double that length() returns for the
+/// same spline (the same bits everywhere, ADR 0008, point 5), not the exact
+/// length L (#340, docs/CONTRATTI.md, "Buchi visibili e no"): a distance
+/// between L and that double, within kRelativeLengthError * max(M, L) of L,
+/// may give outOfDomain or the end (band), and a reference case does not
+/// impose either; a distance equal to the double that length() returns
+/// always gives the other end, with its location (atStart or atEnd).
 ///
 /// Diagnosis invalidValue, outOfDomain or degenerateCurve about the spline
 /// (input 0); invalidValue for a distance that is NaN or infinite, outOfDomain

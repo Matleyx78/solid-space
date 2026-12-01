@@ -103,7 +103,7 @@ static_assert(std::is_same_v<decltype(geom2d::offsetCurve(std::declval<const Cur
                              Result<geom2d::CurveOffset>>);
 
 // Signatures of any_tangency.hpp, next to those of tangency.hpp.
-using TangentsOfSpline = Result<std::vector<geom2d::SplinePoint>>(Point2, const Spline&);
+using TangentsOfSpline = Result<geom2d::SplineSolutions>(Point2, const Spline&);
 static_assert(std::is_same_v<decltype(static_cast<TangentsOfSpline*>(&geom2d::tangentsFrom)),
                              TangentsOfSpline*>);
 static_assert(std::is_same_v<decltype(&geom2d::perpendicularFeet), TangentsOfSpline*>);
@@ -141,4 +141,8 @@ TEST(Geom2dAnyCurveContract, OffsetsAndFilletsStartEmpty) {
     EXPECT_EQ(fillet.outcome, geom2d::TangencyOutcome::none);
     EXPECT_FALSE(fillet.semicircle);
     EXPECT_EQ(geom2d::SplinePoint{}.position.location, geom2d::Location::inside);
+    const geom2d::SplineSolutions solutions;
+    EXPECT_TRUE(solutions.points.empty());
+    EXPECT_TRUE(solutions.stretches.empty());
+    EXPECT_FALSE(geom2d::SplineStretch{}.whole);
 }

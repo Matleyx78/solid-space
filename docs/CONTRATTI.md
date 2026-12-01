@@ -46,6 +46,16 @@ pull request, che si rivede come ogni correzione del contratto (sotto). Chi
 rivede un contratto annota nel verbale i buchi non visibili che trova, senza
 aprire issue.
 
+**Ingressi fuori dall'uso reale** ([DECISIONI.md](DECISIONI.md), 2026-12-01,
+la regola di Tecnigrafo del 2026-11-12). Un ingresso fuori da ogni uso reale
+(nodi a 2^50 con coordinate piccole, un'ellisse lunga quanto il dominio, una
+tangente con le componenti oltre `kMaxCoordinate`, un risultato costruito
+appena oltre il confine del dominio) **non è un buco visibile**, né per chi
+rivede né per chi realizza. Basta che la funzione non si arresti; poi una
+fascia dichiarata o una diagnosi sul dato responsabile, la scelta più
+semplice, scritta nel commento dell'intestazione e fissata da un test. Chi
+rivede lo annota nel verbale come buco non visibile, senza aprire issue.
+
 ## La revisione del contratto
 
 Ogni tappa che realizza intestazioni del contratto comincia con un pacchetto di
