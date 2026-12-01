@@ -64,7 +64,7 @@ ss_configure_determinism(solid_space_banco_prestazioni)
 # geom2d and check their declared signatures.
 add_executable(solid_space_contract_test robust/contract_test.cpp geom2d/contract_test.cpp
   geom2d/ellipse_contract_test.cpp geom2d/spline_contract_test.cpp
-  geom2d/spline_fit_contract_test.cpp)
+  geom2d/spline_fit_contract_test.cpp geom2d/any_curve_contract_test.cpp)
 target_link_libraries(solid_space_contract_test PRIVATE
   solid_space::robust solid_space::geom2d GTest::gtest_main)
 ss_configure_target(solid_space_contract_test)
