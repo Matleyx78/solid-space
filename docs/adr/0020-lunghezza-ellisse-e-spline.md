@@ -1,6 +1,6 @@
 # ADR 0020: Lunghezza d'arco, punto a una distanza e area di ellissi e spline
 
-- **Stato:** Proposto
+- **Stato:** Accettato
 - **Data:** 2026-12-01
 - **Richiesta:** #327 — da Tecnigrafo: tappa 0.8.2, Matleyx78/tecnigrafo#1079
 - **Esito:** 3 pezzo nostro
