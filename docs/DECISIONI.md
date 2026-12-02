@@ -852,3 +852,36 @@ i rimandi ai documenti che cambia.
   del 28 novembre. Questa decisione autorizza le modifiche a
   `.github/workflows/` e la riga **Corretto:** dell'ADR 0018 (punti 4 e 8)
   della pull request di codice e CI.
+
+- **2026-12-01 — Correzioni del contratto della tappa 0.4.** Dopo la revisione
+  [#333](https://github.com/Matleyx78/solid-space/issues/333), il responsabile
+  decide ([commento nella #333](https://github.com/Matleyx78/solid-space/issues/333#issuecomment-7325170650)):
+  - **Ingressi fuori dall'uso reale.** Vale anche in solid-space la regola di
+    Tecnigrafo del 2026-11-12 (voce dello stesso nome nel
+    [registro di Tecnigrafo](https://github.com/Matleyx78/tecnigrafo/blob/main/docs/DECISIONI.md)):
+    un ingresso fuori da ogni uso reale non è un buco visibile. Basta che la
+    funzione non si arresti; poi fascia dichiarata o diagnosi sul dato
+    responsabile, la scelta più semplice, scritta nell'intestazione e fissata
+    da un test. La regola è in [CONTRATTI.md](CONTRATTI.md), «Buchi visibili e
+    no». Con questa regola si chiudono #337, #338, #340, #341, #345, #349,
+    #353, #356, #357, #360 e #364, con la scelta più semplice scritta nelle
+    intestazioni.
+  - `onSameEllipse` confronta con `<=` anche nel caso quasi circolare (#346):
+    l'[ADR 0021](adr/0021-intersezioni-e-tagli-con-ellissi-e-spline.md),
+    punto 8, si allinea all'intestazione.
+  - Per #335, #336, #339, #342, #343, #344, #347, #348, #350, #351, #352,
+    #354, #355, #358, #359, #361, #362 e #363 vale la scelta consigliata
+    nella issue. #350 cambia una dichiarazione: `tangentsFrom` e
+    `perpendicularFeet` di `any_tangency.hpp` restituiscono
+    `SplineSolutions`, con i punti isolati e i tratti di soluzioni.
+
+  Aggiornati `spline.hpp`, `arc_length.hpp`, `any_curve.hpp`,
+  `free_offset.hpp`, `any_tangency.hpp`, `spline_fit.hpp`, gli
+  [ADR 0019](adr/0019-spline-nel-piano.md),
+  [0020](adr/0020-lunghezza-ellisse-e-spline.md),
+  [0021](adr/0021-intersezioni-e-tagli-con-ellissi-e-spline.md),
+  [0022](adr/0022-tangenti-parallele-e-raccordi-con-ellissi-e-spline.md) e
+  [0023](adr/0023-spline-per-punti-di-passaggio.md) (riga **Corretto:**) e la
+  prova delle firme `tests/geom2d/any_curve_contract_test.cpp`. Il piano
+  della 0.4 e le schede dei pacchetti non sono ancora scritti: le modifiche
+  entrano nel piano quando si apre la tappa.

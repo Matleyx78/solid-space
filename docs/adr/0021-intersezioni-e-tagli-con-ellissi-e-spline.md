@@ -2,6 +2,12 @@
 
 - **Stato:** Accettato
 - **Data:** 2026-12-01
+- **Corretto:** 2026-12-01 — decisioni della revisione del contratto
+  (#333): fascia di `intersect` simmetrica nei due ordini (#342); contatto
+  agli spigoli di una spline (#343); un taglio per ogni passaggio di una
+  spline per lo stesso punto (#344); soglia di fusione dei tagli per coppia
+  (#345, ingresso fuori dall'uso reale); `onSameEllipse` con `<=` (#346,
+  punto 8). Dove il testo sotto dice altro vale `any_curve.hpp`.
 - **Richiesta:** #324 — da Tecnigrafo: tappa 0.8.2, Matleyx78/tecnigrafo#1079
 - **Esito:** 3 pezzo nostro
 - **Tappa:** 0.4, per Tecnigrafo 0.8.2 (scheda da scrivere all'apertura)
@@ -179,8 +185,9 @@ Le risposte con i valori le scrive il pacchetto di riferimenti (Verifica).
 8. **`onSameEllipse`** (scelta 5): due ellissi stanno sulla stessa ellisse,
    con epsilon della regola, quando i centri stanno entro epsilon e i
    semiassi a e b dell'una stanno entro epsilon di +(a, b) o di −(a, b)
-   dell'altra (lo stesso segno per tutti e due), oppure tutte e due stanno a
-   meno di epsilon da un cerchio e i raggi differiscono al più di epsilon. Ogni
+   dell'altra (lo stesso segno per tutti e due), oppure tutte e due stanno
+   entro epsilon da un cerchio (|a| − |b| ≤ epsilon, uguaglianza compresa) e i
+   raggi differiscono al più di epsilon. Ogni
    confronto è esatto; contano le ellissi che portano gli archi, non i
    parametri. I parametri dell'altro arco sull'ellisse della sorgente li
    ricava Tecnigrafo dai suoi estremi, come per gli archi.

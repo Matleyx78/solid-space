@@ -2,6 +2,12 @@
 
 - **Stato:** Accettato
 - **Data:** 2026-12-01
+- **Corretto:** 2026-12-01 — decisioni della revisione del contratto
+  (#333), ingressi fuori dall'uso reale: il limite della distanza su una
+  spline è il `double` di `length()`, con la fascia attorno alla lunghezza
+  esatta (#340); la fascia di un giro intero per la sovrapposizione di
+  `LENGTHEN` su un'ellisse (#341). Dove il testo sotto dice altro vale
+  `arc_length.hpp`.
 - **Richiesta:** #327 — da Tecnigrafo: tappa 0.8.2, Matleyx78/tecnigrafo#1079
 - **Esito:** 3 pezzo nostro
 - **Tappa:** 0.4, per Tecnigrafo 0.8.2 (scheda da scrivere all'apertura)

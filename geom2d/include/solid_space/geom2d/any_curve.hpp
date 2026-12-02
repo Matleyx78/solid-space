@@ -79,8 +79,10 @@ struct AnyPosition {
     /// that the point at that parameter (F(robust::sinCos(t)) for an
     /// ellipse, pointAt() for a spline) lies within
     /// kRelativeNearestError * max(N, |p|) of the exact point p it stands
-    /// for. Two positions closer than the resolution of the parameter may
-    /// have the same parameter; their order is the one of the list.
+    /// for (for a spline, or as SplinePosition says when the doubles of the
+    /// parameter cannot hold the point, #337). Two positions closer than the
+    /// resolution of the parameter may have the same parameter; their order
+    /// is the one of the list.
     double parameter = 0.0;
 };
 
@@ -155,22 +157,40 @@ struct AnyIntersections {
 /// - With a spline: the band below.
 ///
 /// Band (with a spline). Let delta = kRelativeSplineBand * N. Call near parts
-/// the connected parts of the set of points of the first input (as taken)
-/// that lie within delta of the second input (as taken). The result is the
-/// exact one, as for the other curves, in every near part that either
-/// - contains exactly one exact common point, where the two curves cross
-///   (different tangent directions): one point, crossing, lying in that near
-///   part; or
+/// the connected parts of the set of the points of either input (as taken)
+/// that lie within delta of the other input (as taken): the definition does
+/// not depend on which input comes first (#342). The result is the exact one,
+/// as for the other curves, in every near part that either
+/// - contains exactly one exact common point, where the two curves cross:
+///   one point, crossing, lying in that near part; or
+/// - contains exactly one exact common point, at a corner of a spline, where
+///   the curves touch without crossing: one point, touching; or
 /// - contains an exact shared stretch: one overlap, whose ends lie in that
 ///   near part.
-/// In every other near part (a tangency, a near miss closer than delta, two
-/// common points close together) the result is free: none, one or more
-/// points, with any contact but sameCurve, or an overlap, all lying in that
-/// near part. Outside the near parts there is nothing. Every listed point and
-/// every end of an overlap lies within kRelativeNearestError * max(N, |p|) of
-/// a point of each input, and its two parameters give points within the same
-/// distance of it. The order along the first input is the order of the near
-/// parts, and within a near part the order of the parameters.
+/// Two curves cross at a common point when each one-sided tangent of either
+/// differs from every one-sided tangent of the other (as lines) and the first
+/// passes there from one side of the second to the other; at a corner of a
+/// spline (spline.hpp, nearest()), when its two one-sided branches lie on
+/// opposite sides of the other curve. When the two branches lie on the same
+/// side, the curves touch at the corner (#343).
+/// In every other near part (a tangency, a one-sided tangent of one curve
+/// equal to one of the other, a near miss closer than delta, two common
+/// points close together) the result is free: none, one or more points, with
+/// any contact but sameCurve, or an overlap, all lying in that near part.
+/// Outside the near parts there is nothing. Every listed point and every end
+/// of an overlap lies within kRelativeNearestError * max(N, |p|) of a point
+/// of each input, and its two parameters give points within the same
+/// distance of it. The points and overlaps are listed in order of their
+/// positions on the first input.
+///
+/// Symmetric (#342): swapping the two inputs (with their extensions) gives
+/// the same points and overlaps, with the same bits, onFirst and onSecond
+/// swapped, listed in order along the new first input.
+///
+/// A spline may pass more than once through the same point of the plane: each
+/// passage is a common point of its own, with its own position, even when the
+/// points are the same (#344). Two points are merged into one only when they
+/// are the same passage of each input.
 ///
 /// A polyline is given piece by piece (pieces()), as in ellipse.hpp: points
 /// of different pieces are not merged here.
@@ -211,9 +231,18 @@ struct AnyHostIntersections {
     /// host as in AnyIntersections::points. Points of different cutters that
     /// are the same exact point form a single Cut when neither the host nor
     /// those cutters is a spline (decided exactly, as in intersection.hpp).
-    /// With a spline, two points whose exact counterparts are the same point
-    /// or lie within 2 * delta of each other may form one Cut or two (band);
-    /// points farther apart never form one.
+    /// With a spline, a Cut is one passage of the host (#344): a spline host
+    /// that passes twice through a point has two Cuts there, one for each
+    /// position, in order along the host, and each holds the cutters of its
+    /// own passage. Points of the same passage are merged by pairs (#345):
+    /// two points whose exact counterparts lie at the same position of the
+    /// host form one Cut; two points whose exact counterparts lie within
+    /// 2 * delta of each other, with the delta of that pair (N of the host,
+    /// of their two cutters and of the two points), may form one Cut or two
+    /// (band). A Cut never holds two points farther apart than the 2 * delta
+    /// of their pair, so a chain of close points may form several Cuts; how
+    /// such a chain is split is free, deterministic. The presence of a third
+    /// cutter does not change the band of a pair.
     std::vector<AnyCut> cuts;
     /// The stretches shared with cutters, by start along the host, then by
     /// cutter index.
@@ -258,7 +287,8 @@ struct AnyHostIntersections {
 ///   the major axis reversed, its parameters shifted by pi); or
 /// - both ellipses are within epsilon of a circle (|a| - |b| <= epsilon for
 ///   each) and ||a1| - |a2|| <= epsilon.
-/// Every comparison with epsilon is exact. The parameters of the arcs do not
+/// Every comparison with epsilon is exact, and equality counts as within
+/// (<=, #346, as ADR 0021, point 8). The parameters of the arcs do not
 /// count: only the carrying ellipses. Symmetric. The caller maps the ends of
 /// the other arc onto the source with its own parameters, as for arcs.
 ///

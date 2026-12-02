@@ -41,8 +41,35 @@ struct SplinePoint {
     /// Within kRelativeNearestError * max(N, |p|) of the exact point p.
     Point2 point;
     /// Its position on the spline as given (atStart, inside, atEnd), with a
-    /// parameter whose point (pointAt()) lies within the same distance of p.
+    /// parameter whose point (pointAt()) lies within the same distance of p,
+    /// or as SplinePosition says when the doubles cannot hold the point (#337).
     SplinePosition position;
+};
+
+/// A stretch of a spline whose points are all solutions (#350): a straight
+/// spline whose line passes through the given point (every tangent line
+/// passes through it), an arc of a circle seen from its centre (every point
+/// is a foot of a perpendicular).
+struct SplineStretch {
+    /// True when the stretch is the whole of a closed spline; from and to are
+    /// then its start.
+    bool whole = false;
+    /// The ends of the stretch, in the direction of the spline.
+    SplinePoint from;
+    SplinePoint to;
+};
+
+/// The solutions found from a given point on a spline: isolated points and
+/// stretches, as AnyIntersections (any_curve.hpp) holds common points and
+/// shared stretches. An empty result means no solution; a continuum of
+/// solutions is a stretch, never an empty list or a sample of points (#350).
+struct SplineSolutions {
+    /// The isolated solutions, in order along the spline from its start (for
+    /// a closed spline, around it from its start).
+    std::vector<SplinePoint> points;
+    /// The stretches, in the order of their start along the spline. Their
+    /// ends are not repeated in points.
+    std::vector<SplineStretch> stretches;
 };
 
 /// The points of tangency of the lines through a point to a spline as given
@@ -55,17 +82,25 @@ struct SplinePoint {
 /// are listed in order along the spline from its start (for a closed spline,
 /// around it from its start).
 ///
-/// Band: outside it the list holds the exact points, one each, in that order.
-/// Free inside it: where two exact points lie within delta of each other, or
-/// the tangent line at a point of the curve passes within delta of the given
-/// point without passing through it, or the given point lies within delta of
-/// the curve, any number of points may be listed there, each one a point q
-/// of the curve whose tangent line passes within delta of the given point.
+/// When every point of a stretch of the curve is an exact point (a straight
+/// stretch on a line through the given point), the stretch is one
+/// SplineStretch, from its first to its last point, and not a list of points
+/// (#350).
+///
+/// Band: outside it the result holds the exact points, one each, and the
+/// exact stretches, in that order. Free inside it: where two exact points lie
+/// within delta of each other, or the tangent line at a point of the curve
+/// passes within delta of the given point without passing through it, or the
+/// given point lies within delta of the curve, any number of points may be
+/// listed there, each one a point q of the curve whose tangent line passes
+/// within delta of the given point; where the tangent lines of every point of
+/// a stretch pass within delta of the given point without all passing through
+/// it, the stretch may be given as a SplineStretch, as points, or not at all.
 ///
 /// Diagnosis invalidValue, outOfDomain or degenerateCurve about the spline
 /// (input 0); invalidValue or outOfDomain about the point (input 1), as
 /// tangentsFrom() of tangency.hpp numbers them.
-[[nodiscard]] Result<std::vector<SplinePoint>> tangentsFrom(Point2 point, const Spline& spline);
+[[nodiscard]] Result<SplineSolutions> tangentsFrom(Point2 point, const Spline& spline);
 
 /// The feet of the perpendiculars from a point to a spline as given (never
 /// its extension): the snap Perpendicular, which then takes the one nearest
@@ -74,15 +109,18 @@ struct SplinePoint {
 /// The exact feet are the points q of the curve where point - q is
 /// orthogonal to the tangent (at a corner and at an end, to either one-sided
 /// tangent); q is the point itself when it lies on the curve. They are
-/// listed in order along the spline from its start, as tangentsFrom().
-/// nearest() (spline.hpp) returns one of them or an end.
+/// listed in order along the spline from its start, and a stretch of feet (an
+/// arc of a circle seen from its centre) is a SplineStretch, as
+/// tangentsFrom(). nearest() (spline.hpp) returns one of them, an end, or a
+/// corner: a corner where point - q is orthogonal to neither one-sided
+/// tangent is a candidate of nearest() but not a foot, and is not listed here
+/// (#363), so the snap Perpendicular keeps its meaning.
 ///
 /// Band: as tangentsFrom(), with "point - q orthogonal to the tangent within
 /// delta" in place of "the tangent line through the point".
 ///
 /// Diagnosis as tangentsFrom().
-[[nodiscard]] Result<std::vector<SplinePoint>> perpendicularFeet(Point2 point,
-                                                                 const Spline& spline);
+[[nodiscard]] Result<SplineSolutions> perpendicularFeet(Point2 point, const Spline& spline);
 
 /// A point of tangency of a fillet on a curve of any kind.
 struct AnyTangencyPoint {
@@ -147,7 +185,10 @@ struct AnyFillet {
 ///      tangent line of the spline at its point nearest the pick (nearest() of
 ///      spline.hpp, on the curve as given), looking along the spline: the
 ///      local side. A pick on the spline (within delta) shows no side:
-///      ambiguousPick. A circle lies on a side of a curve near its point of
+///      ambiguousPick. When that nearest point is a corner (spline.hpp,
+///      nearest()), the side is taken with respect to each one-sided tangent
+///      line: when the two sides differ, ambiguousPick (#351), and the caller
+///      asks for a pick that shows one side. A circle lies on a side of a curve near its point of
 ///      tangency (TangentCircle). When the candidates are infinitely many
 ///      (the curves share a stretch): infinitelyMany. Among the candidates on
 ///      the sides shown, the one nearest the picks, as tangentCircleNear()
@@ -160,22 +201,66 @@ struct AnyFillet {
 ///      gives radiusTooLarge when it would turn back on a ray. Without an arc
 ///      to continue (rule 2), the part of an elliptical arc follows the rule
 ///      of an arc, with the directions of the unit circle of its ellipse
-///      (F^-1, see Ellipse); the part of a spline is the one, from its start
-///      to the corner or from the corner to its end, that holds the point of
-///      the spline nearest the pick (nearest()); a nearest point at the
-///      corner (within delta) gives ambiguousPick.
+///      (F^-1, see Ellipse); the part of an open spline is the one, from its
+///      start to the corner or from the corner to its end, that holds the
+///      point of the spline nearest the pick (nearest()); a nearest point at
+///      the corner (within delta) gives ambiguousPick. A whole ellipse and a
+///      closed spline have no ends (#355): they use the local test of a whole
+///      circle, the sign of dot(pick - P, t) with t the direction of the curve
+///      at the corner P (toEnd when positive, fromStart when negative); at a
+///      corner of the spline, with each one-sided direction, and when the two
+///      signs differ, or one is zero: ambiguousPick. The value then says only
+///      on which side of P the curve continues, as for a Circle, whatever the
+///      parameter of the seam.
 ///
 /// Band: every decision of the rules above that involves an ellipse or a
-/// spline (which candidates exist, the sides, the nearest candidate, the parts
-/// kept, the locations, infinitelyMany) is fixed outside the band and free
-/// inside it, deterministic but not fixed by the contract.
+/// spline is fixed outside the band and free inside it, deterministic but not
+/// fixed by the contract. Decision by decision (#352), with e =
+/// kRelativeNearestError * max(N, |p|) the error of the returned points:
+/// - which candidates exist, and infinitelyMany: the centres of the
+///   candidates are the common points of the two loci of the points at the
+///   radius from each extended curve, on the sides shown. A crossing of the two
+///   loci is a candidate, and a shared stretch of them gives infinitelyMany,
+///   both fixed; where the loci touch, or come within delta of each other
+///   without meeting, or stay within delta of each other along a stretch
+///   without sharing it, a candidate may exist there or not, and the outcome
+///   may be infinitelyMany or not;
+/// - the sides (rule 3): fixed when the pick is farther than delta from each
+///   tangent line used; free otherwise (a side or ambiguousPick);
+/// - the nearest candidate: the score of tangentCircleNear() (tangency.hpp)
+///   on the returned points, a tie to the first candidate in order along the
+///   first curve. Fixed when the exact scores of two candidates differ by
+///   more than 8 * e * (D + e), with D the largest distance between a pick and
+///   a point of tangency of the two; free otherwise;
+/// - the shorter arc (rule 4): fixed unless the two points of tangency are
+///   within delta of each other or of the two ends of a diameter;
+/// - the parts kept (rule 5): with an arc to continue, fixed; without one,
+///   fixed when the pick is farther than delta from the line through P
+///   perpendicular to t (each one-sided t at a corner), for an elliptical arc
+///   when its pick direction is farther than delta / M radians from the ends of
+///   the intervals compared, and for an open spline when the nearest point is
+///   farther than delta from the corner; free otherwise (a part or
+///   ambiguousPick);
+/// - the locations: as AnyPosition (any_curve.hpp) says, free within delta of
+///   an end.
+/// Where a decision of rules 1 to 5 of tangency.hpp is exact for curves of
+/// curves.hpp, it stays exact here for those curves.
 ///
 /// Diagnosis invalidValue, outOfDomain or degenerateCurve about the first
 /// curve (input 0) or the second (input 1); invalidValue when the radius is
 /// negative or not finite, outOfDomain when it is beyond kMaxCoordinate
 /// (input 2); invalidValue or outOfDomain about pickFirst (input 3) or
 /// pickSecond (input 4). Also outOfDomain (input 2) for a centre, a point of
-/// tangency or a point of the arc beyond kMaxCoordinate, as in tangency.hpp.
+/// tangency or the point m of the bulge form beyond kMaxCoordinate, as in
+/// tangency.hpp (#353): the data of the result are checked, not every point
+/// of the arc, as for an Arc and a PolylineSegment, so a found fillet may
+/// have points of its arc beyond kMaxCoordinate between m and its ends, and
+/// the caller writes it as it is, as an arc or with the bulge. The band of m
+/// is that of tangency.hpp with kRelativeNearestError in place of
+/// kRelativeArcError: when the exact midpoint m of the arc has a coordinate of
+/// magnitude beyond kMaxCoordinate - kRelativeNearestError * max(N, |p|),
+/// found and outOfDomain (input 2) are both allowed; with found, m
+/// reconstructed from the returned doubles is within the domain.
 [[nodiscard]] Result<AnyFillet> fillet(const AnyCurve& first, Point2 pickFirst,
                                        const AnyCurve& second, Point2 pickSecond, double radius);
 

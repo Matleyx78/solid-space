@@ -30,12 +30,15 @@
 //   control points; a number of knots other than (control points) +
 //   degree + 1; weights neither empty nor one per control point; a value
 //   that is NaN or infinite; knots that decrease; an empty useful interval
-//   (see Spline); an inner knot (one of knots[degree + 1] ...
-//   knots[n - 1], with n the number of control points) repeated more than
-//   degree + 1 times, or repeated degree + 1 times between two control
-//   points that are not exactly the same point (with knots[j] the first of
-//   the repeated knots, the control points j - 1 and j), either of which
-//   would break the curve in two; a weight that is not greater than zero.
+//   (see Spline); an inner knot (a value strictly between u_p and u_n, see
+//   Spline) repeated more than degree + 1 times, or repeated degree + 1 times
+//   between two control points that are not exactly the same point (with
+//   knots[j] the first of the repeated knots, the control points j - 1 and
+//   j), either of which would break the curve in two; a weight that is not
+//   greater than zero. The knots of an end (equal to u_p or to u_n) may be
+//   repeated more than degree + 1 times (#335): the control points that the
+//   curve then does not use (see Spline) are checked like the others, for
+//   their values and their domain, but do not change the curve;
 //   An inner knot repeated degree + 1 times between two equal control points
 //   is the corner that Kink of SPLINEDIT writes (F9 of autocad-splinedit):
 //   the curve stays whole;
@@ -43,7 +46,8 @@
 //   beyond robust::kMaxCoordinate; a largest weight more than
 //   kMaxSplineWeightRatio times the smallest;
 // - degenerateCurve: the curve is exactly a single point, that is all the
-//   control points are the same point (decided exactly).
+//   control points that the curve uses (see Spline) are the same point
+//   (decided exactly). Unused control points do not count (#335).
 // A point or a parameter given with a spline is checked after it, for
 // invalidValue and outOfDomain only, as side() (side.hpp) checks its point.
 
@@ -91,6 +95,15 @@ inline constexpr double kRelativeSplineBand = 0x1p-44;
 /// written by another program has the same meaning, and its ends are not
 /// control points.
 ///
+/// The control points that the curve uses are the P_i whose basis function
+/// is not zero on a part of the useful interval of positive length, that is
+/// u_i < u_n and u_(i+p+1) > u_p. With the knot of an end repeated more than
+/// degree + 1 times, the first (or the last) control points are not used: they
+/// stay in the data, as the DXF stores them, and do not change the curve
+/// (#335). A spline is clamped at an end when the knot of that end appears at
+/// least degree + 1 times; that end is then the first (or the last) control
+/// point that the curve uses.
+///
 /// The spline is closed when its exact start and end are the same point
 /// (isClosed()). Its extension is then itself, as for a Circle. The extension
 /// of an open spline is the curve and two rays along its end tangents: the
@@ -104,6 +117,17 @@ inline constexpr double kRelativeSplineBand = 0x1p-44;
 /// distance s from the start along the start ray u_p - s / |C'(u_p)|, with C'
 /// the one-sided derivative at the end (taken from the first nonzero
 /// derivative where it vanishes).
+///
+/// A stationary end (#336). When the curve stays at its start along a first
+/// stretch of parameter (a span, or more, whose control points are the same
+/// point), the direction in which it leaves its start, and the derivatives
+/// above, are taken where it leaves the point: at the largest parameter u_s
+/// with C constant on [u_p, u_s]; the same at the end, with the smallest such
+/// parameter. The ray still starts at u_p (or u_n), with the speed |C'| of the
+/// curve at u_s, or |C^(k)(u_s)| for the first k with C^(k)(u_s) nonzero, read
+/// as a length per unit of parameter. A curve that leaves its end with a zero
+/// first derivative is therefore prolonged with its tangent direction
+/// continuous but its first derivative not (see part()).
 struct Spline {
     int degree = 3;
     std::vector<double> knots;
@@ -125,6 +149,21 @@ struct SplinePosition {
     /// Two positions closer than the resolution of the parameter double may
     /// have the same parameter; their order is the one of the list that holds
     /// them.
+    ///
+    /// The seam of a closed spline has one position (#354): a function that
+    /// returns the position of the start of a closed spline gives atStart with
+    /// parameter u_p, never u_n; a function that takes a position on a closed
+    /// spline (part(), and the others that consume positions) reads u_n as
+    /// the same position as u_p.
+    ///
+    /// Parameters that cannot hold the point (#337, an input outside any real
+    /// use: ADR 0013, point 3, and docs/CONTRATTI.md, "Buchi visibili e no").
+    /// When the knots are so large with respect to the coordinates that two
+    /// consecutive doubles of the parameter give points farther apart than the
+    /// error declared for the position, that error is replaced by this one:
+    /// parameter is one of the two consecutive doubles that enclose the exact
+    /// parameter of the point (it may be either: a band). The function does
+    /// not fail for this.
     double parameter = 0.0;
 };
 
@@ -139,17 +178,18 @@ struct SplinePosition {
 [[nodiscard]] Result<double> magnitude(const Spline& spline);
 
 /// True when the exact start and the exact end of the spline are the same
-/// point. Decided exactly: for clamped knots it is the equality of the first
-/// and of the last control point.
+/// point. Decided exactly: for knots clamped at both ends it is the equality
+/// of the first and of the last control point that the curve uses (see
+/// Spline).
 ///
 /// Diagnosis invalidValue, outOfDomain or degenerateCurve (input 0).
 [[nodiscard]] Result<bool> isClosed(const Spline& spline);
 
 /// The two ends of a spline, each within kRelativePointError of the exact
 /// point (curves.hpp), even beyond robust::kMaxCoordinate. When the knots are
-/// clamped at an end, that end is the first (or the last) control point, bit
-/// for bit. A closed spline starts and ends at its start: the two points have
-/// the same bits.
+/// clamped at an end, that end is the first (or the last) control point that
+/// the curve uses (see Spline), bit for bit. A closed spline starts and ends
+/// at its start: the two points have the same bits.
 ///
 /// Diagnosis invalidValue, outOfDomain or degenerateCurve (input 0).
 [[nodiscard]] Result<Endpoints> endpoints(const Spline& spline);
@@ -239,7 +279,8 @@ struct SplineNearest {
 /// - |point - q| <= kRelativeNearestError * N (point is q itself, bit for
 ///   bit as endpoints() gives it, when q is an end);
 /// - |distance - |p - q|| <= kRelativeNearestError * N;
-/// - |pointAt(parameter) - q| <= kRelativeNearestError * N.
+/// - |pointAt(parameter) - q| <= kRelativeNearestError * N, or the parameter
+///   as SplinePosition says when the doubles cannot hold the point (#337).
 ///
 /// Which candidate: as for nearest() of an ellipse (ellipse.hpp), any of the
 /// candidates that satisfy the first condition may be returned (the band of
@@ -259,13 +300,19 @@ struct SplineNearest {
 ///   (ADR 0019, point 3): the knot at that end of the curve is kept degree
 ///   times, the span has degree control points evenly spaced on the ray, with
 ///   the weight of the end control point, and the parameter goes on as Spline
-///   says, so the curve is continuous with its first derivative.
+///   says, so the curve is continuous with its first derivative. At a
+///   stationary end (Spline, #336) the span starts at the point of that end,
+///   along the direction and with the speed that Spline gives: the curve is
+///   continuous with its tangent direction, and with its first derivative
+///   only when the derivative of the curve at that end is not zero.
 /// - Closed spline: the stretch from first to second in the direction of the
 ///   spline; when it passes through the start, the knots of the part after
 ///   the start go on beyond u_n, shifted by u_n - u_p, and the start becomes
 ///   an inner knot repeated degree times (BREAK of AutoCAD, B11 of
 ///   autocad-break-lengthen). Two equal positions give the whole closed curve
-///   opened at that position.
+///   opened at that position; u_p and u_n are the same position (see
+///   SplinePosition, #354), so the seam given as u_n and as u_p gives the
+///   whole curve opened at its start, never a stretch of length zero.
 /// The result is clamped at both ends, with knots taken from the spline (the
 /// parameters of the positions included), no fit data, the degree of the
 /// spline, and weights only if the spline has them. Its start and end are
@@ -276,7 +323,11 @@ struct SplineNearest {
 /// (input 0); about first (input 1), then about second (input 2):
 /// invalidValue for a parameter that is NaN or infinite, outOfDomain as
 /// pointAt() says; degenerateCurve when two positions of an open spline have
-/// the same parameter, or when the exact stretch is a single point.
+/// the same parameter, or when the exact stretch is a single point. Also
+/// outOfDomain when a knot of the result would have magnitude beyond
+/// robust::kMaxCoordinate (#338, an input outside any real use): about the
+/// position whose parameter gives that knot (input 1 or 2); for the knots
+/// shifted beyond u_n of a closed spline, about second (input 2).
 [[nodiscard]] Result<Spline> part(const Spline& spline, SplinePosition first,
                                   SplinePosition second);
 
@@ -299,6 +350,16 @@ struct SplineNearest {
 /// autocad-spline-vertici). Every point of the returned curve lies within
 /// kRelativePointError * M of the point of the given curve at the same
 /// parameter. A newDegree equal to the degree returns the spline unchanged.
+///
+/// The knots of the result (#339), with t = newDegree - degree: the knots of
+/// the given spline in the same order, each distinct value of the useful
+/// interval [u_p, u_n], its ends included, repeated t more times; the knots
+/// before u_p and after u_n of an unclamped spline keep their values and
+/// their number, and the t new copies of u_p and of u_n go next to the
+/// useful interval. So the useful interval does not change, and the result is
+/// clamped at an end exactly when the spline is. The control points (and the
+/// weights, if any) are those of this curve on these knots: t more for each
+/// span of positive length of the useful interval.
 ///
 /// Diagnosis invalidValue, outOfDomain or degenerateCurve about the spline
 /// (input 0); invalidValue for a newDegree lower than the degree or higher

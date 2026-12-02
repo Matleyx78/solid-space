@@ -87,10 +87,16 @@ struct SplineOffset {
 /// The exact result.
 /// 1. The raw parallel curve: every point C(t) + distance * n(t) of the
 ///    curve as given (never its extension), with n(t) the unit normal to the
-///    left of the tangent. At a corner of a spline (an inner knot repeated
-///    degree or degree + 1 times, Kink of SPLINEDIT) the two one-sided
-///    offsets are joined by the arc of radius |distance| centred at the
-///    corner, on the side of the offset, so the raw curve is connected. At the
+///    left of the tangent. At a corner of a spline, that is every point of
+///    the curve where the two one-sided directions differ (an inner knot
+///    repeated degree or degree + 1 times, Kink of SPLINEDIT, or a cusp inside
+///    a span, where the derivative vanishes and the direction turns back:
+///    #348), the two one-sided offsets are joined by the arc of radius
+///    |distance| centred at the corner, on the side of the offset, so the raw
+///    curve is connected. When the two directions are opposite (a cusp), the
+///    arc is the half circle through the corner plus |distance| times the
+///    direction in which the curve arrives there: the cap around the tip. So a
+///    corner does not depend on how the DXF parameterizes the curve. At the
 ///    ends of an open curve nothing is added.
 /// 2. The pieces: the raw curve without its points that are closer than
 ///    |distance| to the curve as given. What is left are the points of the raw
@@ -108,18 +114,36 @@ struct SplineOffset {
 ///    distance) or when a piece would need more than kMaxOffsetControlPoints
 ///    control points.
 ///
-/// Band. Outside it the outcome, the number of pieces, whether each is closed
-/// and the ends of the pieces (within their error) are those of the exact
-/// result. Free inside it: whether points of the raw curve whose distance from
-/// the curve is within delta of |distance| are kept; so a piece that the
-/// raw curve only grazes, a cut where the raw curve touches itself, pieces
-/// whose exact ends are within delta of each other, may appear or not. A
-/// reference case does not impose either branch there.
+/// Band (#347). Outside it the outcome, the number of pieces, whether each is
+/// closed and the ends of the pieces (within their error) are those of the
+/// exact result. Free inside it, and only there, whether a point r of the raw
+/// curve is kept, when either
+/// - r is removed by rule 2, but its distance from the curve is less than
+///   |distance| by at most delta (the raw curve only grazes the distance:
+///   near the cusp of a swallowtail, a piece that the raw curve only grazes);
+///   or
+/// - r is kept by rule 2 and lies within delta of a point of the raw curve
+///   that is removed (near an end of a piece, a cut where the raw curve
+///   touches or crosses itself, pieces whose exact ends are within delta of
+///   each other).
+/// Every other point is decided as rule 2 says: a point of the raw curve at
+/// distance |distance| from the curve, farther than delta from every removed
+/// point, is kept, so the regular parallel curve (the offset of a circle, of a
+/// convex curve toward the outside) is never free. A reference case does not
+/// impose either branch inside the band.
 ///
 /// Diagnosis invalidValue, outOfDomain or degenerateCurve about the curve
 /// (input 0); invalidValue or outOfDomain about the distance (input 1), as
-/// above; also outOfDomain (input 1) when a control point of a piece would
-/// lie beyond robust::kMaxCoordinate (no piece is silently dropped).
+/// above. Also outOfDomain (input 1) when a piece cannot lie within
+/// robust::kMaxCoordinate (no piece is silently dropped), decided on the
+/// exact pieces, since the control points of an approximation may lie outside
+/// its exact piece (#349, an input outside any real use: docs/CONTRATTI.md,
+/// "Buchi visibili e no"). With T of kRelativeOffsetSplineTolerance:
+/// outOfDomain when a point of an exact piece has a coordinate of magnitude
+/// beyond robust::kMaxCoordinate + T; done, with every control point within
+/// robust::kMaxCoordinate, when every point of every exact piece has its
+/// coordinates of magnitude below robust::kMaxCoordinate - T; in between,
+/// either (band), and a reference case does not impose one.
 [[nodiscard]] Result<SplineOffset> offsetCurve(const Ellipse& ellipse, double distance);
 
 /// See offsetCurve() of an ellipse above: the same rules for a spline.

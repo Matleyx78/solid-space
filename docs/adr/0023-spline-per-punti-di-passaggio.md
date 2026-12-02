@@ -2,6 +2,14 @@
 
 - **Stato:** Accettato
 - **Data:** 2026-12-01
+- **Corretto:** 2026-12-01 — decisioni della revisione del contratto
+  (#333): nodi e punti di controllo costruiti oltre il dominio (#356), nodi
+  che l'arrotondamento può far coincidere (#357), nodi di `joinToSpline`
+  oltre il dominio (#360) e componenti delle tangenti (#364), ingressi fuori
+  dall'uso reale; *Kink* alla cucitura di un fit chiuso (#358); curve chiuse
+  rifiutate in `joinToSpline` (#359); numero minimo di span di un arco
+  (#361); vertici di `toPolyline` posti in modo adattivo (#362). Dove il
+  testo sotto dice altro vale `spline_fit.hpp`.
 - **Richiesta:** #326 — da Tecnigrafo: tappa 0.8.2, Matleyx78/tecnigrafo#1079
 - **Esito:** 3 pezzo nostro
 - **Tappa:** 0.4, per Tecnigrafo 0.8.2 (scheda da scrivere all'apertura)

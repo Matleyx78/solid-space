@@ -63,8 +63,9 @@ struct FitData {
     std::vector<Point2> points;
     KnotParameterization knots = KnotParameterization::chord;
     /// The direction in which the curve leaves its first point, if given; any
-    /// nonzero vector, only its direction counts (the DXF stores a unit
-    /// vector).
+    /// finite nonzero vector, only its direction counts (the DXF stores a unit
+    /// vector). Its components are not limited to robust::kMaxCoordinate
+    /// (#364): a vector scaled by a positive factor gives the same spline.
     std::optional<Point2> startTangent;
     /// The direction in which the curve arrives at its last point, if given.
     /// Not used for a closed spline, whose one tangent is startTangent.
@@ -108,8 +109,24 @@ struct FitData {
 /// value (coordinate, tangent, tolerance) that is NaN or infinite, a negative
 /// tolerance, fewer than two points (three for a closed spline), two
 /// consecutive points that are exactly the same point, or a tangent that is
-/// the zero vector; outOfDomain for a coordinate or a tolerance of magnitude
-/// beyond robust::kMaxCoordinate.
+/// the zero vector; outOfDomain for a coordinate of a fit point or a
+/// tolerance of magnitude beyond robust::kMaxCoordinate (not for the
+/// components of a tangent, #364).
+///
+/// Constructions outside the domain (#356, #357: inputs outside any real use,
+/// docs/CONTRATTI.md, "Buchi visibili e no"). The function does not fail on
+/// them and never returns a spline that spline.hpp refuses:
+/// - an exact knot t_k or an exact control point with a coordinate of
+///   magnitude beyond robust::kMaxCoordinate: outOfDomain (input 0) when it
+///   lies beyond the limit by more than its error (kRelativeFitError times
+///   the largest knot, or kRelativeFitError * M), a spline when every such
+///   value lies within the limit by more than its error, either in between
+///   (band);
+/// - two consecutive exact parameters t_k within kRelativeFitError times the
+///   largest knot of each other, so that their rounded values could be equal:
+///   outOfDomain (input 0) or a spline whose knots increase strictly as the
+///   exact ones (band). Farther apart, the knots of the result keep the order
+///   and the multiplicities of the exact ones.
 [[nodiscard]] Result<Spline> fitSpline(const FitData& fit);
 
 /// The spline of Kink of SPLINEDIT at fit point index: the fit points are
@@ -120,8 +137,17 @@ struct FitData {
 /// that point repeated four times between two equal control points (F9 of
 /// autocad-splinedit). The knots are those of fitSpline(); no fit data remain.
 ///
-/// Diagnosis as fitSpline() (input 0); invalidValue for an index that is not
-/// an inner point of an open spline, or not a point of a closed one (input 1).
+/// The seam of a closed fit (#358): index 0, and the index of a closing point
+/// repeated at the end of the points (the same as leaving it out, FitData),
+/// are the same point, Q_0. A spline of fitSpline() is clamped, and its ends
+/// meet at Q_0 at one control point each, so the corner is already possible
+/// there: the result is fitSpline(fit) with tolerance 0 and without fit data,
+/// one part from Q_0 around to Q_0. The same geometry before a control point
+/// moves, as at any other index.
+///
+/// Diagnosis as fitSpline() (input 0), with its constructions outside the
+/// domain (#356); invalidValue for an index that is not an inner point of an
+/// open spline, or not a point of a closed one (input 1).
 [[nodiscard]] Result<Spline> kinkSpline(const FitData& fit, std::size_t index);
 
 /// A curve that JOIN with a spline as source can take: a closed Circle or a
@@ -147,10 +173,16 @@ struct ChainPiece {
 ///   with weight 1 for the control points of lines and of nonrational
 ///   splines;
 /// - a straight piece is one span of parameter length 1, with its control
-///   points evenly spaced; an arc or an elliptical arc is split into equal
-///   spans of at most a quarter of a turn of its parameter, each the
-///   rational quadratic arc (weights 1, cos(d / 2), 1) raised to degree 3,
-///   of parameter length d; a spline keeps its knots, shifted so that they go
+///   points evenly spaced; an arc or an elliptical arc is split into the
+///   fewest equal spans of at most a quarter of a turn of its parameter
+///   (#361): n spans, with n the smallest integer such that the exact sweep
+///   (the angle of the arc, the parameter sweep of the elliptical arc) is at
+///   most n quarter turns. When the exact sweep is within kRelativeFitError
+///   radians of k quarter turns, with k a positive integer, k or k + 1 spans
+///   (band: the two answers on either side of that threshold, whichever side
+///   the exact sweep lies on; never k + 2). Each span is the rational
+///   quadratic arc (weights 1, cos(d / 2), 1) raised to degree 3, of
+///   parameter length d; a spline keeps its knots, shifted so that they go
 ///   on from the piece before (a reversed spline has its knots mirrored);
 /// - the first piece starts at parameter 0 unless it is a spline, which keeps
 ///   its first knot; each junction is a knot repeated degree times with one
@@ -161,22 +193,42 @@ struct ChainPiece {
 /// bit for bit.
 ///
 /// Diagnosis invalidValue, outOfDomain or degenerateCurve about pieces[i]
-/// (input i), in input order, as each one is checked; invalidValue for a
-/// whole ellipse, an empty chain, or a result with a weight ratio beyond
-/// kMaxSplineWeightRatio (input 0).
+/// (input i), in input order, as each one is checked, and after its checks
+/// invalidValue (input i) when the piece is closed (#359): an Arc that is the
+/// whole circle (curves.hpp), a whole ellipse (ellipse.hpp), a closed spline
+/// (isClosed()), whatever the alternative that holds it, as AutoCAD asks for
+/// open curves; then invalidValue for an empty chain, or a result with a
+/// weight ratio beyond kMaxSplineWeightRatio (input 0). Also outOfDomain
+/// (input i) when the knots of the result would have a magnitude beyond
+/// robust::kMaxCoordinate, about the first piece whose knots go beyond it
+/// (#360, an input outside any real use: docs/CONTRATTI.md, "Buchi visibili
+/// e no"); the knots of the pieces before it keep their values.
 [[nodiscard]] Result<Spline> joinToSpline(std::span<const ChainPiece> pieces);
 
 /// The polyline of convert to Polyline of SPLINEDIT, with a precision from 0
 /// to 99 (AutoCAD asks "Specify a precision <10>"). Its vertices are points
 /// of the curve, within kRelativePointError (curves.hpp), at the knots inside
-/// the useful interval and at parameters that halve the useful interval as
-/// often as needed, as AutoCAD places them (F4 and F5 of autocad-splinedit),
-/// until no point of the curve is farther from the polyline than
+/// the useful interval and at parameters that halve the intervals between
+/// them as often as needed, as AutoCAD places them (F4 and F5 of
+/// autocad-splinedit), until no point of the curve is farther from the
+/// polyline than the tolerance
 ///     0.004 * D * 10^(-precision / 21),
 /// with D the diagonal of bounds(). The formula is ours: it matches the
 /// largest distances of F4 and F5, but the number of vertices of AutoCAD is
 /// not guaranteed. All the bulges are 0; a closed spline gives a closed
 /// polyline, without repeating its first vertex.
+///
+/// How the vertices are placed (#362), adaptively: first the two ends of the
+/// useful interval and each distinct knot inside it, once (a repeated knot is
+/// one vertex); then each interval between consecutive vertices whose
+/// stretch of curve is farther than the tolerance from its chord is halved at
+/// the middle of its parameters, and so on, interval by interval, until every
+/// stretch is within the tolerance. Only the intervals that fail are halved.
+/// The vertices are in order of increasing parameter. Whether an interval is
+/// halved is fixed when the exact largest distance of its stretch from its
+/// chord differs from the tolerance (with the exact D) by more than delta =
+/// kRelativeSplineBand * M, and free otherwise (band): the number of vertices
+/// is then determined outside the band.
 ///
 /// Diagnosis invalidValue, outOfDomain or degenerateCurve about the spline
 /// (input 0); invalidValue for a precision outside 0..99 (input 1).
