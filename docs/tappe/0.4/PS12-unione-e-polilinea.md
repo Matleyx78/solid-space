@@ -176,5 +176,5 @@ entra una linea), nodi fino a 37,05551275463989. Negli altri casi: F4 di
   sulle polilinee).
 - **Regole già scritte:** i quarti di giro (#361), le curve chiuse (#359), i
   nodi oltre il dominio (#360), la metà degli intervalli (#362).
-- **Risposte condivise:** nessuna. Funzioni nuove; RT15 e RT21 di Tecnigrafo
+- **Risposte condivise:** nessuna. Funzioni nuove; RT16 e RT21 di Tecnigrafo
   nascono dopo, con il sottomodulo a questo pacchetto o dopo.

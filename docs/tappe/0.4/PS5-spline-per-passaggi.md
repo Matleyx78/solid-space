@@ -177,4 +177,4 @@ con `kinkSpline`.
 - **Regole già scritte:** `kRelativeFitError`; ADR 0023, punti 2–5; #356,
   #357 e #358 nell'intestazione.
 - **Risposte condivise:** nessuna. Funzioni nuove; i riferimenti di Tecnigrafo
-  RT14, RT15 e RT17 nascono dopo, con il sottomodulo a questo pacchetto.
+  RT14, RT16 e RT17 nascono dopo, con il sottomodulo a questo pacchetto.

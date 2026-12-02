@@ -170,5 +170,5 @@ Negli altri casi: `splineElevateDegree` della stessa a grado 5 (V3: entità
   point*).
 - **Regole già scritte:** la cucitura (#354), l'estremo stazionario (#336), i
   nodi di `part` oltre il dominio (#338), i nodi di `elevateDegree` (#339).
-- **Risposte condivise:** nessuna. Funzioni nuove; RT15, RT18, RT20 e RT22 di
+- **Risposte condivise:** nessuna. Funzioni nuove; RT16, RT18, RT20 e RT22 di
   Tecnigrafo nascono dopo, con il sottomodulo a questo pacchetto o dopo.
