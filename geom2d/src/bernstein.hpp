@@ -60,10 +60,9 @@
 //   reads it as a tangency or a common piece, as its band says;
 // - an unresolved interval: the tool could neither discard it, nor certify a
 //   simple root, nor declare it a group, with the reason (BernsteinUnresolved):
-//   the parameters do not divide any more in doubles, or the coefficients
-//   cannot tell (an infinite radius, or the zero polynomial is in the family
-//   and the threshold is not above the radii, see below). It is NOT a group:
-//   the caller treats it as the PS4 card says for its unresolved cells.
+//   the parameters do not divide any more in doubles, or a coefficient has a
+//   radius that is not finite (infinite or NaN). It is NOT a group: the
+//   caller treats it as the PS4 card says for its unresolved cells.
 // Near zero the intervals have an absolute floor: every computed radius is at
 // least about 2^-1020 (exact/interval.cpp, kSlack), so a value below that
 // cannot be told from zero, and neither can a root of a polynomial whose
@@ -80,19 +79,24 @@
 //
 // The end. There is no depth limit: the subdivision always ends, because an
 // interval of doubles divides a finite number of times, and an interval that
-// gets to the bottom is unresolved with its reason. The tool never aborts and
-// never loops. One more stop keeps the work small when the data cannot decide:
-// a piece where every coefficient may be zero (each interval contains zero)
-// and which is not a group holds the zero polynomial in its family, and so do
-// all its sub-pieces (subdivision of zeros gives zeros): no sub-piece could
-// ever be discarded or certified, and subdividing it would at best turn some
-// sub-pieces into groups, after a number of pieces proportional to its width
-// in ulps. Such a piece is unresolved at once, with the reason
-// coefficientLimit: the coefficients are not known better than the
-// threshold, which only happens when the threshold is not above the errors of
-// the data, an input outside real use (CONTRATTI.md, "Buchi visibili e no").
-// When the threshold is above twice every radius (by more than an ulp), such a
-// piece is a group first, since there |c_i| <= r_i.
+// gets to the bottom is unresolved with the reason parameterLimit (or
+// coefficientLimit, when a coefficient is of nothing). The tool never aborts
+// and never loops. A piece where every coefficient may be zero (each interval
+// contains zero) and which is not a group holds the zero polynomial in its
+// family, and so do all its sub-pieces (subdivision of zeros gives zeros): no
+// sub-piece can ever be discarded or certified. When no sub-piece can be a
+// group either (the degree is zero, or the threshold is at most 2^-1020, the
+// least radius that exact/interval.hpp computes, with coefficients below
+// 2^960 and a degree up to 2^20), the division would only make unresolved
+// leaves with parameterLimit, and the piece is settled at once with the same
+// outcome (proof in bernstein.cpp, "A piece that only reaches the bottom").
+// Otherwise such a piece goes down to the bottom, and the work is
+// proportional to the width in ulps of the part where the polynomial cannot
+// be told from zero within the threshold: a long time when that part is wide.
+// That only happens when the threshold is not above twice the radii of the
+// coefficients (above it, such a piece is a group first, since there
+// |c_i| <= 2 r_i), that is when the threshold is not above the errors of the
+// data: an input outside real use (CONTRATTI.md, "Buchi visibili e no").
 //
 // Cost. Products and elevation cost (m + 1)(n + 1) interval products and the
 // exact binomial coefficients up to m + n; subdivision and evaluation cost
@@ -241,13 +245,13 @@ enum class BernsteinRootKind : std::uint8_t {
 enum class BernsteinUnresolved : std::uint8_t {
     /// Not unresolved (simple roots and groups).
     none,
-    /// The parameters do not divide any more: no double lies strictly
-    /// between lower and upper. These are the parameters the doubles cannot
-    /// hold (#337, SplinePosition).
+    /// The parameters do not divide any more: the interval is made of
+    /// pieces with no double strictly inside, as the division would leave
+    /// them (adjacent ones merged; see "The end" above). These are the
+    /// parameters the doubles cannot hold (#337, SplinePosition).
     parameterLimit,
-    /// The coefficients cannot tell: a radius is not finite (an input
-    /// outside real use: overflow), or every coefficient may be zero while
-    /// the threshold is not above the radii (see "The end" above).
+    /// A coefficient has a radius that is not finite (infinite or NaN: an
+    /// input outside real use, overflow).
     coefficientLimit,
 };
 

@@ -712,13 +712,23 @@ TEST(BernsteinTest, PolynomialsBelowTheThresholdAreOneGroup) {
     EXPECT_EQ(all[0].kind, BernsteinRootKind::group);
     EXPECT_EQ(all[0].lower, -1.0);
     EXPECT_EQ(all[0].upper, 2.0);
-    // With threshold zero nothing can be a group: the coefficients cannot tell.
-    const std::vector<BernsteinRoot> none = roots(zero, 0.0);
-    ASSERT_EQ(none.size(), 1U);
-    EXPECT_EQ(none[0].kind, BernsteinRootKind::unresolved);
-    EXPECT_EQ(none[0].reason, BernsteinUnresolved::coefficientLimit);
-    EXPECT_EQ(none[0].lower, -1.0);
-    EXPECT_EQ(none[0].upper, 2.0);
+    // The exact zeros are below any threshold above the least subnormal.
+    const std::vector<BernsteinRoot> tiny = roots(zero, 0x1p-1073);
+    ASSERT_EQ(tiny.size(), 1U);
+    EXPECT_EQ(tiny[0].kind, BernsteinRootKind::group);
+    // With a threshold that the exact zeros do not pass, and at most 2^-1020,
+    // no sub-piece can be a group (each has a computed coefficient, of radius
+    // at least 2^-1020) and none can be discarded: the division would end at
+    // the bottom everywhere, so the interval is unresolved by the limit of
+    // the parameters, at once.
+    for (const double threshold : {0.0, 0x1p-1074}) {
+        const std::vector<BernsteinRoot> none = roots(zero, threshold);
+        ASSERT_EQ(none.size(), 1U);
+        EXPECT_EQ(none[0].kind, BernsteinRootKind::unresolved);
+        EXPECT_EQ(none[0].reason, BernsteinUnresolved::parameterLimit);
+        EXPECT_EQ(none[0].lower, -1.0);
+        EXPECT_EQ(none[0].upper, 2.0);
+    }
 
     // 2^-50 (t - 0.3)(t - 0.6) (t + 1): smaller than the threshold everywhere.
     const Model small = scaledBy(
@@ -801,6 +811,38 @@ TEST(BernsteinTest, OneUlpIntervalsAreUnresolved) {
     EXPECT_EQ(narrowed(line, simple[0], 0.0).upper, next);
 }
 
+TEST(BernsteinTest, FiniteCoefficientsAreNeverACoefficientLimit) {
+    // Every coefficient may be zero and the threshold is not above the radii:
+    // the division goes down to the bottom, and the leaves are unresolved by
+    // the limit of the parameters, merged into one interval.
+    const double lower = 1.0;
+    const double upper = std::nextafter(std::nextafter(std::nextafter(lower, 2.0), 2.0), 2.0);
+    const BernsteinPolynomial p(lower, upper, {Interval{0.5, 1.0}, Interval{-0.5, 1.0}});
+    const std::vector<BernsteinRoot> outcomes = roots(p, 0.75);
+    ASSERT_EQ(outcomes.size(), 1U);
+    EXPECT_EQ(outcomes[0].kind, BernsteinRootKind::unresolved);
+    EXPECT_EQ(outcomes[0].reason, BernsteinUnresolved::parameterLimit);
+    EXPECT_EQ(outcomes[0].lower, lower);
+    EXPECT_EQ(outcomes[0].upper, upper);
+
+    // A constant that may be zero and is not below the threshold: every
+    // sub-piece is the same constant, so the whole interval ends at the
+    // bottom, at once, even on [0, 1].
+    const BernsteinPolynomial constantPiece(0.0, 1.0, {Interval{1.0, 1.0}});
+    for (const double threshold : {0.0, 1.0, 1.5}) {
+        const std::vector<BernsteinRoot> constant = roots(constantPiece, threshold);
+        ASSERT_EQ(constant.size(), 1U);
+        EXPECT_EQ(constant[0].kind, BernsteinRootKind::unresolved);
+        EXPECT_EQ(constant[0].reason, BernsteinUnresolved::parameterLimit);
+        EXPECT_EQ(constant[0].lower, 0.0);
+        EXPECT_EQ(constant[0].upper, 1.0);
+    }
+    // Above twice the radius it is a group.
+    const std::vector<BernsteinRoot> group = roots(constantPiece, 2.5);
+    ASSERT_EQ(group.size(), 1U);
+    EXPECT_EQ(group[0].kind, BernsteinRootKind::group);
+}
+
 TEST(BernsteinTest, ThresholdZeroOnADoubleRootEnds) {
     // A double root that no double holds: the coefficients cannot tell the
     // polynomial from zero near it. The tool ends quickly, with no group, and
@@ -812,6 +854,11 @@ TEST(BernsteinTest, ThresholdZeroOnADoubleRootEnds) {
     EXPECT_EQ(countKind(outcomes, BernsteinRootKind::group), 0U);
     EXPECT_EQ(countKind(outcomes, BernsteinRootKind::simple), 1U);
     EXPECT_GE(countKind(outcomes, BernsteinRootKind::unresolved), 1U);
+    for (const BernsteinRoot& outcome : outcomes) {
+        if (outcome.kind == BernsteinRootKind::unresolved) {
+            EXPECT_EQ(outcome.reason, BernsteinUnresolved::parameterLimit);
+        }
+    }
 }
 
 TEST(BernsteinTest, DegreeOneHundredEnds) {
@@ -902,6 +949,8 @@ TEST(BernsteinTest, PropertiesOnGeneratedPolynomials) {
                 "round " + std::to_string(round) + " threshold " + std::to_string(relative);
             expectCertified(model, outcomes, threshold, what);
             for (const BernsteinRoot& outcome : outcomes) {
+                // The coefficients are known: never their limit.
+                EXPECT_NE(outcome.reason, BernsteinUnresolved::coefficientLimit) << what;
                 if (outcome.kind == BernsteinRootKind::simple) {
                     const BernsteinRoot narrow = narrowed(p, outcome, 0.0);
                     EXPECT_EQ(rootsIn(model, narrow.lower, narrow.upper), 1U) << what;

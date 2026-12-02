@@ -273,6 +273,77 @@ bool mayAllBeZero(std::span<const Interval> coefficients) noexcept {
         coefficients, [](const Interval& value) { return exact::certainSign(value).has_value(); });
 }
 
+// The least radius that exact/interval.hpp computes: finished() returns
+// fl(fl(raw + kSlack) * kInflate) with raw >= 0, kSlack = 2^-1020 and
+// kInflate > 1, and rounding is monotonic, so the result is at least 2^-1020
+// (exact/interval.cpp). Only intervalOf(double) and the negation give smaller
+// radii, and subdivided() computes every coefficient but the two it copies
+// with sums.
+constexpr double kLeastComputedRadius = 0x1p-1020;
+
+// The largest bound |centre| + radius for which no coefficient of a sub-piece
+// can overflow (the argument is in "A piece that only reaches the bottom",
+// before examine()).
+constexpr double kTameBound = 0x1p960;
+
+// The largest degree for which the same argument holds.
+constexpr std::size_t kTameDegree = std::size_t{1} << 20U;
+
+bool isTame(std::span<const Interval> coefficients) noexcept {
+    return coefficients.size() <= kTameDegree + 1 &&
+           std::ranges::all_of(coefficients, [](const Interval& value) {
+               return std::fabs(value.centre) + value.radius <= kTameBound;
+           });
+}
+
+// A piece that only reaches the bottom. Suppose the zero polynomial is in the
+// family of a known piece that is neither discarded, nor a simple root, nor a
+// group (every coefficient may be zero: mayAllBeZero()), and either
+// - its degree is zero, or
+// - the threshold is at most kLeastComputedRadius and its coefficients are
+//   tame (isTame(): degree at most 2^20, every |centre| + radius at most
+//   2^960).
+// Then dividing it down to the bottom makes only unresolved leaves with the
+// reason parameterLimit, so settling it at once with that reason gives the
+// same outcomes, without the pieces (as many as its width in ulps) the
+// division would cost. Proof, for every sub-piece the division would make:
+// - the zero polynomial is in its family (subdivision of zeros gives zeros,
+//   and inclusion), so no coefficient and no difference of two coefficients
+//   has a certain sign: it is never discarded (examine(), step 2) and never a
+//   simple root (step 3, which needs a certain slope);
+// - it is never a group (step 4). At degree zero, subdivided() copies the
+//   only coefficient, which is not below the threshold. Otherwise it has a
+//   coefficient computed by subdivided(), of radius r >= kLeastComputedRadius
+//   >= threshold that holds zero: |centre| <= r, so centre + r >= r or
+//   centre - r <= -r, and the outward bound on that side is not below the
+//   threshold in absolute value;
+// - it is never of nothing (step 1). At degree zero the coefficient is
+//   copied. Otherwise each coefficient is a chain of de Casteljau steps
+//   (1 - s) x + s y, and each step multiplies the largest bound
+//   |centre| + radius of its operands by at most 1 + 2^-44 and adds at most
+//   2^-1017 (|1 - s| and |s| add up to at most 1 + 2^-50 with their radii; the
+//   roundings of exact/interval.cpp are relative ones, u and kInflate = 1 +
+//   2^-48, plus kSlack). A chain has at most n <= 2^20 steps per level, and
+//   fewer than 2^13 levels: each division at a point of kSplitFractions
+//   leaves each half at most about three quarters of the width (the rounding
+//   of the point matters only for widths of a few ulps, a few more levels at
+//   the end, as middleOf()), and the width lies between 2^-1074 and 2^1025.
+//   So a chain has fewer than 2^33 steps, the factor (1 + 2^-44)^(2^33) is
+//   below 1 + 2^-10 and the added terms below 2^-980: bounds of at most
+//   2^960 stay below 2^961. No overflow, no radius of nothing.
+// So every leaf has no double strictly inside and is unresolved with
+// parameterLimit, and append() merges them, in order, into the piece.
+// Anything else that cannot be told goes down to the bottom too, at that cost:
+// it only happens when the threshold is not above twice the radii, an input
+// outside real use (bernstein.hpp, "The end").
+bool onlyReachesTheBottom(const BernsteinPolynomial& piece, double threshold) noexcept {
+    const std::span<const Interval> coefficients = piece.coefficients();
+    if (!mayAllBeZero(coefficients)) {
+        return false;
+    }
+    return piece.degree() == 0 || (threshold <= kLeastComputedRadius && isTame(coefficients));
+}
+
 // What roots() does with a piece.
 enum class Verdict : std::uint8_t { discard, settle, divide };
 
@@ -300,9 +371,8 @@ Examination settledAs(BernsteinRootKind kind, double lower, double upper, Sign s
 //    unchanged: every computed interval has a positive radius
 //    (interval.cpp, finished()), so this happens only at a and b;
 // 4. |P| < threshold certified (belowThreshold()): a group;
-// 5. every coefficient may be zero: the zero polynomial is in the family of
-//    the piece and of every sub-piece, so no sub-piece can ever be discarded
-//    or certified; unresolved (coefficientLimit; bernstein.hpp, "The end");
+// 5. a piece that only reaches the bottom (onlyReachesTheBottom()):
+//    unresolved (parameterLimit), the outcome its division would give;
 // 6. otherwise divide it.
 Examination examine(const BernsteinPolynomial& piece, double threshold) {
     const std::span<const Interval> coefficients = piece.coefficients();
@@ -341,9 +411,9 @@ Examination examine(const BernsteinPolynomial& piece, double threshold) {
         return settledAs(BernsteinRootKind::group, lower, upper, Sign::zero,
                          BernsteinUnresolved::none);
     }
-    if (mayAllBeZero(coefficients)) {
+    if (onlyReachesTheBottom(piece, threshold)) {
         return settledAs(BernsteinRootKind::unresolved, lower, upper, Sign::zero,
-                         BernsteinUnresolved::coefficientLimit);
+                         BernsteinUnresolved::parameterLimit);
     }
     return Examination{Verdict::divide, {}};
 }
