@@ -885,3 +885,34 @@ i rimandi ai documenti che cambia.
   prova delle firme `tests/geom2d/any_curve_contract_test.cpp`. Il piano
   della 0.4 e le schede dei pacchetti non sono ancora scritti: le modifiche
   entrano nel piano quando si apre la tappa.
+
+- **2026-12-02 — Piano della tappa 0.4.** Nella pull request del piano della
+  tappa 0.4 ([#366](https://github.com/Matleyx78/solid-space/pull/366)) il
+  responsabile approva in chat tre scelte del piano:
+  - **RS0**, un pacchetto di riferimenti senza casi che registra in
+    `tests/corpus/sorgenti.json` ed `esterni/` tutti i file di AutoCAD della
+    tappa: eccezione, per questa tappa, a «ogni RN al suo PN»
+    ([LAVORO-IN-PARALLELO.md](LAVORO-IN-PARALLELO.md), «Pacchetti leggeri»),
+    perché `sorgenti.json` è un file comune e senza RS0 i blocchi con i DXF
+    sarebbero in catena;
+  - `autocad-curve-modifica-3` (dxf-test-file `4f71919`, pubblicato per la
+    0.8.2 di Tecnigrafo) fra le fonti, per RS10b e RS13b: i file di prova sono
+    del progetto, e si usano dove servono a solid-space;
+  - PS5 (`fitSpline` e `kinkSpline`) impegnativo e a Claude, perché il metodo
+    con la tolleranza diversa da 0 è nostro (D3 di Tecnigrafo).
+
+- **2026-12-02 — `joinToSpline` con la catena che si chiude.** Nella revisione
+  del piano della tappa 0.4 ([#366](https://github.com/Matleyx78/solid-space/pull/366),
+  [decisione] del verbale di Codex) il responsabile sceglie la strada A: la
+  spline «aperta anche quando la catena si chiude» dell'[ADR
+  0023](adr/0023-spline-per-punti-di-passaggio.md), punto 6, è aperta nella
+  scrittura del DXF (non periodica, senza il segnale di chiusa), come in
+  AutoCAD; per il kernel, con il primo e l'ultimo punto uguali, è una spline
+  chiusa (`isClosed`, nessuna semiretta, `part` attraverso l'inizio), come VE
+  di `autocad-spline-vertici` nell'[ADR 0019](adr/0019-spline-nel-piano.md).
+  Scartate: rifiutare la catena che si chiude (AutoCAD la accetta) e un
+  segnale di apertura in `Spline` (cambierebbe un tipo del contratto già
+  rivisto). Che cosa fanno i comandi su quella spline lo decide Tecnigrafo.
+  Questa decisione autorizza la correzione del commento di `joinToSpline` in
+  `spline_fit.hpp` e la riga **Corretto:** dell'ADR 0023; la correzione si
+  rivede con la lista di [CONTRATTI.md](CONTRATTI.md) prima del merge.
