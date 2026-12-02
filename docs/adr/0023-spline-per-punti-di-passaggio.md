@@ -10,6 +10,11 @@
   rifiutate in `joinToSpline` (#359); numero minimo di span di un arco
   (#361); vertici di `toPolyline` posti in modo adattivo (#362). Dove il
   testo sotto dice altro vale `spline_fit.hpp`.
+- **Corretto:** 2026-12-02 — revisione del piano della tappa 0.4 (#366): la
+  spline di `joinToSpline` «aperta anche quando la catena si chiude» è aperta
+  nella scrittura del DXF (non periodica, senza il segnale di chiusa), come
+  in AutoCAD; per il kernel, con gli estremi uguali, è chiusa (`isClosed`),
+  come VE dell'ADR 0019. Il punto 6 si legge così.
 - **Richiesta:** #326 — da Tecnigrafo: tappa 0.8.2, Matleyx78/tecnigrafo#1079
 - **Esito:** 3 pezzo nostro
 - **Tappa:** 0.4, per Tecnigrafo 0.8.2 (scheda da scrivere all'apertura)

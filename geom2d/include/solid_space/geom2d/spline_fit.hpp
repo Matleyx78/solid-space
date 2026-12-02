@@ -187,7 +187,14 @@ struct ChainPiece {
 /// - the first piece starts at parameter 0 unless it is a spline, which keeps
 ///   its first knot; each junction is a knot repeated degree times with one
 ///   control point, the shared end;
-/// - it is open, even when the chain closes, and has no fit data.
+/// - it is open, even when the chain closes, and has no fit data. Open means
+///   what the caller writes in the DXF, as AutoCAD does: not periodic,
+///   without the closed flag. The geometry is not changed for that: when the
+///   chain closes, the end of the last piece is the start of the first, so
+///   the result is a closed spline for isClosed() and for every function of
+///   spline.hpp (no rays, part() across its start), like VE of
+///   autocad-spline-vertici (ADR 0019). Decision of the project lead of
+///   2026-12-02 (review of the plan of stage 0.4).
 /// Control points within kRelativeFitError * M of the exact ones, with M the
 /// magnitude of the pieces; the ends of the pieces are those of endpoints(),
 /// bit for bit.

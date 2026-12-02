@@ -900,3 +900,19 @@ i rimandi ai documenti che cambia.
     del progetto, e si usano dove servono a solid-space;
   - PS5 (`fitSpline` e `kinkSpline`) impegnativo e a Claude, perché il metodo
     con la tolleranza diversa da 0 è nostro (D3 di Tecnigrafo).
+
+- **2026-12-02 — `joinToSpline` con la catena che si chiude.** Nella revisione
+  del piano della tappa 0.4 ([#366](https://github.com/Matleyx78/solid-space/pull/366),
+  [decisione] del verbale di Codex) il responsabile sceglie la strada A: la
+  spline «aperta anche quando la catena si chiude» dell'[ADR
+  0023](adr/0023-spline-per-punti-di-passaggio.md), punto 6, è aperta nella
+  scrittura del DXF (non periodica, senza il segnale di chiusa), come in
+  AutoCAD; per il kernel, con il primo e l'ultimo punto uguali, è una spline
+  chiusa (`isClosed`, nessuna semiretta, `part` attraverso l'inizio), come VE
+  di `autocad-spline-vertici` nell'[ADR 0019](adr/0019-spline-nel-piano.md).
+  Scartate: rifiutare la catena che si chiude (AutoCAD la accetta) e un
+  segnale di apertura in `Spline` (cambierebbe un tipo del contratto già
+  rivisto). Che cosa fanno i comandi su quella spline lo decide Tecnigrafo.
+  Questa decisione autorizza la correzione del commento di `joinToSpline` in
+  `spline_fit.hpp` e la riga **Corretto:** dell'ADR 0023; la correzione si
+  rivede con la lista di [CONTRATTI.md](CONTRATTI.md) prima del merge.

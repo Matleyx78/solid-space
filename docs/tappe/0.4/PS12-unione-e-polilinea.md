@@ -54,7 +54,10 @@ struct ChainPiece { JoinedCurve curve; bool reversed = false; };
   spline con i suoi nodi spostati (specchiati se invertita); giunzioni con il
   nodo ripetuto grado volte e un punto di controllo comune; aperta, senza dati
   di passaggio. Le curve chiuse si rifiutano (#359); i nodi oltre il dominio
-  come dice l'intestazione (#360).
+  come dice l'intestazione (#360). Una catena che si chiude dà una spline con
+  gli estremi uguali, che `isClosed` dice chiusa: «aperta» riguarda solo come
+  Tecnigrafo la scrive nel DXF (decisione del 2026-12-02, commento
+  dell'intestazione).
 - **`toPolyline`**: i vertici sulla curva, prima gli estremi dell'intervallo
   utile e i nodi distinti, poi la metà dei parametri di ogni intervallo il cui
   tratto sta più lontano della tolleranza 0,004 · D · 10^(−precisione / 21)
@@ -71,7 +74,7 @@ struct ChainPiece { JoinedCurve curve; bool reversed = false; };
 
 | Operazione | `ingresso` | `atteso` |
 |---|---|---|
-| `joinToSpline` | `pezzi` | `spline` (forma di PS1), oppure `diagnosi` (`dato` i del pezzo, o 0) |
+| `joinToSpline` | `pezzi` | `spline` (forma di PS1) e, facoltativo, `chiusa` (booleano: `isClosed` del risultato), oppure `diagnosi` (`dato` i del pezzo, o 0) |
 | `toPolyline` | `spline`, `precisione` | `chiusa`, `primo_vertice`, `ultimo_vertice` e le proprietà `vertici_sulla_curva` e `entro_tolleranza`, con `numero_vertici` (intero esatto) solo dove la fascia non lo tocca; oppure `diagnosi` (`dato` 0 o 1) |
 
 Le proprietà di `toPolyline`: `vertici_sulla_curva` vero vuol dire che ogni
@@ -93,6 +96,8 @@ errore relativo, gli estremi dei pezzi bit per bit.
 - archi e archi d'ellisse con ampiezze lontane dai quarti di giro più di
   `kRelativeFitError` (180° è nella fascia, come ogni multiplo esatto: nessun
   caso impone il numero dei tratti lì, #361); 213° in 3 tratti;
+- una catena che si chiude (tre segmenti a triangolo): la spline unita, con
+  `isClosed` vero (l'operazione lo controlla anche, con la chiave `chiusa`);
 - una spline invertita (nodi specchiati); una spline di grado 2 con una linea
   (grado 3); una razionale con una linea; due spline non razionali (risultato
   non razionale);
