@@ -1,18 +1,18 @@
 # [0.4-PS5] `geom2d`: `fitSpline` e `kinkSpline`
 
 - **Tappa:** 0.4 — [piano](../0.4-spline-e-curve-libere.md)
-- **Issue:** #…
+- **Issue:** #376
 - **Difficoltà:** impegnativa
 - **Agente:** claude
 - **Modello e impegno:** forte; impegno alto. Revisione di Codex in fascia
   forte
-- **Riferimenti:** issue `[0.4-RS5a]` (#…), agente codex, fascia forte;
-  `[0.4-RS5b]` (#…), agente codex, fascia leggera
+- **Riferimenti:** issue `[0.4-RS5a]` (#374), agente codex, fascia forte;
+  `[0.4-RS5b]` (#375), agente codex, fascia leggera
 - **Contratto:** `geom2d/include/solid_space/geom2d/spline_fit.hpp`
   (`kRelativeFitError`, `KnotParameterization`, `FitData`, `fitSpline`,
   `kinkSpline`)
 - **Dipende da:** la revisione del contratto `[0.4-CS]` (#333, chiusa); PS2
-  (#…); RS5a (#…), RS5b (#…)
+  (#371); RS5a (#374), RS5b (#375)
 - **Sblocca in Tecnigrafo:** PT14 (`SPLINE` per punti di passaggio); con altri,
   PT15 (*Fit data*, *Kink*) e PT17 (i grip sui punti di passaggio)
 - **Componente:** `geom2d`

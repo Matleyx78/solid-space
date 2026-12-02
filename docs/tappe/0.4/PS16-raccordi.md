@@ -1,18 +1,18 @@
 # [0.4-PS16] `geom2d`: `fillet` di curve qualsiasi
 
 - **Tappa:** 0.4 — [piano](../0.4-spline-e-curve-libere.md)
-- **Issue:** #…
+- **Issue:** #408
 - **Difficoltà:** media
 - **Agente:** codex
 - **Modello e impegno:** medio; impegno alto. La revisione di Claude è mirata,
   in fascia forte, sul lato locale della spline, sulla parte tenuta e sulle
   fasce decisione per decisione
-- **Riferimenti:** issue `[0.4-RS16a]` (#…), agente claude, fascia forte;
-  `[0.4-RS16b]` (#…), agente claude, fascia leggera
+- **Riferimenti:** issue `[0.4-RS16a]` (#406), agente claude, fascia forte;
+  `[0.4-RS16b]` (#407), agente claude, fascia leggera
 - **Contratto:** `geom2d/include/solid_space/geom2d/any_tangency.hpp`
   (`AnyTangencyPoint`, `AnyFillet`, `fillet` per `AnyCurve`)
 - **Dipende da:** la revisione del contratto `[0.4-CS]` (#333, chiusa); PS4
-  (#…), PS7 (#…), PS8 (#…); RS16a (#…), RS16b (#…)
+  (#373), PS7 (#382), PS8 (#385); RS16a (#406), RS16b (#407)
 - **Sblocca in Tecnigrafo:** con PS10, PT20 (`FILLET` con ellissi e spline)
 - **Componente:** `geom2d`
 - **Da leggere:** [ADR 0022](../../adr/0022-tangenti-parallele-e-raccordi-con-ellissi-e-spline.md)

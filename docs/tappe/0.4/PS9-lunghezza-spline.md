@@ -1,18 +1,18 @@
 # [0.4-PS9] `geom2d`: lunghezza, punto a una distanza e area della spline
 
 - **Tappa:** 0.4 — [piano](../0.4-spline-e-curve-libere.md)
-- **Issue:** #…
+- **Issue:** #388
 - **Difficoltà:** media
 - **Agente:** claude
 - **Modello e impegno:** medio; impegno alto. La revisione di Codex è mirata,
   in fascia forte, sulla garanzia dell'errore della quadratura
-- **Riferimenti:** issue `[0.4-RS9a]` (#…), agente codex, fascia forte;
-  `[0.4-RS9b]` (#…), agente codex, fascia leggera
+- **Riferimenti:** issue `[0.4-RS9a]` (#386), agente codex, fascia forte;
+  `[0.4-RS9b]` (#387), agente codex, fascia leggera
 - **Contratto:** `geom2d/include/solid_space/geom2d/arc_length.hpp`
   (`kRelativeLengthError`, `kRelativeAreaError`, `MeasuredFrom`,
   `SplineStation`; `length`, `pointAtDistance` e `area` per `Spline`)
 - **Dipende da:** la revisione del contratto `[0.4-CS]` (#333, chiusa); PS2
-  (#…); RS9a (#…), RS9b (#…)
+  (#371); RS9a (#386), RS9b (#387)
 - **Sblocca in Tecnigrafo:** PT13 (snap *Medio*); con PS13, PT22 e PT23
   (`LENGTHEN` *Total* su una spline, lunghezza e area nel pannello)
 - **Componente:** `geom2d`

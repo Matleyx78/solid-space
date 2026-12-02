@@ -1,19 +1,20 @@
 # [0.4-PS15] `geom2d`: `offsetCurve` di ellissi e spline
 
 - **Tappa:** 0.4 — [piano](../0.4-spline-e-curve-libere.md)
-- **Issue:** #…
+- **Issue:** #405
 - **Difficoltà:** media
 - **Agente:** codex
 - **Modello e impegno:** medio; impegno alto. La revisione di Claude è mirata,
   in fascia forte, sulla regola 2 (le code) e sugli spigoli
-- **Riferimenti:** issue `[0.4-RS15a]` (#…), agente claude, fascia forte;
-  `[0.4-RS15b]` (#…), agente claude, fascia forte; `[0.4-RS15c]` (#…), agente
-  claude, fascia leggera
+- **Riferimenti:** issue `[0.4-RS15a]` (#402), agente claude, fascia forte;
+  `[0.4-RS15b]` (#403), agente claude, fascia forte; `[0.4-RS15c]` (#404),
+  agente claude, fascia leggera
 - **Contratto:** `geom2d/include/solid_space/geom2d/free_offset.hpp`
   (`kRelativeOffsetSplineTolerance`, `kMaxOffsetControlPoints`, `SplineOffset`,
   le due `offsetCurve`)
 - **Dipende da:** la revisione del contratto `[0.4-CS]` (#333, chiusa); PS4
-  (#…), PS6 (#…), PS7 (#…), PS14 (#…); RS15a (#…), RS15b (#…), RS15c (#…)
+  (#373), PS6 (#379), PS7 (#382), PS14 (#401); RS15a (#402), RS15b (#403),
+  RS15c (#404)
 - **Sblocca in Tecnigrafo:** PT19 (`OFFSET` di ellissi e spline)
 - **Componente:** `geom2d`
 - **Da leggere:** [ADR 0022](../../adr/0022-tangenti-parallele-e-raccordi-con-ellissi-e-spline.md)

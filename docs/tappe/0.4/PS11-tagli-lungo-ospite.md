@@ -1,19 +1,19 @@
 # [0.4-PS11] `geom2d`: `intersectAlong`, `toAnyCurve`, `onSameEllipse`
 
 - **Tappa:** 0.4 — [piano](../0.4-spline-e-curve-libere.md)
-- **Issue:** #…
+- **Issue:** #394
 - **Difficoltà:** media
 - **Agente:** codex
 - **Modello e impegno:** medio; impegno alto. La revisione di Claude è mirata,
   in fascia forte, sull'unione dei tagli e su `onSameEllipse` al confine di
   epsilon
-- **Riferimenti:** issue `[0.4-RS11a]` (#…), agente claude, fascia forte;
-  `[0.4-RS11b]` (#…), agente claude, fascia leggera
+- **Riferimenti:** issue `[0.4-RS11a]` (#392), agente claude, fascia forte;
+  `[0.4-RS11b]` (#393), agente claude, fascia leggera
 - **Contratto:** `geom2d/include/solid_space/geom2d/any_curve.hpp`
   (`toAnyCurve`, `AnyCutterContact`, `AnyCut`, `AnyCutterOverlap`,
   `AnyHostIntersections`, `intersectAlong`, `onSameEllipse`)
 - **Dipende da:** la revisione del contratto `[0.4-CS]` (#333, chiusa); PS8
-  (#…); RS11a (#…), RS11b (#…)
+  (#385); RS11a (#392), RS11b (#393)
 - **Sblocca in Tecnigrafo:** con PS10 e PS7, PT18 (`TRIM` ed `EXTEND` con
   ellissi e spline); con PS12, PT21 (`JOIN` degli archi della stessa ellisse)
 - **Componente:** `geom2d`

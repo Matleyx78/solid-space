@@ -1,18 +1,18 @@
 # [0.4-PS12] `geom2d`: `joinToSpline` e `toPolyline`
 
 - **Tappa:** 0.4 — [piano](../0.4-spline-e-curve-libere.md)
-- **Issue:** #…
+- **Issue:** #397
 - **Difficoltà:** media
 - **Agente:** codex
 - **Modello e impegno:** medio; impegno alto. La revisione di Claude è mirata,
   in fascia forte, sugli archi divisi in quarti di giro e sulle spline
   invertite
-- **Riferimenti:** issue `[0.4-RS12a]` (#…), agente claude, fascia forte;
-  `[0.4-RS12b]` (#…), agente claude, fascia leggera
+- **Riferimenti:** issue `[0.4-RS12a]` (#395), agente claude, fascia forte;
+  `[0.4-RS12b]` (#396), agente claude, fascia leggera
 - **Contratto:** `geom2d/include/solid_space/geom2d/spline_fit.hpp`
   (`JoinedCurve`, `ChainPiece`, `joinToSpline`, `toPolyline`)
 - **Dipende da:** la revisione del contratto `[0.4-CS]` (#333, chiusa); PS3
-  (#…), PS6 (#…), PS7 (#…), PS10 (#…); RS12a (#…), RS12b (#…)
+  (#372), PS6 (#379), PS7 (#382), PS10 (#391); RS12a (#395), RS12b (#396)
 - **Sblocca in Tecnigrafo:** con PS11, PT21 (`JOIN` con una spline come
   sorgente); con PS5, PS7 e PS10, PT15 (*Join* e *Polyline* di `SPLINEDIT`)
 - **Componente:** `geom2d`

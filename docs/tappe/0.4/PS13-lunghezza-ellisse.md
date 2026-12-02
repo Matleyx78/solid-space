@@ -1,18 +1,18 @@
 # [0.4-PS13] `geom2d`: lunghezza, punto a una distanza e area dell'ellisse
 
 - **Tappa:** 0.4 — [piano](../0.4-spline-e-curve-libere.md)
-- **Issue:** #…
+- **Issue:** #400
 - **Difficoltà:** media
 - **Agente:** codex
 - **Modello e impegno:** medio; impegno alto. La revisione di Claude è mirata,
   in fascia forte, sulla garanzia dell'errore e sulle distanze negative
-- **Riferimenti:** issue `[0.4-RS13a]` (#…), agente claude, fascia forte;
-  `[0.4-RS13b]` (#…), agente claude, fascia leggera
+- **Riferimenti:** issue `[0.4-RS13a]` (#398), agente claude, fascia forte;
+  `[0.4-RS13b]` (#399), agente claude, fascia leggera
 - **Contratto:** `geom2d/include/solid_space/geom2d/arc_length.hpp`
   (`kRelativeLengthError`, `kRelativeAreaError`, `MeasuredFrom`,
   `EllipseStation`; `length`, `pointAtDistance` e `area` per `Ellipse`)
 - **Dipende da:** la revisione del contratto `[0.4-CS]` (#333, chiusa); PS1
-  (#…), per `readMeasuredFrom`; RS13a (#…), RS13b (#…)
+  (#368), per `readMeasuredFrom`; RS13a (#398), RS13b (#399)
 - **Sblocca in Tecnigrafo:** con PS9, PT22 (`LENGTHEN` sugli archi d'ellisse) e
   PT23 (lunghezza e area dell'ellisse nel pannello)
 - **Componente:** `geom2d`

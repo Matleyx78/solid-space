@@ -1,17 +1,17 @@
 # [0.4-PS10] `geom2d`: `part`, `insertKnot`, `elevateDegree`
 
 - **Tappa:** 0.4 — [piano](../0.4-spline-e-curve-libere.md)
-- **Issue:** #…
+- **Issue:** #391
 - **Difficoltà:** media
 - **Agente:** codex
 - **Modello e impegno:** medio; impegno alto. La revisione di Claude è mirata,
   in fascia forte, sui pezzi delle chiuse e sulle semirette
-- **Riferimenti:** issue `[0.4-RS10a]` (#…), agente claude, fascia forte;
-  `[0.4-RS10b]` (#…), agente claude, fascia leggera
+- **Riferimenti:** issue `[0.4-RS10a]` (#389), agente claude, fascia forte;
+  `[0.4-RS10b]` (#390), agente claude, fascia leggera
 - **Contratto:** `geom2d/include/solid_space/geom2d/spline.hpp` (`part`,
   `insertKnot`, `elevateDegree`)
 - **Dipende da:** la revisione del contratto `[0.4-CS]` (#333, chiusa); PS2
-  (#…); RS10a (#…), RS10b (#…)
+  (#371); RS10a (#389), RS10b (#390)
 - **Sblocca in Tecnigrafo:** con altri, PT15 (*Refine*: *Add control point* ed
   *Elevate order*), PT18 (i pezzi di `TRIM` e il prolungamento di `EXTEND`),
   PT20 (la parte tenuta di una spline) e PT22 (`BREAK`, `LENGTHEN` *Total*)
