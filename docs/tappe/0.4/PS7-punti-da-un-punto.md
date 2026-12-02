@@ -62,6 +62,9 @@ struct SplineSolutions { std::vector<SplinePoint> points;
   quasi nullo (gruppo di PS3 lungo) è un tratto di soluzioni (#350) se lo è
   davvero (una spline diritta sulla retta per il punto, un arco di cerchio visto
   dal centro), altrimenti sta nella fascia.
+- **Gli intervalli non risolti di PS3** non sono gruppi: si trattano come
+  dice la scheda di [PS4](PS4-due-curve.md) («le celle non risolte, a valle»),
+  senza allargare la fascia.
 - **`nearest`**: le garanzie e la fascia dell'intestazione, come `nearest`
   dell'ellisse: i candidati (estremi di una aperta, piedi, spigoli), il più
   vicino fuori dalla fascia, uno qualunque di quelli che la soddisfano dentro;

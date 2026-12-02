@@ -94,10 +94,13 @@ copre almeno:
   estremi stazionari; alle scale dell'ADR 0009;
 - aree: un poligono con una spline chiusa di grado 1, il cerchio razionale
   (π r²), una aperta chiusa dalla corda;
-- `pointAtDistance` ai limiti: 0 e il `double` di `length` (gli estremi bit per
-  bit), un ulp sopra il `double` (`outOfDomain`), una distanza negativa
-  (`outOfDomain`); il punto a metà di una chiusa; dall'estremo `end`. Nessun
-  caso fra la lunghezza esatta e il suo `double` (#340, fascia).
+- `pointAtDistance` ai limiti: la distanza 0 (l'estremo bit per bit), una
+  distanza negativa (`outOfDomain`) e una oltre la lunghezza esatta più della
+  fascia di #340 (per esempio L · (1 + 2^-30), `outOfDomain`); il punto a metà
+  di una chiusa; dall'estremo `end`. Nessun caso fra la lunghezza esatta e il
+  `double` di `length`, né su quel `double`: non è un valore atteso
+  indipendente, e un ulp sopra può ancora stare nella fascia (#340). Quel
+  limite lo prova un test di unità (sotto).
 
 **RS9b** (fascia leggera) copre almeno:
 
@@ -124,11 +127,19 @@ copre almeno:
 
 ## Test richiesti
 
-- `arc_length_spline_test.cpp`: la lunghezza di una spline divisa in due con
-  `pointAtDistance` è la somma delle due parti entro l'errore; `pointAtDistance`
-  da `start` a d e da `end` a L − d danno lo stesso punto entro l'errore; la
-  lunghezza non cambia invertendo la spline; su dati generati in modo
-  deterministico.
+- `arc_length_spline_test.cpp`:
+  - la composizione con `length` (#340): `pointAtDistance` alla distanza
+    uguale al `double` di `length`, da `start` e da `end`, dà l'altro estremo
+    bit per bit con `atEnd` (o `atStart` su una chiusa); il `double` successivo
+    più in là della fascia dà `outOfDomain`;
+  - l'additività senza `part` (PS10): una spline con un nodo interno ripetuto
+    grado volte si divide lì in due spline scritte nel test (i punti di
+    controllo e i nodi di ciascuna parte sono un sottoinsieme di quelli della
+    spline, senza calcoli), e la lunghezza intera è la somma delle due entro
+    l'errore;
+  - `pointAtDistance` da `start` a d e da `end` a L − d danno lo stesso punto
+    entro l'errore; i parametri crescono con la distanza; la lunghezza non
+    cambia invertendo la spline; su dati generati in modo deterministico.
 - I casi di RS9a e RS9b passano.
 
 ## Fatto quando

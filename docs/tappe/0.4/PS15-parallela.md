@@ -58,6 +58,9 @@ struct SplineOffset { OffsetOutcome outcome = OffsetOutcome::vanished;
   pezzo, in ordine lungo la sorgente, quello che passa per l'inizio di una
   chiusa per ultimo. Con la fascia di #347: libera solo dove l'intestazione lo
   dice, la parallela regolare mai.
+- **Gli esiti non risolti di PS3 e PS4** (intervalli e celle non risolte) non
+  sono zone vicine: si trattano come dice la scheda di [PS4](PS4-due-curve.md)
+  («le celle non risolte, a valle»), senza allargare la fascia.
 - **Ogni pezzo** passa a PS14 con T = 2^-16 · S (S il maggiore fra |d| e il
   lato più lungo di `bounds` della curva, PS6, o dell'ingombro dell'ellisse);
   chiuso quando la sorgente è chiusa e non si toglie niente.
@@ -73,14 +76,19 @@ struct SplineOffset { OffsetOutcome outcome = OffsetOutcome::vanished;
 
 | Operazione | `ingresso` | `atteso` |
 |---|---|---|
-| `freeOffsetCurve` | `ellisse` o `spline`, `distanza` | `esito` (nome di `OffsetOutcome`), `pezzi` (lista, confrontata come insieme), oppure `diagnosi` (`dato` 0 o 1) |
+| `freeOffsetCurve` | `ellisse` o `spline`, `distanza` | `esito` (nome di `OffsetOutcome`), `pezzi` (lista, in ordine), facoltativo `come_insieme` (booleano); oppure `diagnosi` (`dato` 0 o 1) |
 
 Ogni elemento di `pezzi`: `chiuso` (booleano), `inizio`, `fine` (punti, entro
 `kRelativeNearestError · max(N, |p|)`), `al_piu_punti_di_controllo` (intero) e
-`campioni` (punti del pezzo esatto). L'operazione accoppia i pezzi restituiti
-con quelli attesi dagli estremi, controlla grado 3, nessun peso e nodi
-agganciati, e che ogni campione stia entro T dal pezzo restituito (`nearest`,
-PS7); la distanza nell'altro verso la provano i test di unità.
+`campioni` (punti del pezzo esatto). I pezzi si confrontano **in ordine**,
+l'ordine che il contratto promette (lungo la sorgente dal suo inizio, quello
+che passa per l'inizio di una chiusa per ultimo); solo con `come_insieme` vero
+l'operazione li accoppia dagli estremi senza guardare l'ordine, e il caso lo
+usa solo dove la verità è un file di AutoCAD che scrive i pezzi in un altro
+ordine (O5: l'ADR 0022, punto 11, non promette l'ordine di AutoCAD). In ogni
+caso l'operazione controlla grado 3, nessun peso e nodi agganciati, e che ogni
+campione stia entro T dal pezzo restituito (`nearest`, PS7); la distanza
+nell'altro verso la provano i test di unità.
 
 **RS15a** (fascia forte; la parallela esatta a molte cifre, `mpmath` se c'è o
 `decimal`, con i campioni fitti e la stima della loro spaziatura nella
@@ -98,9 +106,22 @@ PS7); la distanza nell'altro verso la provano i test di unità.
 - le code: un'ellisse verso l'interno oltre il raggio di curvatura minimo e
   sotto il semiasse minore (due pezzi aperti, come O5), al semiasse minore e
   oltre (`vanished`); una spline con un cappio nella parallela grezza;
-- O5 di `autocad-curve-modifica-2` (RS0): i due pezzi come insieme, con i punti
-  dove la parallela grezza si incrocia, (303,7023; 220,7) e (337,0977; 220,7),
-  come estremi;
+- O5 di `autocad-curve-modifica-2` (RS0): i due pezzi con `come_insieme`
+  (AutoCAD scrive prima quello sotto), con i punti dove la parallela grezza si
+  incrocia, (303,7023; 220,7) e (337,0977; 220,7), come estremi;
+- l'ordine, in casi calcolati in modo indipendente e lontani dalla fascia,
+  senza `come_insieme`: la stessa ellisse di O5 con `parametro_iniziale` e
+  `parametro_finale` uguali a π/2 (l'inizio sul pezzo sopra, che passa per
+  l'inizio e va per ultimo: prima il pezzo sotto); una spline aperta con due
+  cappi nella parallela grezza (tre pezzi in ordine lungo la sorgente);
+- `failed` oltre il tetto: una spline di grado 1 a zig-zag con almeno 8200
+  vertici, con gli spigoli che girano a sinistra e a destra alternati, e una
+  distanza piccola rispetto ai lati; la `provenienza` dimostra che ogni
+  spline cubica entro T ne chiede più di 4096 punti di controllo (per esempio:
+  la parallela cambia verso di curvatura a ogni spigolo, ogni arco di Bézier
+  cubico ha al più due flessi, quindi servono più di 4096 archi). Se la prova
+  non sta in poche righe, il caso non si scrive e lo dice la pull request: il
+  tetto lo provano allora i test di unità di PS14, con un tetto più piccolo;
 - dentro la fascia della regola 2 (#347) solo le proprietà; il dominio dei
   pezzi (#349) solo fuori dalla sua fascia.
 

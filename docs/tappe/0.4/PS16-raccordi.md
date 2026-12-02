@@ -59,6 +59,9 @@ struct AnyFillet { TangencyOutcome outcome; Point2 center; double radius;
   allunga lungo la sua ellisse e una spline lungo le semirette
   (`radiusTooLarge` se dovrebbe tornare indietro); ellisse intera e spline
   chiusa senza estremi (#355).
+- **Gli esiti non risolti di PS3 e PS4** (intervalli e celle non risolte) non
+  sono zone vicine: si trattano come dice la scheda di [PS4](PS4-due-curve.md)
+  («le celle non risolte, a valle»), senza allargare la fascia.
 - **Le fasce**, decisione per decisione (#352), e il dominio del punto m del
   bulge (#353), come dice l'intestazione.
 

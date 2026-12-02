@@ -13,7 +13,7 @@
   `arc_length.hpp`, `spline_fit.hpp`, `free_offset.hpp`, `any_tangency.hpp`
 - **Dipende da:** la revisione del contratto `[0.4-CS]` (#333, chiusa)
 - **Sblocca in Tecnigrafo:** nulla direttamente; tutti i riferimenti della
-  tappa tranne RS0 e RS13 ne dipendono
+  tappa tranne RS0 ne dipendono, e PS13 per la lettura dell'estremo (`readMeasuredFrom`)
 - **Componente:** l'archivio dei casi (`tests/corpus/`)
 - **Da leggere:** [tests/corpus/README.md](../../../tests/corpus/README.md)
   («Dati del piano», «Esecuzione»); `tests/corpus/esegui/plane_data.hpp`,

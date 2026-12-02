@@ -11,8 +11,8 @@
 - **Contratto:** `geom2d/include/solid_space/geom2d/arc_length.hpp`
   (`kRelativeLengthError`, `kRelativeAreaError`, `MeasuredFrom`,
   `EllipseStation`; `length`, `pointAtDistance` e `area` per `Ellipse`)
-- **Dipende da:** la revisione del contratto `[0.4-CS]` (#333, chiusa); RS13a
-  (#…), RS13b (#…)
+- **Dipende da:** la revisione del contratto `[0.4-CS]` (#333, chiusa); PS1
+  (#…), per `readMeasuredFrom`; RS13a (#…), RS13b (#…)
 - **Sblocca in Tecnigrafo:** con PS9, PT22 (`LENGTHEN` sugli archi d'ellisse) e
   PT23 (lunghezza e area dell'ellisse nel pannello)
 - **Componente:** `geom2d`
@@ -68,7 +68,7 @@ struct EllipseStation { Point2 point; double parameter = 0.0;
 | Dato | Forma in `ingresso` |
 |---|---|
 | ellisse | la forma `ellisse` di PS1 (`readEllipse`), sotto la chiave `ellisse` |
-| estremo | `da`: `"start"` o `"end"` |
+| estremo | `da`: `"start"` o `"end"` (forma di PS1, `readMeasuredFrom`) |
 | distanza | un numero, sotto la chiave `distanza` |
 
 | Operazione | `ingresso` | `atteso` |
@@ -154,10 +154,13 @@ L'ellisse intera con i due parametri uguali, come in PS11; nel file i
 parametri sono 0 e 6,283185307179585. Negli altri casi: L3 (entità `9D`,
 l'arco da 0 a 2,187519862270923).
 
-- **Strumenti:** la forma `ellisse` della 0.3, scritta nel README da PS1, che
-  non serve aspettare: `readEllipse` è su `main`. Il validatore di `main`. Le
-  fonti (DXF e cronologie) le registra RS0.
-- **Dipendenze:** nessuna funzione di altri pacchetti della tappa.
+- **Strumenti:** la forma `ellisse` della 0.3 (`readEllipse` è su `main`) e
+  l'estremo `da` di PS1 (`readMeasuredFrom`), che `ellipsePointAtDistance`
+  legge: PS1 è in «Dipende da» di RS13a, RS13b e PS13, e la catena parte
+  subito dopo di lui. Il validatore di `main`. Le fonti (DXF, ricette e
+  cronologie) le registra RS0.
+- **Dipendenze:** nessuna funzione di altri pacchetti della tappa; solo la
+  lettura dei casi di PS1.
 - **Fonte:** `arc_length.hpp` e ADR 0020 (le prove eseguite su L3 e L8).
 - **Regole già scritte:** `kRelativeLengthError`, `kRelativeAreaError`; il giro
   intero (#341); la fascia della `Location` vicino agli estremi.

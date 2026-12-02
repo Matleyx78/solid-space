@@ -71,6 +71,9 @@ struct AnyIntersections { std::vector<AnyIntersectionPoint> points;
   essere un arco). Le semirette del prolungamento sono rette (PS2), e un
   tratto in comune che correrebbe all'infinito si ferma ai limiti del dominio.
   Scambiare gli ingressi dà gli stessi punti con gli stessi bit (#342).
+- **Gli esiti non risolti di PS3 e PS4** (intervalli e celle non risolte) non
+  sono zone vicine: si trattano come dice la scheda di [PS4](PS4-due-curve.md)
+  («le celle non risolte, a valle»), senza allargare la fascia.
 - **`any_pairs.hpp`** (interno): le coppie con i loro risultati, e per le
   coppie senza spline i punti esatti (le forme della 0.2 e della 0.3), così
   PS11 unisce i tagli di bordi diversi con un confronto esatto e PS16 prende i

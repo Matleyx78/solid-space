@@ -87,7 +87,9 @@ errore relativo, gli estremi dei pezzi bit per bit.
 - dai file di AutoCAD (RS0), con grado, pesi, nodi e punti di controllo del
   file come verità: J2, J3 e J4 di `autocad-curve-modifica`; J4 e J5 di
   `autocad-curve-modifica-2`; F3 di `autocad-splinedit`; le curve di partenza
-  dalle ricette;
+  dalle ricette di `autocad-curve-modifica` e `autocad-curve-modifica-2` (le
+  sequenze di `JOIN` e di *Join* di `SPLINEDIT`), con la chiave della ricetta
+  nella `provenienza`;
 - archi e archi d'ellisse con ampiezze lontane dai quarti di giro più di
   `kRelativeFitError` (180° è nella fascia, come ogni multiplo esatto: nessun
   caso impone il numero dei tratti lì, #361); 213° in 3 tratti;

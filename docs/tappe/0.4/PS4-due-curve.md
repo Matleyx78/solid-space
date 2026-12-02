@@ -49,24 +49,43 @@ accanto al codice:
   - *incrocio certificato*: un rettangolo che contiene esattamente una
     soluzione esatta, dove le due curve si incrociano, certificata con il passo
     di Krawczyk in due variabili;
-  - *zona vicina*: un rettangolo dove le due curve restano più vicine della
-    soglia data in ingresso (la δ di chi chiama) senza che si sappia dire
-    quante soluzioni ci siano (una tangenza, un incrocio radente, due punti
-    vicini);
-  - *tratto vicino*: una catena di rettangoli consecutivi lungo le due curve
-    in cui restano più vicine della soglia per un tratto di lunghezza
-    positiva, con gli estremi della catena (un tratto in comune, o quasi);
+  - *zona vicina*: un rettangolo in cui è **certificato** che ogni punto di
+    ciascuna curva sta entro la soglia data in ingresso (la δ di chi chiama)
+    dall'altra curva, senza che si sappia dire quante soluzioni ci siano (una
+    tangenza, un incrocio radente, due punti vicini);
+  - *tratto vicino*: una catena di zone vicine consecutive lungo le due curve,
+    per un tratto di lunghezza positiva, con gli estremi della catena (un
+    tratto in comune, o quasi);
+  - *cella non risolta*: un rettangolo che lo strumento non ha potuto né
+    scartare, né certificare, né dichiarare vicino, con il motivo: i parametri
+    non si dividono più in `double`, oppure un inviluppo con raggio infinito.
+    **Non è una zona vicina** e chi chiama non la legge come tale;
   - fuori dagli esiti, nessuna soluzione esatta, garantito;
+- **le celle non risolte, a valle** (PS8, PS15, PS16), senza allargare le fasce
+  del contratto: parametri che non si dividono più sono i parametri che i
+  `double` non sanno tenere (#337, `SplinePosition`): chi chiama prende il
+  punto a quel parametro con l'errore che `SplinePosition` dichiara e decide su
+  quel punto come su un punto isolato; un inviluppo infinito nasce solo da un
+  ingresso fuori dall'uso reale (overflow), e chi chiama lo tratta come dice
+  CONTRATTI.md, «Buchi visibili e no»: niente arresti, la scelta più semplice
+  scritta nell'intestazione con **Revisione del contratto: da fare** e fissata
+  da un test. Una cella non risolta per altri motivi non deve esistere: non c'è
+  un limite di profondità a parte, la suddivisione si ferma solo per i due
+  motivi sopra;
 - **la stessa curva due volte** (gli autoincroci della parallela grezza in
   PS15): la diagonale dei parametri uguali non è un esito; chi chiama lo dice
-  con un'opzione, e lo strumento esclude i rettangoli che la contengono
-  dividendoli fino alla soglia;
+  con un'opzione. Un rettangolo che tocca la diagonale si scarta solo quando
+  la curva è certificata iniettiva sull'unione dei suoi due intervalli di
+  parametri (l'inviluppo della prima derivata non contiene lo zero e sta in un
+  cono di apertura minore di un angolo piatto); altrimenti si divide, così un
+  autoincrocio con parametri distinti vicino alla diagonale resta un esito;
 - **l'ordine**: gli esiti in ordine di parametro sulla prima curva, a parità
   sulla seconda, così chi chiama li ordina come vuole la sua intestazione senza
   un altro confronto;
-- **la fine**: profondità massima scritta nel codice, parametri che non si
-  dividono più in `double`, inviluppi con raggio infinito: diventano zone
-  vicine. Lo strumento non si arresta mai e non va in ciclo.
+- **la fine**: la suddivisione finisce sempre, perché ogni intervallo di
+  parametri in `double` si divide un numero finito di volte; le celle che
+  arrivano in fondo sono celle non risolte con il loro motivo. Lo strumento non
+  si arresta mai e non va in ciclo.
 
 La fascia la applica chi chiama: lo strumento dice dove le curve sono
 certamente lontane, dove si incrociano una volta sola, e dove sono vicine.
@@ -96,9 +115,14 @@ certamente lontane, dove si incrociano una volta sola, e dove sono vicine.
   - due curve con un tratto in comune, e due che restano entro la soglia per
     un tratto senza toccarsi: tratti vicini con gli estremi giusti;
   - una curva con un cappio, contro se stessa con l'opzione della diagonale:
-    l'autoincrocio e niente sulla diagonale;
-  - la fine: inviluppi con raggio infinito, parametri di un ulp, curve lontane
-    1e5 dall'origine: nessun arresto.
+    l'autoincrocio e niente sulla diagonale; un cappio piccolo, con
+    l'autoincrocio in una cella che tocca la diagonale (parametri distinti ma
+    vicini): l'autoincrocio c'è;
+  - una zona vicina è sempre certificata: su ogni zona restituita, la
+    distanza fra le curve calcolata a parte sta sotto la soglia;
+  - la fine: inviluppi con raggio infinito e parametri di un ulp danno celle
+    non risolte con il loro motivo, mai zone vicine; curve lontane 1e5
+    dall'origine: nessun arresto.
 - Le proprietà su dati generati in modo deterministico: ogni soluzione esatta
   sta in un esito; gli esiti non si sovrappongono e sono in ordine.
 

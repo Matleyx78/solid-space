@@ -55,6 +55,9 @@ struct AxisBox { Point2 min; Point2 max; };
   di δ, oppure nessun punto entro δ. I lati del rettangolo si incontrano con le
   radici di x(u) − c e y(u) − c (PS3); dentro la fascia la scelta è libera,
   deterministica. `withinRectangle` concorda con `bounds` fuori dalla fascia.
+- **Gli intervalli non risolti di PS3** non sono gruppi: si trattano come
+  dice la scheda di [PS4](PS4-due-curve.md) («le celle non risolte, a valle»),
+  senza allargare la fascia.
 - Il controllo dei dati è quello di PS2, poi gli angoli (dato 1 e 2).
 
 ### Casi di verifica (per RS6a e RS6b)
@@ -115,7 +118,10 @@ cifre) copre almeno:
 ## Test richiesti
 
 - `spline_box_test.cpp`: `bounds` contiene i punti di `pointAt` su una griglia
-  e ogni lato tocca la curva entro l'errore; `withinRectangle(bounds)` vero;
+  e ogni lato tocca la curva entro l'errore; `withinRectangle` vero sul
+  rettangolo di `bounds` allargato di più di 2δ su ogni lato (sul rettangolo di
+  `bounds` così com'è la curva sta entro δ dal bordo, dove la risposta è libera:
+  nessun test la impone);
   `meetsRectangle` coerente con i punti della curva su dati generati in modo
   deterministico (fuori dalla fascia); angoli scambiati.
 - I casi di RS6a e RS6b passano.

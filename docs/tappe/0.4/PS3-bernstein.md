@@ -51,19 +51,25 @@ accanto al codice come in `interval.cpp`:
   - *radice semplice certificata*: un intervallo che contiene esattamente una
     radice esatta, dove il polinomio cambia segno, certificata con il passo di
     Krawczyk (o di Newton sugli intervalli);
-  - *gruppo*: un intervallo dove il polinomio esatto ha forse più radici, o una
-    radice multipla, o resta più vicino a zero della soglia data in ingresso
-    per tutto l'intervallo (un tratto «quasi nullo», che chi chiama legge come
-    tratto in comune o come tangenza secondo la sua fascia);
+  - *gruppo*: un intervallo in cui è **certificato** che il polinomio esatto
+    resta, in valore assoluto, sotto la soglia data in ingresso (forse con più
+    radici, o una radice multipla, o nessuna: un tratto «quasi nullo», che chi
+    chiama legge come tangenza o tratto in comune secondo la sua fascia);
+  - *intervallo non risolto*: un intervallo che lo strumento non ha potuto né
+    scartare, né certificare, né dichiarare gruppo, con il motivo: i parametri
+    non si dividono più in `double`, oppure coefficienti con raggio infinito.
+    **Non è un gruppo**: chi chiama lo tratta come dice la scheda di
+    [PS4](PS4-due-curve.md) per le celle non risolte (parametri che i `double`
+    non sanno tenere, #337; ingresso fuori dall'uso reale);
   - nessuna radice fuori da questi intervalli, garantito;
 - **la soglia** è un dato di chi chiama (la sua δ, ADR 0019, punto 4, già
   tradotta sul polinomio): lo strumento non decide la fascia, dice soltanto
   dove il polinomio è certamente lontano da zero e dove no;
-- **la fine**: la suddivisione si ferma al più a una profondità scritta nel
-  codice e in ogni caso quando un intervallo dei parametri non si divide più in
-  `double`; un intervallo che arriva lì è un gruppo. Lo strumento non si arresta
-  mai e non va in ciclo (ingressi fuori dall'uso reale: CONTRATTI.md, «Buchi
-  visibili e no»).
+- **la fine**: nessun limite di profondità a parte; la suddivisione finisce
+  sempre, perché un intervallo di parametri in `double` si divide un numero
+  finito di volte, e un intervallo che arriva in fondo è un intervallo non
+  risolto con il suo motivo. Lo strumento non si arresta mai e non va in ciclo
+  (ingressi fuori dall'uso reale: CONTRATTI.md, «Buchi visibili e no»).
 
 ## Regole della tappa che valgono qui
 
@@ -88,12 +94,13 @@ accanto al codice come in `interval.cpp`:
   - radici doppie e triple, due radici più vicine della soglia: un gruppo che le
     contiene; due radici più lontane: due radici semplici;
   - un polinomio identicamente nullo e uno più piccolo della soglia su tutto
-    l'intervallo: un gruppo che copre l'intervallo;
+    l'intervallo: un gruppo che copre l'intervallo; ogni gruppo restituito è
+    certificato (il valore esatto, calcolato a parte, sta sotto la soglia);
   - nessuna radice: nessun esito, anche con l'inviluppo che tocca zero solo ai
     primi livelli;
-  - la fine: coefficienti con raggio infinito, intervalli di parametri di un
-    ulp, gradi alti (100, come il prodotto di due spline di grado 10): nessun
-    arresto, un gruppo.
+  - la fine: coefficienti con raggio infinito e intervalli di parametri di un
+    ulp danno intervalli non risolti con il loro motivo, mai gruppi; gradi alti
+    (100, come il prodotto di due spline di grado 10): nessun arresto.
 - Le proprietà su dati generati in modo deterministico: ogni radice esatta sta
   in un esito; fuori dagli esiti il segno esatto non è mai zero.
 
