@@ -42,6 +42,132 @@
       "versione": "1ad04b0b8a568fb9dd4960719a8f17289129f788",
       "sha256": "eacd35327f5a5c9833a6de0f304428e058d50385363673ee3107b647fd38ad6e",
       "licenza": "CC0-1.0"
+    },
+    "autocad-spline-passaggi": {
+      "nome": "autocad-spline-passaggi.dxf",
+      "indirizzo": "https://raw.githubusercontent.com/Matleyx78/dxf-test-file/8541b026b8a33c1f6bacc37b1ee68d914daa1d60/autocad-spline-passaggi.dxf",
+      "versione": "8541b026b8a33c1f6bacc37b1ee68d914daa1d60",
+      "sha256": "a0010ad0d7262916d8207ecb2d8fc6c622df484ec14be516c214958feb0a3d7b",
+      "licenza": "CC0-1.0"
+    },
+    "autocad-spline-vertici": {
+      "nome": "autocad-spline-vertici.dxf",
+      "indirizzo": "https://raw.githubusercontent.com/Matleyx78/dxf-test-file/8541b026b8a33c1f6bacc37b1ee68d914daa1d60/autocad-spline-vertici.dxf",
+      "versione": "8541b026b8a33c1f6bacc37b1ee68d914daa1d60",
+      "sha256": "05a2e7781aca222c76945e7babcfbaabfa1698108811fd8f224078768061ecd4",
+      "licenza": "CC0-1.0"
+    },
+    "autocad-spline-razionali": {
+      "nome": "autocad-spline-razionali.dxf",
+      "indirizzo": "https://raw.githubusercontent.com/Matleyx78/dxf-test-file/8541b026b8a33c1f6bacc37b1ee68d914daa1d60/autocad-spline-razionali.dxf",
+      "versione": "8541b026b8a33c1f6bacc37b1ee68d914daa1d60",
+      "sha256": "a62e89cefa84251e02d22b7899f1a611825b1ad12602d9223142904bfd5a0b6e",
+      "licenza": "CC0-1.0"
+    },
+    "autocad-splinedit": {
+      "nome": "autocad-splinedit.dxf",
+      "indirizzo": "https://raw.githubusercontent.com/Matleyx78/dxf-test-file/8541b026b8a33c1f6bacc37b1ee68d914daa1d60/autocad-splinedit.dxf",
+      "versione": "8541b026b8a33c1f6bacc37b1ee68d914daa1d60",
+      "sha256": "fb1fb14131e98ada48da77a73f44c82a73534a7a9388573ef7740510db6424b5",
+      "licenza": "CC0-1.0"
+    },
+    "autocad-curve-modifica": {
+      "nome": "autocad-curve-modifica.dxf",
+      "indirizzo": "https://raw.githubusercontent.com/Matleyx78/dxf-test-file/8541b026b8a33c1f6bacc37b1ee68d914daa1d60/autocad-curve-modifica.dxf",
+      "versione": "8541b026b8a33c1f6bacc37b1ee68d914daa1d60",
+      "sha256": "310cd38cc1a207a1c305579600605c9532c7ddff734a33eb7a4f4314ee0b8431",
+      "licenza": "CC0-1.0"
+    },
+    "autocad-curve-modifica-ricetta": {
+      "nome": "autocad-curve-modifica.scr",
+      "indirizzo": "https://raw.githubusercontent.com/Matleyx78/dxf-test-file/8541b026b8a33c1f6bacc37b1ee68d914daa1d60/autocad-curve-modifica.scr",
+      "versione": "8541b026b8a33c1f6bacc37b1ee68d914daa1d60",
+      "sha256": "de3ac122e002c7787172774c7f941438c0c10be1548901b9c26859593c7a3827",
+      "licenza": "CC0-1.0"
+    },
+    "autocad-spline-a-mano": {
+      "nome": "autocad-spline-a-mano.dxf",
+      "indirizzo": "https://raw.githubusercontent.com/Matleyx78/dxf-test-file/8541b026b8a33c1f6bacc37b1ee68d914daa1d60/autocad-spline-a-mano.dxf",
+      "versione": "8541b026b8a33c1f6bacc37b1ee68d914daa1d60",
+      "sha256": "c51be59c304f393c7a551493541a646964e704c82c9a0303e464c1a7edaf2e18",
+      "licenza": "CC0-1.0"
+    },
+    "autocad-curve-modifica-2": {
+      "nome": "autocad-curve-modifica-2.dxf",
+      "indirizzo": "https://raw.githubusercontent.com/Matleyx78/dxf-test-file/6946ece453729592d618ac836e4af7931ed69b42/autocad-curve-modifica-2.dxf",
+      "versione": "6946ece453729592d618ac836e4af7931ed69b42",
+      "sha256": "4cb20ebcfeb12dad4671264cb1578858e9afd720a8a939f52955b3edc7d1e820",
+      "licenza": "CC0-1.0"
+    },
+    "autocad-curve-modifica-2-ricetta": {
+      "nome": "autocad-curve-modifica-2.scr",
+      "indirizzo": "https://raw.githubusercontent.com/Matleyx78/dxf-test-file/6946ece453729592d618ac836e4af7931ed69b42/autocad-curve-modifica-2.scr",
+      "versione": "6946ece453729592d618ac836e4af7931ed69b42",
+      "sha256": "0d09bb72027c67196e4304592b387f3e15cbde2a8f5485a1257312fdfa6e167d",
+      "licenza": "CC0-1.0"
+    },
+    "autocad-break-lengthen": {
+      "nome": "autocad-break-lengthen.dxf",
+      "indirizzo": "https://raw.githubusercontent.com/Matleyx78/dxf-test-file/6946ece453729592d618ac836e4af7931ed69b42/autocad-break-lengthen.dxf",
+      "versione": "6946ece453729592d618ac836e4af7931ed69b42",
+      "sha256": "e1644da1c9d5b865cc7dceef2fa94ff318f2a4326857181ee67742bb06e20090",
+      "licenza": "CC0-1.0"
+    },
+    "autocad-break-lengthen-ricetta": {
+      "nome": "autocad-break-lengthen.scr",
+      "indirizzo": "https://raw.githubusercontent.com/Matleyx78/dxf-test-file/6946ece453729592d618ac836e4af7931ed69b42/autocad-break-lengthen.scr",
+      "versione": "6946ece453729592d618ac836e4af7931ed69b42",
+      "sha256": "41ed9c335bd0c1906a3921ff679956a0f148a452d5a4dc05e0f3651a7a1a588a",
+      "licenza": "CC0-1.0"
+    },
+    "autocad-break-lengthen-cronologia": {
+      "nome": "autocad-break-lengthen.txt",
+      "indirizzo": "https://raw.githubusercontent.com/Matleyx78/dxf-test-file/6946ece453729592d618ac836e4af7931ed69b42/autocad-break-lengthen.txt",
+      "versione": "6946ece453729592d618ac836e4af7931ed69b42",
+      "sha256": "ac002a0f8395eb3527aaa2afde5b8d938213c39daf580740ac6beb4f71e3f274",
+      "licenza": "CC0-1.0"
+    },
+    "autocad-spline-snap": {
+      "nome": "autocad-spline-snap.dxf",
+      "indirizzo": "https://raw.githubusercontent.com/Matleyx78/dxf-test-file/6946ece453729592d618ac836e4af7931ed69b42/autocad-spline-snap.dxf",
+      "versione": "6946ece453729592d618ac836e4af7931ed69b42",
+      "sha256": "24e668eb9e62bb5825a98fbcf9ef28554f71d266c0a0508dd9f6c3d55eac0957",
+      "licenza": "CC0-1.0"
+    },
+    "autocad-spline-snap-ricetta": {
+      "nome": "autocad-spline-snap.scr",
+      "indirizzo": "https://raw.githubusercontent.com/Matleyx78/dxf-test-file/6946ece453729592d618ac836e4af7931ed69b42/autocad-spline-snap.scr",
+      "versione": "6946ece453729592d618ac836e4af7931ed69b42",
+      "sha256": "7f4fab932c435e8a6cc652b12971d35d07b95f75bd7e2eebcb7f83ffbc61464a",
+      "licenza": "CC0-1.0"
+    },
+    "autocad-spline-cv-a-mano": {
+      "nome": "autocad-spline-cv-a-mano.dxf",
+      "indirizzo": "https://raw.githubusercontent.com/Matleyx78/dxf-test-file/6946ece453729592d618ac836e4af7931ed69b42/autocad-spline-cv-a-mano.dxf",
+      "versione": "6946ece453729592d618ac836e4af7931ed69b42",
+      "sha256": "8e1d7ba6f26e6c6b87f76140710cc78ab3e08a9af9e493707bcd5509bd7f17ca",
+      "licenza": "CC0-1.0"
+    },
+    "autocad-curve-modifica-3": {
+      "nome": "autocad-curve-modifica-3.dxf",
+      "indirizzo": "https://raw.githubusercontent.com/Matleyx78/dxf-test-file/4f7191906d6eab7863279418851f500a146160e4/autocad-curve-modifica-3.dxf",
+      "versione": "4f7191906d6eab7863279418851f500a146160e4",
+      "sha256": "ae2453e2401b43045c1c3bdc416a8c4ff2e26f16e797e0010f14715d0aa890df",
+      "licenza": "CC0-1.0"
+    },
+    "autocad-curve-modifica-3-ricetta": {
+      "nome": "autocad-curve-modifica-3.scr",
+      "indirizzo": "https://raw.githubusercontent.com/Matleyx78/dxf-test-file/4f7191906d6eab7863279418851f500a146160e4/autocad-curve-modifica-3.scr",
+      "versione": "4f7191906d6eab7863279418851f500a146160e4",
+      "sha256": "66791c67def5703fd612ac854f8f97d60755d33aed0b377c5e94c1d1336d9e5f",
+      "licenza": "CC0-1.0"
+    },
+    "autocad-curve-modifica-3-cronologia": {
+      "nome": "autocad-curve-modifica-3.txt",
+      "indirizzo": "https://raw.githubusercontent.com/Matleyx78/dxf-test-file/4f7191906d6eab7863279418851f500a146160e4/autocad-curve-modifica-3.txt",
+      "versione": "4f7191906d6eab7863279418851f500a146160e4",
+      "sha256": "2f4684e803242f1a7c8dca637725d63d7ce5ffd3ad0fb1c3b6a557f8fd0a6f37",
+      "licenza": "CC0-1.0"
     }
   }
 }

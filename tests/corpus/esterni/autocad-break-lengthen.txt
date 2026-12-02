@@ -1,0 +1,691 @@
+Command: CMDECHO
+Enter new value for CMDECHO <1>: 1
+Command: (setq tg-mt (getvar "MIRRTEXT"))
+0
+Command: _LINE
+Specify first point: _non
+4.3,3.7
+Specify next point or [Undo]: _non
+41.9,3.7
+Specify next point or [Undo]:
+Command: _ARC
+Specify start point of arc or [Center]: _non
+51.2,2.4
+Specify second point of arc or [Center/End]: _non
+66.5,17.7
+Specify end point of arc: _non
+81.8,2.4
+Command: _LINE
+Specify first point: _non
+94.6,4.1
+Specify next point or [Undo]: _non
+131.2,4.1
+Specify next point or [Undo]:
+Command: _ARC
+Specify start point of arc or [Center]: _non
+141.3,2.8
+Specify second point of arc or [Center/End]: _non
+155.9,17.4
+Specify end point of arc: _non
+170.5,2.8
+Command: _PLINE
+Specify start point: _non
+181.4,3.2
+Current line-width is 0.0000
+Specify next point or [Arc/Halfwidth/Length/Undo/Width]: _non
+207.6,3.2
+Specify next point or [Arc/Close/Halfwidth/Length/Undo/Width]: _non
+207.6,19.9
+Specify next point or [Arc/Close/Halfwidth/Length/Undo/Width]:
+Command: _SPLINE
+Specify first point or [Object]: _non
+219.1,2.6
+Specify next point: _non
+232.4,17.3
+Specify next point or [Close/Fit tolerance] <start tangent>: _non
+246.8,5.1
+Specify next point or [Close/Fit tolerance] <start tangent>: _non
+260.2,18.9
+Specify next point or [Close/Fit tolerance] <start tangent>: _non
+274.7,3.4
+Specify next point or [Close/Fit tolerance] <start tangent>:
+Specify start tangent:
+Specify end tangent:
+Command: _LINE
+Specify first point: _non
+285.3,4.4
+Specify next point or [Undo]: _non
+321.7,4.4
+Specify next point or [Undo]:
+Command: _LINE
+Specify first point: _non
+4.6,42.3
+Specify next point or [Undo]: _non
+38.9,42.3
+Specify next point or [Undo]:
+Command: _PLINE
+Specify start point: _non
+61.2,31.4
+Current line-width is 0.0000
+Specify next point or [Arc/Halfwidth/Length/Undo/Width]: _non
+92.7,31.4
+Specify next point or [Arc/Close/Halfwidth/Length/Undo/Width]: _non
+92.7,53.6
+Specify next point or [Arc/Close/Halfwidth/Length/Undo/Width]: _non
+61.2,53.6
+Specify next point or [Arc/Close/Halfwidth/Length/Undo/Width]: _C
+Command: _PLINE
+Specify start point: _non
+106.2,31.4
+Current line-width is 0.0000
+Specify next point or [Arc/Halfwidth/Length/Undo/Width]: _non
+106.2,53.6
+Specify next point or [Arc/Close/Halfwidth/Length/Undo/Width]: _non
+137.7,53.6
+Specify next point or [Arc/Close/Halfwidth/Length/Undo/Width]: _non
+137.7,31.4
+Specify next point or [Arc/Close/Halfwidth/Length/Undo/Width]: _C
+Command: _SPLINE
+Specify first point or [Object]: _non
+151.3,33.6
+Specify next point: _non
+166.2,55.1
+Specify next point or [Close/Fit tolerance] <start tangent>: _non
+186.4,48.3
+Specify next point or [Close/Fit tolerance] <start tangent>: _non
+191.7,30.8
+Specify next point or [Close/Fit tolerance] <start tangent>: _C
+Specify tangent:
+Command: _CIRCLE
+Specify center point for circle or [3P/2P/Ttr (tan tan radius)]: _non
+214.6,42.7
+Specify radius of circle or [Diameter]: 9.8
+Command: _CIRCLE
+Specify center point for circle or [3P/2P/Ttr (tan tan radius)]: _non
+243.8,42.7
+Specify radius of circle or [Diameter] <9.8000>: 9.8
+Command: _CIRCLE
+Specify center point for circle or [3P/2P/Ttr (tan tan radius)]: _non
+273.1,42.7
+Specify radius of circle or [Diameter] <9.8000>: 9.8
+Command: _TEXT
+Current text style:  "Standard"  Text height:  2.5000  Annotative:  No  Justify:  Left
+Specify start point of text or [Justify/Style]: _non
+298.4,38.6
+Specify height <2.5000>: 4.2
+Specify rotation angle of text <0>: 0
+Enter text: BREAK-T1
+Command: _LINE
+Specify first point: _non
+3.8,81.2
+Specify next point or [Undo]: _non
+33.4,89.7
+Specify next point or [Undo]:
+Command: _ARC
+Specify start point of arc or [Center]: _non
+44.6,80.3
+Specify second point of arc or [Center/End]: _non
+57.1,92.8
+Specify end point of arc: _non
+69.6,80.3
+Command: _ELLIPSE
+Specify axis endpoint of ellipse or [Arc/Center]: _A
+Specify axis endpoint of elliptical arc or [Center]: _C
+Specify center of elliptical arc: _non
+88.3,85.4
+Specify endpoint of axis: _non
+107.6,85.4
+Specify distance to other axis or [Rotation]: 7.9
+Specify start angle or [Parameter]: 0
+Specify end angle or [Parameter/Included angle]: 150
+Command: _SPLINE
+Specify first point or [Object]: _non
+121.4,80.6
+Specify next point: _non
+133.2,94.7
+Specify next point or [Close/Fit tolerance] <start tangent>: _non
+146.5,83.8
+Specify next point or [Close/Fit tolerance] <start tangent>: _non
+159.3,95.9
+Specify next point or [Close/Fit tolerance] <start tangent>:
+Specify start tangent:
+Specify end tangent:
+Command: _PLINE
+Specify start point: _non
+171.2,80.9
+Current line-width is 0.0000
+Specify next point or [Arc/Halfwidth/Length/Undo/Width]: _non
+192.4,80.9
+Specify next point or [Arc/Close/Halfwidth/Length/Undo/Width]: _non
+192.4,95.3
+Specify next point or [Arc/Close/Halfwidth/Length/Undo/Width]:
+Command: _CIRCLE
+Specify center point for circle or [3P/2P/Ttr (tan tan radius)]: _non
+213.7,87.6
+Specify radius of circle or [Diameter] <9.8000>: 8.3
+Command: _PLINE
+Specify start point: _non
+232.1,80.4
+Current line-width is 0.0000
+Specify next point or [Arc/Halfwidth/Length/Undo/Width]: _non
+253.8,80.4
+Specify next point or [Arc/Close/Halfwidth/Length/Undo/Width]: _non
+253.8,94.2
+Specify next point or [Arc/Close/Halfwidth/Length/Undo/Width]: _C
+Command: _ELLIPSE
+Specify axis endpoint of ellipse or [Arc/Center]: _C
+Specify center of ellipse: _non
+279.6,87.3
+Specify endpoint of axis: _non
+295.4,87.3
+Specify distance to other axis or [Rotation]: 6.2
+Command: _SPLINE
+Specify first point or [Object]: _non
+309.2,81.3
+Specify next point: _non
+324.6,97.4
+Specify next point or [Close/Fit tolerance] <start tangent>: _non
+339.1,83.2
+Specify next point or [Close/Fit tolerance] <start tangent>: _C
+Specify tangent:
+Command: _ARC
+Specify start point of arc or [Center]: _non
+4.9,120.4
+Specify second point of arc or [Center/End]: _non
+17.6,133.1
+Specify end point of arc: _non
+30.3,120.4
+Command: _LINE
+Specify first point: _non
+42.1,121.3
+Specify next point or [Undo]: _non
+71.6,128.9
+Specify next point or [Undo]:
+Command: _LINE
+Specify first point: _non
+83.2,120.7
+Specify next point or [Undo]: _non
+112.9,129.4
+Specify next point or [Undo]:
+Command: _ARC
+Specify start point of arc or [Center]: _non
+123.5,120.2
+Specify second point of arc or [Center/End]: _non
+136.8,133.5
+Specify end point of arc: _non
+150.1,120.2
+Command: _ARC
+Specify start point of arc or [Center]: _non
+162.4,120.6
+Specify second point of arc or [Center/End]: _non
+175.3,133.5
+Specify end point of arc: _non
+188.2,120.6
+Command: _SPLINE
+Specify first point or [Object]: _non
+201.3,120.4
+Specify next point: _non
+213.9,134.6
+Specify next point or [Close/Fit tolerance] <start tangent>: _non
+227.2,123.1
+Specify next point or [Close/Fit tolerance] <start tangent>: _non
+240.6,135.2
+Specify next point or [Close/Fit tolerance] <start tangent>:
+Specify start tangent:
+Specify end tangent:
+Command: _LINE
+Specify first point: _non
+4.2,161.3
+Specify next point or [Undo]: _non
+31.7,168.4
+Specify next point or [Undo]:
+Command: _ARC
+Specify start point of arc or [Center]: _non
+44.8,160.6
+Specify second point of arc or [Center/End]: _non
+57.9,173.7
+Specify end point of arc: _non
+71.0,160.6
+Command: _SPLINE
+Specify first point or [Object]: _non
+84.3,160.9
+Specify next point: _non
+96.8,175.2
+Specify next point or [Close/Fit tolerance] <start tangent>: _non
+110.1,163.4
+Specify next point or [Close/Fit tolerance] <start tangent>: _non
+123.6,175.8
+Specify next point or [Close/Fit tolerance] <start tangent>:
+Specify start tangent:
+Specify end tangent:
+Command: _PLINE
+Specify start point: _non
+135.2,160.7
+Current line-width is 0.0000
+Specify next point or [Arc/Halfwidth/Length/Undo/Width]: _non
+158.4,160.7
+Specify next point or [Arc/Close/Halfwidth/Length/Undo/Width]: _non
+158.4,174.6
+Specify next point or [Arc/Close/Halfwidth/Length/Undo/Width]:
+Command: _LINE
+Specify first point: _non
+168.3,161.2
+Specify next point or [Undo]: _non
+192.7,170.5
+Specify next point or [Undo]:
+Command: _SPLINE
+Specify first point or [Object]: _non
+4.8,201.2
+Specify next point: _non
+17.3,215.6
+Specify next point or [Close/Fit tolerance] <start tangent>: _non
+30.9,203.7
+Specify next point or [Close/Fit tolerance] <start tangent>: _non
+44.2,216.1
+Specify next point or [Close/Fit tolerance] <start tangent>:
+Specify start tangent:
+Specify end tangent:
+Command: _SPLINE
+Specify first point or [Object]: _non
+61.3,202.4
+Specify next point: _non
+74.6,218.3
+Specify next point or [Close/Fit tolerance] <start tangent>: _non
+89.2,205.1
+Specify next point or [Close/Fit tolerance] <start tangent>: _non
+103.7,219.6
+Specify next point or [Close/Fit tolerance] <start tangent>:
+Specify start tangent: _non
+66.8,197.2
+Specify end tangent: _non
+109.4,224.3
+Command: _PLINE
+Specify start point: _non
+121.7,201.8
+Current line-width is 0.0000
+Specify next point or [Arc/Halfwidth/Length/Undo/Width]: _non
+134.2,219.4
+Specify next point or [Arc/Close/Halfwidth/Length/Undo/Width]: _non
+148.9,203.6
+Specify next point or [Arc/Close/Halfwidth/Length/Undo/Width]: _non
+162.3,220.7
+Specify next point or [Arc/Close/Halfwidth/Length/Undo/Width]: _non
+176.5,204.1
+Specify next point or [Arc/Close/Halfwidth/Length/Undo/Width]:
+Command: _PEDIT
+Select polyline or [Multiple]: _L
+Enter an option [Close/Join/Width/Edit vertex/Fit/Spline/Decurve/Ltype gen/Reverse/Undo]: _S
+Enter an option [Close/Join/Width/Edit vertex/Fit/Spline/Decurve/Ltype gen/Reverse/Undo]:
+Command: _SPLINE
+Specify first point or [Object]: _O
+Select objects to convert to splines ..
+Select objects: _L
+1 found
+Select objects:
+Command: _SPLINE
+Specify first point or [Object]: _non
+61.3,242.4
+Specify next point: _non
+74.6,258.3
+Specify next point or [Close/Fit tolerance] <start tangent>: _non
+89.2,245.1
+Specify next point or [Close/Fit tolerance] <start tangent>: _non
+103.7,259.6
+Specify next point or [Close/Fit tolerance] <start tangent>:
+Specify start tangent: _non
+66.8,237.2
+Specify end tangent: _non
+109.4,264.3
+Command: _PLINE
+Specify start point: _non
+121.7,241.8
+Current line-width is 0.0000
+Specify next point or [Arc/Halfwidth/Length/Undo/Width]: _non
+134.2,259.4
+Specify next point or [Arc/Close/Halfwidth/Length/Undo/Width]: _non
+148.9,243.6
+Specify next point or [Arc/Close/Halfwidth/Length/Undo/Width]: _non
+162.3,260.7
+Specify next point or [Arc/Close/Halfwidth/Length/Undo/Width]: _non
+176.5,244.1
+Specify next point or [Arc/Close/Halfwidth/Length/Undo/Width]:
+Command: _PEDIT
+Select polyline or [Multiple]: _L
+Enter an option [Close/Join/Width/Edit vertex/Fit/Spline/Decurve/Ltype gen/Reverse/Undo]: _S
+Enter an option [Close/Join/Width/Edit vertex/Fit/Spline/Decurve/Ltype gen/Reverse/Undo]:
+Command: _SPLINE
+Specify first point or [Object]: _O
+Select objects to convert to splines ..
+Select objects: _L
+1 found
+Select objects:
+Command: _SPLINE
+Specify first point or [Object]: _non
+61.3,282.4
+Specify next point: _non
+74.6,298.3
+Specify next point or [Close/Fit tolerance] <start tangent>: _non
+89.2,285.1
+Specify next point or [Close/Fit tolerance] <start tangent>: _non
+103.7,299.6
+Specify next point or [Close/Fit tolerance] <start tangent>:
+Specify start tangent: _non
+66.8,277.2
+Specify end tangent: _non
+109.4,304.3
+Command: _PLINE
+Specify start point: _non
+121.7,281.8
+Current line-width is 0.0000
+Specify next point or [Arc/Halfwidth/Length/Undo/Width]: _non
+134.2,299.4
+Specify next point or [Arc/Close/Halfwidth/Length/Undo/Width]: _non
+148.9,283.6
+Specify next point or [Arc/Close/Halfwidth/Length/Undo/Width]: _non
+162.3,300.7
+Specify next point or [Arc/Close/Halfwidth/Length/Undo/Width]: _non
+176.5,284.1
+Specify next point or [Arc/Close/Halfwidth/Length/Undo/Width]:
+Command: _PEDIT
+Select polyline or [Multiple]: _L
+Enter an option [Close/Join/Width/Edit vertex/Fit/Spline/Decurve/Ltype gen/Reverse/Undo]: _S
+Enter an option [Close/Join/Width/Edit vertex/Fit/Spline/Decurve/Ltype gen/Reverse/Undo]:
+Command: _SPLINE
+Specify first point or [Object]: _O
+Select objects to convert to splines ..
+Select objects: _L
+1 found
+Select objects:
+Command: _SPLINE
+Specify first point or [Object]: _non
+61.3,322.4
+Specify next point: _non
+74.6,338.3
+Specify next point or [Close/Fit tolerance] <start tangent>: _non
+89.2,325.1
+Specify next point or [Close/Fit tolerance] <start tangent>: _non
+103.7,339.6
+Specify next point or [Close/Fit tolerance] <start tangent>:
+Specify start tangent: _non
+66.8,317.2
+Specify end tangent: _non
+109.4,344.3
+Command: _PLINE
+Specify start point: _non
+121.7,321.8
+Current line-width is 0.0000
+Specify next point or [Arc/Halfwidth/Length/Undo/Width]: _non
+134.2,339.4
+Specify next point or [Arc/Close/Halfwidth/Length/Undo/Width]: _non
+148.9,323.6
+Specify next point or [Arc/Close/Halfwidth/Length/Undo/Width]: _non
+162.3,340.7
+Specify next point or [Arc/Close/Halfwidth/Length/Undo/Width]: _non
+176.5,324.1
+Specify next point or [Arc/Close/Halfwidth/Length/Undo/Width]:
+Command: _PEDIT
+Select polyline or [Multiple]: _L
+Enter an option [Close/Join/Width/Edit vertex/Fit/Spline/Decurve/Ltype gen/Reverse/Undo]: _S
+Enter an option [Close/Join/Width/Edit vertex/Fit/Spline/Decurve/Ltype gen/Reverse/Undo]:
+Command: _SPLINE
+Specify first point or [Object]: _O
+Select objects to convert to splines ..
+Select objects: _L
+1 found
+Select objects:
+Command: _SPLINE
+Specify first point or [Object]: _non
+221.6,202.8
+Specify next point: _non
+230.4,214.1
+Specify next point or [Close/Fit tolerance] <start tangent>: _non
+240.8,205.7
+Specify next point or [Close/Fit tolerance] <start tangent>: _non
+249.5,216.3
+Specify next point or [Close/Fit tolerance] <start tangent>:
+Specify start tangent:
+Specify end tangent:
+Command: _-BLOCK
+Enter block name or [?]: SPLINE_FIT_BLK
+Specify insertion base point or [Annotative/mOde]: _non
+221.6,202.8
+Select objects: _L
+1 found
+Select objects:
+Command: _-INSERT
+Enter block name or [?]: SPLINE_FIT_BLK
+Units: Millimeters   Conversion:    1.0000
+Specify insertion point or [Basepoint/Scale/X/Y/Z/Rotate/Explode/REpeat]: _non
+262.3,241.9
+Enter X scale factor, specify opposite corner, or [Corner/XYZ] <1>: 1
+Enter Y scale factor <use X scale factor>: 1
+Specify rotation angle <0>: 0
+Command: _ZOOM
+Specify corner of window, enter a scale factor (nX or nXP), or
+[All/Center/Dynamic/Extents/Previous/Scale/Window/Object] <real time>: _E
+Command: _BREAK
+Select object: _non
+12.8,3.7
+Specify second break point or [First point]: _non
+27.6,3.7
+Command: _BREAK
+Select object: _non
+66.5,17.7
+Specify second break point or [First point]: _non
+77.319,13.219
+Command: _BREAK
+Select object: _non
+108.3,4.1
+Specify second break point or [First point]: @
+Command: _BREAK
+Select object: _non
+155.9,17.4
+Specify second break point or [First point]: @
+Command: _BREAK
+Select object: _non
+207.6,11.3
+Specify second break point or [First point]: @
+Command: _BREAK
+Select object: _non
+246.8,5.1
+Specify second break point or [First point]: @
+Command: _BREAKATPOINT
+Select object: _non
+299.6,4.4
+Specify break point: _non
+299.6,4.4
+Command: _BREAK
+Select object: _non
+21.7,42.3
+Specify second break point or [First point]: _non
+52.4,42.3
+Command: _BREAK
+Select object: _non
+92.7,44.1
+Specify second break point or [First point]: _non
+72.5,53.6
+Command: _BREAK
+Select object: _non
+137.7,44.1
+Specify second break point or [First point]: _non
+117.5,53.6
+Command: _BREAK
+Select object: _non
+166.2,55.1
+Specify second break point or [First point]: _non
+191.7,30.8
+Command: _BREAK
+Select object: _non
+224.4,42.7
+Specify second break point or [First point]: _non
+214.6,52.5
+Command: _BREAK
+Select object: _non
+243.8,52.5
+Specify second break point or [First point]: _non
+253.6,42.7
+Command: _BREAK
+Select object: _non
+282.9,42.7
+Specify second break point or [First point]: _non
+282.9,42.7
+Arc cannot be full 360 degrees
+Command: _BREAK
+Select object: _non
+301.2,40.3
+Object can't be broken
+Select object:
+Command: _LENGTHEN
+Select an object to measure or [DElta/Percent/Total/DYnamic] <Total>: _non
+33.4,89.7
+Current length: 30.7963
+Select an object to measure or [DElta/Percent/Total/DYnamic] <Total>: _non
+57.1,92.8
+Current length: 39.2699, included angle: 180
+Select an object to measure or [DElta/Percent/Total/DYnamic] <Total>: _non
+88.3,93.3
+Current length: 33.6047
+Select an object to measure or [DElta/Percent/Total/DYnamic] <Total>: _non
+121.4,80.6
+Current length: 55.4623
+Select an object to measure or [DElta/Percent/Total/DYnamic] <Total>: _non
+192.4,88.1
+Current length: 35.6000
+Select an object to measure or [DElta/Percent/Total/DYnamic] <Total>: _non
+213.7,95.9
+Current length: 52.1504
+Select an object to measure or [DElta/Percent/Total/DYnamic] <Total>: _non
+243.0,80.4
+Current length: 61.2163
+Select an object to measure or [DElta/Percent/Total/DYnamic] <Total>: _non
+295.4,87.3
+Current length: 72.4463
+Select an object to measure or [DElta/Percent/Total/DYnamic] <Total>: _non
+309.2,81.3
+Current length: 82.5787
+Select an object to measure or [DElta/Percent/Total/DYnamic] <Total>: _DE
+Enter delta length or [Angle] <0.0000>: 3.3
+Select an object to change or [Undo]: _non
+213.7,95.9
+Cannot LENGTHEN this object.
+Select an object to change or [Undo]: _non
+243.0,80.4
+Cannot LENGTHEN this object.
+Select an object to change or [Undo]: _non
+295.4,87.3
+Cannot LENGTHEN this object.
+Select an object to change or [Undo]: _non
+309.2,81.3
+Cannot LENGTHEN this object.
+Select an object to change or [Undo]:
+Command: _LENGTHEN
+Select an object to measure or [DElta/Percent/Total/DYnamic] <DElta>: _DE
+Enter delta length or [Angle] <3.3000>: _A
+Enter delta angle <0>: 23
+Select an object to change or [Undo]: _non
+30.3,120.4
+Select an object to change or [Undo]:
+Command: _LENGTHEN
+Select an object to measure or [DElta/Percent/Total/DYnamic] <DElta>: _DE
+Enter delta length or [Angle] <3.3000>: -38.4
+Select an object to change or [Undo]: _non
+71.6,128.9
+Results in zero length geometry.
+Select an object to change or [Undo]:
+Command: _LENGTHEN
+Select an object to measure or [DElta/Percent/Total/DYnamic] <DElta>: _P
+Enter percentage length <100.0000>: 64
+Select an object to change or [Undo]: _non
+112.9,129.4
+Select an object to change or [Undo]: _non
+150.1,120.2
+Select an object to change or [Undo]:
+Command: _LENGTHEN
+Select an object to measure or [DElta/Percent/Total/DYnamic] <Percent>: _T
+Specify total length or [Angle] <1.0000>: _A
+Specify total angle <57>: 131
+Select an object to change or [Undo]: _non
+188.2,120.6
+Select an object to change or [Undo]:
+Command: _LENGTHEN
+Select an object to measure or [DElta/Percent/Total/DYnamic] <Total>: _T
+Specify total length or [Angle] <1.0000>: 95.5
+Select an object to change or [Undo]: _non
+240.6,135.2
+Cannot LENGTHEN this object.
+Select an object to change or [Undo]:
+Command: _LENGTHEN
+Select an object to measure or [DElta/Percent/Total/DYnamic] <Total>: _DY
+Select an object to change or [Undo]: _non
+31.7,168.4
+Specify new end point: _non
+38.3,172.6
+Select an object to change or [Undo]: _non
+71.0,160.6
+Specify new end point: _non
+66.4,151.2
+Select an object to change or [Undo]: _non
+123.6,175.8
+Cannot LENGTHEN this object by dynamic point.
+Select an object to change or [Undo]: _non
+128.9,181.2
+Select an object to change or [Undo]:
+Command: _LENGTHEN
+Select an object to measure or [DElta/Percent/Total/DYnamic] <DYnamic>: _DE
+Enter delta length or [Angle] <-38.4000>: 2.5
+Select an object to change or [Undo]: _non
+158.4,174.6
+Select an object to change or [Undo]: _non
+192.7,170.5
+Select an object to change or [Undo]: _U
+Select an object to change or [Undo]:
+Command: _EXPLODE
+Select object: _non
+4.8,201.2
+Cannot explode SPLINE
+Command: _SCALE
+Select objects: _non
+61.3,242.4
+1 found
+Select objects: _non
+121.7,241.8
+1 found, 2 total
+Select objects:
+Specify base point: _non
+52.4,236.8
+Specify scale factor or [Copy/Reference]: 1.37
+Command: _ROTATE
+Current positive angle in UCS:  ANGDIR=counterclockwise  ANGBASE=0
+Select objects: _non
+61.3,282.4
+1 found
+Select objects: _non
+121.7,281.8
+1 found, 2 total
+Select objects:
+Specify base point: _non
+118.6,277.3
+Specify rotation angle or [Copy/Reference] <0>: 27.5
+Command: (setvar "MIRRTEXT" 0)
+0
+Command: _MIRROR
+Select objects: _non
+61.3,322.4
+1 found
+Select objects: _non
+121.7,321.8
+1 found, 2 total
+Select objects:
+Specify first point of mirror line: _non
+40,316.2
+Specify second point of mirror line: _non
+200,341.9
+Erase source objects? [Yes/No] <No>: _Y
+Command: _EXPLODE
+Select object: _non
+262.3,241.9
+Command: (setvar "MIRRTEXT" tg-mt)
+0
+Command: _ZOOM
+Specify corner of window, enter a scale factor (nX or nXP), or
+[All/Center/Dynamic/Extents/Previous/Scale/Window/Object] <real time>: _E
