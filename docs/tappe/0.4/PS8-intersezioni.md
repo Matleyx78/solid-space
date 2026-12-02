@@ -1,18 +1,18 @@
 # [0.4-PS8] `geom2d`: `intersect` di curve qualsiasi
 
 - **Tappa:** 0.4 — [piano](../0.4-spline-e-curve-libere.md)
-- **Issue:** #…
+- **Issue:** #385
 - **Difficoltà:** impegnativa
 - **Agente:** claude
 - **Modello e impegno:** forte; impegno alto. Revisione di Codex in fascia
   forte
-- **Riferimenti:** issue `[0.4-RS8a]` (#…), agente codex, fascia forte;
-  `[0.4-RS8b]` (#…), agente codex, fascia leggera
+- **Riferimenti:** issue `[0.4-RS8a]` (#383), agente codex, fascia forte;
+  `[0.4-RS8b]` (#384), agente codex, fascia leggera
 - **Contratto:** `geom2d/include/solid_space/geom2d/any_curve.hpp`
   (`AnyCurve`, `AnyPosition`, `AnyIntersectionPoint`, `AnyOverlapEnd`,
   `AnyOverlap`, `AnyIntersections`, `intersect`)
 - **Dipende da:** la revisione del contratto `[0.4-CS]` (#333, chiusa); PS2
-  (#…), PS3 (#…), PS4 (#…); RS8a (#…), RS8b (#…)
+  (#371), PS3 (#372), PS4 (#373); RS8a (#383), RS8b (#384)
 - **Sblocca in Tecnigrafo:** PT13 (snap *Intersezione* sulla spline); con PS11,
   PT18; con PS16, PT20
 - **Componente:** `geom2d`

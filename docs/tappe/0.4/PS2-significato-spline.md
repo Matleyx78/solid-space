@@ -1,19 +1,19 @@
 # [0.4-PS2] `geom2d`: significato della spline, estremi e punto
 
 - **Tappa:** 0.4 — [piano](../0.4-spline-e-curve-libere.md)
-- **Issue:** #…
+- **Issue:** #371
 - **Difficoltà:** impegnativa
 - **Agente:** claude
 - **Modello e impegno:** forte; impegno alto. Revisione di Codex in fascia
   forte
-- **Riferimenti:** issue `[0.4-RS2a]` (#…), agente codex, fascia forte;
-  `[0.4-RS2b]` (#…), agente codex, fascia leggera
+- **Riferimenti:** issue `[0.4-RS2a]` (#369), agente codex, fascia forte;
+  `[0.4-RS2b]` (#370), agente codex, fascia leggera
 - **Contratto:** `geom2d/include/solid_space/geom2d/spline.hpp` (`Spline`,
   `SplinePosition`, `magnitude`, `isClosed`, `endpoints`, `pointAt`; il
   significato esatto, il prolungamento e il controllo dei dati che valgono per
   tutte le altre funzioni)
 - **Dipende da:** la revisione del contratto `[0.4-CS]` (#333, chiusa); PS1
-  (#…); RS2a (#…), RS2b (#…)
+  (#368); RS2a (#369), RS2b (#370)
 - **Sblocca in Tecnigrafo:** lo snap *Fine* di PT13 (`endpoints`); i test di
   PT12, se chiamano le funzioni; e, dentro solid-space, dodici pacchetti
 - **Componente:** `geom2d`

@@ -1,7 +1,7 @@
 # [0.4-PS17] Banco delle prestazioni e stato del contratto
 
 - **Tappa:** 0.4 — [piano](../0.4-spline-e-curve-libere.md)
-- **Issue:** #…
+- **Issue:** #409
 - **Difficoltà:** media
 - **Agente:** codex
 - **Modello e impegno:** medio; impegno medio. La revisione di Claude è
@@ -9,9 +9,9 @@
 - **Riferimenti:** non servono: il banco misura e non cambia il comportamento;
   il resto sono documenti
 - **Contratto:** usa tutte le intestazioni della tappa; non ne cambia nessuna
-- **Dipende da:** PS5 (#…), PS9 (#…), PS11 (#…), PS12 (#…), PS13 (#…), PS15
-  (#…), PS16 (#…): gli ultimi pacchetti di ogni catena, così ogni funzione
-  pubblica della tappa è unita
+- **Dipende da:** PS5 (#376), PS9 (#388), PS11 (#394), PS12 (#397), PS13
+  (#400), PS15 (#405), PS16 (#408): gli ultimi pacchetti di ogni catena, così
+  ogni funzione pubblica della tappa è unita
 - **Sblocca in Tecnigrafo:** niente
 - **Componente:** prove (`tests/prestazioni/`) e documenti
 - **Da leggere:** il punto «Prestazioni» degli ADR

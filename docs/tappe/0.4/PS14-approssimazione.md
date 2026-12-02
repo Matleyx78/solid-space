@@ -1,7 +1,7 @@
 # [0.4-PS14] `geom2d`: approssimazione certificata con spline cubiche (interno)
 
 - **Tappa:** 0.4 — [piano](../0.4-spline-e-curve-libere.md)
-- **Issue:** #…
+- **Issue:** #401
 - **Difficoltà:** impegnativa
 - **Agente:** claude
 - **Modello e impegno:** forte; impegno alto. Revisione di Codex in fascia
@@ -11,7 +11,7 @@
 - **Contratto:** nessuna intestazione pubblica; prepara la tolleranza e la
   forma dei pezzi di `free_offset.hpp` (`kRelativeOffsetSplineTolerance`,
   `kMaxOffsetControlPoints`, `SplineOffset`) per PS15
-- **Dipende da:** PS2 (#…)
+- **Dipende da:** PS2 (#371)
 - **Sblocca in Tecnigrafo:** nulla direttamente; con PS15, PT19 (`OFFSET` di
   ellissi e spline)
 - **Componente:** `geom2d`

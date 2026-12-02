@@ -1,17 +1,17 @@
 # [0.4-PS6] `geom2d`: ingombro e rettangoli della spline
 
 - **Tappa:** 0.4 — [piano](../0.4-spline-e-curve-libere.md)
-- **Issue:** #…
+- **Issue:** #379
 - **Difficoltà:** media
 - **Agente:** codex
 - **Modello e impegno:** medio; impegno alto. La revisione di Claude è mirata,
   in fascia forte, sulla fascia dei rettangoli e sull'ingombro verso l'esterno
-- **Riferimenti:** issue `[0.4-RS6a]` (#…), agente claude, fascia forte;
-  `[0.4-RS6b]` (#…), agente claude, fascia leggera
+- **Riferimenti:** issue `[0.4-RS6a]` (#377), agente claude, fascia forte;
+  `[0.4-RS6b]` (#378), agente claude, fascia leggera
 - **Contratto:** `geom2d/include/solid_space/geom2d/spline.hpp` (`AxisBox`,
   `bounds`, `meetsRectangle`, `withinRectangle`)
 - **Dipende da:** la revisione del contratto `[0.4-CS]` (#333, chiusa); PS2
-  (#…), PS3 (#…); RS6a (#…), RS6b (#…)
+  (#371), PS3 (#372); RS6a (#377), RS6b (#378)
 - **Sblocca in Tecnigrafo:** PT13 (finestra e attraversamento, con la finestra
   che contiene sulla curva e non sui punti di controllo); con PS12, PT15
   (*Polyline*)

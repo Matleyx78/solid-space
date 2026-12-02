@@ -1,20 +1,20 @@
 # [0.4-PS7] `geom2d`: `nearest`, piedi delle perpendicolari e tangenti della spline
 
 - **Tappa:** 0.4 — [piano](../0.4-spline-e-curve-libere.md)
-- **Issue:** #…
+- **Issue:** #382
 - **Difficoltà:** media
 - **Agente:** claude
 - **Modello e impegno:** medio; impegno alto. La revisione di Codex è mirata,
   in fascia forte, sulla fascia della scelta, sugli spigoli e sui tratti di
   soluzioni
-- **Riferimenti:** issue `[0.4-RS7a]` (#…), agente codex, fascia forte;
-  `[0.4-RS7b]` (#…), agente codex, fascia leggera
+- **Riferimenti:** issue `[0.4-RS7a]` (#380), agente codex, fascia forte;
+  `[0.4-RS7b]` (#381), agente codex, fascia leggera
 - **Contratto:** `geom2d/include/solid_space/geom2d/spline.hpp`
   (`SplineNearest`, `nearest`); `geom2d/include/solid_space/geom2d/any_tangency.hpp`
   (`SplinePoint`, `SplineStretch`, `SplineSolutions`, `tangentsFrom`,
   `perpendicularFeet`)
 - **Dipende da:** la revisione del contratto `[0.4-CS]` (#333, chiusa); PS2
-  (#…), PS3 (#…); RS7a (#…), RS7b (#…)
+  (#371), PS3 (#372); RS7a (#380), RS7b (#381)
 - **Sblocca in Tecnigrafo:** PT13 (scelta con un clic, snap *Vicino*,
   *Perpendicolare* e *Tangente*); con altri, PT15 (*Add control point*), PT18
   e PT22 (il pezzo scelto di `TRIM` e `BREAK`)

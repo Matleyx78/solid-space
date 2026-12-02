@@ -1,7 +1,7 @@
 # [0.4-PS1] Formato dei casi: ellisse, spline e curva qualsiasi
 
 - **Tappa:** 0.4 — [piano](../0.4-spline-e-curve-libere.md)
-- **Issue:** #…
+- **Issue:** #368
 - **Difficoltà:** media
 - **Agente:** codex
 - **Modello e impegno:** medio; impegno medio. Revisione di Claude in fascia
