@@ -1,0 +1,39 @@
+{
+  "versione": 1,
+  "id": "fit-diagnosi-tangente-nulla",
+  "componente": "geom2d",
+  "descrizione": "La tangente nulla è rifiutata dopo i punti.",
+  "ingresso": {
+    "operazione": "fitSpline",
+    "passaggio": {
+      "punti": [
+        [
+          0,
+          0
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          4,
+          0
+        ]
+      ],
+      "tangente_iniziale": [
+        0,
+        0
+      ]
+    }
+  },
+  "atteso": {
+    "diagnosi": {
+      "codice": "invalidValue",
+      "dato": "0"
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Applicazione nell’ordine dichiarato dei controlli di FitData in spline_fit.hpp; il dato di passaggio è input 0."
+  }
+}

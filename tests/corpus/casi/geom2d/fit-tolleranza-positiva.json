@@ -1,0 +1,89 @@
+{
+  "versione": 1,
+  "id": "fit-tolleranza-positiva",
+  "componente": "geom2d",
+  "descrizione": "Con tolleranza positiva sono imposti nodi, conteggio, estremi e distanza.",
+  "ingresso": {
+    "operazione": "fitSpline",
+    "passaggio": {
+      "punti": [
+        [
+          0,
+          0
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          6,
+          3
+        ],
+        [
+          9,
+          0
+        ]
+      ],
+      "nodi": "uniform",
+      "tolleranza": 0.65
+    }
+  },
+  "atteso": {
+    "nodi": [
+      {
+        "valore": 0.0,
+        "tolleranza": 1.7053025658242404e-13
+      },
+      {
+        "valore": 0.0,
+        "tolleranza": 1.7053025658242404e-13
+      },
+      {
+        "valore": 0.0,
+        "tolleranza": 1.7053025658242404e-13
+      },
+      {
+        "valore": 0.0,
+        "tolleranza": 1.7053025658242404e-13
+      },
+      {
+        "valore": 1.0,
+        "tolleranza": 1.7053025658242404e-13
+      },
+      {
+        "valore": 2.0,
+        "tolleranza": 1.7053025658242404e-13
+      },
+      {
+        "valore": 3.0,
+        "tolleranza": 1.7053025658242404e-13
+      },
+      {
+        "valore": 3.0,
+        "tolleranza": 1.7053025658242404e-13
+      },
+      {
+        "valore": 3.0,
+        "tolleranza": 1.7053025658242404e-13
+      },
+      {
+        "valore": 3.0,
+        "tolleranza": 1.7053025658242404e-13
+      }
+    ],
+    "numero_punti_di_controllo": "6",
+    "inizio": [
+      "0",
+      "0"
+    ],
+    "fine": [
+      "9",
+      "0"
+    ],
+    "entro_tolleranza": true
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Quattro punti danno m=3, quindi m+3=6 punti di controllo; i parametri Uniform sono 0,1,2,3 e i nodi agganciati ripetono gli estremi quattro volte. Gli estremi sono copiati e la chiave entro_tolleranza verifica la garanzia 0,65 del contratto."
+  }
+}

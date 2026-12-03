@@ -1,0 +1,32 @@
+{
+  "versione": 1,
+  "id": "fit-diagnosi-tolleranza-negativa",
+  "componente": "geom2d",
+  "descrizione": "La tolleranza negativa segue il controllo dei valori finiti.",
+  "ingresso": {
+    "operazione": "fitSpline",
+    "passaggio": {
+      "punti": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "tolleranza": -0.1
+    }
+  },
+  "atteso": {
+    "diagnosi": {
+      "codice": "invalidValue",
+      "dato": "0"
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Applicazione nell’ordine dichiarato dei controlli di FitData in spline_fit.hpp; il dato di passaggio è input 0."
+  }
+}
