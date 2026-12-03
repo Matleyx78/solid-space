@@ -1,0 +1,33 @@
+{
+  "versione": 1,
+  "id": "parallela-libera-diagnosi-ellisse-non-valida",
+  "componente": "geom2d",
+  "descrizione": "freeOffsetCurve (#405, ADR 0022): l'ellisse di O1 di autocad-curve-modifica con rapporto 0, fuori da (0, 1]: invalidValue sulla curva (dato 0).",
+  "ingresso": {
+    "operazione": "freeOffsetCurve",
+    "ellisse": {
+      "centro": [
+        40.0,
+        200.0
+      ],
+      "asse_maggiore": [
+        25.0,
+        0.0
+      ],
+      "rapporto": 0.0,
+      "parametro_iniziale": 0.0,
+      "parametro_finale": 0.0
+    },
+    "distanza": -3.7
+  },
+  "atteso": {
+    "diagnosi": {
+      "codice": "invalidValue",
+      "dato": "0"
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "L'ellisse 9C di autocad-curve-modifica (O1: centro 40,200, asse maggiore 25,0, intera con i due parametri uguali) con rapporto 0: ellipse.hpp («Checking the data») dà invalidValue quando ratio non è in (0, 1]. La distanza -3.7 è valida. L'ordine dei controlli è quello di free_offset.hpp («Checking the data»): prima la curva come dice la sua intestazione (dato 0), poi la distanza (dato 1): invalidValue se è NaN o infinita, outOfDomain se il suo modulo supera robust::kMaxCoordinate = 2^50."
+  }
+}
