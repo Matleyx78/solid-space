@@ -1,0 +1,61 @@
+{
+  "versione": 1,
+  "id": "parallela-libera-diagnosi-distanza-negativa-oltre-kmaxcoordinate",
+  "componente": "geom2d",
+  "descrizione": "freeOffsetCurve (#405, ADR 0022): la spline di O3 di autocad-curve-modifica con la distanza -1e16, oltre kMaxCoordinate = 2^50 (circa 1,13e15): outOfDomain sulla distanza (dato 1).",
+  "ingresso": {
+    "operazione": "freeOffsetCurve",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        23.3238075793812,
+        43.71988563375234,
+        66.08056540875023,
+        66.08056540875023,
+        66.08056540875023,
+        66.08056540875023
+      ],
+      "punti_di_controllo": [
+        [
+          210.0,
+          185.0
+        ],
+        [
+          216.3512435232112,
+          190.8974480399293
+        ],
+        [
+          228.2564883903646,
+          201.9520647854661
+        ],
+        [
+          251.2760873807152,
+          188.4301237272632
+        ],
+        [
+          263.5703948186868,
+          197.9968495431988
+        ],
+        [
+          270.0,
+          203.0
+        ]
+      ]
+    },
+    "distanza": -1e+16
+  },
+  "atteso": {
+    "diagnosi": {
+      "codice": "outOfDomain",
+      "dato": "1"
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "La spline 9E di autocad-curve-modifica (O3: grado 3, 6 punti di controllo, nodi del DXF), valida; la distanza -1e16 ha modulo maggiore di 2^50 = 1125899906842624: outOfDomain, dato 1 (il segno non conta). L'ordine dei controlli è quello di free_offset.hpp («Checking the data»): prima la curva come dice la sua intestazione (dato 0), poi la distanza (dato 1): invalidValue se è NaN o infinita, outOfDomain se il suo modulo supera robust::kMaxCoordinate = 2^50."
+  }
+}
