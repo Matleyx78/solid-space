@@ -1,0 +1,140 @@
+{
+  "versione": 1,
+  "id": "raccordo-qualsiasi-spline-chiusa-segmento",
+  "componente": "geom2d",
+  "descrizione": "anyFillet di raggio 1 fra una spline chiusa (un quadrato di grado 1) e un segmento che la attraversa: la parte tenuta della spline chiusa, senza estremi, dice solo da che lato del punto di tangenza continua (#355, #328, ADR 0022).",
+  "ingresso": {
+    "operazione": "anyFillet",
+    "prima": {
+      "spline": {
+        "grado": 1,
+        "nodi": [
+          0,
+          0,
+          1,
+          2,
+          3,
+          4,
+          4
+        ],
+        "punti_di_controllo": [
+          [
+            0,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            0,
+            4
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "punto_prima": [
+      4,
+      3
+    ],
+    "seconda": {
+      "segmento": {
+        "inizio": [
+          -2,
+          2
+        ],
+        "fine": [
+          6,
+          2
+        ]
+      }
+    },
+    "punto_seconda": [
+      5,
+      2
+    ],
+    "raggio": 1
+  },
+  "atteso": {
+    "esito": "found",
+    "centro": [
+      {
+        "valore": 5.0,
+        "tolleranza": 3.5e-13
+      },
+      {
+        "valore": 3.0,
+        "tolleranza": 3.5e-13
+      }
+    ],
+    "raggio": "1",
+    "sulla_prima": {
+      "punto": [
+        {
+          "valore": 4.0,
+          "tolleranza": 3.5e-13
+        },
+        {
+          "valore": 3.0,
+          "tolleranza": 3.5e-13
+        }
+      ],
+      "sulla_curva": {
+        "posizione": "inside",
+        "parametro": {
+          "valore": 1.75,
+          "tolleranza": 1.8e-13
+        }
+      }
+    },
+    "sulla_seconda": {
+      "punto": [
+        {
+          "valore": 5.0,
+          "tolleranza": 3.5e-13
+        },
+        {
+          "valore": 2.0,
+          "tolleranza": 3.5e-13
+        }
+      ],
+      "sulla_curva": {
+        "posizione": "inside"
+      }
+    },
+    "parte_prima": "toEnd",
+    "parte_seconda": "toEnd",
+    "semicerchio": false,
+    "arco": {
+      "arco": {
+        "centro": [
+          {
+            "valore": 5.0,
+            "tolleranza": 3.5e-13
+          },
+          {
+            "valore": 3.0,
+            "tolleranza": 3.5e-13
+          }
+        ],
+        "raggio": "1",
+        "ampiezza": {
+          "valore": 1.5707963267948966,
+          "tolleranza": 1.4e-12
+        }
+      }
+    }
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Valori attesi indipendenti da solid-space: le regole di fillet() di tangency.hpp con i cambiamenti di any_tangency.hpp, calcolate con mpmath a 80 cifre sui double dei dati (i dati sono i double scritti, presi esatti). Prima curva: la spline chiusa di grado 1 con nodi 0,0,1,2,3,4,4 e punti di controllo (0, 0), (4, 0), (4, 4), (0, 4), (0, 0): il quadrato di lato 4 percorso in senso antiorario, con spigoli nei vertici; punto indicato [4, 3]. Seconda curva: il segmento da (-2, 2) a (6, 2); punto indicato [5, 2]. Raggio 1. Regola 3: lato della prima dal punto della seconda = destra, lato della seconda dal punto della prima = sinistra (ellisse: sinistra dentro l'ellisse intera; spline: lato locale rispetto alla tangente nel punto della spline data piu' vicino al punto indicato; curve di curves.hpp: side()). Candidati: i centri c = P1(s) + s1 r n1(s) = P2(t) + s2 r n2(t), n la normale sinistra unitaria, s1 e s2 i lati, sulle curve prolungate (l'ellisse intera, le semirette della spline, la retta o il cerchio); radici del sistema 2x2 trovate con Newton da semi su una griglia di 400 punti per tratto, residuo < 1e-35. Candidati sui lati indicati, con il punteggio di tangentCircleNear() (somma dei quadrati delle distanze fra punti di tangenza e punti indicati): centro (5.000000, 3.000000) punteggio 0.000000; centro (-1.000000, 3.000000) punteggio 52.000000. Scelto il primo. Regola 4: l'arco piu' corto fra i due punti di tangenza, con verso dal segno di cross(T1 - c, T2 - c). Regola 5: t la direzione della curva nel punto di tangenza (antioraria per l'ellisse e il cerchio, crescente in u per la spline), a la direzione in cui l'arco lascia quel punto verso l'altro: toEnd se dot(t, a) < 0, fromStart se > 0; su una semiretta della spline, beforeStart con fromStart o afterEnd con toEnd darebbe radiusTooLarge. L'angolo iniziale dell'arco non e' scritto: il punto di tangenza sulla prima curva sta esattamente a sinistra del centro (angolo pi), dove robust::atan2 puo' dare pi o -pi secondo l'arrotondamento del punto, con lo stesso arco: la scelta e' libera e nessun caso la impone. Il punto (5, 2) ha come punto piu' vicino sulla spline (4, 2), sul lato verticale percorso verso l'alto: lato destro (fuori). Il punto (4, 3) sta sopra la retta: lato sinistro. Unico candidato fuori dal quadrato vicino ai punti: centro (5, 3), tangenze (4, 3) (u = 7/4) e (5, 2), arco antiorario di pi/2; t = (0, 1) e a = (0, -1) sulla spline: toEnd; t = (1, 0) e a = (-1, 0) sul segmento: toEnd. Tutti i valori sono razionali. Tolleranze (any_tangency.hpp): e = 2^-44 * max(N, |p|) (kRelativeNearestError), con N il massimo fra le grandezze delle curve (ellipse.hpp, spline.hpp, curves.hpp), le coordinate dei punti indicati e il raggio; punti e centro entro e; parametro dell'ellisse o della spline entro 2e/|C'| (AnyPosition: il punto al parametro entro e; il fattore 2 copre curvatura e i 2 ulp di sinCos); angolo iniziale dell'arco entro 2e/r e ampiezza entro 4e/r (ogni punto dell'arco restituito entro e dall'arco esatto, con il centro spostato al piu' di e); a ogni tolleranza e' aggiunto lo scarto fra il valore esatto e il double scritto, e il totale e' arrotondato per eccesso a due cifre. Raggio esatto (quello chiesto, come in Fillet). Le decisioni (lati, candidato scelto, Location, parti tenute) stanno lontano dalla fascia delta = 2^-44 * N: i punti indicati distano dalle rette tangenti usate, e i punteggi dei candidati differiscono, di molto piu' di delta e di 8e(D + e). Nessun valore e' stato ottenuto eseguendo solid-space."
+  }
+}

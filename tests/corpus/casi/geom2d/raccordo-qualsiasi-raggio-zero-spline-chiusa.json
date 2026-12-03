@@ -1,0 +1,139 @@
+{
+  "versione": 1,
+  "id": "raccordo-qualsiasi-raggio-zero-spline-chiusa",
+  "componente": "geom2d",
+  "descrizione": "anyFillet di raggio 0 fra una spline chiusa (un quadrato di grado 1) e un segmento: lo spigolo all'incrocio, e la parte tenuta della spline chiusa, senza estremi, con la prova locale (#355, #328, ADR 0022).",
+  "ingresso": {
+    "operazione": "anyFillet",
+    "prima": {
+      "spline": {
+        "grado": 1,
+        "nodi": [
+          0,
+          0,
+          1,
+          2,
+          3,
+          4,
+          4
+        ],
+        "punti_di_controllo": [
+          [
+            0,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            0,
+            4
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "punto_prima": [
+      4,
+      3
+    ],
+    "seconda": {
+      "segmento": {
+        "inizio": [
+          -2,
+          2
+        ],
+        "fine": [
+          6,
+          2
+        ]
+      }
+    },
+    "punto_seconda": [
+      5,
+      2
+    ],
+    "raggio": 0
+  },
+  "atteso": {
+    "esito": "found",
+    "centro": [
+      {
+        "valore": 4.0,
+        "tolleranza": 3.5e-13
+      },
+      {
+        "valore": 2.0,
+        "tolleranza": 3.5e-13
+      }
+    ],
+    "raggio": "0",
+    "sulla_prima": {
+      "punto": [
+        {
+          "valore": 4.0,
+          "tolleranza": 3.5e-13
+        },
+        {
+          "valore": 2.0,
+          "tolleranza": 3.5e-13
+        }
+      ],
+      "sulla_curva": {
+        "posizione": "inside",
+        "parametro": {
+          "valore": 1.5,
+          "tolleranza": 1.8e-13
+        }
+      }
+    },
+    "sulla_seconda": {
+      "punto": [
+        {
+          "valore": 4.0,
+          "tolleranza": 3.5e-13
+        },
+        {
+          "valore": 2.0,
+          "tolleranza": 3.5e-13
+        }
+      ],
+      "sulla_curva": {
+        "posizione": "inside"
+      }
+    },
+    "parte_prima": "toEnd",
+    "parte_seconda": "toEnd",
+    "semicerchio": false,
+    "arco": {
+      "arco": {
+        "centro": [
+          {
+            "valore": 4.0,
+            "tolleranza": 3.5e-13
+          },
+          {
+            "valore": 2.0,
+            "tolleranza": 3.5e-13
+          }
+        ],
+        "raggio": "0",
+        "angolo_iniziale": "0",
+        "ampiezza": "0"
+      }
+    },
+    "bulge": "0"
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Valori attesi indipendenti da solid-space: le regole di fillet() di tangency.hpp con i cambiamenti di any_tangency.hpp, calcolate con mpmath a 80 cifre sui double dei dati (i dati sono i double scritti, presi esatti). Prima curva: la spline chiusa di grado 1 con nodi 0,0,1,2,3,4,4 e punti di controllo (0, 0), (4, 0), (4, 4), (0, 4), (0, 0): il quadrato di lato 4 percorso in senso antiorario, con spigoli nei vertici; punto indicato [4, 3]. Seconda curva: il segmento da (-2, 2) a (6, 2); punto indicato [5, 2]. Raggio 0. Candidati sui lati indicati, con il punteggio di tangentCircleNear() (somma dei quadrati delle distanze fra punti di tangenza e punti indicati): centro (4.000000, 2.000000) punteggio 2.000000; centro (0.000000, 2.000000) punteggio 42.000000. Scelto il primo. Regola 2: la retta y = 2 incontra il quadrato in (4, 2) (u = 3/2, lato da (4, 0) a (4, 4)) e (0, 2) (u = 7/2), incroci lontani dagli spigoli. Punteggi 2 e 42: (4, 2). Parti senza arco: la spline chiusa usa il segno di dot(pick - P, t) con t = (0, 1): dot((0, 1), (0, 1)) = 1 > 0, toEnd (#355); il segmento, dot((1, 0), (1, 0)) = 1 > 0, toEnd. Posizioni inside; parametro 3/2. Arco {centro, 0, 0, 0} e bulge 0 esatti. Tolleranze (any_tangency.hpp): e = 2^-44 * max(N, |p|) (kRelativeNearestError), con N il massimo fra le grandezze delle curve (ellipse.hpp, spline.hpp, curves.hpp), le coordinate dei punti indicati e il raggio; punti e centro entro e; parametro dell'ellisse o della spline entro 2e/|C'| (AnyPosition: il punto al parametro entro e; il fattore 2 copre curvatura e i 2 ulp di sinCos); angolo iniziale dell'arco entro 2e/r e ampiezza entro 4e/r (ogni punto dell'arco restituito entro e dall'arco esatto, con il centro spostato al piu' di e); a ogni tolleranza e' aggiunto lo scarto fra il valore esatto e il double scritto, e il totale e' arrotondato per eccesso a due cifre. Raggio esatto (quello chiesto, come in Fillet). Le decisioni (lati, candidato scelto, Location, parti tenute) stanno lontano dalla fascia delta = 2^-44 * N: i punti indicati distano dalle rette tangenti usate, e i punteggi dei candidati differiscono, di molto piu' di delta e di 8e(D + e). Nessun valore e' stato ottenuto eseguendo solid-space."
+  }
+}

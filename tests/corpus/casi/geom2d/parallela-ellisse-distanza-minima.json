@@ -1,0 +1,232 @@
+{
+  "versione": 1,
+  "id": "parallela-ellisse-distanza-minima",
+  "componente": "geom2d",
+  "descrizione": "#328, ADR 0022: ellisse intera di rapporto 0,4 a 2^-30 verso l'esterno: la parallela resta a meno di T dalla curva, ma è un pezzo chiuso come le altre.",
+  "ingresso": {
+    "operazione": "freeOffsetCurve",
+    "ellisse": {
+      "centro": [-7, 4],
+      "asse_maggiore": [15, 0],
+      "rapporto": 0.4,
+      "parametro_iniziale": 0,
+      "parametro_finale": 0
+    },
+    "distanza": -9.313225746154785e-10
+  },
+  "atteso": {
+    "esito": "done",
+    "pezzi": [
+      {
+        "chiuso": true,
+        "inizio": [
+          {"valore": 8.000000000931323, "tolleranza": 8.6e-13},
+          {"valore": 4.0, "tolleranza": 8.6e-13}
+        ],
+        "fine": [
+          {"valore": 8.000000000931323, "tolleranza": 8.6e-13},
+          {"valore": 4.0, "tolleranza": 8.6e-13}
+        ],
+        "al_piu_punti_di_controllo": "4096",
+        "campioni": [
+          [
+            {"valore": 7.967883849498119, "tolleranza": 0.00046},
+            {"valore": 4.392418775531455, "tolleranza": 0.00046}
+          ],
+          [
+            {"valore": 7.711779206882362, "tolleranza": 0.00046},
+            {"valore": 5.170541932511455, "tolleranza": 0.00046}
+          ],
+          [
+            {"valore": 7.2039519431366745, "tolleranza": 0.00046},
+            {"valore": 5.928636792421576, "tolleranza": 0.00046}
+          ],
+          [
+            {"valore": 6.453091123577008, "tolleranza": 0.00046},
+            {"valore": 6.653732142037309, "tolleranza": 0.00046}
+          ],
+          [
+            {"valore": 5.472044185016542, "tolleranza": 0.00046},
+            {"valore": 7.333421398916694, "tolleranza": 0.00046}
+          ],
+          [
+            {"valore": 4.277597112571145, "tolleranza": 0.00046},
+            {"valore": 7.9560748914477575, "tolleranza": 0.00046}
+          ],
+          [
+            {"valore": 2.8901872268093145, "tolleranza": 0.00046},
+            {"valore": 8.511038845752685, "tolleranza": 0.00046}
+          ],
+          [
+            {"valore": 1.3335534955345083, "tolleranza": 0.00046},
+            {"valore": 8.988817674715012, "tolleranza": 0.00046}
+          ],
+          [
+            {"valore": -0.36566964653474293, "tolleranza": 0.00046},
+            {"valore": 9.381236450109846, "tolleranza": 0.00046}
+          ],
+          [
+            {"valore": -2.1784080203272698, "tolleranza": 0.00046},
+            {"valore": 9.681580777893489, "tolleranza": 0.00046}
+          ],
+          [
+            {"valore": -4.073645169684209, "tolleranza": 0.00046},
+            {"valore": 9.884711683347772, "tolleranza": 0.00046}
+          ],
+          [
+            {"valore": -6.018953061523446, "tolleranza": 0.00046},
+            {"valore": 9.987153540362623, "tolleranza": 0.00046}
+          ],
+          [
+            {"valore": -7.981046938476554, "tolleranza": 0.00046},
+            {"valore": 9.987153540362623, "tolleranza": 0.00046}
+          ],
+          [
+            {"valore": -9.926354830315791, "tolleranza": 0.00046},
+            {"valore": 9.884711683347772, "tolleranza": 0.00046}
+          ],
+          [
+            {"valore": -11.82159197967273, "tolleranza": 0.00046},
+            {"valore": 9.681580777893489, "tolleranza": 0.00046}
+          ],
+          [
+            {"valore": -13.634330353465257, "tolleranza": 0.00046},
+            {"valore": 9.381236450109846, "tolleranza": 0.00046}
+          ],
+          [
+            {"valore": -15.333553495534508, "tolleranza": 0.00046},
+            {"valore": 8.988817674715012, "tolleranza": 0.00046}
+          ],
+          [
+            {"valore": -16.890187226809314, "tolleranza": 0.00046},
+            {"valore": 8.511038845752685, "tolleranza": 0.00046}
+          ],
+          [
+            {"valore": -18.277597112571144, "tolleranza": 0.00046},
+            {"valore": 7.9560748914477575, "tolleranza": 0.00046}
+          ],
+          [
+            {"valore": -19.472044185016543, "tolleranza": 0.00046},
+            {"valore": 7.333421398916694, "tolleranza": 0.00046}
+          ],
+          [
+            {"valore": -20.453091123577007, "tolleranza": 0.00046},
+            {"valore": 6.653732142037309, "tolleranza": 0.00046}
+          ],
+          [
+            {"valore": -21.203951943136673, "tolleranza": 0.00046},
+            {"valore": 5.928636792421576, "tolleranza": 0.00046}
+          ],
+          [
+            {"valore": -21.711779206882362, "tolleranza": 0.00046},
+            {"valore": 5.170541932511455, "tolleranza": 0.00046}
+          ],
+          [
+            {"valore": -21.96788384949812, "tolleranza": 0.00046},
+            {"valore": 4.392418775531455, "tolleranza": 0.00046}
+          ],
+          [
+            {"valore": -21.96788384949812, "tolleranza": 0.00046},
+            {"valore": 3.607581224468545, "tolleranza": 0.00046}
+          ],
+          [
+            {"valore": -21.711779206882362, "tolleranza": 0.00046},
+            {"valore": 2.8294580674885452, "tolleranza": 0.00046}
+          ],
+          [
+            {"valore": -21.203951943136673, "tolleranza": 0.00046},
+            {"valore": 2.0713632075784236, "tolleranza": 0.00046}
+          ],
+          [
+            {"valore": -20.453091123577007, "tolleranza": 0.00046},
+            {"valore": 1.3462678579626914, "tolleranza": 0.00046}
+          ],
+          [
+            {"valore": -19.472044185016543, "tolleranza": 0.00046},
+            {"valore": 0.6665786010833057, "tolleranza": 0.00046}
+          ],
+          [
+            {"valore": -18.277597112571144, "tolleranza": 0.00046},
+            {"valore": 0.043925108552242666, "tolleranza": 0.00046}
+          ],
+          [
+            {"valore": -16.890187226809314, "tolleranza": 0.00046},
+            {"valore": -0.5110388457526843, "tolleranza": 0.00046}
+          ],
+          [
+            {"valore": -15.333553495534508, "tolleranza": 0.00046},
+            {"valore": -0.9888176747150125, "tolleranza": 0.00046}
+          ],
+          [
+            {"valore": -13.634330353465257, "tolleranza": 0.00046},
+            {"valore": -1.3812364501098457, "tolleranza": 0.00046}
+          ],
+          [
+            {"valore": -11.82159197967273, "tolleranza": 0.00046},
+            {"valore": -1.6815807778934886, "tolleranza": 0.00046}
+          ],
+          [
+            {"valore": -9.926354830315791, "tolleranza": 0.00046},
+            {"valore": -1.8847116833477715, "tolleranza": 0.00046}
+          ],
+          [
+            {"valore": -7.981046938476554, "tolleranza": 0.00046},
+            {"valore": -1.9871535403626241, "tolleranza": 0.00046}
+          ],
+          [
+            {"valore": -6.018953061523446, "tolleranza": 0.00046},
+            {"valore": -1.9871535403626241, "tolleranza": 0.00046}
+          ],
+          [
+            {"valore": -4.073645169684209, "tolleranza": 0.00046},
+            {"valore": -1.8847116833477715, "tolleranza": 0.00046}
+          ],
+          [
+            {"valore": -2.1784080203272698, "tolleranza": 0.00046},
+            {"valore": -1.6815807778934886, "tolleranza": 0.00046}
+          ],
+          [
+            {"valore": -0.36566964653474293, "tolleranza": 0.00046},
+            {"valore": -1.3812364501098457, "tolleranza": 0.00046}
+          ],
+          [
+            {"valore": 1.3335534955345083, "tolleranza": 0.00046},
+            {"valore": -0.9888176747150125, "tolleranza": 0.00046}
+          ],
+          [
+            {"valore": 2.8901872268093145, "tolleranza": 0.00046},
+            {"valore": -0.5110388457526843, "tolleranza": 0.00046}
+          ],
+          [
+            {"valore": 4.277597112571145, "tolleranza": 0.00046},
+            {"valore": 0.043925108552242666, "tolleranza": 0.00046}
+          ],
+          [
+            {"valore": 5.472044185016542, "tolleranza": 0.00046},
+            {"valore": 0.6665786010833057, "tolleranza": 0.00046}
+          ],
+          [
+            {"valore": 6.453091123577008, "tolleranza": 0.00046},
+            {"valore": 1.3462678579626914, "tolleranza": 0.00046}
+          ],
+          [
+            {"valore": 7.2039519431366745, "tolleranza": 0.00046},
+            {"valore": 2.0713632075784236, "tolleranza": 0.00046}
+          ],
+          [
+            {"valore": 7.711779206882362, "tolleranza": 0.00046},
+            {"valore": 2.8294580674885452, "tolleranza": 0.00046}
+          ],
+          [
+            {"valore": 7.967883849498119, "tolleranza": 0.00046},
+            {"valore": 3.607581224468545, "tolleranza": 0.00046}
+          ]
+        ]
+      }
+    ]
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Parallela esatta calcolata con mpmath a 50 cifre dai double dei dati letti come razionali (C(t) + d n(t), n normale unitaria a sinistra; per la spline la formula di Cox-de Boor con l'algoritmo di de Boor, derivata numerica a 50 cifre). Fuori da una curva convessa: la curva sta da una parte della tangente in C(t), quindi ogni punto della parallela grezza dista esattamente |d| dalla curva (piede C(t)) e niente si toglie (regola 2); è la parallela regolare, mai nella fascia. Ellisse intera (parametri uguali o 0 e kFullTurn): un pezzo chiuso che parte dalla parallela dell'inizio, C(t0) + d n(t0). S = max(|d|, lato maggiore del riquadro esatto della curva) = 30.0, T = 2^-16 S = 0.000457764, scritto per eccesso 0.00046: tolleranza di ogni coordinata dei campioni. 48 campioni per pezzo, equidistanti in lunghezza d'arco (a metà dei 48 tratti); spaziatura massima fra campioni consecutivi, estremi compresi: 1.962. Ogni campione è stato controllato: la sua distanza dalla curva (minimo con sezione aurea e Newton a 50 cifre) differisce da |d| per meno di 1e-25. Estremi dei pezzi con tolleranza 2^-44 max(N, |p|) (kRelativeNearestError), N il maggiore fra la grandezza della curva, |d| e le coordinate di p, arrotondata per eccesso. al_piu_punti_di_controllo è il tetto del contratto, kMaxOffsetControlPoints = 4096: per questi casi non c'è un file di AutoCAD con cui confrontare."
+  }
+}

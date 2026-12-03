@@ -1,0 +1,132 @@
+{
+  "versione": 1,
+  "id": "raccordo-qualsiasi-spline-cerchio",
+  "componente": "geom2d",
+  "descrizione": "anyFillet fra una spline di grado 2 e un cerchio che non la incontra, raggio 1 (#328, ADR 0022).",
+  "ingresso": {
+    "operazione": "anyFillet",
+    "prima": {
+      "spline": {
+        "grado": 2,
+        "nodi": [
+          0,
+          0,
+          0,
+          1,
+          1,
+          1
+        ],
+        "punti_di_controllo": [
+          [
+            0,
+            0
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            8,
+            0
+          ]
+        ]
+      }
+    },
+    "punto_prima": [
+      1,
+      0.875
+    ],
+    "seconda": {
+      "cerchio": {
+        "centro": [
+          2,
+          4
+        ],
+        "raggio": 1.5
+      }
+    },
+    "punto_seconda": [
+      2,
+      5.5
+    ],
+    "raggio": 1
+  },
+  "atteso": {
+    "esito": "found",
+    "centro": [
+      {
+        "valore": 0.6804179286502351,
+        "tolleranza": 4.6e-13
+      },
+      {
+        "valore": 1.8766292935588793,
+        "tolleranza": 4.6e-13
+      }
+    ],
+    "raggio": "1",
+    "sulla_prima": {
+      "punto": [
+        {
+          "valore": 1.2473213002420867,
+          "tolleranza": 4.6e-13
+        },
+        {
+          "valore": 1.0528449969873854,
+          "tolleranza": 4.6e-13
+        }
+      ],
+      "sulla_curva": {
+        "posizione": "inside",
+        "parametro": {
+          "valore": 0.15591516253026083,
+          "tolleranza": 9.4e-14
+        }
+      }
+    },
+    "sulla_seconda": {
+      "punto": [
+        {
+          "valore": 1.208250757190141,
+          "tolleranza": 4.6e-13
+        },
+        {
+          "valore": 2.7259775761353278,
+          "tolleranza": 4.6e-13
+        }
+      ],
+      "sulla_curva": {
+        "posizione": "inside"
+      }
+    },
+    "parte_prima": "fromStart",
+    "parte_seconda": "fromStart",
+    "semicerchio": false,
+    "arco": {
+      "arco": {
+        "centro": [
+          {
+            "valore": 0.6804179286502351,
+            "tolleranza": 4.6e-13
+          },
+          {
+            "valore": 1.8766292935588793,
+            "tolleranza": 4.6e-13
+          }
+        ],
+        "raggio": "1",
+        "angolo_iniziale": {
+          "valore": -0.9680543833321136,
+          "tolleranza": 9.1e-13
+        },
+        "ampiezza": {
+          "valore": 1.9828037436136432,
+          "tolleranza": 1.9e-12
+        }
+      }
+    }
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Valori attesi indipendenti da solid-space: le regole di fillet() di tangency.hpp con i cambiamenti di any_tangency.hpp, calcolate con mpmath a 80 cifre sui double dei dati (i dati sono i double scritti, presi esatti). Prima curva: la spline di grado 2 con nodi 0,0,0,1,1,1 e punti di controllo (0, 0), (4, 4), (8, 0): C(u) = (8u, 8u - 8u^2), aperta, con le semirette dalle tangenti agli estremi; punto indicato [1, 0.875]. Seconda curva: il cerchio di centro (2, 4) e raggio 1.5; punto indicato [2, 5.5]. Raggio 1. Regola 3: lato della prima dal punto della seconda = sinistra, lato della seconda dal punto della prima = destra (ellisse: sinistra dentro l'ellisse intera; spline: lato locale rispetto alla tangente nel punto della spline data piu' vicino al punto indicato; curve di curves.hpp: side()). Candidati: i centri c = P1(s) + s1 r n1(s) = P2(t) + s2 r n2(t), n la normale sinistra unitaria, s1 e s2 i lati, sulle curve prolungate (l'ellisse intera, le semirette della spline, la retta o il cerchio); radici del sistema 2x2 trovate con Newton da semi su una griglia di 400 punti per tratto, residuo < 1e-35. Candidati sui lati indicati, con il punteggio di tangentCircleNear() (somma dei quadrati delle distanze fra punti di tangenza e punti indicati): centro (0.680418, 1.876629) punteggio 8.414864; centro (4.287658, 2.991724) punteggio 17.999870. Scelto il primo. Regola 4: l'arco piu' corto fra i due punti di tangenza, con verso dal segno di cross(T1 - c, T2 - c). Regola 5: t la direzione della curva nel punto di tangenza (antioraria per l'ellisse e il cerchio, crescente in u per la spline), a la direzione in cui l'arco lascia quel punto verso l'altro: toEnd se dot(t, a) < 0, fromStart se > 0; su una semiretta della spline, beforeStart con fromStart o afterEnd con toEnd darebbe radiusTooLarge.  Tolleranze (any_tangency.hpp): e = 2^-44 * max(N, |p|) (kRelativeNearestError), con N il massimo fra le grandezze delle curve (ellipse.hpp, spline.hpp, curves.hpp), le coordinate dei punti indicati e il raggio; punti e centro entro e; parametro dell'ellisse o della spline entro 2e/|C'| (AnyPosition: il punto al parametro entro e; il fattore 2 copre curvatura e i 2 ulp di sinCos); angolo iniziale dell'arco entro 2e/r e ampiezza entro 4e/r (ogni punto dell'arco restituito entro e dall'arco esatto, con il centro spostato al piu' di e); a ogni tolleranza e' aggiunto lo scarto fra il valore esatto e il double scritto, e il totale e' arrotondato per eccesso a due cifre. Raggio esatto (quello chiesto, come in Fillet). Le decisioni (lati, candidato scelto, Location, parti tenute) stanno lontano dalla fascia delta = 2^-44 * N: i punti indicati distano dalle rette tangenti usate, e i punteggi dei candidati differiscono, di molto piu' di delta e di 8e(D + e). Nessun valore e' stato ottenuto eseguendo solid-space."
+  }
+}
