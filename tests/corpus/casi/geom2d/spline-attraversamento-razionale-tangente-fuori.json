@@ -1,0 +1,54 @@
+{
+  "versione": 1,
+  "id": "spline-attraversamento-razionale-tangente-fuori",
+  "componente": "geom2d",
+  "descrizione": "meetsRectangle della quadratica razionale con pesi 1, 1024, 2^-6 su un rettangolo che contiene il punto di controllo (1, 4), con il lato basso a circa 4 delta sopra il punto più alto della curva.",
+  "ingresso": {
+    "operazione": "splineMeetsRectangle",
+    "spline": {
+      "grado": 2,
+      "nodi": [
+        0,
+        0,
+        0,
+        1,
+        1,
+        1
+      ],
+      "punti_di_controllo": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          3,
+          0
+        ]
+      ],
+      "pesi": [
+        1,
+        1024,
+        0.015625
+      ]
+    },
+    "angolo": [
+      0.75,
+      3.999511778348336
+    ],
+    "angolo_opposto": [
+      1.25,
+      4.25
+    ]
+  },
+  "atteso": {
+    "incontra": false
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Valori dalla definizione di spline.hpp (Spline): curva C(u) = sum N_(i,p)(u) w_i P_i / sum N_(i,p)(u) w_i sull'intervallo utile [u_p, u_n], con i double dei dati letti come razionali esatti (fractions di Python). Su ogni arco [u_j, u_(j+1)] le funzioni di base sono polinomi ricavati con la ricorrenza di Cox e de Boor in aritmetica esatta; x(u) = X(u)/W(u) e y(u) = Y(u)/W(u). Estremi di una coordinata: i valori agli estremi di ogni arco (estremi della spline, nodi, spigoli) e alle radici di X'W - XW' (o Y'W - YW') dentro l'arco, isolate con le successioni di Sturm su razionali e strette per bisezione fino a un intervallo largo 2^-200; il valore della coordinata lì si calcola in aritmetica esatta. Fascia: N = 4.25 (grandezza della spline e degli angoli), delta = 2^-44 * N = 2.415845e-13. Spline del caso spline-ingombro-razionale-pesi-lontani: y massimo esatto 3.999511778347369705846454290247 in x = 1.00006102770657878676 (dentro [0.75, 1.25]). Lato basso y = 3.999511778348336, a 4.000 delta sopra. Ogni punto della curva ha y <= y massimo: dista dal rettangolo almeno 3.9 delta > delta, risposta esatta falsa, anche se il punto di controllo (1, 4) è dentro."
+  }
+}

@@ -1,0 +1,136 @@
+{
+  "versione": 1,
+  "id": "fit-radice-con-tangente-iniziale",
+  "componente": "geom2d",
+  "descrizione": "Square root scala la tangente con somma delle distanze divisa per l’ultimo parametro.",
+  "ingresso": {
+    "operazione": "fitSpline",
+    "passaggio": {
+      "punti": [
+        [
+          0,
+          0
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          10,
+          3
+        ],
+        [
+          12,
+          0
+        ]
+      ],
+      "nodi": "squareRoot",
+      "tangente_iniziale": [
+        3,
+        4
+      ]
+    }
+  },
+  "atteso": {
+    "spline": {
+      "grado": "3",
+      "nodi": [
+        {
+          "valore": 0.0,
+          "tolleranza": 3.7427904785539053e-13
+        },
+        {
+          "valore": 0.0,
+          "tolleranza": 3.7427904785539053e-13
+        },
+        {
+          "valore": 0.0,
+          "tolleranza": 3.7427904785539053e-13
+        },
+        {
+          "valore": 0.0,
+          "tolleranza": 3.7427904785539053e-13
+        },
+        {
+          "valore": 2.23606797749979,
+          "tolleranza": 3.7427904785539053e-13
+        },
+        {
+          "valore": 4.685557720282968,
+          "tolleranza": 3.7427904785539053e-13
+        },
+        {
+          "valore": 6.5843866423989095,
+          "tolleranza": 3.7427904785539053e-13
+        },
+        {
+          "valore": 6.5843866423989095,
+          "tolleranza": 3.7427904785539053e-13
+        },
+        {
+          "valore": 6.5843866423989095,
+          "tolleranza": 3.7427904785539053e-13
+        },
+        {
+          "valore": 6.5843866423989095,
+          "tolleranza": 3.7427904785539053e-13
+        }
+      ],
+      "punti_di_controllo": [
+        [
+          "0",
+          "0"
+        ],
+        [
+          {
+            "valore": 0.9920136004922543,
+            "tolleranza": 6.821210263296962e-13
+          },
+          {
+            "valore": 1.322684800656339,
+            "tolleranza": 6.821210263296962e-13
+          }
+        ],
+        [
+          {
+            "valore": 3.5721645115037584,
+            "tolleranza": 6.821210263296962e-13
+          },
+          {
+            "valore": 3.551169896475666,
+            "tolleranza": 6.821210263296962e-13
+          }
+        ],
+        [
+          {
+            "valore": 10.562952730624717,
+            "tolleranza": 6.821210263296962e-13
+          },
+          {
+            "valore": 3.908181891330116,
+            "tolleranza": 6.821210263296962e-13
+          }
+        ],
+        [
+          {
+            "valore": 11.563207547199742,
+            "tolleranza": 6.821210263296962e-13
+          },
+          {
+            "valore": 1.1878971490240087,
+            "tolleranza": 6.821210263296962e-13
+          }
+        ],
+        [
+          "12",
+          "0"
+        ]
+      ],
+      "pesi": []
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Parametri cumulativi dalle distanze (o dalla parametrizzazione indicata); base B-spline cubica sui nodi agganciati. Risoluzione manuale del sistema lineare formato dalle equazioni C(t_i)=Q_i e dalle due condizioni del contratto agli estremi; tolleranze 2^-44 per il nodo massimo e 2^-44 per la massima coordinata."
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "versione": 1,
+  "id": "spline-distanza-negativa-minima",
+  "componente": "geom2d",
+  "descrizione": "#327 (PS9): Una piccola distanza negativa è fuori dominio, senza usare il prolungamento.",
+  "ingresso": {
+    "operazione": "splinePointAtDistance",
+    "spline": {
+      "grado": 1,
+      "nodi": [0, 0, 1, 1],
+      "punti_di_controllo": [[ 0, 0 ], [ 1, 0 ]]
+    },
+    "da": "start",
+    "distanza": "-0x1p-35"
+  },
+  "atteso": {
+    "diagnosi": {
+      "codice": "outOfDomain",
+      "dato": "1"
+    }
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "La curva ha lunghezza esatta 1 e la distanza −2^-35 è minore di zero: la diagnosi riguarda il dato 1."
+  }
+}

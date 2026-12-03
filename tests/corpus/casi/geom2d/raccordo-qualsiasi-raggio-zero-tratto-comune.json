@@ -1,0 +1,63 @@
+{
+  "versione": 1,
+  "id": "raccordo-qualsiasi-raggio-zero-tratto-comune",
+  "componente": "geom2d",
+  "descrizione": "anyFillet di raggio 0 fra una spline di grado 1 e un segmento che ne condivide un tratto: infinitelyMany (regola 2, #328, ADR 0022).",
+  "ingresso": {
+    "operazione": "anyFillet",
+    "prima": {
+      "spline": {
+        "grado": 1,
+        "nodi": [
+          0,
+          0,
+          1,
+          2,
+          2
+        ],
+        "punti_di_controllo": [
+          [
+            0,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            4,
+            4
+          ]
+        ]
+      }
+    },
+    "punto_prima": [
+      1,
+      0
+    ],
+    "seconda": {
+      "segmento": {
+        "inizio": [
+          2,
+          0
+        ],
+        "fine": [
+          8,
+          0
+        ]
+      }
+    },
+    "punto_seconda": [
+      6,
+      0
+    ],
+    "raggio": 0
+  },
+  "atteso": {
+    "esito": "infinitelyMany"
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "La spline di grado 1 (nodi 0,0,1,2,2; punti (0, 0), (4, 0), (4, 4)) e' la spezzata da (0, 0) a (4, 0) e poi a (4, 4); prolungata, ha la semiretta iniziale da (0, 0) verso (-1, 0), sulla retta y = 0, e quella finale da (4, 4) verso (0, 1). Il segmento da (2, 0) a (8, 0), prolungato, e' la retta y = 0. Le due curve prolungate condividono esattamente il tratto di y = 0 fino a (4, 0) (il primo tratto e la semiretta iniziale): intersect() di any_curve.hpp da' un tratto in comune (la parte vicina che contiene un tratto esatto in comune e' fissata), e la regola 2 di any_tangency.hpp da' infinitelyMany. Nessun valore e' stato ottenuto eseguendo solid-space."
+  }
+}

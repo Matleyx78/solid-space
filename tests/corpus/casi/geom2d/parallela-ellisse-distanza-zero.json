@@ -1,0 +1,22 @@
+{
+  "versione": 1,
+  "id": "parallela-ellisse-distanza-zero",
+  "componente": "geom2d",
+  "descrizione": "#328, ADR 0022, regola 3: distanza zero di un'ellisse intera: failed, nessun pezzo.",
+  "ingresso": {
+    "operazione": "freeOffsetCurve",
+    "ellisse": {
+      "centro": [-7, 4],
+      "asse_maggiore": [15, 0],
+      "rapporto": 0.4,
+      "parametro_iniziale": 0,
+      "parametro_finale": 0
+    },
+    "distanza": 0
+  },
+  "atteso": {"esito": "failed", "pezzi": []},
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "free_offset.hpp, regola 3: con la distanza zero (anche -0, uguale a zero) l'esito è failed, senza pezzi; i dati sono validi, quindi nessuna diagnosi."
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "versione": 1,
+  "id": "unione-autocad-j2-linea-arco-ellisse-spline",
+  "componente": "geom2d",
+  "descrizione": "JOIN di J2 di autocad-curve-modifica (ADR 0023, «unione»): la linea (110, 420)–(130, 420), l'arco d'ellisse di 180° del parametro da (130, 420) a (160, 420) e la spline per (160, 420), (170, 435), (185, 425); il risultato di AutoCAD è la SPLINE AB. L'arco di 180° è nella fascia di #361: il caso impone solo il grado e che la spline non sia chiusa.",
+  "ingresso": {
+    "operazione": "joinToSpline",
+    "pezzi": [
+      {
+        "segmento": {
+          "inizio": [
+            110,
+            420
+          ],
+          "fine": [
+            130,
+            420
+          ]
+        }
+      },
+      {
+        "ellisse": {
+          "centro": [
+            145,
+            420
+          ],
+          "asse_maggiore": [
+            15,
+            0
+          ],
+          "rapporto": 0.4,
+          "parametro_iniziale": 3.141592653589793,
+          "parametro_finale": 6.283185307179586
+        }
+      },
+      {
+        "spline": {
+          "grado": 3,
+          "nodi": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            18.02775637731994,
+            36.0555127546399,
+            36.0555127546399,
+            36.0555127546399,
+            36.0555127546399
+          ],
+          "punti_di_controllo": [
+            [
+              160.0,
+              420.0000000000001
+            ],
+            [
+              162.9166666666666,
+              427.0833333333333
+            ],
+            [
+              168.75,
+              441.25
+            ],
+            [
+              179.5833333333333,
+              430.4166666666666
+            ],
+            [
+              185.0,
+              425.0
+            ]
+          ]
+        }
+      }
+    ]
+  },
+  "atteso": {
+    "spline": {
+      "grado": "3"
+    },
+    "chiusa": false
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-curve-modifica",
+    "procedimento": "Ingresso dalla ricetta autocad-curve-modifica-ricetta (sezione «y 400: JOIN sources»: LINE 110,420–130,420, ELLIPSE _A centro 145,420, asse a 160,420, semiasse 6, angoli 180 e 360, SPLINE 160,420 170,435 185,425; JOIN «170,435», poi «120,420» e «145,414»), nell'ordine della curva unita di AutoCAD (linea, arco, spline): l'ellisse con centro (145, 420), asse maggiore (15, 0), rapporto 0.4, parametri π e 2π (double); la spline con i punti di controllo 10–14 di AB e i nodi 0, 18.02775637731994, 36.0555127546399 (quelli di AB meno 4.141592653589792). Atteso: AB ha grado 3, 14 punti di controllo, 18 nodi e pesi 1 e 0.804737854124365 = (1 + 2 cos 45°)/3: l'arco in 2 tratti di 90°. L'ampiezza esatta, fl(2π) − fl(π) = fl(π), dista da 2 quarti di giro meno di kRelativeFitError: è la fascia di #361 (2 o 3 tratti), e per la regola della scheda («La fascia: nessun caso la impone») i nodi, i pesi e i punti di controllo, che dipendono dal numero dei tratti, non si scrivono. Restano il grado, 3 (il più alto delle spline, almeno 3), e chiusa falso (gli estremi (110, 420) e (185, 425) sono diversi). Il modello indipendente (procedimento degli altri casi di unione) con 2 tratti rifà AB entro 1.2e-13 sui punti e 7.1e-15 sui nodi."
+  }
+}

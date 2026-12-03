@@ -1,0 +1,69 @@
+{
+  "versione": 1,
+  "id": "spline-vicino-spigolo-non-piede",
+  "componente": "geom2d",
+  "descrizione": "Il candidato più vicino è il nodo Kink, non il piede di una perpendicolare (#363).",
+  "ingresso": {
+    "operazione": "splineNearest",
+    "spline": {
+      "grado": 1,
+      "nodi": [
+        0,
+        0,
+        1,
+        1,
+        2,
+        2
+      ],
+      "punti_di_controllo": [
+        [
+          -2,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          2
+        ]
+      ]
+    },
+    "punto": [
+      9.313225746154785e-10,
+      -9.313225746154785e-10
+    ]
+  },
+  "atteso": {
+    "punto": [
+      {
+        "valore": 0.0,
+        "tolleranza": 1.1368683772161603e-13
+      },
+      {
+        "valore": 0.0,
+        "tolleranza": 1.1368683772161603e-13
+      }
+    ],
+    "posizione": {
+      "posizione": "inside",
+      "parametro": {
+        "valore": 1.0,
+        "tolleranza": 1.1368683772161603e-13
+      }
+    },
+    "distanza": {
+      "valore": 1.3170890159654386e-09,
+      "tolleranza": 1.1368683772161603e-13
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "I due tratti sono (−2+2u,0) per u≤1 e (0,2(u−1)) per u≥1. Le proiezioni sulle rette cadono oltre entrambi i tratti. Il vertice è il minimo, a distanza √2·2^-30. Tolleranze assolute: E = 2^-44 × 2."
+  }
+}

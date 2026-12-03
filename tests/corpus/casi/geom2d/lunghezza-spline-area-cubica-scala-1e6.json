@@ -1,0 +1,50 @@
+{
+  "versione": 1,
+  "id": "lunghezza-spline-area-cubica-scala-1e6",
+  "componente": "geom2d",
+  "descrizione": "Area analitica della cubica aperta chiusa dalla corda.",
+  "ingresso": {
+    "operazione": "splineArea",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1
+      ],
+      "punti_di_controllo": [
+        [
+          1000000,
+          -1000000
+        ],
+        [
+          1065536,
+          -1000000
+        ],
+        [
+          1131072,
+          -934464
+        ],
+        [
+          1131072,
+          -803392
+        ]
+      ]
+    }
+  },
+  "atteso": {
+    "area": {
+      "valore": 7730941132.8,
+      "tolleranza": 1.1635387577116492
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "La Bézier cubica di base ha C(t) = (3t − t³, 3t²), perché i suoi punti di controllo sono (0,0), (1,0), (2,1), (2,3). C′ = (3 − 3t², 6t), quindi |C′| = 3(1 + t²) e la lunghezza parziale è 3t + t³. Si applica la scala 65536 e si trasla di (1000000, -1000000); lunghezza a t = 1: 4 × 65536. Per l’area la traslazione si annulla sul percorso chiuso. Nella curva di base la corda verso l’origine contribuisce zero; x y′ − y x′ = 9t² + 3t⁴, quindi l’integrale diviso due è 9/5. Moltiplicare per 65536². Tolleranza 2^-40 × M² arrotondata per eccesso con mezzo ulp, M = 1131072."
+  }
+}

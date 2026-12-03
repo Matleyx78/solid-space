@@ -1,0 +1,81 @@
+{
+  "versione": 1,
+  "id": "spline-tangenti-spigolo-sinistra",
+  "componente": "geom2d",
+  "descrizione": "Il punto indicato appartiene a una sola delle due tangenti laterali dello spigolo.",
+  "ingresso": {
+    "operazione": "splineTangentsFrom",
+    "spline": {
+      "grado": 2,
+      "nodi": [
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2
+      ],
+      "punti_di_controllo": [
+        [
+          -2,
+          2
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          2,
+          2
+        ]
+      ]
+    },
+    "punto": [
+      1,
+      0
+    ]
+  },
+  "atteso": {
+    "punti": [
+      {
+        "punto": [
+          {
+            "valore": 0.0,
+            "tolleranza": 1.1368683772161603e-13
+          },
+          {
+            "valore": 0.0,
+            "tolleranza": 1.1368683772161603e-13
+          }
+        ],
+        "posizione": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 1.0,
+            "tolleranza": 1.1368683772161603e-13
+          }
+        }
+      }
+    ],
+    "tratti": []
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Le Bézier dei due lati sono y=x²/2 per −2≤x≤0 e x=y²/2 per 0≤y≤2. Si pone il punto indicato sulla retta tangente per ogni lato. Sul primo tratto, x²/2−x=0 dà x=0 o x=2 (fuori tratto). Sul secondo tratto, y²/2=−1 non ha soluzioni reali. Tolleranze assolute: E = 2^-44 × 2."
+  }
+}

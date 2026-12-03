@@ -1,0 +1,39 @@
+{
+  "versione": 1,
+  "id": "fit-diagnosi-punti-consecutivi-uguali",
+  "componente": "geom2d",
+  "descrizione": "Due punti consecutivi esattamente uguali sono rifiutati.",
+  "ingresso": {
+    "operazione": "fitSpline",
+    "passaggio": {
+      "punti": [
+        [
+          0,
+          0
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          4,
+          0
+        ]
+      ]
+    }
+  },
+  "atteso": {
+    "diagnosi": {
+      "codice": "invalidValue",
+      "dato": "0"
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Applicazione nell’ordine dichiarato dei controlli di FitData in spline_fit.hpp; il dato di passaggio è input 0."
+  }
+}

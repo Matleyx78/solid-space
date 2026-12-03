@@ -1,0 +1,60 @@
+{
+  "versione": 1,
+  "id": "spline-attraversamento-estremo-al-nodo-fuori",
+  "componente": "geom2d",
+  "descrizione": "meetsRectangle della cubica simmetrica con il massimo al nodo u = 1, in (2, 7/2), su un rettangolo che contiene il punto di controllo (2, 4), con il lato basso a circa 4 delta sopra il massimo.",
+  "ingresso": {
+    "operazione": "splineMeetsRectangle",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        2,
+        2,
+        2
+      ],
+      "punti_di_controllo": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          4,
+          0
+        ]
+      ]
+    },
+    "angolo": [
+      1.5,
+      3.500000000001023
+    ],
+    "angolo_opposto": [
+      2.5,
+      4.5
+    ]
+  },
+  "atteso": {
+    "incontra": false
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Valori dalla definizione di spline.hpp (Spline): curva C(u) = sum N_(i,p)(u) w_i P_i / sum N_(i,p)(u) w_i sull'intervallo utile [u_p, u_n], con i double dei dati letti come razionali esatti (fractions di Python). Su ogni arco [u_j, u_(j+1)] le funzioni di base sono polinomi ricavati con la ricorrenza di Cox e de Boor in aritmetica esatta; x(u) = X(u)/W(u) e y(u) = Y(u)/W(u). Estremi di una coordinata: i valori agli estremi di ogni arco (estremi della spline, nodi, spigoli) e alle radici di X'W - XW' (o Y'W - YW') dentro l'arco, isolate con le successioni di Sturm su razionali e strette per bisezione fino a un intervallo largo 2^-200; il valore della coordinata lì si calcola in aritmetica esatta. Fascia: N = 4.5 (grandezza della spline e degli angoli), delta = 2^-44 * N = 2.557954e-13. Spline del caso spline-ingombro-estremo-al-nodo: y massimo esatto 7/2 in (2, 7/2). Lato basso y = 3.500000000001023, a 4.000 delta sopra. Ogni punto della curva ha y <= 7/2: risposta esatta falsa, anche se il punto di controllo (2, 4) è dentro."
+  }
+}

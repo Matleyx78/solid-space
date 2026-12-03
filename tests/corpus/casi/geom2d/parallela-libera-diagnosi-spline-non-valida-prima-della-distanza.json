@@ -1,0 +1,61 @@
+{
+  "versione": 1,
+  "id": "parallela-libera-diagnosi-spline-non-valida-prima-della-distanza",
+  "componente": "geom2d",
+  "descrizione": "freeOffsetCurve (#405, ADR 0022): la spline di O3 di autocad-curve-modifica con un punto di controllo NaN e la distanza NaN: invalidValue sulla curva (dato 0), che si controlla prima della distanza.",
+  "ingresso": {
+    "operazione": "freeOffsetCurve",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        23.3238075793812,
+        43.71988563375234,
+        66.08056540875023,
+        66.08056540875023,
+        66.08056540875023,
+        66.08056540875023
+      ],
+      "punti_di_controllo": [
+        [
+          210.0,
+          185.0
+        ],
+        [
+          "nan",
+          190.8974480399293
+        ],
+        [
+          228.2564883903646,
+          201.9520647854661
+        ],
+        [
+          251.2760873807152,
+          188.4301237272632
+        ],
+        [
+          263.5703948186868,
+          197.9968495431988
+        ],
+        [
+          270.0,
+          203.0
+        ]
+      ]
+    },
+    "distanza": "nan"
+  },
+  "atteso": {
+    "diagnosi": {
+      "codice": "invalidValue",
+      "dato": "0"
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "La spline 9E di autocad-curve-modifica (O3: grado 3, 6 punti di controllo, nodi del DXF), valida, con la x del secondo punto di controllo NaN: spline.hpp («Checking the data») dà invalidValue sulla spline, dato 0. La distanza NaN darebbe invalidValue con dato 1, ma viene dopo. L'ordine dei controlli è quello di free_offset.hpp («Checking the data»): prima la curva come dice la sua intestazione (dato 0), poi la distanza (dato 1): invalidValue se è NaN o infinita, outOfDomain se il suo modulo supera robust::kMaxCoordinate = 2^50."
+  }
+}

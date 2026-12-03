@@ -1,0 +1,111 @@
+{
+  "versione": 1,
+  "id": "intersezione-spline-ellisse-quasi-tangente-secante",
+  "componente": "geom2d",
+  "descrizione": "#324 — Quasi tangenza spline–ellisse a 2δ sul lato secante: due incroci distinti.",
+  "ingresso": {
+    "operazione": "anyIntersect",
+    "prima": {
+      "spline": {
+        "grado": 1,
+        "nodi": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "punti_di_controllo": [
+          [
+            -2,
+            0.9999999999997726
+          ],
+          [
+            2,
+            0.9999999999997726
+          ]
+        ]
+      }
+    },
+    "prolunga_prima": "none",
+    "seconda": {
+      "ellisse": {
+        "centro": [
+          0,
+          0
+        ],
+        "asse_maggiore": [
+          2,
+          0
+        ],
+        "rapporto": 0.5,
+        "parametro_iniziale": 0,
+        "parametro_finale": 6.283185307179586
+      }
+    },
+    "prolunga_seconda": "none"
+  },
+  "atteso": {
+    "punti": [
+      {
+        "punto": [
+          {
+            "valore": -1.3486991523485325e-06,
+            "tolleranza": 3.9502506331598505e-07
+          },
+          {
+            "valore": 0.9999999999997726,
+            "tolleranza": 2.273736754432321e-13
+          }
+        ],
+        "contatto": "crossing",
+        "sulla_prima": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 0.4999996628252119,
+            "tolleranza": 9.875629425338385e-08
+          }
+        },
+        "sulla_seconda": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 1.5707970011444727,
+            "tolleranza": 1.975126454007903e-07
+          }
+        }
+      },
+      {
+        "punto": [
+          {
+            "valore": 1.3486991523485325e-06,
+            "tolleranza": 3.9502506331598505e-07
+          },
+          {
+            "valore": 0.9999999999997726,
+            "tolleranza": 2.273736754432321e-13
+          }
+        ],
+        "contatto": "crossing",
+        "sulla_prima": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 0.5000003371747881,
+            "tolleranza": 9.875629425338385e-08
+          }
+        },
+        "sulla_seconda": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 1.5707956524453204,
+            "tolleranza": 1.9751264541140082e-07
+          }
+        }
+      }
+    ],
+    "sovrapposizioni": [],
+    "omessi_fuori_dominio": "0"
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "La spline è y=1−2^-42, dunque x=±2√(1−y²), u=(x+2)/4 e θ=π/2−atan(x/(2y)). In x=0 la distanza dalla spline al colmo è 2δ; anche la distanza dal punto (0,y) all’ellisse è 2δ (4(1−z²)+(z−y)² è concava in z∈[−1,1], quindi il minimo è a z=1). Le parti vicine dei due incroci sono separate. N=2, E=δ=2^-43. Sull’ellisse le quote di una parte vicina sono fra y−E e y+E. Si propagano questi limiti nelle stesse formule, aggiungendo 2E a x e 3E prima di dividere per 4 per u. Per θ si aggiunge 2E (localmente |dx/dθ|>1). Radici e atan con Decimal a 85 cifre."
+  }
+}

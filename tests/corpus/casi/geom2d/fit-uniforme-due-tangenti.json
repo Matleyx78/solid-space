@@ -1,0 +1,140 @@
+{
+  "versione": 1,
+  "id": "fit-uniforme-due-tangenti",
+  "componente": "geom2d",
+  "descrizione": "Le due tangenti date sostituiscono entrambe le condizioni naturali.",
+  "ingresso": {
+    "operazione": "fitSpline",
+    "passaggio": {
+      "punti": [
+        [
+          0,
+          0
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          6,
+          3
+        ],
+        [
+          9,
+          0
+        ]
+      ],
+      "nodi": "uniform",
+      "tangente_iniziale": [
+        1,
+        2
+      ],
+      "tangente_finale": [
+        2,
+        -1
+      ]
+    }
+  },
+  "atteso": {
+    "spline": {
+      "grado": "3",
+      "nodi": [
+        {
+          "valore": 0.0,
+          "tolleranza": 1.7053025658242404e-13
+        },
+        {
+          "valore": 0.0,
+          "tolleranza": 1.7053025658242404e-13
+        },
+        {
+          "valore": 0.0,
+          "tolleranza": 1.7053025658242404e-13
+        },
+        {
+          "valore": 0.0,
+          "tolleranza": 1.7053025658242404e-13
+        },
+        {
+          "valore": 1.0,
+          "tolleranza": 1.7053025658242404e-13
+        },
+        {
+          "valore": 2.0,
+          "tolleranza": 1.7053025658242404e-13
+        },
+        {
+          "valore": 3.0,
+          "tolleranza": 1.7053025658242404e-13
+        },
+        {
+          "valore": 3.0,
+          "tolleranza": 1.7053025658242404e-13
+        },
+        {
+          "valore": 3.0,
+          "tolleranza": 1.7053025658242404e-13
+        },
+        {
+          "valore": 3.0,
+          "tolleranza": 1.7053025658242404e-13
+        }
+      ],
+      "punti_di_controllo": [
+        [
+          "0",
+          "0"
+        ],
+        [
+          {
+            "valore": 0.6379194986177339,
+            "tolleranza": 5.115907697472721e-13
+          },
+          {
+            "valore": 1.2758389972354678,
+            "tolleranza": 5.115907697472721e-13
+          }
+        ],
+        [
+          {
+            "valore": 1.2655257010136618,
+            "tolleranza": 5.115907697472721e-13
+          },
+          {
+            "valore": 5.356331067772479,
+            "tolleranza": 5.115907697472721e-13
+          }
+        ],
+        [
+          {
+            "valore": 6.613780798525583,
+            "tolleranza": 5.115907697472721e-13
+          },
+          {
+            "valore": 3.33908276694312,
+            "tolleranza": 5.115907697472721e-13
+          }
+        ],
+        [
+          {
+            "valore": 7.724161002764532,
+            "tolleranza": 5.115907697472721e-13
+          },
+          {
+            "valore": 0.6379194986177339,
+            "tolleranza": 5.115907697472721e-13
+          }
+        ],
+        [
+          "9",
+          "0"
+        ]
+      ],
+      "pesi": []
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Parametri cumulativi dalle distanze (o dalla parametrizzazione indicata); base B-spline cubica sui nodi agganciati. Risoluzione manuale del sistema lineare formato dalle equazioni C(t_i)=Q_i e dalle due condizioni del contratto agli estremi; tolleranze 2^-44 per il nodo massimo e 2^-44 per la massima coordinata."
+  }
+}

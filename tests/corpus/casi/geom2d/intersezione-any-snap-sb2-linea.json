@@ -1,0 +1,93 @@
+{
+  "versione": 1,
+  "id": "intersezione-any-snap-sb2-linea",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #324, _int di SB2 con linea in autocad-spline-snap.dxf (LINE 16F).",
+  "ingresso": {
+    "operazione": "anyIntersect",
+    "prima": {
+      "spline": {
+        "grado": 3,
+        "nodi": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          28.06314308839979,
+          62.00544707619648,
+          94.4698891628857,
+          127.8951789896022,
+          161.528644466713,
+          161.528644466713,
+          161.528644466713,
+          161.528644466713
+        ],
+        "punti_di_controllo": [
+          [
+            141.6,
+            318.7
+          ],
+          [
+            147.3916186994783,
+            311.3541442102164
+          ],
+          [
+            172.7585174048943,
+            310.2820432239586
+          ],
+          [
+            203.5724601020824,
+            337.0339212424933
+          ],
+          [
+            173.098889611348,
+            370.7569903194835
+          ],
+          [
+            132.8130923968718,
+            357.5094444452652
+          ],
+          [
+            134.6587886406062,
+            327.5039527977053
+          ],
+          [
+            141.6,
+            318.7
+          ]
+        ]
+      }
+    },
+    "prolunga_prima": "none",
+    "seconda": {
+      "segmento": {
+        "inizio": [
+          135.2,
+          341.7
+        ],
+        "fine": [
+          199.6,
+          329.4
+        ]
+      }
+    },
+    "prolunga_seconda": "none"
+  },
+  "atteso": {
+    "contiene": [
+      {
+        "valore": 191.2392587095602,
+        "tolleranza": 0.0005
+      },
+      {
+        "valore": 330.9968496564039,
+        "tolleranza": 0.0005
+      }
+    ]
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-spline-snap",
+    "procedimento": "Entità 116 e 117 del DXF. Secondo estremo della LINE 16F (codici 11 e 21), non il punto di mira; la sequenza _int è in autocad-spline-snap-ricetta. Tolleranza assoluta 5e-4 della scheda PS8."
+  }
+}

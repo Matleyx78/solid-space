@@ -1,0 +1,44 @@
+{
+  "versione": 1,
+  "id": "intersezione-any-diagnosi-arco-dato-0",
+  "componente": "geom2d",
+  "descrizione": "Diagnosi di arco quando è il dato 0.",
+  "ingresso": {
+    "operazione": "anyIntersect",
+    "prima": {
+      "arco": {
+        "centro": [
+          0,
+          0
+        ],
+        "raggio": -1,
+        "angolo_iniziale": 0,
+        "ampiezza": 1
+      }
+    },
+    "prolunga_prima": "none",
+    "seconda": {
+      "segmento": {
+        "inizio": [
+          -1,
+          0
+        ],
+        "fine": [
+          1,
+          0
+        ]
+      }
+    },
+    "prolunga_seconda": "none"
+  },
+  "atteso": {
+    "diagnosi": {
+      "codice": "invalidValue",
+      "dato": "0"
+    }
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Il raggio dell’arco è negativo. L’altra curva è un segmento valido. any_curve.hpp prescrive la diagnosi dell’intestazione del tipo e l’indice dell’ingresso."
+  }
+}

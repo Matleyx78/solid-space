@@ -1,0 +1,39 @@
+{
+  "versione": 1,
+  "id": "spline-distanza-da-fine",
+  "componente": "geom2d",
+  "descrizione": "#327 (PS9): Misurando dal fondo verso l’interno si resta, alla distanza di 5/4, sull’ultimo lato della spezzata.",
+  "ingresso": {
+    "operazione": "splinePointAtDistance",
+    "spline": {
+      "grado": 1,
+      "nodi": [0, 0, 1, 2, 2],
+      "punti_di_controllo": [[ 0, 0 ], [ 3, 4 ], [ 3, 6 ]]
+    },
+    "da": "end",
+    "distanza": 1.25
+  },
+  "atteso": {
+    "punto": [
+      {
+        "valore": 3.0,
+        "tolleranza": 5.4782844927103724e-12
+      },
+      {
+        "valore": 4.75,
+        "tolleranza": 5.4782844927103724e-12
+      }
+    ],
+    "posizione": {
+      "posizione": "inside",
+      "parametro": {
+        "valore": 1.375,
+        "tolleranza": 2.7391422463551862e-12
+      }
+    }
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Sul tratto u ∈ [1,2] il punto è (3,4+2(u−1)), la velocità è 2. Da u = 2 si sottrae (5/4)/2 = 5/8, ottenendo u = 11/8 e punto (3,19/4). Con M = 6 la tolleranza del punto somma 6 × 2^-40 e 6 × 2^-48, quella del parametro divide per 2."
+  }
+}

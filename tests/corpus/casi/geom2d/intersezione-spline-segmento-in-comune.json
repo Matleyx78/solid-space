@@ -1,0 +1,107 @@
+{
+  "versione": 1,
+  "id": "intersezione-spline-segmento-in-comune",
+  "componente": "geom2d",
+  "descrizione": "#324 — Un segmento invertito condivide un tratto diritto interno alla spline.",
+  "ingresso": {
+    "operazione": "anyIntersect",
+    "prima": {
+      "spline": {
+        "grado": 1,
+        "nodi": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "punti_di_controllo": [
+          [
+            0,
+            0
+          ],
+          [
+            4,
+            0
+          ]
+        ]
+      }
+    },
+    "prolunga_prima": "none",
+    "seconda": {
+      "segmento": {
+        "inizio": [
+          3,
+          0
+        ],
+        "fine": [
+          1,
+          0
+        ]
+      }
+    },
+    "prolunga_seconda": "none"
+  },
+  "atteso": {
+    "punti": [],
+    "sovrapposizioni": [
+      {
+        "intera": false,
+        "da": {
+          "punto": [
+            {
+              "valore": 1.0,
+              "tolleranza": 4.547473508864642e-13
+            },
+            {
+              "valore": 0.0,
+              "tolleranza": 4.547473508864642e-13
+            }
+          ],
+          "sulla_prima": {
+            "posizione": "inside",
+            "parametro": {
+              "valore": 0.25,
+              "tolleranza": 1.7053025658242407e-13
+            }
+          },
+          "sulla_seconda": {
+            "parametro": {
+              "valore": 2.0,
+              "tolleranza": 6.821210263296963e-13
+            }
+          }
+        },
+        "a": {
+          "punto": [
+            {
+              "valore": 3.0,
+              "tolleranza": 4.547473508864642e-13
+            },
+            {
+              "valore": 0.0,
+              "tolleranza": 4.547473508864642e-13
+            }
+          ],
+          "sulla_prima": {
+            "posizione": "inside",
+            "parametro": {
+              "valore": 0.75,
+              "tolleranza": 1.7053025658242407e-13
+            }
+          },
+          "sulla_seconda": {
+            "parametro": {
+              "valore": 0.0,
+              "tolleranza": 6.821210263296963e-13
+            }
+          }
+        }
+      }
+    ],
+    "omessi_fuori_dominio": "0"
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Si intersecano gli intervalli [0,4] e [1,3] sull’asse x: gli estremi sono x=1 e x=3 in ordine sulla prima. Il parametro della spline è x/4, il segmento è orientato verso x decrescente e la sua stazione è 3−x. E=4·2^-44; un E per la fascia e uno per la costruzione degli estremi; un altro E in distanza per ricostruire le posizioni."
+  }
+}

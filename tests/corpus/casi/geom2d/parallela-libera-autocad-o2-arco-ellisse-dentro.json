@@ -1,0 +1,179 @@
+{
+  "versione": 1,
+  "id": "parallela-libera-autocad-o2-arco-ellisse-dentro",
+  "componente": "geom2d",
+  "descrizione": "freeOffsetCurve (#405, ADR 0022): O2 di autocad-curve-modifica, l'arco d'ellisse 9D (centro 140,200, semiassi 25 e 10, parametri dei codici 41 e 42) a 2,9 verso l'interno, a sinistra: distanza positiva. Un pezzo aperto, con i campioni della parallela esatta; AutoCAD (spline CA, 12 punti di controllo) ne dista circa 6.1e-04, non garantito.",
+  "ingresso": {
+    "operazione": "freeOffsetCurve",
+    "ellisse": {
+      "centro": [
+        140.0,
+        200.0
+      ],
+      "asse_maggiore": [
+        25.0,
+        0.0
+      ],
+      "rapporto": 0.4,
+      "parametro_iniziale": 0.96490520795565,
+      "parametro_finale": 2.403320788414085
+    },
+    "distanza": 2.9
+  },
+  "atteso": {
+    "esito": "done",
+    "pezzi": [
+      {
+        "chiuso": false,
+        "inizio": [
+          {
+            "valore": 153.4628883716858,
+            "tolleranza": 1.5e-11
+          },
+          {
+            "valore": 205.42527974148544,
+            "tolleranza": 1.5e-11
+          }
+        ],
+        "fine": [
+          {
+            "valore": 122.67622630087634,
+            "tolleranza": 1.4e-11
+          },
+          {
+            "valore": 204.07529888400902,
+            "tolleranza": 1.4e-11
+          }
+        ],
+        "al_piu_punti_di_controllo": "18",
+        "campioni": [
+          [
+            {
+              "valore": 151.26871941315665,
+              "tolleranza": 1e-09
+            },
+            {
+              "valore": 205.96393465361044,
+              "tolleranza": 1e-09
+            }
+          ],
+          [
+            {
+              "valore": 148.9161490053718,
+              "tolleranza": 1e-09
+            },
+            {
+              "valore": 206.40677530475645,
+              "tolleranza": 1e-09
+            }
+          ],
+          [
+            {
+              "valore": 146.43944685224767,
+              "tolleranza": 1e-09
+            },
+            {
+              "valore": 206.7452494690909,
+              "tolleranza": 1e-09
+            }
+          ],
+          [
+            {
+              "valore": 143.87370351021943,
+              "tolleranza": 1e-09
+            },
+            {
+              "valore": 206.9732368883058,
+              "tolleranza": 1e-09
+            }
+          ],
+          [
+            {
+              "valore": 141.25462876557498,
+              "tolleranza": 1e-09
+            },
+            {
+              "valore": 207.08678498755177,
+              "tolleranza": 1e-09
+            }
+          ],
+          [
+            {
+              "valore": 138.6183168935488,
+              "tolleranza": 1e-09
+            },
+            {
+              "valore": 207.08397047103347,
+              "tolleranza": 1e-09
+            }
+          ],
+          [
+            {
+              "valore": 136.0009886980184,
+              "tolleranza": 1e-09
+            },
+            {
+              "valore": 206.96484066853387,
+              "tolleranza": 1e-09
+            }
+          ],
+          [
+            {
+              "valore": 133.4387256957912,
+              "tolleranza": 1e-09
+            },
+            {
+              "valore": 206.7314149125421,
+              "tolleranza": 1e-09
+            }
+          ],
+          [
+            {
+              "valore": 130.96721294414277,
+              "tolleranza": 1e-09
+            },
+            {
+              "valore": 206.38774641029883,
+              "tolleranza": 1e-09
+            }
+          ],
+          [
+            {
+              "valore": 128.62150574499455,
+              "tolleranza": 1e-09
+            },
+            {
+              "valore": 205.94006540736677,
+              "tolleranza": 1e-09
+            }
+          ],
+          [
+            {
+              "valore": 126.43582965088936,
+              "tolleranza": 1e-09
+            },
+            {
+              "valore": 205.39705132903254,
+              "tolleranza": 1e-09
+            }
+          ],
+          [
+            {
+              "valore": 124.44340433946662,
+              "tolleranza": 1e-09
+            },
+            {
+              "valore": 204.7703228521177,
+              "tolleranza": 1e-09
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-curve-modifica",
+    "procedimento": "O2 di autocad-curve-modifica (ricetta autocad-curve-modifica-ricetta, OFFSET): l'arco d'ellisse 9D (centro 140,200, semiassi 25 e 10, parametri dei codici 41 e 42) a 2,9 verso l'interno, a sinistra: distanza positiva. Ingresso: l'entità 9D del DXF, con i valori dei codici di gruppo così come sono scritti. La parallela esatta è C(t) + d · n(t), n la normale unitaria a sinistra, valutata con mpmath a 40 cifre dai double dell'ingresso; per l'ellisse con F(cos t, sin t). Un pezzo solo e aperto: la parallela grezza è regolare (1 - d·κ ≥ 0.88 su 401 parametri) e i suoi punti stanno a |d| dalla curva (scarto minimo -4.4e-20 sui campioni e sugli estremi, distanza dalla curva per griglia e sezione aurea), quindi la regola 2 non toglie niente. Inizio e fine: la parallela agli estremi del parametro, con tolleranza 2^-44 · max(N, |d|, |p|) + 1e-13 (kRelativeNearestError, N = 200.0 la grandezza della curva, il margine per l'arrotondamento a double e per robust::sinCos), arrotondata per eccesso. Campioni: 12 punti della parallela esatta a parametri equidistanti nell'intervallo utile (esclusi gli estremi), con tolleranza 1e-9, molto sotto T = 2^-16 · S = 4.99e-04 (S = 32.7282, il maggiore fra |d| e il lato più lungo dell'ingombro). al_piu_punti_di_controllo: 1,5 volte i 12 punti di controllo della spline CA che AutoCAD scrive (scheda PS15, RS15c). La spline CA di AutoCAD dista dalla parallela esatta al più 6.1e-04 (|distanza dalla curva - |d|| su 41 suoi parametri), non garantito; serve solo da controllo del verso."
+  }
+}

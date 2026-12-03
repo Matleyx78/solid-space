@@ -1,0 +1,33 @@
+{
+  "versione": 1,
+  "id": "parallela-libera-diagnosi-distanza-oltre-kmaxcoordinate",
+  "componente": "geom2d",
+  "descrizione": "freeOffsetCurve (#405, ADR 0022): l'ellisse di O1 di autocad-curve-modifica con la distanza 2^50 + 0,25, il double dopo kMaxCoordinate = 2^50: outOfDomain sulla distanza (dato 1).",
+  "ingresso": {
+    "operazione": "freeOffsetCurve",
+    "ellisse": {
+      "centro": [
+        40.0,
+        200.0
+      ],
+      "asse_maggiore": [
+        25.0,
+        0.0
+      ],
+      "rapporto": 0.4,
+      "parametro_iniziale": 0.0,
+      "parametro_finale": 0.0
+    },
+    "distanza": "0x1.0000000000001p+50"
+  },
+  "atteso": {
+    "diagnosi": {
+      "codice": "outOfDomain",
+      "dato": "1"
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "L'ellisse 9C di autocad-curve-modifica (O1: centro 40,200, asse maggiore 25,0, intera con i due parametri uguali), valida; la distanza 0x1.0000000000001p+50 = 2^50 + 2^-2, il double successivo a 2^50 (passo 2^(50-52)): il suo modulo supera kMaxCoordinate, quindi outOfDomain, dato 1. L'ordine dei controlli è quello di free_offset.hpp («Checking the data»): prima la curva come dice la sua intestazione (dato 0), poi la distanza (dato 1): invalidValue se è NaN o infinita, outOfDomain se il suo modulo supera robust::kMaxCoordinate = 2^50."
+  }
+}

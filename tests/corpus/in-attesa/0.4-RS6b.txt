@@ -11,7 +11,6 @@ geom2d/spline-contiene-autocad-vc-dentro-il-giro #379
 geom2d/spline-contiene-diagnosi-angolo-infinito #379
 geom2d/spline-contiene-diagnosi-angolo-opposto-oltre #379
 geom2d/spline-contiene-diagnosi-spline-non-valida #379
-geom2d/spline-finestra-v3-punti-di-controllo-fuori #379
 geom2d/spline-incontra-autocad-c1-sotto-l-ansa #379
 geom2d/spline-incontra-autocad-c2-sopra-l-ansa #379
 geom2d/spline-incontra-autocad-c4-contiene #379

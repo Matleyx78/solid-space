@@ -1,0 +1,24 @@
+{
+  "versione": 1,
+  "id": "spline-lunghezza-degenere-coincidente",
+  "componente": "geom2d",
+  "descrizione": "#327 (PS9): Una spline con tutti i controlli usati coincidenti non è una curva da misurare.",
+  "ingresso": {
+    "operazione": "splineLength",
+    "spline": {
+      "grado": 2,
+      "nodi": [0, 0, 0, 1, 1, 1],
+      "punti_di_controllo": [[ 1, 1 ], [ 1, 1 ], [ 1, 1 ]]
+    }
+  },
+  "atteso": {
+    "diagnosi": {
+      "codice": "degenerateCurve",
+      "dato": "0"
+    }
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "La somma delle basi vale uno e i tre controlli sono uguali: C(u) = (1,1) ovunque. spline.hpp impone degenerateCurve sul dato 0."
+  }
+}

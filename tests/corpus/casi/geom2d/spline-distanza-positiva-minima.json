@@ -1,0 +1,39 @@
+{
+  "versione": 1,
+  "id": "spline-distanza-positiva-minima",
+  "componente": "geom2d",
+  "descrizione": "#327 (PS9): Una piccola distanza positiva, risolvibile oltre l’errore dichiarato, resta interna.",
+  "ingresso": {
+    "operazione": "splinePointAtDistance",
+    "spline": {
+      "grado": 1,
+      "nodi": [0, 0, 1, 1],
+      "punti_di_controllo": [[ 0, 0 ], [ 1, 0 ]]
+    },
+    "da": "start",
+    "distanza": "0x1p-35"
+  },
+  "atteso": {
+    "punto": [
+      {
+        "valore": 2.9103830456733704e-11,
+        "tolleranza": 9.130474154517287e-13
+      },
+      {
+        "valore": 0.0,
+        "tolleranza": 9.130474154517287e-13
+      }
+    ],
+    "posizione": {
+      "posizione": "inside",
+      "parametro": {
+        "valore": 2.9103830456733704e-11,
+        "tolleranza": 9.130474154517287e-13
+      }
+    }
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "C(u) = (u,0) ha velocità 1, M = 1 e x = u = 2^-35. Lo spostamento massimo della stazione è 2^-40, quello del punto 2^-48; la somma limita anche l’errore del parametro perché dx/du = 1."
+  }
+}

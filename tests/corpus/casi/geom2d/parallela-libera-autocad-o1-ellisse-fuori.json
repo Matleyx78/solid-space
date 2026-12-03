@@ -1,0 +1,179 @@
+{
+  "versione": 1,
+  "id": "parallela-libera-autocad-o1-ellisse-fuori",
+  "componente": "geom2d",
+  "descrizione": "freeOffsetCurve (#405, ADR 0022): O1 di autocad-curve-modifica, l'ellisse intera 9C (centro 40,200, semiassi 25 e 10) a 3,7 verso l'esterno, a destra della curva che gira in senso antiorario: distanza negativa. Un pezzo chiuso, con i campioni della parallela esatta; AutoCAD (spline C9, 64 punti di controllo) ne dista circa 9.7e-04, non garantito.",
+  "ingresso": {
+    "operazione": "freeOffsetCurve",
+    "ellisse": {
+      "centro": [
+        40.0,
+        200.0
+      ],
+      "asse_maggiore": [
+        25.0,
+        0.0
+      ],
+      "rapporto": 0.4,
+      "parametro_iniziale": 0.0,
+      "parametro_finale": 0.0
+    },
+    "distanza": -3.7
+  },
+  "atteso": {
+    "esito": "done",
+    "pezzi": [
+      {
+        "chiuso": true,
+        "inizio": [
+          {
+            "valore": 68.7,
+            "tolleranza": 1.3e-11
+          },
+          {
+            "valore": 200.0,
+            "tolleranza": 1.3e-11
+          }
+        ],
+        "fine": [
+          {
+            "valore": 68.7,
+            "tolleranza": 1.3e-11
+          },
+          {
+            "valore": 200.0,
+            "tolleranza": 1.3e-11
+          }
+        ],
+        "al_piu_punti_di_controllo": "96",
+        "campioni": [
+          [
+            {
+              "valore": 64.37919166574368,
+              "tolleranza": 1e-09
+            },
+            {
+              "valore": 207.59000055621303,
+              "tolleranza": 1e-09
+            }
+          ],
+          [
+            {
+              "valore": 55.18634473505617,
+              "tolleranza": 1e-09
+            },
+            {
+              "valore": 211.7963936596914,
+              "tolleranza": 1e-09
+            }
+          ],
+          [
+            {
+              "valore": 43.19290996080503,
+              "tolleranza": 1e-09
+            },
+            {
+              "valore": 213.6227324304226,
+              "tolleranza": 1e-09
+            }
+          ],
+          [
+            {
+              "valore": 30.57993693643309,
+              "tolleranza": 1e-09
+            },
+            {
+              "valore": 213.00830958236563,
+              "tolleranza": 1e-09
+            }
+          ],
+          [
+            {
+              "valore": 19.7646579984556,
+              "tolleranza": 1e-09
+            },
+            {
+              "valore": 210.0034321743685,
+              "tolleranza": 1e-09
+            }
+          ],
+          [
+            {
+              "valore": 12.576458260985497,
+              "tolleranza": 1e-09
+            },
+            {
+              "valore": 204.33416753640455,
+              "tolleranza": 1e-09
+            }
+          ],
+          [
+            {
+              "valore": 12.576458260985497,
+              "tolleranza": 1e-09
+            },
+            {
+              "valore": 195.66583246359545,
+              "tolleranza": 1e-09
+            }
+          ],
+          [
+            {
+              "valore": 19.7646579984556,
+              "tolleranza": 1e-09
+            },
+            {
+              "valore": 189.9965678256315,
+              "tolleranza": 1e-09
+            }
+          ],
+          [
+            {
+              "valore": 30.57993693643309,
+              "tolleranza": 1e-09
+            },
+            {
+              "valore": 186.99169041763437,
+              "tolleranza": 1e-09
+            }
+          ],
+          [
+            {
+              "valore": 43.19290996080503,
+              "tolleranza": 1e-09
+            },
+            {
+              "valore": 186.3772675695774,
+              "tolleranza": 1e-09
+            }
+          ],
+          [
+            {
+              "valore": 55.18634473505617,
+              "tolleranza": 1e-09
+            },
+            {
+              "valore": 188.2036063403086,
+              "tolleranza": 1e-09
+            }
+          ],
+          [
+            {
+              "valore": 64.37919166574368,
+              "tolleranza": 1e-09
+            },
+            {
+              "valore": 192.40999944378697,
+              "tolleranza": 1e-09
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-curve-modifica",
+    "procedimento": "O1 di autocad-curve-modifica (ricetta autocad-curve-modifica-ricetta, OFFSET): l'ellisse intera 9C (centro 40,200, semiassi 25 e 10) a 3,7 verso l'esterno, a destra della curva che gira in senso antiorario: distanza negativa. Ingresso: l'entità 9C del DXF, con i valori dei codici di gruppo così come sono scritti (ellisse intera con i due parametri uguali, come la scheda PS15). La parallela esatta è C(t) + d · n(t), n la normale unitaria a sinistra, valutata con mpmath a 40 cifre dai double dell'ingresso; per l'ellisse con F(cos t, sin t). Un pezzo solo e chiuso: la parallela grezza è regolare (1 - d·κ ≥ 1.1 su 401 parametri) e i suoi punti stanno a |d| dalla curva (scarto minimo -9.1e-20 sui campioni e sugli estremi, distanza dalla curva per griglia e sezione aurea), quindi la regola 2 non toglie niente e la curva è chiusa. Inizio e fine: la parallela all'inizio del parametro, la stessa per i due, perché il pezzo chiuso parte dalla parallela dell'inizio e ci torna, con tolleranza 2^-44 · max(N, |d|, |p|) + 1e-13 (kRelativeNearestError, N = 200.0 la grandezza della curva, il margine per l'arrotondamento a double e per robust::sinCos), arrotondata per eccesso. Campioni: 12 punti della parallela esatta a parametri equidistanti nell'intervallo utile (esclusi gli estremi), con tolleranza 1e-9, molto sotto T = 2^-16 · S = 7.63e-04 (S = 50, il maggiore fra |d| e il lato più lungo dell'ingombro). al_piu_punti_di_controllo: 1,5 volte i 64 punti di controllo della spline C9 che AutoCAD scrive (scheda PS15, RS15c). La spline C9 di AutoCAD dista dalla parallela esatta al più 9.7e-04 (|distanza dalla curva - |d|| su 41 suoi parametri), non garantito; serve solo da controllo del verso."
+  }
+}

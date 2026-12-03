@@ -1,0 +1,24 @@
+{
+  "versione": 1,
+  "id": "spline-area-poligono-chiuso-orario",
+  "componente": "geom2d",
+  "descrizione": "#327 (PS9): Una spline chiusa di grado uno contorna un triangolo in senso orario.",
+  "ingresso": {
+    "operazione": "splineArea",
+    "spline": {
+      "grado": 1,
+      "nodi": [0, 0, 1, 2, 3, 3],
+      "punti_di_controllo": [[ 1, 1 ], [ 1, 5 ], [ 4, 1 ], [ 1, 1 ]]
+    }
+  },
+  "atteso": {
+    "area": {
+      "valore": 6.0,
+      "tolleranza": 2.2737367544323206e-11
+    }
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "La formula del laccio sui vertici (1,1), (1,5), (4,1) dà area con segno −6. Il contratto richiede |−6|. Tolleranza 2^-40 × M², con M = 5."
+  }
+}

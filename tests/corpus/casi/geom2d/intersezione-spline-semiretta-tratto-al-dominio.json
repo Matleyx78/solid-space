@@ -1,0 +1,114 @@
+{
+  "versione": 1,
+  "id": "intersezione-spline-semiretta-tratto-al-dominio",
+  "componente": "geom2d",
+  "descrizione": "#324 — La sovrapposizione su una semiretta termina al bordo del dominio e non è intera.",
+  "ingresso": {
+    "operazione": "anyIntersect",
+    "prima": {
+      "spline": {
+        "grado": 1,
+        "nodi": [
+          0,
+          0,
+          1,
+          2,
+          2
+        ],
+        "punti_di_controllo": [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      }
+    },
+    "prolunga_prima": "extended",
+    "seconda": {
+      "segmento": {
+        "inizio": [
+          -2,
+          0
+        ],
+        "fine": [
+          -1,
+          0
+        ]
+      }
+    },
+    "prolunga_seconda": "extended"
+  },
+  "atteso": {
+    "punti": [],
+    "sovrapposizioni": [
+      {
+        "intera": false,
+        "da": {
+          "punto": [
+            {
+              "valore": -1125899906842624.0,
+              "tolleranza": 64.00000000000001
+            },
+            {
+              "valore": 0.0,
+              "tolleranza": 64.00000000000001
+            }
+          ],
+          "sulla_prima": {
+            "posizione": "beforeStart",
+            "parametro": {
+              "valore": -562949953421312.0,
+              "tolleranza": 64.00000000000001
+            }
+          },
+          "sulla_seconda": {
+            "posizione": "beforeStart",
+            "parametro": {
+              "valore": -1125899906842622.0,
+              "tolleranza": 128.00000000000003
+            }
+          }
+        },
+        "a": {
+          "punto": [
+            {
+              "valore": 2.0,
+              "tolleranza": 2.273736754432321e-13
+            },
+            {
+              "valore": 0.0,
+              "tolleranza": 2.273736754432321e-13
+            }
+          ],
+          "sulla_prima": {
+            "posizione": "inside",
+            "parametro": {
+              "valore": 1.0,
+              "tolleranza": 2.273736754432321e-13
+            }
+          },
+          "sulla_seconda": {
+            "posizione": "afterEnd",
+            "parametro": {
+              "valore": 4.0,
+              "tolleranza": 6.821210263296963e-13
+            }
+          }
+        }
+      }
+    ],
+    "omessi_fuori_dominio": "0"
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "La retta del segmento prolungato è y=0. La spline giace su di essa per tutti gli u≤1 e prosegue verticalmente al nodo (2,0). A sinistra il bordo arriva in x=−2^50, con u=x/2 e stazione x+2. Il tratto finisce a destra in x=2, u=1 e s=4. La semiretta finale è verticale e non aggiunge punti isolati. A sinistra E=2^-44·2^50 e a destra E=2^-44·2; si propaga il limite sulle coordinate nelle velocità dei parametri. Il punto di taglio al dominio è definito senza cercare una stazione infinita."
+  }
+}

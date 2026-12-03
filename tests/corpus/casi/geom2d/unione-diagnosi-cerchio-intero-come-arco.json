@@ -1,0 +1,44 @@
+{
+  "versione": 1,
+  "id": "unione-diagnosi-cerchio-intero-come-arco",
+  "componente": "geom2d",
+  "descrizione": "joinToSpline (#359) di un segmento e di un arco che è il cerchio intero (ampiezza kFullTurn): invalidValue sull'arco (dato 1).",
+  "ingresso": {
+    "operazione": "joinToSpline",
+    "pezzi": [
+      {
+        "segmento": {
+          "inizio": [
+            0,
+            0
+          ],
+          "fine": [
+            5,
+            0
+          ]
+        }
+      },
+      {
+        "arco": {
+          "centro": [
+            0,
+            0
+          ],
+          "raggio": 5,
+          "angolo_iniziale": 0,
+          "ampiezza": 6.283185307179586
+        }
+      }
+    ]
+  },
+  "atteso": {
+    "diagnosi": {
+      "codice": "invalidValue",
+      "dato": "1"
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Ordine di spline_fit.hpp (joinToSpline, «Diagnosis»): i pezzi nell'ordine dell'ingresso, per ciascuno i controlli dei dati (curves.hpp, ellipse.hpp, spline.hpp, «Checking the data»: invalidValue, outOfDomain, degenerateCurve) e poi invalidValue se il pezzo è chiuso (#359); la catena vuota dopo. Il segmento (dato 0) è valido e aperto. L'arco (dato 1) ha dati validi; |ampiezza| = kFullTurn: è il cerchio intero (curves.hpp, Arc), una curva chiusa che AutoCAD non unisce: invalidValue, dato 1."
+  }
+}

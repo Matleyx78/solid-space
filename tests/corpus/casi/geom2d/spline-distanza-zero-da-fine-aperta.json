@@ -1,0 +1,27 @@
+{
+  "versione": 1,
+  "id": "spline-distanza-zero-da-fine-aperta",
+  "componente": "geom2d",
+  "descrizione": "#327 (PS9): Misurando zero da end su una spline aperta si conserva esattamente l’ultimo controllo.",
+  "ingresso": {
+    "operazione": "splinePointAtDistance",
+    "spline": {
+      "grado": 1,
+      "nodi": [0, 0, 1, 2, 2],
+      "punti_di_controllo": [[ 0, 0 ], [ 3, 4 ], [ 3, 6 ]]
+    },
+    "da": "end",
+    "distanza": 0
+  },
+  "atteso": {
+    "punto": ["3", "6"],
+    "posizione": {
+      "posizione": "atEnd",
+      "parametro": "2"
+    }
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Il nodo finale u_n = 2 è agganciato, quindi l’estremo è l’ultimo controllo (3,6), da restituire esattamente con atEnd a distanza zero."
+  }
+}

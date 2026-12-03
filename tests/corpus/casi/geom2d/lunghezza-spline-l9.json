@@ -1,0 +1,61 @@
+{
+  "versione": 1,
+  "id": "lunghezza-spline-l9",
+  "componente": "geom2d",
+  "descrizione": "L9: lunghezza vera di un giro della spline chiusa, non la misura di AutoCAD.",
+  "ingresso": {
+    "operazione": "splineLength",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        22.2793626479754,
+        42.57443594175781,
+        72.53474301628563,
+        72.53474301628563,
+        72.53474301628563,
+        72.53474301628563
+      ],
+      "punti_di_controllo": [
+        [
+          309.2,
+          81.3
+        ],
+        [
+          309.7507620605282,
+          88.7060031984131
+        ],
+        [
+          322.2372139968228,
+          105.9928760255288
+        ],
+        [
+          354.5898285846773,
+          76.97232563543268
+        ],
+        [
+          308.4593594027285,
+          71.34073260419075
+        ],
+        [
+          309.2,
+          81.3
+        ]
+      ]
+    }
+  },
+  "atteso": {
+    "lunghezza": {
+      "valore": 82.57845806905125,
+      "tolleranza": 3.22504675828e-10
+    }
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-break-lengthen",
+    "procedimento": "SPLINE A3 di autocad-break-lengthen; primo e ultimo punto di controllo coincidono e i nodi sono bloccati agli estremi. La riga Current length dopo (309.2, 81.3) in autocad-break-lengthen-cronologia dice 82.5787. L’ADR 0020, punto 8, prescrive la lunghezza vera. Integrando |C′| sui tre intervalli di nodi con Gauss–Kronrod adattiva e indipendentemente con de Boor e quadratura mpmath a 55 cifre, si ottiene 82.5784580690512535. Tolleranza arrotondata per eccesso: 2^-40 × max(M, L) più mezzo ulp."
+  }
+}

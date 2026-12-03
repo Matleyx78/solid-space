@@ -1,0 +1,128 @@
+{
+  "versione": 1,
+  "id": "parallela-dominio-pezzo-dentro",
+  "componente": "geom2d",
+  "descrizione": "Dominio dei pezzi deciso sui pezzi esatti (#349, free_offset.hpp, diagnosi): un'ellisse di rapporto 1 (un cerchio di raggio 2^48) verso l'esterno a 2^48 ha per pezzo esatto un cerchio di raggio 2^49, sotto robust::kMaxCoordinate - T: esito done, un pezzo chiuso che parte dalla parallela dell'inizio.",
+  "ingresso": {
+    "operazione": "freeOffsetCurve",
+    "ellisse": {
+      "centro": [
+        0,
+        0
+      ],
+      "asse_maggiore": [
+        281474976710656.0,
+        0
+      ],
+      "rapporto": 1,
+      "parametro_iniziale": 0,
+      "parametro_finale": 0
+    },
+    "distanza": -281474976710656.0
+  },
+  "atteso": {
+    "esito": "done",
+    "pezzi": [
+      {
+        "chiuso": true,
+        "inizio": [
+          {
+            "valore": 562949953421312.0,
+            "tolleranza": 32.0
+          },
+          {
+            "valore": 0.0,
+            "tolleranza": 32.0
+          }
+        ],
+        "fine": [
+          {
+            "valore": 562949953421312.0,
+            "tolleranza": 32.0
+          },
+          {
+            "valore": 0.0,
+            "tolleranza": 32.0
+          }
+        ],
+        "al_piu_punti_di_controllo": "4096",
+        "campioni": [
+          [
+            {
+              "valore": 398065729532860.8,
+              "tolleranza": 32.0
+            },
+            {
+              "valore": 398065729532860.8,
+              "tolleranza": 32.0
+            }
+          ],
+          [
+            {
+              "valore": -2.8448555918441576e-37,
+              "tolleranza": 32.0
+            },
+            {
+              "valore": 562949953421312.0,
+              "tolleranza": 32.0
+            }
+          ],
+          [
+            {
+              "valore": -398065729532860.8,
+              "tolleranza": 32.0
+            },
+            {
+              "valore": 398065729532860.8,
+              "tolleranza": 32.0
+            }
+          ],
+          [
+            {
+              "valore": -562949953421312.0,
+              "tolleranza": 32.0
+            },
+            {
+              "valore": -5.689711183688315e-37,
+              "tolleranza": 32.0
+            }
+          ],
+          [
+            {
+              "valore": -398065729532860.8,
+              "tolleranza": 32.0
+            },
+            {
+              "valore": -398065729532860.8,
+              "tolleranza": 32.0
+            }
+          ],
+          [
+            {
+              "valore": 2.3580894466057754e-36,
+              "tolleranza": 32.0
+            },
+            {
+              "valore": -562949953421312.0,
+              "tolleranza": 32.0
+            }
+          ],
+          [
+            {
+              "valore": 398065729532860.8,
+              "tolleranza": 32.0
+            },
+            {
+              "valore": -398065729532860.8,
+              "tolleranza": 32.0
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "L'ellisse di rapporto 1 e' il cerchio di centro (0, 0) e raggio 2^48, antiorario, che parte da (2^48, 0); la parallela a -2^48 (fuori) e' il cerchio di raggio 2^49, senza niente da togliere: un pezzo chiuso, che parte dalla parallela dell'inizio (2^49, 0). T = 2^-16 * max(2^48, 2^49) = 2^33; ogni punto del pezzo esatto ha coordinate di modulo al piu' 2^49 < 2^50 - T: done. Estremi e campioni (2^49 (cos(k pi/4), sin(k pi/4)), k = 1..7, mpmath a 50 cifre) con tolleranza 32 = kRelativeNearestError * max(N, |p|) = 2^-44 * 2^49; nessun taglio, quindi nessuna fascia sugli estremi. Punti di controllo: il solo tetto del contratto, 4096."
+  }
+}

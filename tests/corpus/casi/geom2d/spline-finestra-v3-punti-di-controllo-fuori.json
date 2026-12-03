@@ -2,7 +2,7 @@
   "versione": 1,
   "id": "spline-finestra-v3-punti-di-controllo-fuori",
   "componente": "geom2d",
-  "descrizione": "Richiesta #325, ADR 0019: withinRectangle sulla V3 di autocad-spline-vertici (entità C5) con il rettangolo di angoli [11, 52] e [69, 70]: vero.",
+  "descrizione": "withinRectangle di V3 nella finestra (11, 52)-(69, 70) della prova a secco di PS6: la curva sta dentro, il secondo punto di controllo (24.3, 72.4) no (ADR 0019, «I casi della richiesta»: la finestra guarda la curva).",
   "ingresso": {
     "operazione": "splineWithinRectangle",
     "spline": {
@@ -55,6 +55,6 @@
   },
   "provenienza": {
     "tipo": "aritmetica-esatta",
-    "procedimento": "Spline: V3 di autocad-spline-vertici (entità C5, il nome dal commento della ricetta autocad-spline-vertici.scr di dxf-test-file, non registrata: non se ne prende alcun dato). Fascia: δ = kRelativeSplineBand · N = 2^-44 · 75.8 ≈ 4.3e-12 (N la grandezza della spline e degli angoli). Risposta esatta: gli estremi esatti della curva (come nel caso spline-ingombro-autocad-v3: x in [11.900000, 68.200000], y in [52.900000, 68.230388]) stanno dentro il rettangolo [11, 69] × [52, 70] con un margine di almeno 0.8000 su ogni lato, ben oltre 2δ: tutta la curva è dentro, fuori dalla fascia; i punti di controllo restano in parte fuori (ADR 0019, «I casi della richiesta»: la finestra guarda la curva)."
+    "procedimento": "Valori dalla definizione di spline.hpp (Spline): curva C(u) = sum N_(i,p)(u) w_i P_i / sum N_(i,p)(u) w_i sull'intervallo utile [u_p, u_n], con i double dei dati letti come razionali esatti (fractions di Python). Su ogni arco [u_j, u_(j+1)] le funzioni di base sono polinomi ricavati con la ricorrenza di Cox e de Boor in aritmetica esatta; x(u) = X(u)/W(u) e y(u) = Y(u)/W(u). Estremi di una coordinata: i valori agli estremi di ogni arco (estremi della spline, nodi, spigoli) e alle radici di X'W - XW' (o Y'W - YW') dentro l'arco, isolate con le successioni di Sturm su razionali e strette per bisezione fino a un intervallo largo 2^-200; il valore della coordinata lì si calcola in aritmetica esatta. Fascia: N = 75.8 (grandezza della spline e degli angoli), delta = 2^-44 * N = 4.308731e-12. V3 di autocad-spline-vertici.dxf (entità C5; sorgente autocad-spline-vertici in sorgenti.json), i dati della prova a secco della scheda PS6. Ingombro esatto della curva: x in [11.9, 68.2], y in [52.89999999999999857891, 68.23038846139210090054]; ogni lato della finestra dista dalla curva almeno 0.8000, molto più di 2 delta: nessun punto della curva entro delta dal bordo, risposta esatta vera. I punti di controllo (24.3, 72.4) e (53.6, 75.8) hanno y > 70."
   }
 }

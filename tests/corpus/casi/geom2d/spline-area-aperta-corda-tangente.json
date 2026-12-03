@@ -1,0 +1,24 @@
+{
+  "versione": 1,
+  "id": "spline-area-aperta-corda-tangente",
+  "componente": "geom2d",
+  "descrizione": "#327 (PS9): Una cubica aperta è chiusa dalla corda, tangente alla spline all’inizio.",
+  "ingresso": {
+    "operazione": "splineArea",
+    "spline": {
+      "grado": 3,
+      "nodi": [0, 0, 0, 0, 1, 1, 1, 1],
+      "punti_di_controllo": [[ 0, 0 ], [ 1, 0 ], [ 1, 1 ], [ 2, 0 ]]
+    }
+  },
+  "atteso": {
+    "area": {
+      "valore": 0.45,
+      "tolleranza": 3.63798990932196e-12
+    }
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "I polinomi di Bernstein danno x = 3t−3t²+2t³ e y = 3t²−3t³. La corda di ritorno ha y = 0. Integrando per parti, l’integrale con segno è −∫₀¹ y x′ dt = −9/20. Tolleranza 2^-40 × M², con M = 2."
+  }
+}

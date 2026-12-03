@@ -1,0 +1,65 @@
+{
+  "versione": 1,
+  "id": "lunghezza-spline-cubica-quasi-allineata",
+  "componente": "geom2d",
+  "descrizione": "Distanza non nulla molto piccola su una cubica quasi allineata con tangente orizzontale all’inizio.",
+  "ingresso": {
+    "operazione": "splinePointAtDistance",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1
+      ],
+      "punti_di_controllo": [
+        [
+          0,
+          0
+        ],
+        [
+          3.814697265625e-06,
+          0
+        ],
+        [
+          7.62939453125e-06,
+          1.4551915228366852e-11
+        ],
+        [
+          1.1444091796819489e-05,
+          4.3655745685100555e-11
+        ]
+      ]
+    },
+    "da": "start",
+    "distanza": 5.722045898444439e-06
+  },
+  "atteso": {
+    "punto": [
+      {
+        "valore": 5.722045898430561e-06,
+        "tolleranza": 1.04494219538e-17
+      },
+      {
+        "valore": 1.0913936421275139e-11,
+        "tolleranza": 1.04489984381e-17
+      }
+    ],
+    "posizione": {
+      "posizione": "inside",
+      "parametro": {
+        "valore": 0.5,
+        "tolleranza": 9.13102926599e-13
+      }
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "La Bézier cubica di base ha C(t) = (3t − t³, 3t²), perché i suoi punti di controllo sono (0,0), (1,0), (2,1), (2,3). C′ = (3 − 3t², 6t), quindi |C′| = 3(1 + t²) e la lunghezza parziale è 3t + t³. Sostituire t = 2^-18 u: i punti di controllo restano esattamente rappresentabili e lo scarto dalla tangente iniziale y = 0 è al più 3 × 2^-36. A u = 1/2, la distanza è 3 × 2^-19 + 2^-57; nel suo intorno la velocità rispetto a u è maggiore di 3 × 2^-18. M = 1.1444091796819489e-05; per il parametro si divide 2^-40 × max(M, d) + 2^-48 × M per il limite inferiore locale |C′| > 1.1444091796875e-05; si arrotonda la tolleranza per eccesso includendo mezzo ulp del valore scritto. Per le coordinate la tolleranza è 2^-40 × max(M, d) + 2^-48 × M, con mezzo ulp."
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "versione": 1,
+  "id": "spline-piedi-parabola-tre",
+  "componente": "geom2d",
+  "descrizione": "Tre piedi distinti su una parabola, ordinati per parametro. Coordinate millimetriche vicino all'origine (ADR 0009).",
+  "ingresso": {
+    "operazione": "splinePerpendicularFeet",
+    "spline": {
+      "grado": 2,
+      "nodi": [
+        -1,
+        -1,
+        -1,
+        1,
+        1,
+        1
+      ],
+      "punti_di_controllo": [
+        [
+          -1,
+          1
+        ],
+        [
+          0,
+          -1
+        ],
+        [
+          1,
+          1
+        ]
+      ]
+    },
+    "punto": [
+      0,
+      1.25
+    ]
+  },
+  "atteso": {
+    "punti": [
+      {
+        "punto": [
+          {
+            "valore": -0.8660254037844386,
+            "tolleranza": 7.105427357601002e-14
+          },
+          {
+            "valore": 0.75,
+            "tolleranza": 7.105427357601002e-14
+          }
+        ],
+        "posizione": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": -0.8660254037844386,
+            "tolleranza": 7.105427357601002e-14
+          }
+        }
+      },
+      {
+        "punto": [
+          {
+            "valore": 0.0,
+            "tolleranza": 7.105427357601002e-14
+          },
+          {
+            "valore": 0.0,
+            "tolleranza": 7.105427357601002e-14
+          }
+        ],
+        "posizione": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 0.0,
+            "tolleranza": 7.105427357601002e-14
+          }
+        }
+      },
+      {
+        "punto": [
+          {
+            "valore": 0.8660254037844386,
+            "tolleranza": 7.105427357601002e-14
+          },
+          {
+            "valore": 0.75,
+            "tolleranza": 7.105427357601002e-14
+          }
+        ],
+        "posizione": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 0.8660254037844386,
+            "tolleranza": 7.105427357601002e-14
+          }
+        }
+      }
+    ],
+    "tratti": []
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "La Bézier quadratica espansa nel parametro u è (T+u,T+u²), con T = 0. Il prodotto scalare (C−p)·C′ è u(2u²−3/2), con radici semplici −√3/2, 0, √3/2. Nessun estremo è radice. Radice quadrata con Decimal a 100 cifre e sostituzione in C. Tolleranze assolute: E = 2^-44 × 1.25."
+  }
+}

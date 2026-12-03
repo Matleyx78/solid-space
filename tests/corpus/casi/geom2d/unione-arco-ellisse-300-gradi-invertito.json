@@ -1,0 +1,292 @@
+{
+  "versione": 1,
+  "id": "unione-arco-ellisse-300-gradi-invertito",
+  "componente": "geom2d",
+  "descrizione": "joinToSpline (ADR 0023, punto 6; #361) di un arco d'ellisse di 300° del parametro preso al contrario: 4 tratti uguali di 75°, dalla fine dell'arco al suo inizio.",
+  "ingresso": {
+    "operazione": "joinToSpline",
+    "pezzi": [
+      {
+        "ellisse": {
+          "centro": [
+            0,
+            0
+          ],
+          "asse_maggiore": [
+            0,
+            6
+          ],
+          "rapporto": 0.5,
+          "parametro_iniziale": 0,
+          "parametro_finale": 5.235987755982989
+        },
+        "invertito": true
+      }
+    ]
+  },
+  "atteso": {
+    "spline": {
+      "grado": "3",
+      "nodi": [
+        {
+          "valore": 0.0,
+          "tolleranza": 3e-13
+        },
+        {
+          "valore": 0.0,
+          "tolleranza": 3e-13
+        },
+        {
+          "valore": 0.0,
+          "tolleranza": 3e-13
+        },
+        {
+          "valore": 0.0,
+          "tolleranza": 3e-13
+        },
+        {
+          "valore": 1.3089969389957472,
+          "tolleranza": 3e-13
+        },
+        {
+          "valore": 1.3089969389957472,
+          "tolleranza": 3e-13
+        },
+        {
+          "valore": 1.3089969389957472,
+          "tolleranza": 3e-13
+        },
+        {
+          "valore": 2.6179938779914944,
+          "tolleranza": 3e-13
+        },
+        {
+          "valore": 2.6179938779914944,
+          "tolleranza": 3e-13
+        },
+        {
+          "valore": 2.6179938779914944,
+          "tolleranza": 3e-13
+        },
+        {
+          "valore": 3.9269908169872414,
+          "tolleranza": 3e-13
+        },
+        {
+          "valore": 3.9269908169872414,
+          "tolleranza": 3e-13
+        },
+        {
+          "valore": 3.9269908169872414,
+          "tolleranza": 3e-13
+        },
+        {
+          "valore": 5.235987755982989,
+          "tolleranza": 3e-13
+        },
+        {
+          "valore": 5.235987755982989,
+          "tolleranza": 3e-13
+        },
+        {
+          "valore": 5.235987755982989,
+          "tolleranza": 3e-13
+        },
+        {
+          "valore": 5.235987755982989,
+          "tolleranza": 3e-13
+        }
+      ],
+      "punti_di_controllo": [
+        [
+          {
+            "valore": 2.598076211353316,
+            "tolleranza": 3.5e-13
+          },
+          {
+            "valore": 3.0000000000000004,
+            "tolleranza": 3.5e-13
+          }
+        ],
+        [
+          {
+            "valore": 3.3041030294442337,
+            "tolleranza": 3.5e-13
+          },
+          {
+            "valore": 0.5542513591206821,
+            "tolleranza": 3.5e-13
+          }
+        ],
+        [
+          {
+            "valore": 3.119793045102941,
+            "tolleranza": 3.5e-13
+          },
+          {
+            "valore": -2.2456952840326885,
+            "tolleranza": 3.5e-13
+          }
+        ],
+        [
+          {
+            "valore": 2.121320343559643,
+            "tolleranza": 3.5e-13
+          },
+          {
+            "valore": -4.242640687119285,
+            "tolleranza": 3.5e-13
+          }
+        ],
+        [
+          {
+            "valore": 1.1228476420163447,
+            "tolleranza": 3.5e-13
+          },
+          {
+            "valore": -6.239586090205881,
+            "tolleranza": 3.5e-13
+          }
+        ],
+        [
+          {
+            "valore": -0.2771256795603406,
+            "tolleranza": 3.5e-13
+          },
+          {
+            "valore": -6.6082060588884675,
+            "tolleranza": 3.5e-13
+          }
+        ],
+        [
+          {
+            "valore": -1.4999999999999998,
+            "tolleranza": 3.5e-13
+          },
+          {
+            "valore": -5.196152422706632,
+            "tolleranza": 3.5e-13
+          }
+        ],
+        [
+          {
+            "valore": -2.7228743204396593,
+            "tolleranza": 3.5e-13
+          },
+          {
+            "valore": -3.784098786524796,
+            "tolleranza": 3.5e-13
+          }
+        ],
+        [
+          {
+            "valore": -3.2632438526173297,
+            "tolleranza": 3.5e-13
+          },
+          {
+            "valore": -1.1749638799717221,
+            "tolleranza": 3.5e-13
+          }
+        ],
+        [
+          {
+            "valore": -2.897777478867205,
+            "tolleranza": 3.5e-13
+          },
+          {
+            "valore": 1.5529142706151244,
+            "tolleranza": 3.5e-13
+          }
+        ],
+        [
+          {
+            "valore": -2.53231110511708,
+            "tolleranza": 3.5e-13
+          },
+          {
+            "valore": 4.280792421201971,
+            "tolleranza": 3.5e-13
+          }
+        ],
+        [
+          {
+            "valore": -1.4120536361818359,
+            "tolleranza": 3.5e-13
+          },
+          {
+            "valore": 6.0,
+            "tolleranza": 3.5e-13
+          }
+        ],
+        [
+          {
+            "valore": 0.0,
+            "tolleranza": 3.5e-13
+          },
+          {
+            "valore": 6.0,
+            "tolleranza": 3.5e-13
+          }
+        ]
+      ],
+      "pesi": [
+        {
+          "valore": 1.0,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 0.8622355601941568,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 0.8622355601941568,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 1.0,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 0.8622355601941568,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 0.8622355601941568,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 1.0,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 0.8622355601941568,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 0.8622355601941568,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 1.0,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 0.8622355601941568,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 0.8622355601941568,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 1.0,
+          "tolleranza": 5.7e-14
+        }
+      ]
+    }
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Ellisse di centro (0, 0), asse maggiore (0, 6), rapporto 0.5, b = 0.5 · (−6, 0) = (−3, 0): il punto di parametro t è (−3 sin t, 6 cos t). Parametri 0 e 5.235987755982989 (300°): ampiezza 300°, fra 3 e 4 quarti di giro e lontana dalle soglie: 4 tratti di 75°, c = cos 37.5°, pesi (1 + 2c)/3. Invertito: la curva va dal parametro 300° a 0, i tratti nell'ordine 300°→225°→150°→75°→0, ogni intervallo lungo 75° in radianti (nodi 0, d, 2d, 3d, 4d con d = 75°). Modello indipendente del contratto (spline_fit.hpp, joinToSpline), in aritmetica decimale a 60 cifre e frazioni sui double dei dati: linea = un intervallo lungo 1 con i punti di controllo equidistanti; arco o arco d'ellisse = n tratti uguali (n il minimo con ampiezza ≤ n quarti di giro), ciascuno l'arco razionale quadratico (P0, Q, P2; pesi 1, c, 1 con c = cos(d/2), Q l'intersezione delle tangenti) alzato al terzo grado: P0, (P0 + 2cQ)/(1 + 2c), (P2 + 2cQ)/(1 + 2c), P2 con i pesi 1, (1 + 2c)/3, (1 + 2c)/3, 1, intervallo lungo |d|; spline con i nodi spostati (specchiati t → a + b − t e punti rovesciati se invertita); giunzioni con il nodo ripetuto grado volte e il punto comune. Tolleranze della scheda PS12 («Casi di verifica»): punti di controllo kRelativeFitError · M = 2^-44 · M, con M la grandezza dei pezzi (magnitude() di curves.hpp, ellipse.hpp e spline.hpp), 3.5e-13; nodi 2^-44 volte il nodo più grande (5.23599), 3e-13; pesi 2^-44, 5.7e-14; tutte arrotondate per eccesso. Esatti gli estremi dei segmenti (endpoints(), bit per bit) e i nodi delle linee quando i nodi prima sono fissati."
+  }
+}

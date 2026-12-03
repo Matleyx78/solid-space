@@ -1,0 +1,272 @@
+{
+  "versione": 1,
+  "id": "unione-autocad-2-j4-spline-polilinea",
+  "componente": "geom2d",
+  "descrizione": "JOIN di J4 di autocad-curve-modifica-2 (ADR 0023, «unione»): la spline per (192.6, 412.3), (203.1, 428.4), (216.8, 415.7) e la polilinea aperta (216.8, 415.7), (229.3, 429.1), (241.5, 413.6), come due segmenti di polilinea diritti; il risultato di AutoCAD è la SPLINE ED.",
+  "ingresso": {
+    "operazione": "joinToSpline",
+    "pezzi": [
+      {
+        "spline": {
+          "grado": 3,
+          "nodi": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            19.22134230484434,
+            37.9023487017171,
+            37.9023487017171,
+            37.9023487017171,
+            37.9023487017171
+          ],
+          "punti_di_controllo": [
+            [
+              192.6,
+              412.3
+            ],
+            [
+              195.7960390094179,
+              420.1319290676218
+            ],
+            [
+              202.0982723851129,
+              435.5756219076011
+            ],
+            [
+              211.9462215851242,
+              422.2619406864576
+            ],
+            [
+              216.8,
+              415.7
+            ]
+          ]
+        }
+      },
+      {
+        "pezzo": {
+          "inizio": [
+            216.8,
+            415.7
+          ],
+          "fine": [
+            229.3,
+            429.1
+          ],
+          "bulge": 0
+        }
+      },
+      {
+        "pezzo": {
+          "inizio": [
+            229.3,
+            429.1
+          ],
+          "fine": [
+            241.5,
+            413.6
+          ],
+          "bulge": 0
+        }
+      }
+    ]
+  },
+  "atteso": {
+    "spline": {
+      "grado": "3",
+      "nodi": [
+        {
+          "valore": 0.0,
+          "tolleranza": 2.3e-12
+        },
+        {
+          "valore": 0.0,
+          "tolleranza": 2.3e-12
+        },
+        {
+          "valore": 0.0,
+          "tolleranza": 2.3e-12
+        },
+        {
+          "valore": 0.0,
+          "tolleranza": 2.3e-12
+        },
+        {
+          "valore": 19.22134230484434,
+          "tolleranza": 2.3e-12
+        },
+        {
+          "valore": 37.9023487017171,
+          "tolleranza": 2.3e-12
+        },
+        {
+          "valore": 37.9023487017171,
+          "tolleranza": 2.3e-12
+        },
+        {
+          "valore": 37.9023487017171,
+          "tolleranza": 2.3e-12
+        },
+        "1368754711850705/35184372088832",
+        "1368754711850705/35184372088832",
+        "1368754711850705/35184372088832",
+        "1403939083939537/35184372088832",
+        "1403939083939537/35184372088832",
+        "1403939083939537/35184372088832",
+        "1403939083939537/35184372088832"
+      ],
+      "punti_di_controllo": [
+        [
+          {
+            "valore": 192.6,
+            "tolleranza": 2.5e-11
+          },
+          {
+            "valore": 412.3,
+            "tolleranza": 2.5e-11
+          }
+        ],
+        [
+          {
+            "valore": 195.7960390094179,
+            "tolleranza": 2.5e-11
+          },
+          {
+            "valore": 420.1319290676218,
+            "tolleranza": 2.5e-11
+          }
+        ],
+        [
+          {
+            "valore": 202.0982723851129,
+            "tolleranza": 2.5e-11
+          },
+          {
+            "valore": 435.5756219076011,
+            "tolleranza": 2.5e-11
+          }
+        ],
+        [
+          {
+            "valore": 211.9462215851242,
+            "tolleranza": 2.5e-11
+          },
+          {
+            "valore": 422.2619406864576,
+            "tolleranza": 2.5e-11
+          }
+        ],
+        [
+          {
+            "valore": 216.8,
+            "tolleranza": 2.5e-11
+          },
+          {
+            "valore": 415.7,
+            "tolleranza": 2.5e-11
+          }
+        ],
+        [
+          {
+            "valore": 220.9666666666667,
+            "tolleranza": 2.5e-11
+          },
+          {
+            "valore": 420.1666666666666,
+            "tolleranza": 2.5e-11
+          }
+        ],
+        [
+          {
+            "valore": 225.1333333333333,
+            "tolleranza": 2.5e-11
+          },
+          {
+            "valore": 424.6333333333332,
+            "tolleranza": 2.5e-11
+          }
+        ],
+        [
+          "4033888259984589/17592186044416",
+          "3774403515829453/8796093022208"
+        ],
+        [
+          {
+            "valore": 233.3666666666667,
+            "tolleranza": 2.5e-11
+          },
+          {
+            "valore": 423.9333333333332,
+            "tolleranza": 2.5e-11
+          }
+        ],
+        [
+          {
+            "valore": 237.4333333333333,
+            "tolleranza": 2.5e-11
+          },
+          {
+            "valore": 418.7666666666665,
+            "tolleranza": 2.5e-11
+          }
+        ],
+        [
+          "483/2",
+          "3638064073985229/8796093022208"
+        ]
+      ],
+      "pesi": [
+        {
+          "valore": 1.0,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 1.0,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 1.0,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 1.0,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 1.0,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 1.0,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 1.0,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 1.0,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 1.0,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 1.0,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 1.0,
+          "tolleranza": 5.7e-14
+        }
+      ]
+    }
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-curve-modifica-2",
+    "procedimento": "Ingresso dalla ricetta autocad-curve-modifica-2-ricetta (sezione «J4: spline and an open polyline from its end»; JOIN «192.6,412.3» poi «229.3,429.1»): la spline con i primi 5 punti di controllo di ED e i nodi di ED fino a 37.9023487017171; i due segmenti della PLINE con bulge 0 (PolylineSegment diritti: ognuno è una linea). Atteso: ED (gruppi 71, 40, 41, 10, 20): grado 3, 11 punti di controllo, 15 nodi, pesi tutti 1. Modello indipendente del contratto (spline_fit.hpp, joinToSpline), in aritmetica decimale a 60 cifre e frazioni sui double dei dati: linea = un intervallo lungo 1 con i punti di controllo equidistanti; arco o arco d'ellisse = n tratti uguali (n il minimo con ampiezza ≤ n quarti di giro), ciascuno l'arco razionale quadratico (P0, Q, P2; pesi 1, c, 1 con c = cos(d/2), Q l'intersezione delle tangenti) alzato al terzo grado: P0, (P0 + 2cQ)/(1 + 2c), (P2 + 2cQ)/(1 + 2c), P2 con i pesi 1, (1 + 2c)/3, (1 + 2c)/3, 1, intervallo lungo |d|; spline con i nodi spostati (specchiati t → a + b − t e punti rovesciati se invertita); giunzioni con il nodo ripetuto grado volte e il punto comune. Il modello rifà ED entro 2.3e-13 sui punti; i nodi delle linee, il double di 37.9023487017171 più 1 e più 2, sono esatti, e AutoCAD scrive gli stessi. Tolleranze della scheda PS12 («Casi di verifica»): punti di controllo kRelativeFitError · M = 2^-44 · M, con M la grandezza dei pezzi (magnitude() di curves.hpp, ellipse.hpp e spline.hpp), 2.5e-11; nodi 2^-44 volte il nodo più grande (39.9023), 2.3e-12; pesi 2^-44, 5.7e-14; tutte arrotondate per eccesso. Esatti gli estremi dei segmenti (endpoints(), bit per bit) e i nodi delle linee quando i nodi prima sono fissati."
+  }
+}

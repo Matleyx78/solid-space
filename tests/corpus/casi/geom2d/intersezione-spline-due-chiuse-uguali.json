@@ -1,0 +1,120 @@
+{
+  "versione": 1,
+  "id": "intersezione-spline-due-chiuse-uguali",
+  "componente": "geom2d",
+  "descrizione": "#324 — Due spline chiuse col medesimo quadrato, percorse in versi opposti.",
+  "ingresso": {
+    "operazione": "anyIntersect",
+    "prima": {
+      "spline": {
+        "grado": 1,
+        "nodi": [
+          0,
+          0,
+          1,
+          2,
+          3,
+          4,
+          4
+        ],
+        "punti_di_controllo": [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "prolunga_prima": "none",
+    "seconda": {
+      "spline": {
+        "grado": 1,
+        "nodi": [
+          0,
+          0,
+          1,
+          2,
+          3,
+          4,
+          4
+        ],
+        "punti_di_controllo": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "prolunga_seconda": "none"
+  },
+  "atteso": {
+    "punti": [],
+    "sovrapposizioni": [
+      {
+        "intera": true,
+        "da": {
+          "punto": [
+            {
+              "valore": 0.0,
+              "tolleranza": 1.1368683772161605e-13
+            },
+            {
+              "valore": 0.0,
+              "tolleranza": 1.1368683772161605e-13
+            }
+          ]
+        },
+        "a": {
+          "punto": [
+            {
+              "valore": 0.0,
+              "tolleranza": 1.1368683772161605e-13
+            },
+            {
+              "valore": 0.0,
+              "tolleranza": 1.1368683772161605e-13
+            }
+          ]
+        }
+      }
+    ],
+    "omessi_fuori_dominio": "0"
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Le quattro campate di grado 1 percorrono gli stessi quattro lati, in verso opposto. Ogni spline è chiusa perché i due estremi esatti sono (0,0). La sovrapposizione è intera, con entrambi gli estremi al principio della prima, senza punti isolati. E=2·2^-44 per le coordinate del punto iniziale comune."
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "versione": 1,
+  "id": "lunghezza-spline-cubica-distanza-zero",
+  "componente": "geom2d",
+  "descrizione": "Distanza zero dall’inizio della cubica: punto e parametro esatti.",
+  "ingresso": {
+    "operazione": "splinePointAtDistance",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1
+      ],
+      "punti_di_controllo": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          2,
+          3
+        ]
+      ]
+    },
+    "da": "start",
+    "distanza": 0
+  },
+  "atteso": {
+    "punto": [
+      "0",
+      "0"
+    ],
+    "posizione": {
+      "posizione": "atStart",
+      "parametro": "0"
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "I nodi all’inizio sono bloccati, C(0) = (0,0). Per arc_length.hpp la distanza esattamente zero restituisce l’estremo di endpoints con lo stesso punto e parametro iniziale."
+  }
+}

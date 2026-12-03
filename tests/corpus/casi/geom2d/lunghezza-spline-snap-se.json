@@ -1,0 +1,78 @@
+{
+  "versione": 1,
+  "id": "lunghezza-spline-snap-se",
+  "componente": "geom2d",
+  "descrizione": "_mid SE: spline razionale aperta per vertici.",
+  "ingresso": {
+    "operazione": "splinePointAtDistance",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        2.0,
+        2.0,
+        2.0,
+        2.0
+      ],
+      "punti_di_controllo": [
+        [
+          442.7999999999998,
+          18.4
+        ],
+        [
+          459.6,
+          59.1
+        ],
+        [
+          482.3,
+          15.7
+        ],
+        [
+          506.8999999999999,
+          61.3
+        ],
+        [
+          529.3999999999997,
+          21.6
+        ]
+      ],
+      "pesi": [
+        1.0,
+        3.399999999999999,
+        1.0,
+        0.55,
+        1.0
+      ]
+    },
+    "da": "start",
+    "distanza": 59.04003754543704
+  },
+  "atteso": {
+    "punto": [
+      {
+        "valore": 477.3488294259799,
+        "tolleranza": 4.8339572345e-10
+      },
+      {
+        "valore": 42.24084773157044,
+        "tolleranza": 4.83370854454e-10
+      }
+    ],
+    "posizione": {
+      "posizione": "inside",
+      "parametro": {
+        "valore": 1.1644741847280236,
+        "tolleranza": 1.15916530305e-11
+      }
+    }
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-spline-snap",
+    "procedimento": "SPLINE EF del DXF autocad-spline-snap; la sezione SE di autocad-spline-snap-ricetta identifica la LINE 15F come risposta a _mid. Sui nodi distinti del tratto utile, integrare |C′(u)| con Gauss–Kronrod adattiva in SciPy e ricontrollare con de Boor in coordinate omogenee e quadratura mpmath a 55 cifre. Per invertire la lunghezza, risolvere l’integrale parziale uguale a d nello stesso intervallo di nodi e valutare C(u). I due calcoli concordano entro 1e-12 sulle lunghezze e sulle coordinate. L = 118.0800750908740816; d = L/2 misurata dall’inizio, anche se la spline è chiusa. L’estremo DXF (477.3626019338791, 42.23744720392121) dista circa 0.01418610 dalla metà vera e supera 5e-4. Per la decisione della issue #387 valgono punto e parametro indipendenti. M = 529.3999999999997; per il parametro si divide 2^-40 × max(M, d) + 2^-48 × M per il limite inferiore locale |C′| > 41.7; si arrotonda la tolleranza per eccesso includendo mezzo ulp del valore scritto. Per le coordinate la tolleranza è 2^-40 × max(M, d) + 2^-48 × M, con mezzo ulp."
+  }
+}

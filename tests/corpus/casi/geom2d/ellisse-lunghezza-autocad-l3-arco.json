@@ -1,0 +1,33 @@
+{
+  "versione": 1,
+  "id": "ellisse-lunghezza-autocad-l3-arco",
+  "componente": "geom2d",
+  "descrizione": "length (#327, ADR 0020) dell'arco d'ellisse L3 di autocad-break-lengthen (entità 9D, da 0 a 150 gradi): la riga Current length di LENGTHEN, 33.6047.",
+  "ingresso": {
+    "operazione": "ellipseLength",
+    "ellisse": {
+      "centro": [
+        88.3,
+        85.4
+      ],
+      "asse_maggiore": [
+        19.29999999999999,
+        0
+      ],
+      "rapporto": 0.4093264248704664,
+      "parametro_iniziale": 0,
+      "parametro_finale": 2.187519862270923
+    }
+  },
+  "atteso": {
+    "lunghezza": {
+      "valore": 33.6047,
+      "tolleranza": 5e-05
+    }
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-break-lengthen-cronologia",
+    "procedimento": "Cronologia di autocad-break-lengthen, LENGTHEN che misura il terzo oggetto (pick 88.3,93.3, L3): «Current length: 33.6047». L'ellisse è l'entità 9D di autocad-break-lengthen (sorgente autocad-break-lengthen): codici 10/20 = 88.3, 85.4; 11/21 = 19.29999999999999, 0; 40 = 0.4093264248704664; 41 = 0, 42 = 2.187519862270923 (ricetta autocad-break-lengthen-ricetta, ELLIPSE Arc Center 88.3,85.4, asse fino a 107.6,85.4, 7.9, angoli 0 e 150). Tolleranza delle quattro cifre di AutoCAD, 5e-5 (scheda PS13). Controllo: l'integrale di sqrt((a sin t)^2 + (b cos t)^2) da 0 a 2.187519862270923, con a = 19.29999999999999 e b = 0.4093264248704664 · a, calcolato con mpmath a 40 cifre, vale 33.60470197799369: dista 1.98e-06 dalla riga di AutoCAD, entro 5e-5 anche con l'errore kRelativeLengthError · max(M, L) < 1e-10."
+  }
+}

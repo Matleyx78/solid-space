@@ -1,0 +1,233 @@
+{
+  "versione": 1,
+  "id": "unione-arco-213-gradi-tre-tratti",
+  "componente": "geom2d",
+  "descrizione": "joinToSpline (ADR 0023, punto 6; #361) di un solo arco di cerchio di 213° in senso antiorario: 3 tratti uguali di 71°, ciascuno l'arco razionale quadratico alzato al terzo grado.",
+  "ingresso": {
+    "operazione": "joinToSpline",
+    "pezzi": [
+      {
+        "arco": {
+          "centro": [
+            10,
+            20
+          ],
+          "raggio": 5,
+          "angolo_iniziale": 0,
+          "ampiezza": 3.717551306747922
+        }
+      }
+    ]
+  },
+  "atteso": {
+    "spline": {
+      "grado": "3",
+      "nodi": [
+        {
+          "valore": 0.0,
+          "tolleranza": 2.2e-13
+        },
+        {
+          "valore": 0.0,
+          "tolleranza": 2.2e-13
+        },
+        {
+          "valore": 0.0,
+          "tolleranza": 2.2e-13
+        },
+        {
+          "valore": 0.0,
+          "tolleranza": 2.2e-13
+        },
+        {
+          "valore": 1.239183768915974,
+          "tolleranza": 2.2e-13
+        },
+        {
+          "valore": 1.239183768915974,
+          "tolleranza": 2.2e-13
+        },
+        {
+          "valore": 1.239183768915974,
+          "tolleranza": 2.2e-13
+        },
+        {
+          "valore": 2.478367537831948,
+          "tolleranza": 2.2e-13
+        },
+        {
+          "valore": 2.478367537831948,
+          "tolleranza": 2.2e-13
+        },
+        {
+          "valore": 2.478367537831948,
+          "tolleranza": 2.2e-13
+        },
+        {
+          "valore": 3.717551306747922,
+          "tolleranza": 2.2e-13
+        },
+        {
+          "valore": 3.717551306747922,
+          "tolleranza": 2.2e-13
+        },
+        {
+          "valore": 3.717551306747922,
+          "tolleranza": 2.2e-13
+        },
+        {
+          "valore": 3.717551306747922,
+          "tolleranza": 2.2e-13
+        }
+      ],
+      "punti_di_controllo": [
+        [
+          {
+            "valore": 15.0,
+            "tolleranza": 1.2e-12
+          },
+          {
+            "valore": 20.0,
+            "tolleranza": 1.2e-12
+          }
+        ],
+        [
+          {
+            "valore": 15.0,
+            "tolleranza": 1.2e-12
+          },
+          {
+            "valore": 22.209482148256175,
+            "tolleranza": 1.2e-12
+          }
+        ],
+        [
+          {
+            "valore": 13.716947185917082,
+            "tolleranza": 1.2e-12
+          },
+          {
+            "valore": 24.008255852682787,
+            "tolleranza": 1.2e-12
+          }
+        ],
+        [
+          {
+            "valore": 11.627840772285783,
+            "tolleranza": 1.2e-12
+          },
+          {
+            "valore": 24.727592877996585,
+            "tolleranza": 1.2e-12
+          }
+        ],
+        [
+          {
+            "valore": 9.538734358654485,
+            "tolleranza": 1.2e-12
+          },
+          {
+            "valore": 25.44692990331038,
+            "tolleranza": 1.2e-12
+          }
+        ],
+        [
+          {
+            "valore": 7.4202392710674925,
+            "tolleranza": 1.2e-12
+          },
+          {
+            "valore": 24.81940306935624,
+            "tolleranza": 1.2e-12
+          }
+        ],
+        [
+          {
+            "valore": 6.05994623196639,
+            "tolleranza": 1.2e-12
+          },
+          {
+            "valore": 23.078307376628292,
+            "tolleranza": 1.2e-12
+          }
+        ],
+        [
+          {
+            "valore": 4.699653192865288,
+            "tolleranza": 1.2e-12
+          },
+          {
+            "valore": 21.337211683900343,
+            "tolleranza": 1.2e-12
+          }
+        ],
+        [
+          {
+            "valore": 4.603276935163707,
+            "tolleranza": 1.2e-12
+          },
+          {
+            "valore": 19.12983247306815,
+            "tolleranza": 1.2e-12
+          }
+        ],
+        [
+          {
+            "valore": 5.80664716027288,
+            "tolleranza": 1.2e-12
+          },
+          {
+            "valore": 17.276804824924863,
+            "tolleranza": 1.2e-12
+          }
+        ]
+      ],
+      "pesi": [
+        {
+          "valore": 1.0,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 0.8760770122375462,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 0.8760770122375462,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 1.0,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 0.8760770122375462,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 0.8760770122375462,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 1.0,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 0.8760770122375462,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 0.8760770122375462,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 1.0,
+          "tolleranza": 5.7e-14
+        }
+      ]
+    }
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Arco di centro (10, 20), raggio 5, angolo iniziale 0, ampiezza 3.717551306747922 (213° in radianti, double più vicino). L'ampiezza esatta (da D0 = (1, 0) a D1 = sinCos(ampiezza), entro 2 ulp) è 3.7175..., fra 2 e 3 quarti di giro e lontana dalle soglie più di 0.5: 3 tratti di d = 71°, c = cos 35.5°, pesi (1 + 2c)/3 = 0.876157...; nodi 0 ×4, d ×3, 2d ×3, 3d ×4. Razionale (un arco non è una spline), prima parte a parametro 0. Modello indipendente del contratto (spline_fit.hpp, joinToSpline), in aritmetica decimale a 60 cifre e frazioni sui double dei dati: linea = un intervallo lungo 1 con i punti di controllo equidistanti; arco o arco d'ellisse = n tratti uguali (n il minimo con ampiezza ≤ n quarti di giro), ciascuno l'arco razionale quadratico (P0, Q, P2; pesi 1, c, 1 con c = cos(d/2), Q l'intersezione delle tangenti) alzato al terzo grado: P0, (P0 + 2cQ)/(1 + 2c), (P2 + 2cQ)/(1 + 2c), P2 con i pesi 1, (1 + 2c)/3, (1 + 2c)/3, 1, intervallo lungo |d|; spline con i nodi spostati (specchiati t → a + b − t e punti rovesciati se invertita); giunzioni con il nodo ripetuto grado volte e il punto comune. Tolleranze della scheda PS12 («Casi di verifica»): punti di controllo kRelativeFitError · M = 2^-44 · M, con M la grandezza dei pezzi (magnitude() di curves.hpp, ellipse.hpp e spline.hpp), 1.2e-12; nodi 2^-44 volte il nodo più grande (3.71755), 2.2e-13; pesi 2^-44, 5.7e-14; tutte arrotondate per eccesso. Esatti gli estremi dei segmenti (endpoints(), bit per bit) e i nodi delle linee quando i nodi prima sono fissati."
+  }
+}

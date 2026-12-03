@@ -1,0 +1,56 @@
+{
+  "versione": 1,
+  "id": "spline-distanza-zero-estremo-stazionario",
+  "componente": "geom2d",
+  "descrizione": "#327 (PS9): A distanza zero conta il nodo iniziale, non quello in cui termina il tratto fermo.",
+  "ingresso": {
+    "operazione": "splinePointAtDistance",
+    "spline": {
+      "grado": 3,
+      "nodi": [0, 0, 0, 0, 1, 1, 1, 2, 2, 2, 2],
+      "punti_di_controllo": [
+        [
+          0.125,
+          -0.375
+        ],
+        [
+          0.125,
+          -0.375
+        ],
+        [
+          0.125,
+          -0.375
+        ],
+        [
+          0.125,
+          -0.375
+        ],
+        [
+          0.125,
+          -0.375
+        ],
+        [
+          1.125,
+          -0.375
+        ],
+        [
+          4.125,
+          -0.375
+        ]
+      ]
+    },
+    "da": "start",
+    "distanza": 0
+  },
+  "atteso": {
+    "punto": ["1/8", "-3/8"],
+    "posizione": {
+      "posizione": "atStart",
+      "parametro": "0"
+    }
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "La base agganciata al nodo u_p = 0 dà il primo controllo (1/8, −3/8) senza arrotondarlo. La distanza esatta zero impone atStart e u_p, non u = 1."
+  }
+}

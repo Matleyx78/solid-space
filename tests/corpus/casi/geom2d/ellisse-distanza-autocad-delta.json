@@ -1,0 +1,45 @@
+{
+  "versione": 1,
+  "id": "ellisse-distanza-autocad-delta",
+  "componente": "geom2d",
+  "descrizione": "pointAtDistance (#327, ADR 0020) dall'inizio dell'arco d'ellisse di autocad-curve-modifica a y 605, con una distanza negativa: LENGTHEN DElta 4.2 (entità BA), il parametro nuovo del file.",
+  "ingresso": {
+    "operazione": "ellipsePointAtDistance",
+    "ellisse": {
+      "centro": [
+        145.0,
+        605.0
+      ],
+      "asse_maggiore": [
+        20.0,
+        0
+      ],
+      "rapporto": 0.4,
+      "parametro_iniziale": 0,
+      "parametro_finale": 2.176687445634143
+    },
+    "da": "start",
+    "distanza": -4.2
+  },
+  "atteso": {
+    "punto": [
+      {
+        "valore": 162.96478661789575,
+        "tolleranza": 0.001
+      },
+      {
+        "valore": 601.4839467177309,
+        "tolleranza": 0.001
+      }
+    ],
+    "parametro": {
+      "valore": 5.828135937328299,
+      "tolleranza": 5e-05
+    }
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-curve-modifica",
+    "procedimento": "Ricetta autocad-curve-modifica-ricetta: arco d'ellisse ELLIPSE Arc Center 145,605, asse fino a 165,605, 8, angoli 0 e 150; LENGTHEN DElta 4.2 con il pick in 165,605, l'estremo iniziale (parametro 0), che quindi si sposta. L'arco iniziale: centro 145,605, asse maggiore 20,0, rapporto 0.4 (8/20), parametri 0 e 2.176687445634143 (il parametro finale, che LENGTHEN non cambia, dall'entità BA di autocad-curve-modifica). La distanza è -4.2: l'arco si allunga di 4.2 dall'estremo iniziale, verso l'esterno. Nel file l'entità BA ha il parametro iniziale -0.4550493698512872: in [0, 2 pi) è 5.8281359373282993, il parametro atteso, con la tolleranza delle quattro cifre (5e-5). Il punto è F(cos t, sin t) = (145 + 20 cos t, 605 + 8 sin t) in quel parametro; tolleranza 1e-3 = 20 · 5e-5, quanto la tolleranza del parametro sposta il punto. Controllo con mpmath a 40 cifre: il parametro a quella distanza lungo l'ellisse, in senso orario da 0, è 5.8281359373235464, a meno di 1e-9 da quello del file. La posizione non si scrive: il punto è sull'ellisse fuori dall'arco, e il nome che lo dice lo fissa il contratto, non questo caso."
+  }
+}

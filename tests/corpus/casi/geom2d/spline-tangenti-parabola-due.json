@@ -1,0 +1,85 @@
+{
+  "versione": 1,
+  "id": "spline-tangenti-parabola-due",
+  "componente": "geom2d",
+  "descrizione": "Da un punto esterno partono due tangenti, in ordine lungo la spline. Coordinate millimetriche vicino all'origine (ADR 0009).",
+  "ingresso": {
+    "operazione": "splineTangentsFrom",
+    "spline": {
+      "grado": 2,
+      "nodi": [
+        -1,
+        -1,
+        -1,
+        1,
+        1,
+        1
+      ],
+      "punti_di_controllo": [
+        [
+          -1,
+          1
+        ],
+        [
+          0,
+          -1
+        ],
+        [
+          1,
+          1
+        ]
+      ]
+    },
+    "punto": [
+      0,
+      -0.5
+    ]
+  },
+  "atteso": {
+    "punti": [
+      {
+        "punto": [
+          {
+            "valore": -0.7071067811865476,
+            "tolleranza": 5.684341886080802e-14
+          },
+          {
+            "valore": 0.5,
+            "tolleranza": 5.684341886080802e-14
+          }
+        ],
+        "posizione": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": -0.7071067811865476,
+            "tolleranza": 5.684341886080802e-14
+          }
+        }
+      },
+      {
+        "punto": [
+          {
+            "valore": 0.7071067811865476,
+            "tolleranza": 5.684341886080802e-14
+          },
+          {
+            "valore": 0.5,
+            "tolleranza": 5.684341886080802e-14
+          }
+        ],
+        "posizione": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 0.7071067811865476,
+            "tolleranza": 5.684341886080802e-14
+          }
+        }
+      }
+    ],
+    "tratti": []
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "La Bézier quadratica espansa nel parametro u è (T+u,T+u²), con T = 0. Il determinante (C−p)×C′ è u²−1/2. Le due radici semplici −√(1/2), √(1/2) sono entrambe interne. Radice quadrata con Decimal a 100 cifre. Tolleranze assolute: E = 2^-44 × 1."
+  }
+}
