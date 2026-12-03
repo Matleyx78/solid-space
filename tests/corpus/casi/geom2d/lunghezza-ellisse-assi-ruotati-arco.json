@@ -1,0 +1,32 @@
+{
+  "versione": 1,
+  "id": "lunghezza-ellisse-assi-ruotati-arco",
+  "componente": "geom2d",
+  "descrizione": "#327, ADR 0020: arco d'ellisse con l'asse maggiore (3, 4), a = 5, rapporto 0,6, dai parametri 0,5 a 2,5.",
+  "ingresso": {
+    "operazione": "ellipseLength",
+    "ellisse": {
+      "centro": [
+        10,
+        -5
+      ],
+      "asse_maggiore": [
+        3,
+        4
+      ],
+      "rapporto": 0.6,
+      "parametro_iniziale": 0.5,
+      "parametro_finale": 2.5
+    }
+  },
+  "atteso": {
+    "lunghezza": {
+      "valore": 9.040041285368293,
+      "tolleranza": 9.105605158765685e-12
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Oracolo indipendente (mai solid-space), mpmath a 60 cifre. Con A = asse_maggiore e B = rapporto*(-A.y, A.x) presi esatti dai double, a = |A|, b = rapporto*a, m = 1 - rapporto^2: la velocita' e' |P'(t)| = a*sqrt(1 - m*cos(t)^2), quindi la lunghezza da u a v e' a*(E(v - pi/2 | m) - E(u - pi/2 | m)) con E l'integrale ellittico incompleto di seconda specie (mpmath.ellipe); l'ellisse intera e' 4*a*E(m), controllata con mpmath.quad sulla velocita'. Lunghezza esatta 9.040041285368292618305568. Tolleranza kRelativeLengthError*max(M, L) = 2^-40*max(10.0, L), piu' lo spostamento dei due estremi dovuto all'errore di D0 e D1 di robust::sinCos (2*a*2^-50), piu' un ulp per l'arrotondamento del valore, per eccesso."
+  }
+}
