@@ -1,0 +1,31 @@
+{
+  "versione": 1,
+  "id": "parallela-code-ellisse-oltre-semiasse-minore",
+  "componente": "geom2d",
+  "descrizione": "Parallela di un'ellisse intera (semiassi 4 e 2) verso l'interno a 2 + 2^-38, appena oltre il semiasse minore ma fuori dalla fascia della regola 2 (#328, ADR 0022, punto 3; #347): non resta niente, esito vanished.",
+  "ingresso": {
+    "operazione": "freeOffsetCurve",
+    "ellisse": {
+      "centro": [
+        0,
+        0
+      ],
+      "asse_maggiore": [
+        4,
+        0
+      ],
+      "rapporto": 0.5,
+      "parametro_iniziale": 0,
+      "parametro_finale": 0
+    },
+    "distanza": "0x1.0000000002000p+1"
+  },
+  "atteso": {
+    "esito": "vanished",
+    "pezzi": []
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Ogni punto dentro l'ellisse dista dall'ellisse al piu' b = 2 (il cerchio inscritto piu' grande ha centro nel centro e raggio b, poiche' b^2/a = 1 < b). La parallela grezza P(t) = C(t) + d n(t) sta tutta dentro l'ellisse, con margine: in double su 4000 parametri x^2/16 + y^2/4 vale al piu' 0.37; e la distanza dall'ellisse, campionata con 400001 punti, vale al piu' 2 - 4e-12, nel centro (t = pi/2), dove P(pi/2) = (0, -2^-38). Quindi ogni punto della parallela grezza dista al piu' 2 dall'ellisse, meno di d = 2 + 2^-38: si toglie tutto. Fascia: delta = 2^-44 * N con N = max(4, |d|, coordinate) = 4, cioe' 2^-42; d - 2 = 2^-38 > delta, quindi nessun punto e' nella fascia e l'esito vanished e' imposto. Al semiasse minore esatto (d = 2) il centro e' a distanza esatta 2 e i punti vicini sfiorano la distanza: e' dentro la fascia, e quel caso non si scrive."
+  }
+}

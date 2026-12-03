@@ -1,0 +1,31 @@
+{
+  "versione": 1,
+  "id": "parallela-code-ellisse-tra-semiassi",
+  "componente": "geom2d",
+  "descrizione": "Parallela di un'ellisse intera (semiassi 4 e 2) verso l'interno a 3, fra il semiasse minore e il maggiore (#328, ADR 0022, punto 3): non resta niente, esito vanished.",
+  "ingresso": {
+    "operazione": "freeOffsetCurve",
+    "ellisse": {
+      "centro": [
+        0,
+        0
+      ],
+      "asse_maggiore": [
+        4,
+        0
+      ],
+      "rapporto": 0.5,
+      "parametro_iniziale": 0,
+      "parametro_finale": 0
+    },
+    "distanza": 3
+  },
+  "atteso": {
+    "esito": "vanished",
+    "pezzi": []
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Ogni punto dentro l'ellisse dista al piu' b = 2 dall'ellisse (cerchio inscritto di raggio b, perche' b^2/a = 1 < b). La parallela grezza a d = 3 sta dentro l'ellisse, con margine (in double su 4000 parametri x^2/16 + y^2/4 vale al piu' 0.57; la distanza dall'ellisse, campionata con 400001 punti, al piu' 1.92): ogni suo punto dista al piu' 2 < 3 - delta, quindi si toglie tutto, lontano dalla fascia."
+  }
+}

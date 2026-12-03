@@ -1,0 +1,176 @@
+{
+  "versione": 1,
+  "id": "parallela-code-spline-un-cappio",
+  "componente": "geom2d",
+  "descrizione": "Parallela di una spline di grado 2 ad arco di parabola (raggio di curvatura minimo 2) verso l'interno, a destra, a 2.5 (#328, free_offset.hpp, regola 2): la parallela grezza fa un cappio, che si toglie, e restano due pezzi aperti che si toccano dove la parallela grezza si incrocia.",
+  "ingresso": {
+    "operazione": "freeOffsetCurve",
+    "spline": {
+      "grado": 2,
+      "nodi": [
+        0,
+        0,
+        0,
+        1,
+        1,
+        1
+      ],
+      "punti_di_controllo": [
+        [
+          -4,
+          0
+        ],
+        [
+          0,
+          8
+        ],
+        [
+          4,
+          0
+        ]
+      ]
+    },
+    "distanza": -2.5
+  },
+  "atteso": {
+    "esito": "done",
+    "pezzi": [
+      {
+        "chiuso": false,
+        "inizio": [
+          {
+            "valore": -1.7639320225002102,
+            "tolleranza": 2e-12
+          },
+          {
+            "valore": -1.118033988749895,
+            "tolleranza": 2e-12
+          }
+        ],
+        "fine": [
+          {
+            "valore": 0.0,
+            "tolleranza": 2e-12
+          },
+          {
+            "valore": 1.4375,
+            "tolleranza": 2e-12
+          }
+        ],
+        "al_piu_punti_di_controllo": "4096",
+        "campioni": [
+          [
+            {
+              "valore": -1.329392144688852,
+              "tolleranza": 2e-12
+            },
+            {
+              "valore": -0.30284734589208456,
+              "tolleranza": 2e-12
+            }
+          ],
+          [
+            {
+              "valore": -0.9198742641553908,
+              "tolleranza": 2e-12
+            },
+            {
+              "valore": 0.3632495094369272,
+              "tolleranza": 2e-12
+            }
+          ],
+          [
+            {
+              "valore": -0.5478279763924242,
+              "tolleranza": 2e-12
+            },
+            {
+              "valore": 0.8757623811139393,
+              "tolleranza": 2e-12
+            }
+          ],
+          [
+            {
+              "valore": -0.23223304703363118,
+              "tolleranza": 2e-12
+            },
+            {
+              "valore": 1.2322330470336311,
+              "tolleranza": 2e-12
+            }
+          ]
+        ]
+      },
+      {
+        "chiuso": false,
+        "inizio": [
+          {
+            "valore": 0.0,
+            "tolleranza": 2e-12
+          },
+          {
+            "valore": 1.4375,
+            "tolleranza": 2e-12
+          }
+        ],
+        "fine": [
+          {
+            "valore": 1.7639320225002102,
+            "tolleranza": 2e-12
+          },
+          {
+            "valore": -1.118033988749895,
+            "tolleranza": 2e-12
+          }
+        ],
+        "al_piu_punti_di_controllo": "4096",
+        "campioni": [
+          [
+            {
+              "valore": 0.23223304703363118,
+              "tolleranza": 2e-12
+            },
+            {
+              "valore": 1.2322330470336311,
+              "tolleranza": 2e-12
+            }
+          ],
+          [
+            {
+              "valore": 0.5478279763924242,
+              "tolleranza": 2e-12
+            },
+            {
+              "valore": 0.8757623811139393,
+              "tolleranza": 2e-12
+            }
+          ],
+          [
+            {
+              "valore": 0.9198742641553908,
+              "tolleranza": 2e-12
+            },
+            {
+              "valore": 0.3632495094369272,
+              "tolleranza": 2e-12
+            }
+          ],
+          [
+            {
+              "valore": 1.329392144688852,
+              "tolleranza": 2e-12
+            },
+            {
+              "valore": -0.30284734589208456,
+              "tolleranza": 2e-12
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "La parabola y = 4 - x^2/4 su x in [-4, 4] (Bezier di grado 2 dei punti (-4, 0), (0, 8), (4, 0): x = 8u - 4, y = 16 u (1 - u)), percorsa verso x crescente; raggio di curvatura minimo 2, in cima. Distanza -2.5: a destra, verso l'interno dell'arco, oltre il raggio minimo, quindi la parallela grezza fa un cappio con due cuspidi. Con tangente (1, -x/2) e s = sqrt(1 + x^2/4), la normale a destra e' (-x/2, -1)/s e la parallela grezza e' P(x) = (x (1 - 1.25/s), 4 - x^2/4 - 2.5/s). P_x = 0 con x != 0 quando s = 1.25, cioe' x = +-1.5: per simmetria il cappio si chiude in X = P(+-1.5) = (0, 3.4375 - 2) = (0, 23/16), unico autoincrocio. X dista 2.5 dalla curva: la distanza al quadrato da (x, 4 - x^2/4) e' x^2 + (41/16 - x^2/4)^2, con minimo 6.25 per x^2 = 9/4 (agli estremi x = +-4 vale 18.07). Controllo indipendente in double: 8001 punti della parallela grezza, distanza dalla curva campionata con 400001 punti: tenuti esattamente quelli con base x in [-4, -1.5] e [1.5, 4] (alla risoluzione), cioe' il cappio fra i due passaggi in X si toglie. Agli estremi di una curva aperta non si aggiunge niente: P(-4) = (-4 + sqrt(5), -sqrt(5)/2) (normale (2, -1)/sqrt(5)) e P(4) = (4 - sqrt(5), -sqrt(5)/2). Pezzi in ordine lungo la sorgente: da P(-4) a X, poi da X a P(4). Campioni: P(x) per x = -3.5, -3, -2.5, -2 e 2, 2.5, 3, 3.5 (mpmath a 50 cifre). Tolleranza 2e-12 (estremi e campioni): 2^-44 * max(N, |p|) con N = 8 (la grandezza della spline) piu' la fascia della regola 2 attorno a X (i rami si incrociano a circa 74 gradi), al piu' 2^-42 * 8 = 1.8e-12, arrotondato per eccesso. Punti di controllo: il solo tetto del contratto, 4096."
+  }
+}

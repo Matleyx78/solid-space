@@ -1,0 +1,184 @@
+{
+  "versione": 1,
+  "id": "parallela-ordine-ellisse-inizio-sul-pezzo-sopra",
+  "componente": "geom2d",
+  "descrizione": "L'ellisse di O5 di autocad-curve-modifica-2 intera ma con l'inizio a pi/2, in cima, verso l'interno a 3.8 (#328, free_offset.hpp, SplineOffset): l'inizio cade sul pezzo sopra, che passa per l'inizio della curva chiusa ed e' quindi uno solo e va per ultimo; prima il pezzo sotto. L'ordine e' confrontato, senza come_insieme.",
+  "ingresso": {
+    "operazione": "freeOffsetCurve",
+    "ellisse": {
+      "centro": [
+        320.4,
+        220.7
+      ],
+      "asse_maggiore": [
+        22.20000000000005,
+        0
+      ],
+      "rapporto": 0.2747747747747742,
+      "parametro_iniziale": 1.5707963267948966,
+      "parametro_finale": 1.5707963267948966
+    },
+    "distanza": 3.8
+  },
+  "atteso": {
+    "esito": "done",
+    "pezzi": [
+      {
+        "chiuso": false,
+        "inizio": [
+          {
+            "valore": 303.70225455228103,
+            "tolleranza": 1e-10
+          },
+          {
+            "valore": 220.7,
+            "tolleranza": 1e-10
+          }
+        ],
+        "fine": [
+          {
+            "valore": 337.097745447719,
+            "tolleranza": 1e-10
+          },
+          {
+            "valore": 220.7,
+            "tolleranza": 1e-10
+          }
+        ],
+        "al_piu_punti_di_controllo": "24",
+        "campioni": [
+          [
+            {
+              "valore": 308.0097417379182,
+              "tolleranza": 1e-10
+            },
+            {
+              "valore": 219.50859827833088,
+              "tolleranza": 1e-10
+            }
+          ],
+          [
+            {
+              "valore": 313.82584218167625,
+              "tolleranza": 1e-10
+            },
+            {
+              "valore": 218.6881546076826,
+              "tolleranza": 1e-10
+            }
+          ],
+          [
+            {
+              "valore": 320.4,
+              "tolleranza": 1e-10
+            },
+            {
+              "valore": 218.4,
+              "tolleranza": 1e-10
+            }
+          ],
+          [
+            {
+              "valore": 326.97415781832376,
+              "tolleranza": 1e-10
+            },
+            {
+              "valore": 218.6881546076826,
+              "tolleranza": 1e-10
+            }
+          ],
+          [
+            {
+              "valore": 332.7902582620818,
+              "tolleranza": 1e-10
+            },
+            {
+              "valore": 219.50859827833088,
+              "tolleranza": 1e-10
+            }
+          ]
+        ]
+      },
+      {
+        "chiuso": false,
+        "inizio": [
+          {
+            "valore": 337.097745447719,
+            "tolleranza": 1e-10
+          },
+          {
+            "valore": 220.7,
+            "tolleranza": 1e-10
+          }
+        ],
+        "fine": [
+          {
+            "valore": 303.70225455228103,
+            "tolleranza": 1e-10
+          },
+          {
+            "valore": 220.7,
+            "tolleranza": 1e-10
+          }
+        ],
+        "al_piu_punti_di_controllo": "24",
+        "campioni": [
+          [
+            {
+              "valore": 332.7902582620818,
+              "tolleranza": 1e-10
+            },
+            {
+              "valore": 221.8914017216691,
+              "tolleranza": 1e-10
+            }
+          ],
+          [
+            {
+              "valore": 326.97415781832376,
+              "tolleranza": 1e-10
+            },
+            {
+              "valore": 222.7118453923174,
+              "tolleranza": 1e-10
+            }
+          ],
+          [
+            {
+              "valore": 320.4,
+              "tolleranza": 1e-10
+            },
+            {
+              "valore": 223.0,
+              "tolleranza": 1e-10
+            }
+          ],
+          [
+            {
+              "valore": 313.82584218167625,
+              "tolleranza": 1e-10
+            },
+            {
+              "valore": 222.7118453923174,
+              "tolleranza": 1e-10
+            }
+          ],
+          [
+            {
+              "valore": 308.0097417379182,
+              "tolleranza": 1e-10
+            },
+            {
+              "valore": 221.8914017216691,
+              "tolleranza": 1e-10
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Ellisse DA del file: centro (320.4, 220.7), asse maggiore (22.20000000000005, 0), rapporto 0.2747747747747742 (gruppi 10, 20, 11, 21, 40), quindi A = 22.20000000000005 e B = rapporto * A esatti (circa 22.2 e 6.1); parametri iniziale e finale uguali a pi/2 (il double 1.5707963267948966): l'ellisse intera, con l'inizio nella direzione D0 = sinCos(pi/2), entro 2 ulp da (0, 1), cioe' in cima (320.4, 226.8), lontano dagli incroci. Distanza 3.8 verso l'interno (positiva: a sinistra di una curva antioraria), dalla ricetta autocad-curve-modifica-2-ricetta (_OFFSET 3.8, oggetto 342.6,220.7, lato 320.4,220.7). Parallela grezza P(t) = C(t) + d (-B cos t, -A sin t)/w, w = sqrt(B^2 cos^2 t + A^2 sin^2 t). Raggio di curvatura minimo B^2/A = 1.676 < 3.8 < B = 6.1: code agli estremi dell'asse maggiore. Per simmetria gli autoincroci stanno sull'asse y = 220.7: P_y - 220.7 = sin t (B - d A/w) = 0 con sin t != 0 da' w = d A/B = d/rapporto, sin^2 t_c = ((d/rapporto)^2 - B^2)/(A^2 - B^2), e li' P_x - 320.4 = +- cos t_c (A^2 - B^2)/A. Con mpmath a 50 cifre: t_c = 0.62051916534090088464, incroci x = 337.09774544771896488 e 303.70225455228103512 (AutoCAD: 337.0977454477189 e 303.702254552281, gli estremi delle SPLINE F7 e F8; nodi di F8 da 0.6205191653409056 a 2.521073488248892). Controllo indipendente in double: 4000 punti della parallela grezza, distanza dall'ellisse campionata con 200001 punti: tenuti esattamente quelli con t in [0.6220, 2.5196] e [3.7636, 5.6611] alla risoluzione del campionamento, cioe' [t_c, pi - t_c] (sopra) e [pi + t_c, 2 pi - t_c] (sotto). Campioni: P(t) a 5 parametri equidistanti dentro ciascun intervallo, mpmath a 50 cifre. Tolleranza 1e-10 (estremi e campioni): l'errore degli estremi 2^-44 * max(N, |p|) piu' la fascia della regola 2 attorno all'incrocio (circa delta per ramo), al piu' 2^-42 * 403 = 9.2e-11 con |p| <= 403, arrotondato per eccesso: la fascia non e' imposta. Punti di controllo: al piu' 1.5 volte i 16 di AutoCAD (ADR 0022, Verifica), cioe' 24. L'inizio della parallela, P(pi/2) = (320.4, 220.7 + B - 3.8), sta sul pezzo sopra (t_c < pi/2 < pi - t_c, lontano dagli estremi): il pezzo sopra passa per l'inizio, e' uno solo (da (x destro, 220.7) a (x sinistro, 220.7), nel verso della curva) e va per ultimo; il pezzo sotto, t in [pi + t_c, 2 pi - t_c], va per primo. Nessun file di AutoCAD: i valori sono quelli calcolati qui sopra, e il tetto di 24 punti vale come per O5, perche' i pezzi esatti sono gli stessi."
+  }
+}
