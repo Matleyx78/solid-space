@@ -1,0 +1,82 @@
+{
+  "versione": 1,
+  "id": "intersezione-spline-pezzo-polilinea",
+  "componente": "geom2d",
+  "descrizione": "#324 — Incrocio con il semicerchio inferiore di un pezzo di polilinea a bulge unitario.",
+  "ingresso": {
+    "operazione": "anyIntersect",
+    "prima": {
+      "spline": {
+        "grado": 1,
+        "nodi": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "punti_di_controllo": [
+          [
+            0,
+            -3
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      }
+    },
+    "prolunga_prima": "none",
+    "seconda": {
+      "pezzo": {
+        "inizio": [
+          -2,
+          0
+        ],
+        "fine": [
+          2,
+          0
+        ],
+        "bulge": 1
+      }
+    },
+    "prolunga_seconda": "none"
+  },
+  "atteso": {
+    "punti": [
+      {
+        "punto": [
+          {
+            "valore": 0.0,
+            "tolleranza": 1.7053025658242407e-13
+          },
+          {
+            "valore": -2.0,
+            "tolleranza": 3.4106051316484814e-13
+          }
+        ],
+        "contatto": "crossing",
+        "sulla_prima": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 0.25,
+            "tolleranza": 1.2789769243681806e-13
+          }
+        },
+        "sulla_seconda": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 3.141592653589793,
+            "tolleranza": 8.52773747592035e-13
+          }
+        }
+      }
+    ],
+    "sovrapposizioni": [],
+    "omessi_fuori_dominio": "0"
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "La formula del bulge dà m=(0,−2); il pezzo è il semicerchio inferiore di raggio 2. A x=0 passa da (0,−2), a metà del semicerchio (stazione π) e a u=1/4 nella spline. π da Machin, Decimal a 85 cifre. E=3·2^-44. Il versante inferiore ha |dy/dx|<1/2 per |x|≤2E, quindi |Δy|≤2E. La spline ha velocità 4; la stazione ha |ds/dx|<3/2 vicino a x=0, incluso l’errore del parametro."
+  }
+}

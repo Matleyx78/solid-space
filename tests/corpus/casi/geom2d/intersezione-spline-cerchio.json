@@ -1,0 +1,105 @@
+{
+  "versione": 1,
+  "id": "intersezione-spline-cerchio",
+  "componente": "geom2d",
+  "descrizione": "#324 — Incroci con un cerchio in quadranti distinti, ordinati sulla spline verticale.",
+  "ingresso": {
+    "operazione": "anyIntersect",
+    "prima": {
+      "spline": {
+        "grado": 1,
+        "nodi": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "punti_di_controllo": [
+          [
+            3,
+            -5
+          ],
+          [
+            3,
+            5
+          ]
+        ]
+      }
+    },
+    "prolunga_prima": "none",
+    "seconda": {
+      "cerchio": {
+        "centro": [
+          0,
+          0
+        ],
+        "raggio": 5
+      }
+    },
+    "prolunga_seconda": "none"
+  },
+  "atteso": {
+    "punti": [
+      {
+        "punto": [
+          {
+            "valore": 3.0,
+            "tolleranza": 2.842170943040401e-13
+          },
+          {
+            "valore": -4.0,
+            "tolleranza": 1.1368683772161605e-12
+          }
+        ],
+        "contatto": "crossing",
+        "sulla_prima": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 0.1,
+            "tolleranza": 1.4211409826714318e-13
+          }
+        },
+        "sulla_seconda": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 26.77945044588987,
+            "tolleranza": 2.2739603407347907e-12
+          }
+        }
+      },
+      {
+        "punto": [
+          {
+            "valore": 3.0,
+            "tolleranza": 2.842170943040401e-13
+          },
+          {
+            "valore": 4.0,
+            "tolleranza": 1.1368683772161605e-12
+          }
+        ],
+        "contatto": "crossing",
+        "sulla_prima": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 0.9,
+            "tolleranza": 1.4213075161251255e-13
+          }
+        },
+        "sulla_seconda": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 4.6364760900080615,
+            "tolleranza": 2.274064878170104e-12
+          }
+        }
+      }
+    ],
+    "sovrapposizioni": [],
+    "omessi_fuori_dominio": "0"
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "A x=3 l’equazione x²+y²=25 dà y=±4 e u=(y+5)/10. La stazione è 5θ, con θ=3π/2+atan(3/4) sotto e θ=π/2−atan(3/4) sopra. Serie alternata di atan e formula di Machin, Decimal a 85 cifre. E=5·2^-44. Qui |dy/dx|<1 e |ds/dx|<2; per simmetria rispetto alla diagonale si usano i limiti |Δx|≤E, |Δy|≤4E, |Δu|≤E/2 e |Δs|≤8E."
+  }
+}

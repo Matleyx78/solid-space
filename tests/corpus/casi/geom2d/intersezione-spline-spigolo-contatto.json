@@ -1,0 +1,86 @@
+{
+  "versione": 1,
+  "id": "intersezione-spline-spigolo-contatto",
+  "componente": "geom2d",
+  "descrizione": "#324 — Lo spigolo della spline tocca il segmento senza attraversarlo.",
+  "ingresso": {
+    "operazione": "anyIntersect",
+    "prima": {
+      "spline": {
+        "grado": 1,
+        "nodi": [
+          0,
+          0,
+          1,
+          2,
+          2
+        ],
+        "punti_di_controllo": [
+          [
+            -2,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      }
+    },
+    "prolunga_prima": "none",
+    "seconda": {
+      "segmento": {
+        "inizio": [
+          -3,
+          0
+        ],
+        "fine": [
+          3,
+          0
+        ]
+      }
+    },
+    "prolunga_seconda": "none"
+  },
+  "atteso": {
+    "punti": [
+      {
+        "punto": [
+          {
+            "valore": 0.0,
+            "tolleranza": 8.526512829121203e-13
+          },
+          {
+            "valore": 0.0,
+            "tolleranza": 1.7053025658242407e-13
+          }
+        ],
+        "contatto": "touching",
+        "sulla_prima": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 1.0,
+            "tolleranza": 5.115907697472722e-13
+          }
+        },
+        "sulla_seconda": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 3.0,
+            "tolleranza": 1.0231815394945445e-12
+          }
+        }
+      }
+    ],
+    "sovrapposizioni": [],
+    "omessi_fuori_dominio": "0"
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Le due campate affini hanno y=0 solo al nodo u=1, nel punto (0,0), a stazione 3. I rami stanno sullo stesso lato. Nessuna tangente è orizzontale, quindi vale la regola dello spigolo #343. E=3·2^-44; |Δy|≤E rispetto al segmento e la pendenza minima 1/2 dà |Δx|≤5E. Il parametro spline è (x+2)/2 su entrambe le campate, la stazione del segmento è x+3; si aggiunge E in x per la valutazione ai parametri."
+  }
+}

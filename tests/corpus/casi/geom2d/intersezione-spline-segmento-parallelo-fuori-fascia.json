@@ -1,0 +1,53 @@
+{
+  "versione": 1,
+  "id": "intersezione-spline-segmento-parallelo-fuori-fascia",
+  "componente": "geom2d",
+  "descrizione": "#324 — Due tratti paralleli quasi allineati a 2δ non danno sovrapposizioni né punti.",
+  "ingresso": {
+    "operazione": "anyIntersect",
+    "prima": {
+      "spline": {
+        "grado": 1,
+        "nodi": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "punti_di_controllo": [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            0
+          ]
+        ]
+      }
+    },
+    "prolunga_prima": "none",
+    "seconda": {
+      "segmento": {
+        "inizio": [
+          0,
+          2.2737367544323206e-13
+        ],
+        "fine": [
+          2,
+          2.2737367544323206e-13
+        ]
+      }
+    },
+    "prolunga_seconda": "none"
+  },
+  "atteso": {
+    "punti": [],
+    "sovrapposizioni": [],
+    "omessi_fuori_dominio": "0"
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "La spline è (2u,0) per 0≤u≤1 e il segmento ha la stessa proiezione su x a quota 2^-42. La distanza è esattamente 2^-42 su tutta la lunghezza, anche agli estremi. N=2, δ=2^-43: non esiste alcuna parte vicina e i due elenchi sono vuoti."
+  }
+}

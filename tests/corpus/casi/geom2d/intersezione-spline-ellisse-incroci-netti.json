@@ -1,0 +1,111 @@
+{
+  "versione": 1,
+  "id": "intersezione-spline-ellisse-incroci-netti",
+  "componente": "geom2d",
+  "descrizione": "#324 — Due incroci netti con una vera ellisse, ordinati per parametro ellittico.",
+  "ingresso": {
+    "operazione": "anyIntersect",
+    "prima": {
+      "ellisse": {
+        "centro": [
+          0,
+          0
+        ],
+        "asse_maggiore": [
+          2,
+          0
+        ],
+        "rapporto": 0.5,
+        "parametro_iniziale": 0,
+        "parametro_finale": 6.283185307179586
+      }
+    },
+    "prolunga_prima": "none",
+    "seconda": {
+      "spline": {
+        "grado": 1,
+        "nodi": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "punti_di_controllo": [
+          [
+            0,
+            -2
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      }
+    },
+    "prolunga_seconda": "none"
+  },
+  "atteso": {
+    "punti": [
+      {
+        "punto": [
+          {
+            "valore": 0.0,
+            "tolleranza": 1.1368683772161605e-13
+          },
+          {
+            "valore": 1.0,
+            "tolleranza": 2.273736754432321e-13
+          }
+        ],
+        "contatto": "crossing",
+        "sulla_prima": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 1.5707963267948966,
+            "tolleranza": 3.4112174550480547e-13
+          }
+        },
+        "sulla_seconda": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 0.75,
+            "tolleranza": 8.526512829121203e-14
+          }
+        }
+      },
+      {
+        "punto": [
+          {
+            "valore": 0.0,
+            "tolleranza": 1.1368683772161605e-13
+          },
+          {
+            "valore": -1.0,
+            "tolleranza": 2.273736754432321e-13
+          }
+        ],
+        "contatto": "crossing",
+        "sulla_prima": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 4.71238898038469,
+            "tolleranza": 3.4124421018472023e-13
+          }
+        },
+        "sulla_seconda": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 0.25,
+            "tolleranza": 8.526512829121203e-14
+          }
+        }
+      }
+    ],
+    "sovrapposizioni": [],
+    "omessi_fuori_dominio": "0"
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Per x=0, l’ellisse x²/4+y²=1 ha y=±1, con θ=π/2 e θ=3π/2 in tale ordine. La spline verticale ha u=(y+2)/4 e, invertendo gli ingressi, l’ordine dei punti si inverte. π da Machin, Decimal a 85 cifre. E=2·2^-44. Un punto riportato dista al più E dalla verticale; l’ordinata dell’ellisse varia con |dy/dx|<1/2 per |x|≤2E, quindi |Δy|≤2E. Si somma E per ricostruire il punto ai parametri; vicino ai poli |dx/dθ|>1."
+  }
+}

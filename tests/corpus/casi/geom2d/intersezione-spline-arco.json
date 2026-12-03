@@ -1,0 +1,107 @@
+{
+  "versione": 1,
+  "id": "intersezione-spline-arco",
+  "componente": "geom2d",
+  "descrizione": "#324 — Una spline rettilinea incontra due volte un arco circolare, lontano dai suoi estremi.",
+  "ingresso": {
+    "operazione": "anyIntersect",
+    "prima": {
+      "spline": {
+        "grado": 1,
+        "nodi": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "punti_di_controllo": [
+          [
+            -5,
+            3
+          ],
+          [
+            5,
+            3
+          ]
+        ]
+      }
+    },
+    "prolunga_prima": "none",
+    "seconda": {
+      "arco": {
+        "centro": [
+          0,
+          0
+        ],
+        "raggio": 5,
+        "angolo_iniziale": 0,
+        "ampiezza": 3.141592653589793
+      }
+    },
+    "prolunga_seconda": "none"
+  },
+  "atteso": {
+    "punti": [
+      {
+        "punto": [
+          {
+            "valore": -4.0,
+            "tolleranza": 1.1368683772161605e-12
+          },
+          {
+            "valore": 3.0,
+            "tolleranza": 2.842170943040401e-13
+          }
+        ],
+        "contatto": "crossing",
+        "sulla_prima": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 0.1,
+            "tolleranza": 1.4211409826714318e-13
+          }
+        },
+        "sulla_seconda": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 12.490457723982544,
+            "tolleranza": 2.273758716470317e-12
+          }
+        }
+      },
+      {
+        "punto": [
+          {
+            "valore": 4.0,
+            "tolleranza": 1.1368683772161605e-12
+          },
+          {
+            "valore": 3.0,
+            "tolleranza": 2.842170943040401e-13
+          }
+        ],
+        "contatto": "crossing",
+        "sulla_prima": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 0.9,
+            "tolleranza": 1.4213075161251255e-13
+          }
+        },
+        "sulla_seconda": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 3.2175055439664217,
+            "tolleranza": 2.2739269506600405e-12
+          }
+        }
+      }
+    ],
+    "sovrapposizioni": [],
+    "omessi_fuori_dominio": "0"
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Si pone y=3 in x²+y²=25: x=±4, con u=(x+5)/10. Gli angoli dell’arco superiore sono π−atan(3/4) e atan(3/4); la stazione è cinque volte l’angolo. Sono lontani da 0 e π anche con l’errore di sinCos. Serie alternata di atan e formula di Machin per π, Decimal a 85 cifre. E=5·2^-44. Vicino ai punti |dx/dy|<1 sulla circonferenza: |Δx|≤4E, |Δy|≤E. Per u si divide la somma di 4E ed E per 10; per la stazione si racchiude l’arco locale usando |ds/dy|<2 e si include l’errore di posizione."
+  }
+}
