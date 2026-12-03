@@ -1,0 +1,76 @@
+{
+  "versione": 1,
+  "id": "lunghezza-spline-total-y720",
+  "componente": "geom2d",
+  "descrizione": "LENGTHEN Total 47,3: nuovo estremo della spline aperta della riga y 720.",
+  "ingresso": {
+    "operazione": "splinePointAtDistance",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        18.43908891458577,
+        35.46847528051218,
+        53.16028129346631,
+        53.16028129346631,
+        53.16028129346631,
+        53.16028129346631
+      ],
+      "punti_di_controllo": [
+        [
+          180.0,
+          720.0
+        ],
+        [
+          183.7969594739884,
+          727.6034141987643
+        ],
+        [
+          191.1005938275131,
+          742.228947477854
+        ],
+        [
+          205.4252706366534,
+          715.2914069333247
+        ],
+        [
+          213.7554484691266,
+          728.3474402147885
+        ],
+        [
+          218.0,
+          735.0
+        ]
+      ]
+    },
+    "da": "start",
+    "distanza": 47.3
+  },
+  "atteso": {
+    "punto": [
+      {
+        "valore": 213.4447837818327,
+        "tolleranza": 6.77704433023e-10
+      },
+      {
+        "valore": 728.240890028772,
+        "tolleranza": 6.77747065587e-10
+      }
+    ],
+    "posizione": {
+      "posizione": "inside",
+      "parametro": {
+        "valore": 46.84818937807088,
+        "tolleranza": 5.69491134368e-10
+      }
+    }
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-curve-modifica",
+    "procedimento": "In autocad-curve-modifica-ricetta le sorgenti y 660 e y 720 differiscono per una traslazione di +60 in y. La richiesta Percent non modifica la SPLINE C0 a y 660, quindi si usa C0 traslata (stessi nodi). La richiesta _LENGTHEN _T 47.3 seleziona l’estremo finale (218, 735); resta l’inizio (180, 720). Sui nodi distinti del tratto utile, integrare |C′(u)| con Gauss–Kronrod adattiva in SciPy e ricontrollare con de Boor in coordinate omogenee e quadratura mpmath a 55 cifre. Per invertire la lunghezza, risolvere l’integrale parziale uguale a d nello stesso intervallo di nodi e valutare C(u). I due calcoli concordano entro 1e-12 sulle lunghezze e sulle coordinate. La SPLINE C5 di autocad-curve-modifica dopo il comando termina in (213.4446922273075, 728.2407693474338), a circa 0.00015148 dal risultato indipendente: il test usa quest’ultimo secondo la decisione della issue #387. M = 742.228947477854; per il parametro si divide 2^-40 × max(M, d) + 2^-48 × M per il limite inferiore locale |C′| > 1.19; si arrotonda la tolleranza per eccesso includendo mezzo ulp del valore scritto. Per le coordinate la tolleranza è 2^-40 × max(M, d) + 2^-48 × M, con mezzo ulp."
+  }
+}

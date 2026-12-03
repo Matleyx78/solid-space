@@ -1,0 +1,81 @@
+{
+  "versione": 1,
+  "id": "lunghezza-spline-snap-sa",
+  "componente": "geom2d",
+  "descrizione": "_mid SA: spline aperta per punti di passaggio.",
+  "ingresso": {
+    "operazione": "splinePointAtDistance",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        32.12039850313193,
+        63.46684965792774,
+        96.94594761471265,
+        129.6850679449842,
+        129.6850679449842,
+        129.6850679449842,
+        129.6850679449842
+      ],
+      "punti_di_controllo": [
+        [
+          12.4,
+          21.7
+        ],
+        [
+          18.3484384009073,
+          35.73678436741106
+        ],
+        [
+          30.10198640414945,
+          63.47213400948861
+        ],
+        [
+          57.32724457609858,
+          7.375469033824884
+        ],
+        [
+          77.46352510889508,
+          68.65090648461958
+        ],
+        [
+          93.41392272050525,
+          41.71664017257348
+        ],
+        [
+          101.3,
+          28.4
+        ]
+      ]
+    },
+    "da": "start",
+    "distanza": 67.70695449712821
+  },
+  "atteso": {
+    "punto": [
+      {
+        "valore": 57.04042438702661,
+        "tolleranza": 0.0005
+      },
+      {
+        "valore": 27.13959758110632,
+        "tolleranza": 0.0005
+      }
+    ],
+    "posizione": {
+      "posizione": "inside",
+      "parametro": {
+        "valore": 65.44591410997582,
+        "tolleranza": 1.2332937634103778e-10
+      }
+    }
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-spline-snap",
+    "procedimento": "SPLINE 8C del DXF autocad-spline-snap; la sezione SA di autocad-spline-snap-ricetta identifica la LINE 14B come risposta a _mid. Sui nodi distinti del tratto utile, integrare |C′(u)| con Gauss–Kronrod adattiva in SciPy e ricontrollare con de Boor in coordinate omogenee e quadratura mpmath a 55 cifre. Per invertire la lunghezza, risolvere l’integrale parziale uguale a d nello stesso intervallo di nodi e valutare C(u). I due calcoli concordano entro 1e-12 sulle lunghezze e sulle coordinate. L = 135.4139089942564184; d = L/2 misurata dall’inizio, anche se la spline è chiusa. Per il punto fa fede l’estremo della LINE salvato nel DXF; il parametro viene dall’inversione indipendente. M = 101.3; per il parametro si divide 2^-40 × max(M, d) + 2^-48 × M per il limite inferiore locale |C′| > 0.75; si arrotonda la tolleranza per eccesso includendo mezzo ulp del valore scritto. Scarto ammesso di 5e-4 per coordinata rispetto alla LINE."
+  }
+}
