@@ -3,6 +3,7 @@
 
 #include "ellipse_meaning.hpp"
 #include "solid_space/geom2d/arc_length.hpp"
+#include "solid_space/robust/elementary.hpp"
 #include "solid_space/robust/trigonometry.hpp"
 
 #include <algorithm>
@@ -50,15 +51,14 @@ std::optional<Diagnosis> readEllipseData(const Ellipse& ellipse, EllipseData& re
             sweep += kFullTurn;
         }
     }
-    result = EllipseData{std::hypot(ellipse.majorAxis.x, ellipse.majorAxis.y),
-                         ellipse.ratio * std::hypot(ellipse.majorAxis.x, ellipse.majorAxis.y),
-                         start, sweep, whole};
+    const double semiMajor = robust::hypot(ellipse.majorAxis.x, ellipse.majorAxis.y);
+    result = EllipseData{semiMajor, ellipse.ratio * semiMajor, start, sweep, whole};
     return std::nullopt;
 }
 
 double speed(const EllipseData& data, double parameter) {
     const auto [sine, cosine] = robust::sinCos(parameter);
-    return std::hypot(data.semiMajor * sine, data.semiMinor * cosine);
+    return robust::hypot(data.semiMajor * sine, data.semiMinor * cosine);
 }
 
 double simpson(const EllipseData& data, double from, double to) {
