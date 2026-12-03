@@ -1,0 +1,44 @@
+{
+  "versione": 1,
+  "id": "stessa-ellisse-autocad-j1-due-archi",
+  "componente": "geom2d",
+  "descrizione": "onSameEllipse, #324: J1 di autocad-curve-modifica (JOIN dei due archi da 20 a 140 e da 140 a 260 gradi della stessa ellisse di centro (40, 430), semiassi 25 e 10). Vero: AutoCAD li unisce nell'arco dell'entità A7.",
+  "ingresso": {
+    "operazione": "onSameEllipse",
+    "prima": {
+      "centro": [
+        40,
+        430
+      ],
+      "asse_maggiore": [
+        25,
+        0
+      ],
+      "rapporto": 0.4,
+      "parametro_iniziale": 0.7382718651757072,
+      "parametro_finale": 2.0156319674479977
+    },
+    "seconda": {
+      "centro": [
+        40,
+        430
+      ],
+      "asse_maggiore": [
+        25,
+        0
+      ],
+      "rapporto": 0.4,
+      "parametro_iniziale": 2.0156319674479977,
+      "parametro_finale": 4.641974794245034
+    },
+    "unita_in_metri": 0.001
+  },
+  "atteso": {
+    "risposta": true
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-curve-modifica",
+    "procedimento": "Archi dalla ricetta autocad-curve-modifica-ricetta (_ELLIPSE _A a y 400), angoli convertiti con t = atan2(25*sin(angolo), 10*cos(angolo)); il DXF ha il risultato del JOIN, l'entità ELLIPSE A7 da 0,7382718651757074 a 4,641974794245033, cioè gli stessi parametri di 20 e 260 gradi. Centri e assi uguali bit per bit: |a1 - a2| = |b1 - b2| = 0 <= epsilon (any_curve.hpp, onSameEllipse; i parametri non contano). Nessun valore ottenuto eseguendo solid-space."
+  }
+}

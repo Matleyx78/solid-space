@@ -1,0 +1,44 @@
+{
+  "versione": 1,
+  "id": "stessa-ellisse-autocad2-j1-archi-che-la-chiudono",
+  "componente": "geom2d",
+  "descrizione": "onSameEllipse, #324: J1 di autocad-curve-modifica-2 (JOIN degli archi da 0 a 210 e da 210 a 360 gradi della stessa ellisse di centro (24,6, 421,3)). Vero: AutoCAD li unisce nell'ellisse intera dell'entità E7.",
+  "ingresso": {
+    "operazione": "onSameEllipse",
+    "prima": {
+      "centro": [
+        24.6,
+        421.3
+      ],
+      "asse_maggiore": [
+        16.6,
+        0.0
+      ],
+      "rapporto": 0.5783132530120482,
+      "parametro_iniziale": 0.0,
+      "parametro_finale": 3.926157543650287
+    },
+    "seconda": {
+      "centro": [
+        24.6,
+        421.3
+      ],
+      "asse_maggiore": [
+        16.6,
+        0.0
+      ],
+      "rapporto": 0.5783132530120482,
+      "parametro_iniziale": 3.926157543650287,
+      "parametro_finale": 6.283185307179586
+    },
+    "unita_in_metri": 0.001
+  },
+  "atteso": {
+    "risposta": true
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-curve-modifica-2",
+    "procedimento": "Archi dalla ricetta autocad-curve-modifica-2-ricetta con centro, asse e rapporto dell'entità ELLIPSE E7 del DXF (il risultato del JOIN); parametri dagli angoli con t = atan2(a*sin(angolo), b*cos(angolo)), 360 gradi scritto come 2*pi. Centri e assi uguali: differenze 0 <= epsilon (onSameEllipse; i parametri non contano). Nessun valore ottenuto eseguendo solid-space."
+  }
+}

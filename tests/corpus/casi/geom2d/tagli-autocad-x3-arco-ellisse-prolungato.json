@@ -1,0 +1,116 @@
+{
+  "versione": 1,
+  "id": "tagli-autocad-x3-arco-ellisse-prolungato",
+  "componente": "geom2d",
+  "descrizione": "anyIntersectAlong, #324: X3 di autocad-curve-modifica (EXTEND dell'arco d'ellisse da 200 a 300 gradi, centro (240, 120), semiassi 25 e 10, fino alla linea x = 262). L'arco prolungato è la sua ellisse: due tagli afterEnd, il primo è la nuova fine nel file (entità 98, 5,788: 331,6 gradi di parametro).",
+  "ingresso": {
+    "operazione": "anyIntersectAlong",
+    "curva": {
+      "ellisse": {
+        "centro": [
+          240.0,
+          120.0
+        ],
+        "asse_maggiore": [
+          25.0,
+          0.0
+        ],
+        "rapporto": 0.4,
+        "parametro_iniziale": 3.8798645187655,
+        "parametro_finale": 4.93935005942636
+      }
+    },
+    "prolunga": "extended",
+    "taglienti": [
+      {
+        "segmento": {
+          "inizio": [
+            262,
+            100
+          ],
+          "fine": [
+            262,
+            140
+          ]
+        }
+      }
+    ],
+    "prolunga_taglienti": "none"
+  },
+  "atteso": {
+    "tagli": [
+      {
+        "punto": [
+          {
+            "valore": 262.0,
+            "tolleranza": 1e-09
+          },
+          {
+            "valore": 115.25026316518483,
+            "tolleranza": 1e-09
+          }
+        ],
+        "sull_ospite": {
+          "posizione": "afterEnd",
+          "parametro": {
+            "valore": 5.788251180838691,
+            "tolleranza": 1e-09
+          }
+        },
+        "taglienti": [
+          {
+            "tagliente": "0",
+            "contatto": "crossing",
+            "sul_tagliente": {
+              "posizione": "inside",
+              "parametro": {
+                "valore": 15.250263165184833,
+                "tolleranza": 1e-09
+              }
+            }
+          }
+        ]
+      },
+      {
+        "punto": [
+          {
+            "valore": 262.0,
+            "tolleranza": 1e-09
+          },
+          {
+            "valore": 124.74973683481517,
+            "tolleranza": 1e-09
+          }
+        ],
+        "sull_ospite": {
+          "posizione": "afterEnd",
+          "parametro": {
+            "valore": 0.4949341263408955,
+            "tolleranza": 1e-09
+          }
+        },
+        "taglienti": [
+          {
+            "tagliente": "0",
+            "contatto": "crossing",
+            "sul_tagliente": {
+              "posizione": "inside",
+              "parametro": {
+                "valore": 24.749736834815167,
+                "tolleranza": 1e-09
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "sovrapposizioni": [],
+    "scartati": [],
+    "omessi_fuori_dominio": "0"
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-curve-modifica",
+    "procedimento": "Arco dalla ricetta autocad-curve-modifica-ricetta: angoli 200 e 300 gradi convertiti in parametri con t = atan2(25*sin(angolo), 10*cos(angolo)): inizio 3,8798645187655 (codice 41 dell'entità ELLIPSE 98 del DXF, che il prolungamento non cambia), fine 4.93935005942636. Taglio 1: codice 42 dell'entità 98, 5,788251180838691 (= 2*pi - acos(0,88)), dopo la fine: afterEnd; taglio 2: acos(0,88), dopo il primo girando in senso antiorario (ellipse.hpp: i punti dopo la fine seguono quelli sull'arco, beforeStart mai usato), afterEnd, parametro in [0, 2*pi). Punti (262, 120 + 10*sin t), stazioni sulla linea y - 100. Tolleranza dichiarata 1e-9 su punti e parametri: sopra lo scarto fra i valori di AutoCAD (16 cifre) e il ricalcolo indipendente in doppia precisione (bisezione, al più qualche 1e-12) e sopra l'errore del contratto (kRelativeNearestError o kRelativeStationError per N di qualche centinaio, sotto 3e-11). Ordine, numero dei tagli, posizione e contatto: fuori da ogni fascia (incroci netti, lontani dagli estremi). Nessun valore ottenuto eseguendo solid-space."
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "versione": 1,
+  "id": "tagli-autocad-t1-linea-da-ellisse",
+  "componente": "geom2d",
+  "descrizione": "anyIntersectAlong, #324: T1 di autocad-curve-modifica (TRIM della linea (5, 43,5)-(75, 43,5) con l'ellisse intera di centro (40, 40), semiassi 25 e 10). Due tagli in ordine lungo la linea; il primo è la fine della linea rimasta nel file (entità 8D).",
+  "ingresso": {
+    "operazione": "anyIntersectAlong",
+    "curva": {
+      "segmento": {
+        "inizio": [
+          5,
+          43.5
+        ],
+        "fine": [
+          75,
+          43.5
+        ]
+      }
+    },
+    "prolunga": "none",
+    "taglienti": [
+      {
+        "ellisse": {
+          "centro": [
+            40.0,
+            40.0
+          ],
+          "asse_maggiore": [
+            25.0,
+            0.0
+          ],
+          "rapporto": 0.4,
+          "parametro_iniziale": 0.0,
+          "parametro_finale": 0.0
+        }
+      }
+    ],
+    "prolunga_taglienti": "none"
+  },
+  "atteso": {
+    "tagli": [
+      {
+        "punto": [
+          {
+            "valore": 16.58125750600601,
+            "tolleranza": 1e-09
+          },
+          {
+            "valore": 43.5,
+            "tolleranza": 1e-09
+          }
+        ],
+        "sull_ospite": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 11.581257506006011,
+            "tolleranza": 1e-09
+          }
+        },
+        "taglienti": [
+          {
+            "tagliente": "0",
+            "contatto": "crossing",
+            "sul_tagliente": {
+              "posizione": "inside",
+              "parametro": {
+                "valore": 2.784021549944283,
+                "tolleranza": 1e-09
+              }
+            }
+          }
+        ]
+      },
+      {
+        "punto": [
+          {
+            "valore": 63.41874249399399,
+            "tolleranza": 1e-09
+          },
+          {
+            "valore": 43.5,
+            "tolleranza": 1e-09
+          }
+        ],
+        "sull_ospite": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 58.41874249399399,
+            "tolleranza": 1e-09
+          }
+        },
+        "taglienti": [
+          {
+            "tagliente": "0",
+            "contatto": "crossing",
+            "sul_tagliente": {
+              "posizione": "inside",
+              "parametro": {
+                "valore": 0.35757110364551026,
+                "tolleranza": 1e-09
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "sovrapposizioni": [],
+    "scartati": [],
+    "omessi_fuori_dominio": "0"
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-curve-modifica",
+    "procedimento": "Curve di partenza dalla ricetta autocad-curve-modifica-ricetta (righe di _ELLIPSE e _LINE a y 0); l'ellisse intera si scrive con i due parametri uguali (nel file le ellissi intere hanno 0 e 6,283185307179585). Taglio 1: fine dell'entità LINE 8D del DXF, x = 16,58125750600601 (= 40 - 25*sqrt(1 - 0,35^2)), stazione x - 5; parametro sull'ellisse pi - asin(0,35). Taglio 2 (tolto dal TRIM, quindi calcolato): x = 40 + 25*sqrt(1 - 0,35^2), parametro asin(0,35). Tolleranza dichiarata 1e-9 su punti e parametri: sopra lo scarto fra i valori di AutoCAD (16 cifre) e il ricalcolo indipendente in doppia precisione (bisezione, al più qualche 1e-12) e sopra l'errore del contratto (kRelativeNearestError o kRelativeStationError per N di qualche centinaio, sotto 3e-11). Ordine, numero dei tagli, posizione e contatto: fuori da ogni fascia (incroci netti, lontani dagli estremi). Nessun valore ottenuto eseguendo solid-space."
+  }
+}

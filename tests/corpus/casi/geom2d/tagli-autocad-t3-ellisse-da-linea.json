@@ -1,0 +1,116 @@
+{
+  "versione": 1,
+  "id": "tagli-autocad-t3-ellisse-da-linea",
+  "componente": "geom2d",
+  "descrizione": "anyIntersectAlong, #324: T3 di autocad-curve-modifica (TRIM dell'ellisse intera di centro (240, 40), semiassi 25 e 10, con la linea x = 250). Due tagli dall'inizio dell'ellisse, con i parametri dell'arco rimasto nel file (entità 90: 1,159 e 5,124); è la prova a secco della scheda PS11.",
+  "ingresso": {
+    "operazione": "anyIntersectAlong",
+    "curva": {
+      "ellisse": {
+        "centro": [
+          240.0,
+          40.0
+        ],
+        "asse_maggiore": [
+          25.0,
+          0.0
+        ],
+        "rapporto": 0.4,
+        "parametro_iniziale": 0.0,
+        "parametro_finale": 0.0
+      }
+    },
+    "prolunga": "none",
+    "taglienti": [
+      {
+        "segmento": {
+          "inizio": [
+            250,
+            20
+          ],
+          "fine": [
+            250,
+            60
+          ]
+        }
+      }
+    ],
+    "prolunga_taglienti": "none"
+  },
+  "atteso": {
+    "tagli": [
+      {
+        "punto": [
+          {
+            "valore": 250.0,
+            "tolleranza": 1e-09
+          },
+          {
+            "valore": 49.16515138991167,
+            "tolleranza": 1e-09
+          }
+        ],
+        "sull_ospite": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 1.159279480727407,
+            "tolleranza": 1e-09
+          }
+        },
+        "taglienti": [
+          {
+            "tagliente": "0",
+            "contatto": "crossing",
+            "sul_tagliente": {
+              "posizione": "inside",
+              "parametro": {
+                "valore": 29.16515138991167,
+                "tolleranza": 1e-09
+              }
+            }
+          }
+        ]
+      },
+      {
+        "punto": [
+          {
+            "valore": 250.0,
+            "tolleranza": 1e-09
+          },
+          {
+            "valore": 30.834848610089264,
+            "tolleranza": 1e-09
+          }
+        ],
+        "sull_ospite": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 5.123905826452414,
+            "tolleranza": 1e-09
+          }
+        },
+        "taglienti": [
+          {
+            "tagliente": "0",
+            "contatto": "crossing",
+            "sul_tagliente": {
+              "posizione": "inside",
+              "parametro": {
+                "valore": 10.834848610089264,
+                "tolleranza": 1e-09
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "sovrapposizioni": [],
+    "scartati": [],
+    "omessi_fuori_dominio": "0"
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-curve-modifica",
+    "procedimento": "Ellisse e linea dalla ricetta autocad-curve-modifica-ricetta; l'ellisse intera si scrive con i due parametri uguali (nel file 0 e 6,283185307179585). Parametri: codici 41 e 42 dell'entità ELLIPSE 90 del DXF, 1,159279480727407 e 5,123905826452414 (acos(0,4) e 2*pi - acos(0,4), ricalcolati: scarto 2,4e-13); punti (250, 40 + 10*sin t); stazione sulla linea y - 20. Tolleranza dichiarata 1e-9 su punti e parametri: sopra lo scarto fra i valori di AutoCAD (16 cifre) e il ricalcolo indipendente in doppia precisione (bisezione, al più qualche 1e-12) e sopra l'errore del contratto (kRelativeNearestError o kRelativeStationError per N di qualche centinaio, sotto 3e-11). Ordine, numero dei tagli, posizione e contatto: fuori da ogni fascia (incroci netti, lontani dagli estremi). Nessun valore ottenuto eseguendo solid-space."
+  }
+}

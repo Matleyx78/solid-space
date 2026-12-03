@@ -1,0 +1,50 @@
+{
+  "versione": 1,
+  "id": "tagli-curve-qualsiasi-ospite-ellisse-rapporto-nullo",
+  "componente": "geom2d",
+  "descrizione": "anyIntersectAlong, #324: l'ellisse di T3 di autocad-curve-modifica con rapporto 0 come ospite. Diagnosi invalidValue sull'ospite (dato 0), anche se il tagliente è valido.",
+  "ingresso": {
+    "operazione": "anyIntersectAlong",
+    "curva": {
+      "ellisse": {
+        "centro": [
+          240,
+          40
+        ],
+        "asse_maggiore": [
+          25,
+          0
+        ],
+        "rapporto": 0,
+        "parametro_iniziale": 0.0,
+        "parametro_finale": 0.0
+      }
+    },
+    "prolunga": "none",
+    "taglienti": [
+      {
+        "segmento": {
+          "inizio": [
+            250,
+            20
+          ],
+          "fine": [
+            250,
+            60
+          ]
+        }
+      }
+    ],
+    "prolunga_taglienti": "none"
+  },
+  "atteso": {
+    "diagnosi": {
+      "codice": "invalidValue",
+      "dato": "0"
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "ellipse.hpp, «Checking the data»: invalidValue se il rapporto non sta in (0, 1]; 0 non ci sta. any_curve.hpp, intersectAlong: diagnosi sull'ospite (input 0); un tagliente cattivo non farebbe fallire la chiamata, uno buono non cambia nulla."
+  }
+}
