@@ -1,0 +1,369 @@
+;Tecnigrafo 0.8.2 (issue #921) - autocad-splinedit
+;SPLINEDIT option by option (command line version of AutoCAD 2021,
+;accoreconsole), each on its own copy, so that before and after are both in
+;the file. Column F (x 11-90): base spline from 5 fit points, copies 45 lower
+;each: 1 Close, 2 Close then Open, 3 Join with a line, 4 Polyline precision 4,
+;5 Polyline precision 25, 6 Reverse, 7 Fit data Add, 8 Fit data Delete,
+;9 Fit data Kink, 10 Fit data Move, 11 Fit data Purge, 12 Fit data Tangents,
+;13 Fit data toLerance. Column V (x 131-190): base spline by control vertices
+;(PLINE, PEDIT Spline, SPLINE Object), copies: 1 Refine Add, 2 Refine Delete,
+;3 Refine Elevate order 6, 4 Refine Move, 5 Refine Weight, 6 Move vertex.
+;Copies are picked through AutoLISP variables; points on a copy need it on
+;screen, hence a ZOOM Extents after each copy.
+CMDECHO
+1
+;=== base F: fit points
+_SPLINE
+_non
+11.3,12.7
+_non
+24.9,31.6
+_non
+41.2,18.4
+_non
+57.8,36.1
+_non
+73.5,14.9
+
+
+
+(setq tg-f (entlast))
+;=== base V: control vertices
+_PLINE
+_non
+131.9,13.6
+_non
+144.3,32.4
+_non
+159.1,17.2
+_non
+173.6,35.8
+_non
+188.2,12.9
+
+_PEDIT
+_L
+_S
+
+_SPLINE
+_O
+_L
+
+(setq tg-v (entlast))
+;=== F1: Close
+_COPY
+!tg-f
+
+_non
+0,0
+_non
+0,-45
+_SPLINEDIT
+_L
+_C
+_X
+;=== F2: Close, then Open
+_COPY
+!tg-f
+
+_non
+0,0
+_non
+0,-90
+_SPLINEDIT
+_L
+_C
+_O
+_X
+;=== F3: Join with a line from the last fit point
+_COPY
+!tg-f
+
+_non
+0,0
+_non
+0,-135
+(setq tg-c (entlast))
+_LINE
+_non
+73.5,-120.1
+_non
+89.4,-111.6
+
+(setq tg-l (entlast))
+_ZOOM
+_E
+_SPLINEDIT
+!tg-c
+_J
+!tg-l
+
+_X
+;=== F4: Polyline, precision 4
+_COPY
+!tg-f
+
+_non
+0,0
+_non
+0,-180
+_SPLINEDIT
+_L
+_P
+4
+;=== F5: Polyline, precision 25
+_COPY
+!tg-f
+
+_non
+0,0
+_non
+0,-225
+_SPLINEDIT
+_L
+_P
+25
+;=== F6: Reverse
+_COPY
+!tg-f
+
+_non
+0,0
+_non
+0,-270
+_SPLINEDIT
+_L
+_E
+_X
+;=== F7: Fit data Add, a point after fit point 2
+_COPY
+!tg-f
+
+_non
+0,0
+_non
+0,-315
+_ZOOM
+_E
+_SPLINEDIT
+_L
+_F
+_A
+_non
+24.9,-283.4
+_non
+32.6,-272.7
+
+
+_X
+_X
+;=== F8: Fit data Delete fit point 3
+_COPY
+!tg-f
+
+_non
+0,0
+_non
+0,-360
+_ZOOM
+_E
+_SPLINEDIT
+_L
+_F
+_D
+_non
+41.2,-341.6
+
+_X
+_X
+;=== F9: Fit data Kink at fit point 3
+_COPY
+!tg-f
+
+_non
+0,0
+_non
+0,-405
+_ZOOM
+_E
+_SPLINEDIT
+_L
+_F
+_K
+_non
+41.2,-386.6
+
+_X
+_X
+;=== F10: Fit data Move the first fit point
+_COPY
+!tg-f
+
+_non
+0,0
+_non
+0,-450
+_ZOOM
+_E
+_SPLINEDIT
+_L
+_F
+_M
+_non
+14.6,-432.1
+_X
+_X
+_X
+;=== F11: Fit data Purge
+_COPY
+!tg-f
+
+_non
+0,0
+_non
+0,-495
+_SPLINEDIT
+_L
+_F
+_P
+_X
+;=== F12: Fit data Tangents, start and end
+_COPY
+!tg-f
+
+_non
+0,0
+_non
+0,-540
+_ZOOM
+_E
+_SPLINEDIT
+_L
+_F
+_T
+_non
+16.4,-514.1
+_non
+81.2,-520.8
+_X
+_X
+;=== F13: Fit data toLerance 0.65
+_COPY
+!tg-f
+
+_non
+0,0
+_non
+0,-585
+_SPLINEDIT
+_L
+_F
+_L
+0.65
+_X
+_X
+;=== V1: Refine Add a control point, picked at control vertex 3
+_COPY
+!tg-v
+
+_non
+0,0
+_non
+0,-45
+_ZOOM
+_E
+_SPLINEDIT
+_L
+_R
+_A
+_non
+159.1,-27.8
+
+_X
+_X
+;=== V2: Refine Delete control vertex 3
+_COPY
+!tg-v
+
+_non
+0,0
+_non
+0,-90
+_ZOOM
+_E
+_SPLINEDIT
+_L
+_R
+_D
+_non
+159.1,-72.8
+
+_X
+_X
+;=== V3: Refine Elevate order 6
+_COPY
+!tg-v
+
+_non
+0,0
+_non
+0,-135
+_SPLINEDIT
+_L
+_R
+_E
+6
+_X
+_X
+;=== V4: Refine Move control vertex 1
+_COPY
+!tg-v
+
+_non
+0,0
+_non
+0,-180
+_SPLINEDIT
+_L
+_R
+_M
+_non
+134.8,-162.9
+_X
+_X
+_X
+;=== V5: Refine Weight 1.95 on control vertex 2
+_COPY
+!tg-v
+
+_non
+0,0
+_non
+0,-225
+_SPLINEDIT
+_L
+_R
+_W
+_N
+1.95
+_X
+_X
+_X
+;=== V6: Move vertex (top menu), control vertex 2
+_COPY
+!tg-v
+
+_non
+0,0
+_non
+0,-270
+_SPLINEDIT
+_L
+_M
+_N
+_non
+147.1,-225.2
+_X
+_X
+_ZOOM
+_E

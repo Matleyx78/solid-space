@@ -1,0 +1,196 @@
+;Tecnigrafo 0.8.2 (PR #1079, plan section 5) - autocad-spline-cv-a-mano
+;Splines made BY HAND in AutoCAD LT 2026 (GUI, English interface), on an
+;empty drawing saved by the console from acadiso-Tecnigrafo.dwt. Method,
+;Degree and Knots exist only in the new SPLINE: the console of AutoCAD 2021
+;and of AutoCAD LT 2026 (W.164.0.0) has the old command line SPLINE
+;("Specify first point or [Object]"), also with SPLMETHOD 1 (probe).
+;Dynamic input off (F12), object snaps off (F3). Points and options typed
+;in the command line. Every spline has points of its own.
+;[by hand] SPLMETHOD, SPLKNOTS, SPLDEGREE: Enter (values before, in the history)
+;C1..C7 by control vertices (Method CV), drawn in the order C1, C3, C2, C4..C7.
+;[by hand] C1: SPLINE, Method CV, Degree 2, open
+;[by hand]   12.4,11.7  27.9,38.2  44.6,15.3  61.8,41.9  78.3,19.6  Enter
+;[by hand] C3: SPLINE, Method CV, Degree 5, open
+;[by hand]   207.3,14.8  218.9,43.1  231.6,12.9  246.2,45.7  259.4,16.6
+;[by hand]   273.8,41.3  288.5,18.2  Enter
+;[by hand] C2: SPLINE, Method CV, Degree 3, open
+;[by hand]   108.6,13.2  121.7,42.8  137.9,17.4  153.1,44.6  168.7,16.1
+;[by hand]   184.2,39.5  Enter
+;[by hand] C4: SPLINE, Method CV, Degree 3, closed. 3 typed while 3 was
+;[by hand]   current: asked again, the points were refused as degree, Enter
+;[by hand]   went back to the first point (see the history).
+;[by hand]   14.7,72.3  39.8,63.4  71.2,79.6  58.3,104.7  23.6,101.2  Close
+;[by hand] C5: SPLINE, Method CV, Degree 2, closed
+;[by hand]   116.4,68.9  163.5,74.2  171.8,103.6  124.1,96.7  Close
+;[by hand] C6: SPLINE, Method CV, Degree 5, only 4 points
+;[by hand]   213.9,71.4  236.7,104.3  262.5,66.8  284.1,98.9  Enter
+;[by hand] C7: SPLINE, Method CV, Degree 0, 11 (asked again, no message), 3
+;[by hand]   17.2,131.6  33.5,162.8  48.9,128.4  Undo  52.3,159.1
+;[by hand]   76.8,134.7  Enter
+;F1..F4 from fit points (Method Fit).
+;[by hand] F1: SPLINE, Method Fit, Knots Chord, toLerance 0.7 after the 3rd
+;[by hand]   111.8,133.4  127.3,161.9  143.6,129.7  toLerance 0.7
+;[by hand]   158.2,163.5  179.4,137.8  Enter
+;[by hand] F2: SPLINE, Method Fit, Knots Chord, closed
+;[by hand]   216.5,129.8  248.1,138.6  281.7,131.2  268.4,166.3  227.9,163.1
+;[by hand]   Close
+;[by hand] F3: SPLINE, Method Fit, Knots Square root
+;[by hand]   13.6,193.1  29.4,219.8  42.7,196.5  63.2,224.7  79.1,198.3  Enter
+;[by hand] F4: SPLINE, Method Fit, Knots Uniform
+;[by hand]   114.2,191.7  132.8,223.6  147.1,194.9  166.5,221.2  183.9,195.4
+;[by hand]   Enter
+;[by hand] SPLMETHOD, SPLKNOTS, SPLDEGREE put back to the values before.
+;[by hand] Saved as DWG 2018; this recipe then runs on that DWG (base file
+;instead of the template) for the usual saves, cleaning and checks.
+;[by hand] History: COPYHIST from the first SPLMETHOD to the last
+;SPLDEGREE, without blank lines, three automatic saves (local path) and
+;three marker lines typed as unknown commands.
+;
+;Console part (accoreconsole of AutoCAD LT 2026): BREAK at a single point
+;on a line, an arc, an open polyline and a spline from fit points, with
+;the pick point on the object. BREAK, pick, "@" is left out: in the
+;console "@" is not the pick point and a piece is removed (probes), while
+;in AutoCAD LT 2026 with its interface the object is split at the pick
+;point.
+;y 290 BK1..BK4: BREAK, pick, First point, the pick point typed twice.
+;y 330 BP1..BP4: BREAKATPOINT at the pick point.
+CMDECHO
+1
+;=== y 290: sources for BREAK, First point, same point twice
+;--- BK1: line
+_LINE
+_non
+6.9,291.4
+_non
+46.2,291.4
+
+;--- BK2: arc, center 73.1,290.6, radius 14.8
+_ARC
+_non
+58.3,290.6
+_non
+73.1,305.4
+_non
+87.9,290.6
+;--- BK3: open polyline
+_PLINE
+_non
+97.4,291.1
+_non
+124.6,291.1
+_non
+124.6,309.3
+
+;--- BK4: spline from fit points
+_SPLINE
+_non
+137.8,290.2
+_non
+151.3,306.9
+_non
+165.4,292.7
+_non
+179.6,307.5
+_non
+194.3,291.6
+
+
+
+;=== y 330: sources for BREAKATPOINT
+;--- BP1: line
+_LINE
+_non
+4.8,330.9
+_non
+44.1,330.9
+
+;--- BP2: arc, center 75.4,329.8, radius 15.8
+_ARC
+_non
+59.6,329.8
+_non
+75.4,345.6
+_non
+91.2,329.8
+;--- BP3: open polyline
+_PLINE
+_non
+98.8,330.4
+_non
+127.3,330.4
+_non
+127.3,347.7
+
+;--- BP4: spline from fit points
+_SPLINE
+_non
+139.5,329.3
+_non
+153.6,345.1
+_non
+167.9,331.8
+_non
+181.2,346.4
+_non
+196.7,330.7
+
+
+
+_ZOOM
+_E
+;=== BREAK, pick, First point, the pick point twice
+_BREAK
+_non
+27.3,291.4
+_F
+_non
+27.3,291.4
+_non
+27.3,291.4
+_BREAK
+_non
+73.1,305.4
+_F
+_non
+73.1,305.4
+_non
+73.1,305.4
+_BREAK
+_non
+124.6,300.2
+_F
+_non
+124.6,300.2
+_non
+124.6,300.2
+_BREAK
+_non
+165.4,292.7
+_F
+_non
+165.4,292.7
+_non
+165.4,292.7
+;=== BREAKATPOINT
+_BREAKATPOINT
+_non
+31.7,330.9
+_non
+31.7,330.9
+_BREAKATPOINT
+_non
+75.4,345.6
+_non
+75.4,345.6
+_BREAKATPOINT
+_non
+127.3,338.5
+_non
+127.3,338.5
+_BREAKATPOINT
+_non
+167.9,331.8
+_non
+167.9,331.8
+_ZOOM
+_E

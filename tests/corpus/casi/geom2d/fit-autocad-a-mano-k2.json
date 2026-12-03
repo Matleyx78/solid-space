@@ -1,0 +1,163 @@
+{
+  "versione": 1,
+  "id": "fit-autocad-a-mano-k2",
+  "componente": "geom2d",
+  "descrizione": "K2 di autocad-spline-a-mano: punti della ricetta e risultato salvato da AutoCAD.",
+  "ingresso": {
+    "operazione": "fitSpline",
+    "passaggio": {
+      "punti": [
+        [
+          11.3,
+          52.7
+        ],
+        [
+          24.9,
+          71.6
+        ],
+        [
+          41.2,
+          58.4
+        ],
+        [
+          57.8,
+          76.1
+        ],
+        [
+          73.5,
+          54.9
+        ]
+      ],
+      "nodi": "squareRoot"
+    }
+  },
+  "atteso": {
+    "spline": {
+      "grado": "3",
+      "nodi": [
+        {
+          "valore": 0.0,
+          "tolleranza": 2e-07
+        },
+        {
+          "valore": 0.0,
+          "tolleranza": 2e-07
+        },
+        {
+          "valore": 0.0,
+          "tolleranza": 2e-07
+        },
+        {
+          "valore": 0.0,
+          "tolleranza": 2e-07
+        },
+        {
+          "valore": 4.825406120734832,
+          "tolleranza": 2e-07
+        },
+        {
+          "valore": 9.405199602705764,
+          "tolleranza": 2e-07
+        },
+        {
+          "valore": 14.331276305426,
+          "tolleranza": 2e-07
+        },
+        {
+          "valore": 19.46746995555354,
+          "tolleranza": 2e-07
+        },
+        {
+          "valore": 19.46746995555354,
+          "tolleranza": 2e-07
+        },
+        {
+          "valore": 19.46746995555354,
+          "tolleranza": 2e-07
+        },
+        {
+          "valore": 19.46746995555354,
+          "tolleranza": 2e-07
+        }
+      ],
+      "punti_di_controllo": [
+        [
+          {
+            "valore": 11.3,
+            "tolleranza": 4e-07
+          },
+          {
+            "valore": 52.7,
+            "tolleranza": 7e-07
+          }
+        ],
+        [
+          {
+            "valore": 15.49453625632919,
+            "tolleranza": 4e-07
+          },
+          {
+            "valore": 62.93989787806291,
+            "tolleranza": 7e-07
+          }
+        ],
+        [
+          {
+            "valore": 23.67010733666647,
+            "tolleranza": 4e-07
+          },
+          {
+            "valore": 82.89848396280028,
+            "tolleranza": 7e-07
+          }
+        ],
+        [
+          {
+            "valore": 42.01136314913499,
+            "tolleranza": 4e-07
+          },
+          {
+            "valore": 44.88929220021304,
+            "tolleranza": 7e-07
+          }
+        ],
+        [
+          {
+            "valore": 58.30709532406316,
+            "tolleranza": 4e-07
+          },
+          {
+            "valore": 89.61757418429924,
+            "tolleranza": 7e-07
+          }
+        ],
+        [
+          {
+            "valore": 68.36568507789579,
+            "tolleranza": 4e-07
+          },
+          {
+            "valore": 66.63251349862207,
+            "tolleranza": 7e-07
+          }
+        ],
+        [
+          {
+            "valore": 73.5,
+            "tolleranza": 4e-07
+          },
+          {
+            "valore": 54.9,
+            "tolleranza": 7e-07
+          }
+        ]
+      ],
+      "pesi": []
+    }
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-spline-a-mano-ricetta",
+    "procedimento": "Ingresso dalla chiave autocad-spline-a-mano-ricetta (K2); risultato dalla SPLINE 8D del DXF registrato come autocad-spline-a-mano, gruppi 71, 40 e 10/20. Tolleranze 1e-9·M arrotondate per eccesso."
+  }
+}
