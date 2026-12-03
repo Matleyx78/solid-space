@@ -1,0 +1,13 @@
+# [0.4-RS12b] spline in polilinea: casi di toPolyline per PS12 (#397)
+geom2d/spline-polilinea-autocad-f4-precisione-4 #397
+geom2d/spline-polilinea-autocad-f5-precisione-25 #397
+geom2d/spline-polilinea-precisione-0 #397
+geom2d/spline-polilinea-precisione-99 #397
+geom2d/spline-polilinea-spline-chiusa-a6 #397
+geom2d/spline-polilinea-triangolo-chiuso #397
+geom2d/spline-polilinea-retta-precisione-0 #397
+geom2d/spline-polilinea-diagnosi-precisione-meno-1 #397
+geom2d/spline-polilinea-diagnosi-precisione-100 #397
+geom2d/spline-polilinea-diagnosi-nodi-decrescenti #397
+geom2d/spline-polilinea-diagnosi-spline-degenere #397
+geom2d/spline-polilinea-diagnosi-spline-prima-della-precisione #397
