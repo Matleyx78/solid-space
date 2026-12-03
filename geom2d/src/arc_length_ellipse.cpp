@@ -44,11 +44,11 @@ std::optional<Diagnosis> readEllipseData(const Ellipse& ellipse, EllipseData& re
     const bool whole = arc.span == detail::ArcSpan::whole;
     double sweep = kFullTurn;
     if (!whole) {
-        const double startX = arc.startDirection.x.toDouble();
-        const double startY = arc.startDirection.y.toDouble();
-        const double endX = arc.endDirection.x.toDouble();
-        const double endY = arc.endDirection.y.toDouble();
-        sweep = robust::atan2(startX * endY - startY * endX, startX * endX + startY * endY);
+        const auto cross =
+            arc.startDirection.x * arc.endDirection.y - arc.startDirection.y * arc.endDirection.x;
+        const auto dot =
+            arc.startDirection.x * arc.endDirection.x + arc.startDirection.y * arc.endDirection.y;
+        sweep = robust::atan2(cross.toDouble(), dot.toDouble());
         if (sweep <= 0.0) {
             sweep += kFullTurn;
         }

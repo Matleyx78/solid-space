@@ -5,6 +5,7 @@
 
 #include <gtest/gtest.h>
 
+#include <array>
 #include <cmath>
 #include <cstdint>
 
@@ -83,13 +84,18 @@ TEST(EllipseArcLength, VerySmallRatiosMeetTheLengthContract) {
 }
 
 TEST(EllipseArcLength, ArcOnlyAFewUlpsWideStaysShort) {
-    const geom2d::Ellipse arc{{0.0, 0.0}, {1.0, 0.0}, 0.5, 3.6847248606814347, 3.6847248606814351};
-    const auto arcLength = geom2d::length(arc);
-    const auto arcArea = geom2d::area(arc);
-    ASSERT_TRUE(arcLength.hasValue());
-    ASSERT_TRUE(arcArea.hasValue());
-    EXPECT_NEAR(arcLength.value(), 0.0, geom2d::kRelativeLengthError);
-    EXPECT_NEAR(arcArea.value(), 0.0, geom2d::kRelativeAreaError);
+    const std::array<geom2d::Ellipse, 2> arcs = {
+        geom2d::Ellipse{{0.0, 0.0}, {1.0, 0.0}, 0.5, 3.6847248606814347, 3.6847248606814351},
+        geom2d::Ellipse{{0.0, 0.0}, {1.0, 0.0}, 0.5, 0.20542451924081004, 0.20542451924081007},
+    };
+    for (const auto& arc : arcs) {
+        const auto arcLength = geom2d::length(arc);
+        const auto arcArea = geom2d::area(arc);
+        ASSERT_TRUE(arcLength.hasValue());
+        ASSERT_TRUE(arcArea.hasValue());
+        EXPECT_NEAR(arcLength.value(), 0.0, geom2d::kRelativeLengthError);
+        EXPECT_NEAR(arcArea.value(), 0.0, geom2d::kRelativeAreaError);
+    }
 }
 
 }  // namespace
