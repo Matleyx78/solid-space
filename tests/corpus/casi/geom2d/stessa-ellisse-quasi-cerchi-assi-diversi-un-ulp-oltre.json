@@ -1,0 +1,43 @@
+{
+  "versione": 1,
+  "id": "stessa-ellisse-quasi-cerchi-assi-diversi-un-ulp-oltre",
+  "componente": "geom2d",
+  "descrizione": "onSameEllipse: come stessa-ellisse-quasi-cerchi-assi-diversi-a-epsilon con il rapporto un ulp sotto, 1 - 2^-42 - 2^-53: |a| - |b| supera epsilon e le ellissi non sono quasi cerchi: falso (#346).",
+  "ingresso": {
+    "operazione": "onSameEllipse",
+    "prima": {
+      "centro": [
+        0,
+        0
+      ],
+      "asse_maggiore": [
+        1,
+        0
+      ],
+      "rapporto": "0x1.ffffffffff7ffp-1",
+      "parametro_iniziale": 0,
+      "parametro_finale": 1
+    },
+    "seconda": {
+      "centro": [
+        0,
+        0
+      ],
+      "asse_maggiore": [
+        0,
+        1
+      ],
+      "rapporto": "0x1.ffffffffff7ffp-1",
+      "parametro_iniziale": 0,
+      "parametro_finale": 1
+    },
+    "unita_in_metri": 1000000
+  },
+  "atteso": {
+    "risposta": false
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Regola di onSameEllipse (any_curve.hpp; ADR 0021 punto 8; #346: ogni confronto esatto, con <=): epsilon = max(f, 2^-42 * M), f = 1e-9 / unita_in_metri arrotondato al double, M il massimo valore assoluto fra le coordinate dei centri e degli assi maggiori delle due ellissi (ellipse.hpp, magnitude); a l'asse maggiore e b = rapporto * (-a.y, a.x), esatti. Aritmetica razionale esatta (fractions di Python), confronti fra quadrati. epsilon = 2^-42 come nel caso a epsilon. |a| - |b| = 2^-42 + 2^-53 > epsilon: il ramo del cerchio e' falso; i rami degli assi sono falsi (|a1 -+ a2| = sqrt(2)). I parametri degli archi non contano. Nessun valore e' stato ottenuto eseguendo solid-space."
+  }
+}

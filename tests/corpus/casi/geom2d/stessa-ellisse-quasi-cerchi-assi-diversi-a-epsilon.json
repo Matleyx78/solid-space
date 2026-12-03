@@ -1,0 +1,43 @@
+{
+  "versione": 1,
+  "id": "stessa-ellisse-quasi-cerchi-assi-diversi-a-epsilon",
+  "componente": "geom2d",
+  "descrizione": "onSameEllipse: due quasi cerchi con gli assi (1, 0) e (0, 1) e rapporto 1 - 2^-42, unita' 1e6: |a| - |b| e' esattamente epsilon = 2^-42, che conta come dentro: vero (#346, esempio della issue).",
+  "ingresso": {
+    "operazione": "onSameEllipse",
+    "prima": {
+      "centro": [
+        0,
+        0
+      ],
+      "asse_maggiore": [
+        1,
+        0
+      ],
+      "rapporto": "0x1.ffffffffff8p-1",
+      "parametro_iniziale": 0,
+      "parametro_finale": 1
+    },
+    "seconda": {
+      "centro": [
+        0,
+        0
+      ],
+      "asse_maggiore": [
+        0,
+        1
+      ],
+      "rapporto": "0x1.ffffffffff8p-1",
+      "parametro_iniziale": 0,
+      "parametro_finale": 1
+    },
+    "unita_in_metri": 1000000
+  },
+  "atteso": {
+    "risposta": true
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Regola di onSameEllipse (any_curve.hpp; ADR 0021 punto 8; #346: ogni confronto esatto, con <=): epsilon = max(f, 2^-42 * M), f = 1e-9 / unita_in_metri arrotondato al double, M il massimo valore assoluto fra le coordinate dei centri e degli assi maggiori delle due ellissi (ellipse.hpp, magnitude); a l'asse maggiore e b = rapporto * (-a.y, a.x), esatti. Aritmetica razionale esatta (fractions di Python), confronti fra quadrati. f = 1e-9 / 1e6 = 1e-15 (al double), M = 1, epsilon = max(1e-15, 2^-42) = 2^-42. Rami degli assi: |a1 - a2| = |a1 + a2| = sqrt(2) > epsilon, falsi. Ramo del cerchio: |a| - |b| = 1 - (1 - 2^-42) = 2^-42 <= epsilon per tutte e due, ||a1| - |a2|| = 0 <= epsilon: vero. I parametri degli archi non contano. Nessun valore e' stato ottenuto eseguendo solid-space."
+  }
+}

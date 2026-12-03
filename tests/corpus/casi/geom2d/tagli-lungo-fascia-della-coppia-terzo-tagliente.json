@@ -1,0 +1,195 @@
+{
+  "versione": 1,
+  "id": "tagli-lungo-fascia-della-coppia-terzo-tagliente",
+  "componente": "geom2d",
+  "descrizione": "anyIntersectAlong: ospite il segmento (0, 0)-(10, 0), taglienti tre spline di grado 1 verticali: x = 2 e x = 2 + 2^-36 con y fra -1 e 1, x = 8 con y fra -1024 e 1024. La fascia dei primi due e' quella della loro coppia (N = 10), e il terzo tagliente, grande, non la allarga: tre tagli (#345, esempio della issue).",
+  "ingresso": {
+    "operazione": "anyIntersectAlong",
+    "curva": {
+      "segmento": {
+        "inizio": [
+          0,
+          0
+        ],
+        "fine": [
+          10,
+          0
+        ]
+      }
+    },
+    "prolunga": "none",
+    "taglienti": [
+      {
+        "spline": {
+          "grado": 1,
+          "nodi": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "punti_di_controllo": [
+            [
+              2,
+              -1
+            ],
+            [
+              2,
+              1
+            ]
+          ]
+        }
+      },
+      {
+        "spline": {
+          "grado": 1,
+          "nodi": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "punti_di_controllo": [
+            [
+              "0x1.0000000008p+1",
+              -1
+            ],
+            [
+              "0x1.0000000008p+1",
+              1
+            ]
+          ]
+        }
+      },
+      {
+        "spline": {
+          "grado": 1,
+          "nodi": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "punti_di_controllo": [
+            [
+              8,
+              -1024
+            ],
+            [
+              8,
+              1024
+            ]
+          ]
+        }
+      }
+    ],
+    "prolunga_taglienti": "none"
+  },
+  "atteso": {
+    "tagli": [
+      {
+        "punto": [
+          {
+            "valore": 2.0,
+            "tolleranza": 2.2737367544323206e-12
+          },
+          {
+            "valore": 0.0,
+            "tolleranza": 2.2737367544323206e-12
+          }
+        ],
+        "sull_ospite": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 2.0,
+            "tolleranza": 2.2737367544323206e-12
+          }
+        },
+        "taglienti": [
+          {
+            "tagliente": "0",
+            "contatto": "crossing",
+            "sul_tagliente": {
+              "posizione": "inside",
+              "parametro": {
+                "valore": 0.5,
+                "tolleranza": 2.2737367544323206e-12
+              }
+            }
+          }
+        ]
+      },
+      {
+        "punto": [
+          {
+            "valore": 2.000000000014552,
+            "tolleranza": 2.2737367544323206e-12
+          },
+          {
+            "valore": 0.0,
+            "tolleranza": 2.2737367544323206e-12
+          }
+        ],
+        "sull_ospite": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 2.000000000014552,
+            "tolleranza": 2.2737367544323206e-12
+          }
+        },
+        "taglienti": [
+          {
+            "tagliente": "1",
+            "contatto": "crossing",
+            "sul_tagliente": {
+              "posizione": "inside",
+              "parametro": {
+                "valore": 0.5,
+                "tolleranza": 2.2737367544323206e-12
+              }
+            }
+          }
+        ]
+      },
+      {
+        "punto": [
+          {
+            "valore": 8.0,
+            "tolleranza": 2.3283064365386963e-10
+          },
+          {
+            "valore": 0.0,
+            "tolleranza": 2.3283064365386963e-10
+          }
+        ],
+        "sull_ospite": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 8.0,
+            "tolleranza": 2.3283064365386963e-10
+          }
+        },
+        "taglienti": [
+          {
+            "tagliente": "2",
+            "contatto": "crossing",
+            "sul_tagliente": {
+              "posizione": "inside",
+              "parametro": {
+                "valore": 0.5,
+                "tolleranza": 2.2737367544323206e-13
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "sovrapposizioni": [],
+    "scartati": [],
+    "omessi_fuori_dominio": "0"
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Ogni spline (nodi 0, 0, 1, 1) e' il segmento fra i suoi due punti di controllo, C(u) = (x, h(2u - 1)), |C'| = 2h; incontra y = 0 in (x, 0) a u = 1/2, incrocio ad angolo retto. Coppia dei taglienti 0 e 1: N = max(10, 1, 2 + 2^-36) = 10, 2 delta = 20 * 2^-44 = 1.14e-12 < 2^-36 = 1.46e-11: due tagli. 'The presence of a third cutter does not change the band of a pair' (any_curve.hpp): il tagliente 2 (N = 1024) non cambia la coppia. Il taglio in x = 8 e' a 6 unita' dagli altri: tre tagli in ordine di stazione. Le tolleranze di ogni taglio usano l'N della sua coppia con l'ospite (10, 10, 1024). Aritmetica razionale esatta (fractions di Python) sui double dei dati; radici e lunghezze con decimal a 80 cifre. Con una spline (any_curve.hpp, 'Band'; delta = 2^-44 * N, N la grandezza dell'ospite, del tagliente e del punto, cioe' della coppia) un incrocio netto e' fissato: un punto crossing dentro la sua parte vicina, entro kRelativeNearestError * max(N, |p|) da ciascuna curva. Tolleranze arrotondate per eccesso: punti e stazioni 2^-42 * max(N, |v|) (copre delta * sqrt(2) della parte vicina di un incrocio ad angolo retto, piu' l'errore del punto e della stazione); parametro della spline 2 * 2^-42 * max(N, |p|) / |C'(u)|, perche' pointAt del parametro sta entro l'errore dal punto. Nessun valore e' stato ottenuto eseguendo solid-space."
+  }
+}

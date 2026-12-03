@@ -1,0 +1,131 @@
+{
+  "versione": 1,
+  "id": "tagli-lungo-spline-due-passaggi-stesso-punto",
+  "componente": "geom2d",
+  "descrizione": "anyIntersectAlong: ospite la spline di grado 1 (-2, -2), (2, 2), (-2, 2), (2, -2) (nodi 0, 0, 1, 2, 3, 3), che passa due volte per (0, 0); il segmento (0, -1)-(0, 1) la taglia li': due tagli, uno per passaggio, ai parametri 0.5 e 2.5 (#344, esempio della issue).",
+  "ingresso": {
+    "operazione": "anyIntersectAlong",
+    "curva": {
+      "spline": {
+        "grado": 1,
+        "nodi": [
+          0,
+          0,
+          1,
+          2,
+          3,
+          3
+        ],
+        "punti_di_controllo": [
+          [
+            -2,
+            -2
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            -2,
+            2
+          ],
+          [
+            2,
+            -2
+          ]
+        ]
+      }
+    },
+    "prolunga": "none",
+    "taglienti": [
+      {
+        "segmento": {
+          "inizio": [
+            0,
+            -1
+          ],
+          "fine": [
+            0,
+            1
+          ]
+        }
+      }
+    ],
+    "prolunga_taglienti": "none"
+  },
+  "atteso": {
+    "tagli": [
+      {
+        "punto": [
+          {
+            "valore": 0.0,
+            "tolleranza": 4.547473508864641e-13
+          },
+          {
+            "valore": 0.0,
+            "tolleranza": 4.547473508864641e-13
+          }
+        ],
+        "sull_ospite": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 0.5,
+            "tolleranza": 1.6077746776921858e-13
+          }
+        },
+        "taglienti": [
+          {
+            "tagliente": "0",
+            "contatto": "crossing",
+            "sul_tagliente": {
+              "posizione": "inside",
+              "parametro": {
+                "valore": 1.0,
+                "tolleranza": 4.547473508864641e-13
+              }
+            }
+          }
+        ]
+      },
+      {
+        "punto": [
+          {
+            "valore": 0.0,
+            "tolleranza": 4.547473508864641e-13
+          },
+          {
+            "valore": 0.0,
+            "tolleranza": 4.547473508864641e-13
+          }
+        ],
+        "sull_ospite": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 2.5,
+            "tolleranza": 1.6077746776921858e-13
+          }
+        },
+        "taglienti": [
+          {
+            "tagliente": "0",
+            "contatto": "crossing",
+            "sul_tagliente": {
+              "posizione": "inside",
+              "parametro": {
+                "valore": 1.0,
+                "tolleranza": 4.547473508864641e-13
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "sovrapposizioni": [],
+    "scartati": [],
+    "omessi_fuori_dominio": "0"
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Grado 1: la spline e' la polilinea dei punti di controllo, il tratto i per u in [i, i + 1]. Tratto 0 da (-2, -2) a (2, 2): x = 0 a u = 1/2; tratto 1 da (2, 2) a (-2, 2): y = 2, non incontra il segmento; tratto 2 da (-2, 2) a (2, -2): x = 0 a u = 5/2. Due passaggi nello stesso punto (0, 0): 'a spline host that passes twice through a point has two Cuts there, one for each position, in order along the host' (any_curve.hpp, #344). Ogni passaggio incrocia il segmento a 45 gradi: crossing; stazione sul segmento 1 per tutti e due. |C'| = |(4, +-4)| = sqrt(32). N = 2. Aritmetica razionale esatta (fractions di Python) sui double dei dati; radici e lunghezze con decimal a 80 cifre. Con una spline (any_curve.hpp, 'Band'; delta = 2^-44 * N, N la grandezza dell'ospite, del tagliente e del punto, cioe' della coppia) un incrocio netto e' fissato: un punto crossing dentro la sua parte vicina, entro kRelativeNearestError * max(N, |p|) da ciascuna curva. Tolleranze arrotondate per eccesso: punti e stazioni 2^-42 * max(N, |v|) (copre delta * sqrt(2) della parte vicina di un incrocio ad angolo retto, piu' l'errore del punto e della stazione); parametro della spline 2 * 2^-42 * max(N, |p|) / |C'(u)|, perche' pointAt del parametro sta entro l'errore dal punto. Nessun valore e' stato ottenuto eseguendo solid-space."
+  }
+}

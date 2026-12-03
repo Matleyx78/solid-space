@@ -1,0 +1,43 @@
+{
+  "versione": 1,
+  "id": "stessa-ellisse-asse-invertito",
+  "componente": "geom2d",
+  "descrizione": "onSameEllipse: la stessa ellisse (centro (100, 200), rapporto 0.5) con l'asse maggiore (30, 40) e (-30, -40), archi diversi: vero (#324, ADR 0021 punto 8, l'asse invertito).",
+  "ingresso": {
+    "operazione": "onSameEllipse",
+    "prima": {
+      "centro": [
+        100,
+        200
+      ],
+      "asse_maggiore": [
+        30,
+        40
+      ],
+      "rapporto": 0.5,
+      "parametro_iniziale": 0,
+      "parametro_finale": 1
+    },
+    "seconda": {
+      "centro": [
+        100,
+        200
+      ],
+      "asse_maggiore": [
+        -30,
+        -40
+      ],
+      "rapporto": 0.5,
+      "parametro_iniziale": 4,
+      "parametro_finale": 5
+    },
+    "unita_in_metri": 0.001
+  },
+  "atteso": {
+    "risposta": true
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Regola di onSameEllipse (any_curve.hpp; ADR 0021 punto 8; #346: ogni confronto esatto, con <=): epsilon = max(f, 2^-42 * M), f = 1e-9 / unita_in_metri arrotondato al double, M il massimo valore assoluto fra le coordinate dei centri e degli assi maggiori delle due ellissi (ellipse.hpp, magnitude); a l'asse maggiore e b = rapporto * (-a.y, a.x), esatti. Aritmetica razionale esatta (fractions di Python), confronti fra quadrati. Millimetri: f = 0x1.0c6f7a0b5ed8dp-20 (1e-6), M = 200, epsilon = f. Centri uguali. b1 = 0.5 * (-40, 30) = (-20, 15), b2 = 0.5 * (40, -30) = (20, -15): a1 + a2 = 0, b1 + b2 = 0, quindi vero dal ramo dell'asse invertito; il ramo diretto e' falso (|a1 - a2| = 100). I parametri degli archi non contano. Nessun valore e' stato ottenuto eseguendo solid-space."
+  }
+}

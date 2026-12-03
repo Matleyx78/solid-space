@@ -1,0 +1,383 @@
+{
+  "versione": 1,
+  "id": "tagli-lungo-taglienti-scartati",
+  "componente": "geom2d",
+  "descrizione": "anyIntersectAlong: ospite il segmento (0, 0)-(12, 0) con dodici taglienti: un segmento valido, dieci non validi (segmento, arco, cerchio, pezzo, tre ellissi e tre spline, con invalidValue, outOfDomain e degenerateCurve) e un'ellisse valida. I non validi vanno in scartati con il dato i + 1 e non fermano la chiamata (#324, ADR 0021).",
+  "ingresso": {
+    "operazione": "anyIntersectAlong",
+    "curva": {
+      "segmento": {
+        "inizio": [
+          0,
+          0
+        ],
+        "fine": [
+          12,
+          0
+        ]
+      }
+    },
+    "prolunga": "none",
+    "taglienti": [
+      {
+        "segmento": {
+          "inizio": [
+            5,
+            -1
+          ],
+          "fine": [
+            5,
+            1
+          ]
+        }
+      },
+      {
+        "segmento": {
+          "inizio": [
+            "nan",
+            0
+          ],
+          "fine": [
+            1,
+            1
+          ]
+        }
+      },
+      {
+        "arco": {
+          "centro": [
+            1,
+            1
+          ],
+          "raggio": 1,
+          "angolo_iniziale": 2000000,
+          "ampiezza": 1
+        }
+      },
+      {
+        "cerchio": {
+          "centro": [
+            1,
+            1
+          ],
+          "raggio": 0
+        }
+      },
+      {
+        "pezzo": {
+          "inizio": [
+            1,
+            1
+          ],
+          "fine": [
+            1,
+            1
+          ],
+          "bulge": 0.5
+        }
+      },
+      {
+        "ellisse": {
+          "centro": [
+            1,
+            1
+          ],
+          "asse_maggiore": [
+            2,
+            0
+          ],
+          "rapporto": 0,
+          "parametro_iniziale": 0,
+          "parametro_finale": 0
+        }
+      },
+      {
+        "ellisse": {
+          "centro": [
+            2251799813685248,
+            0
+          ],
+          "asse_maggiore": [
+            2,
+            0
+          ],
+          "rapporto": 0.5,
+          "parametro_iniziale": 0,
+          "parametro_finale": 0
+        }
+      },
+      {
+        "ellisse": {
+          "centro": [
+            1,
+            1
+          ],
+          "asse_maggiore": [
+            0,
+            0
+          ],
+          "rapporto": 0.5,
+          "parametro_iniziale": 0,
+          "parametro_finale": 0
+        }
+      },
+      {
+        "spline": {
+          "grado": 1,
+          "nodi": [
+            1,
+            1,
+            0,
+            0
+          ],
+          "punti_di_controllo": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ]
+        }
+      },
+      {
+        "spline": {
+          "grado": 1,
+          "nodi": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "punti_di_controllo": [
+            [
+              2251799813685248,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ]
+        }
+      },
+      {
+        "spline": {
+          "grado": 1,
+          "nodi": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "punti_di_controllo": [
+            [
+              3,
+              3
+            ],
+            [
+              3,
+              3
+            ]
+          ]
+        }
+      },
+      {
+        "ellisse": {
+          "centro": [
+            8,
+            0.75
+          ],
+          "asse_maggiore": [
+            2.5,
+            0
+          ],
+          "rapporto": 0.5,
+          "parametro_iniziale": 0,
+          "parametro_finale": 0
+        }
+      }
+    ],
+    "prolunga_taglienti": "none"
+  },
+  "atteso": {
+    "tagli": [
+      {
+        "punto": [
+          {
+            "valore": 5.0,
+            "tolleranza": 4.263256414560601e-14
+          },
+          {
+            "valore": 0.0,
+            "tolleranza": 4.263256414560601e-14
+          }
+        ],
+        "sull_ospite": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 5.0,
+            "tolleranza": 1.7053025658242404e-13
+          }
+        },
+        "taglienti": [
+          {
+            "tagliente": "0",
+            "contatto": "crossing",
+            "sul_tagliente": {
+              "posizione": "inside",
+              "parametro": {
+                "valore": 1.0,
+                "tolleranza": 1.7053025658242404e-13
+              }
+            }
+          }
+        ]
+      },
+      {
+        "punto": [
+          {
+            "valore": 6.0,
+            "tolleranza": 4.263256414560601e-14
+          },
+          {
+            "valore": 0.0,
+            "tolleranza": 4.263256414560601e-14
+          }
+        ],
+        "sull_ospite": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 6.0,
+            "tolleranza": 1.7053025658242404e-13
+          }
+        },
+        "taglienti": [
+          {
+            "tagliente": "11",
+            "contatto": "crossing",
+            "sul_tagliente": {
+              "posizione": "inside",
+              "parametro": {
+                "valore": 3.785093762383078,
+                "tolleranza": 7.569401017512957e-13
+              }
+            }
+          }
+        ]
+      },
+      {
+        "punto": [
+          {
+            "valore": 10.0,
+            "tolleranza": 4.263256414560601e-14
+          },
+          {
+            "valore": 0.0,
+            "tolleranza": 4.263256414560601e-14
+          }
+        ],
+        "sull_ospite": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 10.0,
+            "tolleranza": 1.7053025658242404e-13
+          }
+        },
+        "taglienti": [
+          {
+            "tagliente": "11",
+            "contatto": "crossing",
+            "sul_tagliente": {
+              "posizione": "inside",
+              "parametro": {
+                "valore": 5.639684198386302,
+                "tolleranza": 7.568634065811898e-13
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "sovrapposizioni": [],
+    "scartati": [
+      {
+        "indice": "1",
+        "diagnosi": {
+          "codice": "invalidValue",
+          "dato": "2"
+        }
+      },
+      {
+        "indice": "2",
+        "diagnosi": {
+          "codice": "outOfDomain",
+          "dato": "3"
+        }
+      },
+      {
+        "indice": "3",
+        "diagnosi": {
+          "codice": "degenerateCurve",
+          "dato": "4"
+        }
+      },
+      {
+        "indice": "4",
+        "diagnosi": {
+          "codice": "degenerateCurve",
+          "dato": "5"
+        }
+      },
+      {
+        "indice": "5",
+        "diagnosi": {
+          "codice": "invalidValue",
+          "dato": "6"
+        }
+      },
+      {
+        "indice": "6",
+        "diagnosi": {
+          "codice": "outOfDomain",
+          "dato": "7"
+        }
+      },
+      {
+        "indice": "7",
+        "diagnosi": {
+          "codice": "degenerateCurve",
+          "dato": "8"
+        }
+      },
+      {
+        "indice": "8",
+        "diagnosi": {
+          "codice": "invalidValue",
+          "dato": "9"
+        }
+      },
+      {
+        "indice": "9",
+        "diagnosi": {
+          "codice": "outOfDomain",
+          "dato": "10"
+        }
+      },
+      {
+        "indice": "10",
+        "diagnosi": {
+          "codice": "degenerateCurve",
+          "dato": "11"
+        }
+      }
+    ],
+    "omessi_fuori_dominio": "0"
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Diagnosi dalle regole dei dati (curves.hpp 'Checking the data', ellipse.hpp, spline.hpp), il dato e' l'indice + 1 (intersection.hpp, SkippedCutter): 1 segmento con NaN invalidValue; 2 arco con angolo iniziale 2e6 > kMaxTrigArgument = 2^20 outOfDomain; 3 cerchio di raggio 0 degenerateCurve; 4 pezzo con inizio = fine degenerateCurve; 5 ellisse di rapporto 0 invalidValue; 6 ellisse con centro x = 2^51 > kMaxCoordinate = 2^50 outOfDomain; 7 ellisse con asse nullo degenerateCurve; 8 spline con nodi decrescenti invalidValue; 9 spline con un punto di controllo x = 2^51 outOfDomain; 10 spline con i due punti di controllo uguali degenerateCurve. Scartati in ordine di indice. Validi: il tagliente 0, x = 5, taglia in (5, 0), stazione 1 su di esso; il tagliente 11, ellisse di centro (8, 0.75), b = (0, 1.25): con y = 0 sin t = -3/5, cos t = -+4/5, punti (6, 0) e (10, 0), t = pi + atan(3/4) e 2pi - atan(3/4); tangenti (1.5, -1) e (1.5, 1): crossing. Nessuna spline valida: decisioni esatte. M = 12 (ospite e taglienti validi). Aritmetica razionale esatta (fractions di Python) sui double dei dati; parametri dell'ellisse con decimal a 80 cifre (atan per dimezzamenti e serie di Taylor), nell'intervallo [0, 2pi). Tolleranze, arrotondate per eccesso al double e aumentate dello scarto fra il valore esatto e il double scritto: punti 2^-48 * max(M, |p|) (kRelativePointError, curves.hpp); stazioni 2^-46 * max(M, |s|) (kRelativeStationError); parametro dell'ellisse 2 * 2^-44 * max(M, |p|) / |F'(t)|, perche' any_curve.hpp (AnyPosition) dichiara che F(sinCos(t)) sta entro kRelativeNearestError * max(N, |p|) dal punto esatto (il fattore 2 copre la curvatura e i 2 ulp di sinCos). M e N: la grandezza dell'ospite e di tutti i taglienti validi. Senza spline ogni decisione (numero e ordine dei tagli, unione, Location, contatto) e' esatta (any_curve.hpp, intersectAlong: 'decided exactly, as in intersection.hpp'). Nessun valore e' stato ottenuto eseguendo solid-space."
+  }
+}

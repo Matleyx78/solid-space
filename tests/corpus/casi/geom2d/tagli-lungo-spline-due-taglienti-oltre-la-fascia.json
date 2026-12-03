@@ -1,0 +1,139 @@
+{
+  "versione": 1,
+  "id": "tagli-lungo-spline-due-taglienti-oltre-la-fascia",
+  "componente": "geom2d",
+  "descrizione": "anyIntersectAlong: ospite la spline quadratica (0, 0), (5, 10), (10, 0), taglienti i segmenti verticali x = 4 e x = 4 + 2^-36: i due punti distano piu' di 2 delta della loro coppia (delta = 2^-44 * 10), quindi due tagli (any_curve.hpp, AnyHostIntersections; #345).",
+  "ingresso": {
+    "operazione": "anyIntersectAlong",
+    "curva": {
+      "spline": {
+        "grado": 2,
+        "nodi": [
+          0,
+          0,
+          0,
+          1,
+          1,
+          1
+        ],
+        "punti_di_controllo": [
+          [
+            0,
+            0
+          ],
+          [
+            5,
+            10
+          ],
+          [
+            10,
+            0
+          ]
+        ]
+      }
+    },
+    "prolunga": "none",
+    "taglienti": [
+      {
+        "segmento": {
+          "inizio": [
+            4,
+            0
+          ],
+          "fine": [
+            4,
+            8
+          ]
+        }
+      },
+      {
+        "segmento": {
+          "inizio": [
+            "0x1.0000000004p+2",
+            0
+          ],
+          "fine": [
+            "0x1.0000000004p+2",
+            8
+          ]
+        }
+      }
+    ],
+    "prolunga_taglienti": "none"
+  },
+  "atteso": {
+    "tagli": [
+      {
+        "punto": [
+          {
+            "valore": 4.0,
+            "tolleranza": 2.2737367544323206e-12
+          },
+          {
+            "valore": 4.8,
+            "tolleranza": 2.273914390116261e-12
+          }
+        ],
+        "sull_ospite": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 0.4,
+            "tolleranza": 4.2224452000039463e-13
+          }
+        },
+        "taglienti": [
+          {
+            "tagliente": "0",
+            "contatto": "crossing",
+            "sul_tagliente": {
+              "posizione": "inside",
+              "parametro": {
+                "valore": 4.8,
+                "tolleranza": 2.273914390116261e-12
+              }
+            }
+          }
+        ]
+      },
+      {
+        "punto": [
+          {
+            "valore": 4.000000000014552,
+            "tolleranza": 2.2737367544323206e-12
+          },
+          {
+            "valore": 4.800000000005821,
+            "tolleranza": 2.2739143901586123e-12
+          }
+        ],
+        "sull_ospite": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 0.4000000000014552,
+            "tolleranza": 4.2222231554074957e-13
+          }
+        },
+        "taglienti": [
+          {
+            "tagliente": "1",
+            "contatto": "crossing",
+            "sul_tagliente": {
+              "posizione": "inside",
+              "parametro": {
+                "valore": 4.800000000005821,
+                "tolleranza": 2.2739143901586123e-12
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "sovrapposizioni": [],
+    "scartati": [],
+    "omessi_fuori_dominio": "0"
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "La spline (nodi 0, 0, 0, 1, 1, 1) e' la curva di Bezier C(u) = (10u, 20u(1 - u)), C'(u) = (10, 20 - 40u). x = c da' u = c/10: u = 2/5, punto (4, 24/5); u = (4 + 2^-36)/10, punto (4 + 2^-36, 20u(1 - u)). Ogni coppia ha un incrocio netto (angolo fra (10, 4) e la verticale), lontano dagli estremi. N della coppia dei due punti = 10 (punti di controllo dell'ospite; i taglienti e i punti hanno coordinate <= 8): 2 delta = 20 * 2^-44 = 1.14e-12, mentre i due punti esatti distano piu' di 2^-36 = 1.46e-11: un Cut non tiene mai due punti piu' lontani di 2 delta (#345), quindi due tagli, in ordine lungo l'ospite. Stazione sul tagliente: y. Aritmetica razionale esatta (fractions di Python) sui double dei dati; radici e lunghezze con decimal a 80 cifre. Con una spline (any_curve.hpp, 'Band'; delta = 2^-44 * N, N la grandezza dell'ospite, del tagliente e del punto, cioe' della coppia) un incrocio netto e' fissato: un punto crossing dentro la sua parte vicina, entro kRelativeNearestError * max(N, |p|) da ciascuna curva. Tolleranze arrotondate per eccesso: punti e stazioni 2^-42 * max(N, |v|) (copre delta * sqrt(2) della parte vicina di un incrocio ad angolo retto, piu' l'errore del punto e della stazione); parametro della spline 2 * 2^-42 * max(N, |p|) / |C'(u)|, perche' pointAt del parametro sta entro l'errore dal punto. Nessun valore e' stato ottenuto eseguendo solid-space."
+  }
+}

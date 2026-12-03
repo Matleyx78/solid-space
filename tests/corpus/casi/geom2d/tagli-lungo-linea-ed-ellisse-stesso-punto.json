@@ -1,0 +1,106 @@
+{
+  "versione": 1,
+  "id": "tagli-lungo-linea-ed-ellisse-stesso-punto",
+  "componente": "geom2d",
+  "descrizione": "anyIntersectAlong: ospite il segmento (0, 2)-(10, 2), taglienti l'ellisse intera (0, 0), asse (5, 0), rapporto 0.5 e il segmento x = 3, che passano per lo stesso punto esatto (3, 2) dell'ospite: un taglio solo con i due taglienti (#324, ADR 0021 punto 6, unione esatta senza spline).",
+  "ingresso": {
+    "operazione": "anyIntersectAlong",
+    "curva": {
+      "segmento": {
+        "inizio": [
+          0,
+          2
+        ],
+        "fine": [
+          10,
+          2
+        ]
+      }
+    },
+    "prolunga": "none",
+    "taglienti": [
+      {
+        "ellisse": {
+          "centro": [
+            0,
+            0
+          ],
+          "asse_maggiore": [
+            5,
+            0
+          ],
+          "rapporto": 0.5,
+          "parametro_iniziale": 0,
+          "parametro_finale": 0
+        }
+      },
+      {
+        "segmento": {
+          "inizio": [
+            3,
+            0
+          ],
+          "fine": [
+            3,
+            10
+          ]
+        }
+      }
+    ],
+    "prolunga_taglienti": "none"
+  },
+  "atteso": {
+    "tagli": [
+      {
+        "punto": [
+          {
+            "valore": 3.0,
+            "tolleranza": 3.552713678800501e-14
+          },
+          {
+            "valore": 2.0,
+            "tolleranza": 3.552713678800501e-14
+          }
+        ],
+        "sull_ospite": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 3.0,
+            "tolleranza": 1.4210854715202004e-13
+          }
+        },
+        "taglienti": [
+          {
+            "tagliente": "0",
+            "contatto": "crossing",
+            "sul_tagliente": {
+              "posizione": "inside",
+              "parametro": {
+                "valore": 0.9272952180016122,
+                "tolleranza": 2.6616615571567133e-13
+              }
+            }
+          },
+          {
+            "tagliente": "1",
+            "contatto": "crossing",
+            "sul_tagliente": {
+              "posizione": "inside",
+              "parametro": {
+                "valore": 2.0,
+                "tolleranza": 1.4210854715202004e-13
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "sovrapposizioni": [],
+    "scartati": [],
+    "omessi_fuori_dominio": "0"
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Ellisse (x/5)^2 + (y/2.5)^2 = 1 con y = 2: x = +-3; solo (3, 2) sta sul segmento ospite (x in [0, 10]). Il segmento x = 3 incontra y = 2 in (3, 2): lo stesso punto razionale, un taglio. Parametro sull'ellisse atan2(4/5, 3/5) = atan(4/3); stazione sull'ospite 3, sul segmento tagliente 2. Tangente dell'ellisse in (3, 2): (-4, 1.5), non orizzontale: crossing. |F'| = sqrt(18.25). M = 10. Aritmetica razionale esatta (fractions di Python) sui double dei dati; parametri dell'ellisse con decimal a 80 cifre (atan per dimezzamenti e serie di Taylor), nell'intervallo [0, 2pi). Tolleranze, arrotondate per eccesso al double e aumentate dello scarto fra il valore esatto e il double scritto: punti 2^-48 * max(M, |p|) (kRelativePointError, curves.hpp); stazioni 2^-46 * max(M, |s|) (kRelativeStationError); parametro dell'ellisse 2 * 2^-44 * max(M, |p|) / |F'(t)|, perche' any_curve.hpp (AnyPosition) dichiara che F(sinCos(t)) sta entro kRelativeNearestError * max(N, |p|) dal punto esatto (il fattore 2 copre la curvatura e i 2 ulp di sinCos). M e N: la grandezza dell'ospite e di tutti i taglienti validi. Senza spline ogni decisione (numero e ordine dei tagli, unione, Location, contatto) e' esatta (any_curve.hpp, intersectAlong: 'decided exactly, as in intersection.hpp'). Nessun valore e' stato ottenuto eseguendo solid-space."
+  }
+}

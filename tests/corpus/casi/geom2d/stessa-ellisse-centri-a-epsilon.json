@@ -1,0 +1,43 @@
+{
+  "versione": 1,
+  "id": "stessa-ellisse-centri-a-epsilon",
+  "componente": "geom2d",
+  "descrizione": "onSameEllipse: due ellissi uguali (asse (3, 0), rapporto 0.5) con i centri (2^20, 0) e (2^20, 2^-22), metri: i centri distano esattamente epsilon = 2^-22: vero (#346).",
+  "ingresso": {
+    "operazione": "onSameEllipse",
+    "prima": {
+      "centro": [
+        1048576,
+        0
+      ],
+      "asse_maggiore": [
+        3,
+        0
+      ],
+      "rapporto": 0.5,
+      "parametro_iniziale": 0,
+      "parametro_finale": 1
+    },
+    "seconda": {
+      "centro": [
+        1048576,
+        "0x1.0000000000000p-22"
+      ],
+      "asse_maggiore": [
+        3,
+        0
+      ],
+      "rapporto": 0.5,
+      "parametro_iniziale": 0,
+      "parametro_finale": 1
+    },
+    "unita_in_metri": 1
+  },
+  "atteso": {
+    "risposta": true
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Regola di onSameEllipse (any_curve.hpp; ADR 0021 punto 8; #346: ogni confronto esatto, con <=): epsilon = max(f, 2^-42 * M), f = 1e-9 / unita_in_metri arrotondato al double, M il massimo valore assoluto fra le coordinate dei centri e degli assi maggiori delle due ellissi (ellipse.hpp, magnitude); a l'asse maggiore e b = rapporto * (-a.y, a.x), esatti. Aritmetica razionale esatta (fractions di Python), confronti fra quadrati. f = 1e-9, M = 2^20, 2^-42 * M = 2^-22 > f, epsilon = 2^-22. Distanza dei centri 2^-22 <= epsilon; a1 = a2, b1 = b2: vero. I parametri degli archi non contano. Nessun valore e' stato ottenuto eseguendo solid-space."
+  }
+}
