@@ -1,0 +1,21 @@
+{
+  "versione": 1,
+  "id": "spline-diagnosi-grado-zero",
+  "componente": "geom2d",
+  "descrizione": "Il grado 0 è fuori da 1–10, con conteggi altrimenti coerenti.",
+  "ingresso": {
+    "operazione": "splineEndpoints",
+    "spline": {
+      "grado": 0,
+      "nodi": [0, 1, 2],
+      "punti_di_controllo": [[0, 0], [2, 0]]
+    }
+  },
+  "atteso": {
+    "diagnosi": {"codice": "invalidValue", "dato": "0"}
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Controllo dei dati in spline.hpp, nell'ordine di curves.hpp. Il grado 0 è fuori da 1–10, con conteggi altrimenti coerenti. Risulta invalidValue sul dato 0."
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "versione": 1,
+  "id": "spline-grandezza-sa",
+  "componente": "geom2d",
+  "descrizione": "Grandezza esatta della spline AutoCAD SA: contano le coordinate, non i nodi.",
+  "ingresso": {
+    "operazione": "splineMagnitude",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        32.12039850313193,
+        63.46684965792774,
+        96.94594761471265,
+        129.6850679449842,
+        129.6850679449842,
+        129.6850679449842,
+        129.6850679449842
+      ],
+      "punti_di_controllo": [
+        [12.4, 21.7],
+        [18.3484384009073, 35.73678436741106],
+        [30.10198640414945, 63.47213400948861],
+        [57.32724457609858, 7.375469033824884],
+        [77.46352510889508, 68.65090648461958],
+        [93.41392272050525, 41.71664017257348],
+        [101.3, 28.4]
+      ]
+    }
+  },
+  "atteso": {
+    "grandezza": "7128353785197363/70368744177664"
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-spline-snap",
+    "procedimento": "Entità SPLINE 8C (SA), gruppi 71, 40, 10/20, senza pesi. Massimo dei valori assoluti delle coordinate 10 e 20 dei punti di controllo, convertite in binary64."
+  }
+}

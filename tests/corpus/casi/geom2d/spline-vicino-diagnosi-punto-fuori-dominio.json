@@ -1,0 +1,42 @@
+{
+  "versione": 1,
+  "id": "spline-vicino-diagnosi-punto-fuori-dominio",
+  "componente": "geom2d",
+  "descrizione": "splineNearest: Punto dato un ulp oltre kMaxCoordinate.",
+  "ingresso": {
+    "operazione": "splineNearest",
+    "spline": {
+      "grado": 1,
+      "nodi": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "punti_di_controllo": [
+        [
+          0,
+          0
+        ],
+        [
+          4,
+          0
+        ]
+      ]
+    },
+    "punto": [
+      "0x1.0000000000001p+50",
+      1
+    ]
+  },
+  "atteso": {
+    "diagnosi": {
+      "codice": "outOfDomain",
+      "dato": "1"
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "La spline è valida; x = 2^50 + 1/4 > kMaxCoordinate = 2^50, quindi side.hpp dà outOfDomain sul dato 1."
+  }
+}

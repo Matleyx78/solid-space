@@ -1,0 +1,65 @@
+{
+  "versione": 1,
+  "id": "spline-vicino-parabola-km",
+  "componente": "geom2d",
+  "descrizione": "Minimo interno unico di una parabola in km (ADR 0009).",
+  "ingresso": {
+    "operazione": "splineNearest",
+    "spline": {
+      "grado": 2,
+      "nodi": [
+        0,
+        0,
+        0,
+        1,
+        1,
+        1
+      ],
+      "punti_di_controllo": [
+        [
+          100000.0,
+          -100000.0
+        ],
+        [
+          100000.001953125,
+          -100000.0
+        ],
+        [
+          100000.00390625,
+          -99999.99609375
+        ]
+      ]
+    },
+    "punto": [
+      100000.0009765625,
+      -99999.998046875
+    ]
+  },
+  "atteso": {
+    "punto": [
+      {
+        "valore": 100000.001953125,
+        "tolleranza": 5.7e-09
+      },
+      {
+        "valore": -99999.9990234375,
+        "tolleranza": 5.7e-09
+      }
+    ],
+    "distanza": {
+      "valore": 0.0013810679320049757,
+      "tolleranza": 5.7e-09
+    },
+    "posizione": {
+      "posizione": "inside",
+      "parametro": {
+        "valore": 0.5,
+        "tolleranza": 1.46e-06
+      }
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Bezier quadratica C(u) = (4u, 4u²) per 0 ≤ u ≤ 1, poi scala 2^-10 e traslazione (100000, -100000) in km (ADR 0009); tutti i dati sono diadici esatti. Nella scala base p = (1, 2) e (C - p) · C′ = 32u³ - 4. L’unica radice in [0, 1] è u = 1/2; il segno da negativo a positivo dà il minimo della distanza in (2, 1). La distanza è sqrt(2), moltiplicata per la scala. Tolleranze arrotondate per eccesso: 2^-44 · N sul punto e sulla distanza (N ≤ 100001), diviso inoltre per la derivata costante della x (4 nella scala base, 4 · 2^-10 dopo la trasformazione) sul parametro."
+  }
+}

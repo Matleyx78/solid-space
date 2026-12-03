@@ -1,0 +1,32 @@
+{
+  "versione": 1,
+  "id": "spline-estremi-vc",
+  "componente": "geom2d",
+  "descrizione": "Estremi esatti della spline agganciata AutoCAD VC.",
+  "ingresso": {
+    "operazione": "splineEndpoints",
+    "spline": {
+      "grado": 3,
+      "nodi": [0.0, 0.0, 0.0, 0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 5.0, 5.0, 5.0],
+      "punti_di_controllo": [
+        [132.0166666666667, 17.08333333333333],
+        [137.1, 20.56666666666667],
+        [141.6999999999999, 33.5],
+        [122.3, 41.79999999999998],
+        [107.6, 29.4],
+        [111.2, 12.6],
+        [126.9333333333333, 13.6],
+        [132.0166666666667, 17.08333333333333]
+      ]
+    }
+  },
+  "atteso": {
+    "inizio": ["2322461760963653/17592186044416", "1202132713035093/70368744177664"],
+    "fine": ["2322461760963653/17592186044416", "1202132713035093/70368744177664"]
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-spline-vertici",
+    "procedimento": "Entità SPLINE 142 (VC), gruppi 71, 40, 10/20, senza pesi. Le molteplicità dei due nodi d'estremo sono grado + 1: si prendono il primo e l'ultimo controllo senza arrotondare; le frazioni codificano i binary64 del DXF."
+  }
+}

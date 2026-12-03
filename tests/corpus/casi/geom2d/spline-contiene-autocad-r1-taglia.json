@@ -1,0 +1,67 @@
+{
+  "versione": 1,
+  "id": "spline-contiene-autocad-r1-taglia",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #325, ADR 0019: withinRectangle sulla R1 di autocad-spline-razionali (entità A4) con il rettangolo di angoli [0, 20] e [80, 40]: falso.",
+  "ingresso": {
+    "operazione": "splineWithinRectangle",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        2,
+        2,
+        2
+      ],
+      "punti_di_controllo": [
+        [
+          11.7,
+          13.4
+        ],
+        [
+          25.2,
+          32.1
+        ],
+        [
+          39.8,
+          16.9
+        ],
+        [
+          54.1,
+          35.3
+        ],
+        [
+          68.6,
+          12.4
+        ]
+      ],
+      "pesi": [
+        1,
+        2.7,
+        1,
+        0.45,
+        1
+      ]
+    },
+    "angolo": [
+      0,
+      20
+    ],
+    "angolo_opposto": [
+      80,
+      40
+    ]
+  },
+  "atteso": {
+    "contiene": false
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Spline: R1 di autocad-spline-razionali (entità A4, il nome dal commento della ricetta autocad-spline-razionali.scr di dxf-test-file, non registrata: non se ne prende alcun dato). Fascia: δ = kRelativeSplineBand · N = 2^-44 · 80 ≈ 4.5e-12 (N la grandezza della spline e degli angoli). Risposta esatta: gli estremi esatti della curva (x in [11.700000, 68.600000], y in [12.400000, 29.050599]) escono dal rettangolo [0, 80] × [20, 40] di più di 1e-6 ≫ δ su almeno un lato, e ogni estremo è un punto della curva: un punto è fuori più in là di δ."
+  }
+}

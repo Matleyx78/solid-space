@@ -1,0 +1,81 @@
+{
+  "versione": 1,
+  "id": "spline-vicino-sb-snap",
+  "componente": "geom2d",
+  "descrizione": "splineNearest, #325: _nea su SB, SPLINE 8D e LINE 150 di autocad-spline-snap.",
+  "ingresso": {
+    "operazione": "splineNearest",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        27.94601939453992,
+        61.18274606850701,
+        93.79838648840366,
+        127.3185296861885,
+        160.9566033527943,
+        160.9566033527943,
+        160.9566033527943,
+        160.9566033527943
+      ],
+      "punti_di_controllo": [
+        [
+          141.2,
+          18.3
+        ],
+        [
+          147.2624807995344,
+          11.2273850584927
+        ],
+        [
+          171.9019993072196,
+          11.13256685269792
+        ],
+        [
+          203.2737658384749,
+          36.40654671669825
+        ],
+        [
+          172.6423231279549,
+          70.4456678669314
+        ],
+        [
+          132.4515733015747,
+          57.25719444356519
+        ],
+        [
+          133.902711149733,
+          26.81316744110047
+        ],
+        [
+          141.2,
+          18.3
+        ]
+      ]
+    },
+    "punto": [
+      192.282,
+      36.393
+    ]
+  },
+  "atteso": {
+    "punto": [
+      {
+        "valore": 192.5797333922928,
+        "tolleranza": 0.0005
+      },
+      {
+        "valore": 36.35330998113321,
+        "tolleranza": 0.0005
+      }
+    ]
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-spline-snap",
+    "procedimento": "SPLINE 8D: grado, nodi, punti di controllo e, se presenti, pesi dai codici DXF 71, 40, 10/20 e 41. Punto dato: coordinate dopo _nea (il clic) nel blocco SB di autocad-spline-snap-ricetta. Atteso: fine della LINE 150 (codici 11/21), entro 5e-4 come nella scheda PS7. Si confronta solo il punto più vicino."
+  }
+}

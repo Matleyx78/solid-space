@@ -1,0 +1,25 @@
+{
+  "versione": 1,
+  "id": "spline-punto-quasi-allineato",
+  "componente": "geom2d",
+  "descrizione": "Il punto di una quadratica con i controlli quasi allineati conserva la piccola ordinata.",
+  "ingresso": {
+    "operazione": "splinePointAt",
+    "spline": {
+      "grado": 2,
+      "nodi": [0, 0, 0, 1, 1, 1],
+      "punti_di_controllo": [[0, 0], [1, 0], [2, 9.094947017729282e-13]]
+    },
+    "parametro": 0.5
+  },
+  "atteso": {
+    "punto": [
+      {"valore": 1.0, "tolleranza": 7.105427357601002e-15},
+      {"valore": 2.2737367544323206e-13, "tolleranza": 7.105427357601002e-15}
+    ]
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Le tre basi quadratiche a u = 1/2 sono 1/4, 1/2, 1/4. Quindi x = 1 e y = 2^-42. Errore assoluto 2^-48 × 2."
+  }
+}

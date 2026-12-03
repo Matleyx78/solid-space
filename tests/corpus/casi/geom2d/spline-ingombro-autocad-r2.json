@@ -1,0 +1,96 @@
+{
+  "versione": 1,
+  "id": "spline-ingombro-autocad-r2",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #325, ADR 0019: bounds della R2 di autocad-spline-razionali (entità D4), spline razionale chiusa e periodica di grado 3 (pesi 1.85 e 3.2): gli estremi della curva, non dei punti di controllo.",
+  "ingresso": {
+    "operazione": "splineBounds",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        5,
+        5,
+        5
+      ],
+      "punti_di_controllo": [
+        [
+          132.4833333333333,
+          17.68333333333332
+        ],
+        [
+          137.5666666666666,
+          21.2
+        ],
+        [
+          142.1,
+          34.2
+        ],
+        [
+          122.8,
+          42.29999999999999
+        ],
+        [
+          108.1,
+          29.9
+        ],
+        [
+          111.6,
+          13.1
+        ],
+        [
+          127.4,
+          14.16666666666666
+        ],
+        [
+          132.4833333333333,
+          17.68333333333332
+        ]
+      ],
+      "pesi": [
+        1.85,
+        1,
+        3.2,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    }
+  },
+  "atteso": {
+    "minimo": [
+      {
+        "valore": 110.28126685024098,
+        "tolleranza": 5.2e-13
+      },
+      {
+        "valore": 14.591179183639163,
+        "tolleranza": 5.1e-13
+      }
+    ],
+    "massimo": [
+      {
+        "valore": 140.364860487544,
+        "tolleranza": 5.4e-13
+      },
+      {
+        "valore": 37.66328313060469,
+        "tolleranza": 5.2e-13
+      }
+    ]
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Spline: R2 di autocad-spline-razionali (entità D4, il nome dal commento della ricetta autocad-spline-razionali.scr di dxf-test-file, non registrata: non se ne prende alcun dato). Dati della SPLINE D4 letti dal DXF autocad-spline-razionali (gruppi 71, 40, 10/20, 41); estremi esatti della curva con fractions sui double del file: per ogni arco di nodi distinti i polinomi omogenei X(u), Y(u), W(u) (interpolati esattamente da de Boor in grado + 1 parametri), le radici di X'W − XW' e di Y'W − YW' isolate con le successioni di Sturm e ristrette per bisezione a 1e-40, più i nodi dell'intervallo utile; il minimo e il massimo dei valori di x e di y su questi parametri. x minimo dentro un arco, a u ≈ 3.30266, x massimo dentro un arco, a u ≈ 0.8544, y minimo dentro un arco, a u ≈ 4.41539, y massimo dentro un arco, a u ≈ 2.06057; una griglia di 401 parametri dà gli stessi estremi entro il passo. Il valore è il double più vicino all'estremo esatto; tolleranza kRelativePointError · M + 1 ulp del valore, con M = 142.1 (la grandezza di spline.hpp), arrotondata per eccesso a due cifre."
+  }
+}

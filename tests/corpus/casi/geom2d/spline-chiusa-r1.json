@@ -1,0 +1,23 @@
+{
+  "versione": 1,
+  "id": "spline-chiusa-r1",
+  "componente": "geom2d",
+  "descrizione": "Chiusura geometrica della spline AutoCAD R1.",
+  "ingresso": {
+    "operazione": "splineIsClosed",
+    "spline": {
+      "grado": 3,
+      "nodi": [0.0, 0.0, 0.0, 0.0, 1.0, 2.0, 2.0, 2.0, 2.0],
+      "punti_di_controllo": [[11.7, 13.4], [25.2, 32.1], [39.8, 16.9], [54.1, 35.3], [68.6, 12.4]],
+      "pesi": [1.0, 2.7, 1.0, 0.45, 1.0]
+    }
+  },
+  "atteso": {
+    "chiusa": false
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-spline-razionali",
+    "procedimento": "Entità SPLINE A4 (R1), gruppi 71, 40, 10/20 e 41. Nodi agganciati da entrambi i lati: primo e ultimo punto di controllo sono distinti esattamente."
+  }
+}

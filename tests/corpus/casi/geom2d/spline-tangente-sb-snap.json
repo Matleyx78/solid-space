@@ -1,0 +1,81 @@
+{
+  "versione": 1,
+  "id": "spline-tangente-sb-snap",
+  "componente": "geom2d",
+  "descrizione": "splineTangentsFrom, #328: _tan su SB, SPLINE 8D e LINE 152 di autocad-spline-snap.",
+  "ingresso": {
+    "operazione": "splineTangentsFrom",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        27.94601939453992,
+        61.18274606850701,
+        93.79838648840366,
+        127.3185296861885,
+        160.9566033527943,
+        160.9566033527943,
+        160.9566033527943,
+        160.9566033527943
+      ],
+      "punti_di_controllo": [
+        [
+          141.2,
+          18.3
+        ],
+        [
+          147.2624807995344,
+          11.2273850584927
+        ],
+        [
+          171.9019993072196,
+          11.13256685269792
+        ],
+        [
+          203.2737658384749,
+          36.40654671669825
+        ],
+        [
+          172.6423231279549,
+          70.4456678669314
+        ],
+        [
+          132.4515733015747,
+          57.25719444356519
+        ],
+        [
+          133.902711149733,
+          26.81316744110047
+        ],
+        [
+          141.2,
+          18.3
+        ]
+      ]
+    },
+    "punto": [
+      124.9,
+      8.2
+    ]
+  },
+  "atteso": {
+    "contiene": [
+      {
+        "valore": 160.4894311602051,
+        "tolleranza": 0.0005
+      },
+      {
+        "valore": 12.66874791721376,
+        "tolleranza": 0.0005
+      }
+    ]
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-spline-snap",
+    "procedimento": "SPLINE 8D: grado, nodi, punti di controllo e, se presenti, pesi dai codici DXF 71, 40, 10/20 e 41. Punto dato: coordinate dopo _LINE _non (origine); il clic dopo _tan sceglie solo la soluzione nel blocco SB di autocad-spline-snap-ricetta. Atteso: fine della LINE 152 (codici 11/21), entro 5e-4 come nella scheda PS7. Si richiede che la lista contenga lo snap scelto da AutoCAD, senza fissare il numero di soluzioni."
+  }
+}

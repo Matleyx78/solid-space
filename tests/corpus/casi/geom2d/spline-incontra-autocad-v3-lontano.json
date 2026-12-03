@@ -1,0 +1,60 @@
+{
+  "versione": 1,
+  "id": "spline-incontra-autocad-v3-lontano",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #325, ADR 0019: meetsRectangle sulla V3 di autocad-spline-vertici (entità C5) con il rettangolo di angoli [100, 0] e [120, 20]: falso.",
+  "ingresso": {
+    "operazione": "splineMeetsRectangle",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        2,
+        2,
+        2
+      ],
+      "punti_di_controllo": [
+        [
+          11.9,
+          53.6
+        ],
+        [
+          24.3,
+          72.4
+        ],
+        [
+          39.1,
+          57.2
+        ],
+        [
+          53.6,
+          75.8
+        ],
+        [
+          68.2,
+          52.9
+        ]
+      ]
+    },
+    "angolo": [
+      100,
+      0
+    ],
+    "angolo_opposto": [
+      120,
+      20
+    ]
+  },
+  "atteso": {
+    "incontra": false
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Spline: V3 di autocad-spline-vertici (entità C5, il nome dal commento della ricetta autocad-spline-vertici.scr di dxf-test-file, non registrata: non se ne prende alcun dato). Fascia: δ = kRelativeSplineBand · N = 2^-44 · 120 ≈ 6.8e-12 (N la grandezza della spline e degli angoli). Risposta esatta: il rettangolo [100, 120] × [0, 20], allargato di 1e-6 ≫ δ, non ha punti della curva: sui quattro lati allargati le radici esatte di X(u) − cW(u) e Y(u) − cW(u) su ogni arco (successioni di Sturm e bisezione con fractions) danno l'altra coordinata fuori dal lato, quindi la curva non attraversa il bordo, e il suo inizio è fuori; la distanza minima della curva dal rettangolo, su una griglia di 4001 parametri, è circa 45.756."
+  }
+}

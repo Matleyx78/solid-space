@@ -1,0 +1,44 @@
+{
+  "versione": 1,
+  "id": "spline-estremi-r4",
+  "componente": "geom2d",
+  "descrizione": "Estremi esatti della spline agganciata AutoCAD R4.",
+  "ingresso": {
+    "operazione": "splineEndpoints",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        23.58410481659204,
+        45.559545654036,
+        68.18541580304904,
+        94.01756631360468,
+        94.01756631360468,
+        94.01756631360468,
+        94.01756631360468
+      ],
+      "punti_di_controllo": [
+        [112.4, 55.2],
+        [116.8837716097492, 65.55462717490745],
+        [125.5454782526455, 85.55759583428296],
+        [144.365805296644, 45.88227162185654],
+        [159.3423639631085, 90.37057661108587],
+        [167.5334634978979, 67.1033595467934],
+        [171.9, 54.7]
+      ],
+      "pesi": [1.0, 1.0, 0.6, 1.0, 1.0, 1.0, 1.0]
+    }
+  },
+  "atteso": {
+    "inizio": ["3954723422784717/35184372088832", "3884354678607053/70368744177664"],
+    "fine": ["6048193562070221/35184372088832", "3849170306518221/70368744177664"]
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-spline-razionali",
+    "procedimento": "Entità SPLINE F6 (R4), gruppi 71, 40, 10/20 e 41. Le molteplicità dei due nodi d'estremo sono grado + 1: si prendono il primo e l'ultimo controllo senza arrotondare; le frazioni codificano i binary64 del DXF."
+  }
+}

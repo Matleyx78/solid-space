@@ -1,0 +1,28 @@
+;Tecnigrafo 0.8.2 (issue #921) - autocad-spline-a-mano
+;Made BY HAND in AutoCAD 2021 (full, GUI), from
+;acadiso-Tecnigrafo.dwt: the options below exist only in the new SPLINE,
+;not in the old command line SPLINE that scripts get.
+;Dynamic input off (F12), object snaps off (F3). Options clicked in the
+;command line. Every spline is open unless said otherwise.
+;K1..K3: the 5 fit points of S1 of autocad-spline-passaggi, moved along Y
+;by 0, 40 and 80 (knots do not change with a translation). Default tangents,
+;fit tolerance 0.
+;[by hand] K1: SPLINE, Method Fit, Knots Chord
+;[by hand]   11.3,12.7  24.9,31.6  41.2,18.4  57.8,36.1  73.5,14.9  Enter
+;[by hand] K2: SPLINE, Method Fit, Knots Square root
+;[by hand]   11.3,52.7  24.9,71.6  41.2,58.4  57.8,76.1  73.5,54.9  Enter
+;[by hand] K3: SPLINE, Method Fit, Knots Uniform
+;[by hand]   11.3,92.7  24.9,111.6  41.2,98.4  57.8,116.1  73.5,94.9  Enter
+;G1: degree 1 from control vertices, open.
+;[by hand] G1: SPLINE, Method CV, Degree 1
+;[by hand]   101.7,12.4  118.3,33.9  136.2,16.8  152.9,35.2  169.4,14.6  Enter
+;G2: degree 1 from control vertices, closed with Close.
+;[by hand] G2: SPLINE, Method CV, Degree 1
+;[by hand]   104.3,52.6  123.8,73.1  146.5,66.7  155.2,47.9  Close
+;[by hand] SPLMETHOD 0, SPLKNOTS 0, SPLDEGREE 3 put back after COPYHIST.
+;[by hand] Saved as DWG 2018; this recipe then runs on that DWG (base file
+;instead of the template) for the usual saves, cleaning and checks.
+CMDECHO
+1
+_ZOOM
+_E

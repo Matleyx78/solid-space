@@ -1,0 +1,86 @@
+{
+  "versione": 1,
+  "id": "spline-ingombro-autocad-vc",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #325, ADR 0019: bounds della VC di autocad-spline-vertici (entità 142), spline per vertici chiusa e periodica, di grado 3: gli estremi della curva, non dei punti di controllo.",
+  "ingresso": {
+    "operazione": "splineBounds",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        5,
+        5,
+        5
+      ],
+      "punti_di_controllo": [
+        [
+          132.0166666666667,
+          17.08333333333333
+        ],
+        [
+          137.1,
+          20.56666666666667
+        ],
+        [
+          141.6999999999999,
+          33.5
+        ],
+        [
+          122.3,
+          41.79999999999998
+        ],
+        [
+          107.6,
+          29.4
+        ],
+        [
+          111.2,
+          12.6
+        ],
+        [
+          126.9333333333333,
+          13.6
+        ],
+        [
+          132.0166666666667,
+          17.08333333333333
+        ]
+      ]
+    }
+  },
+  "atteso": {
+    "minimo": [
+      {
+        "valore": 109.81614276296663,
+        "tolleranza": 5.2e-13
+      },
+      {
+        "valore": 14.046120785704835,
+        "tolleranza": 5.1e-13
+      }
+    ],
+    "massimo": [
+      {
+        "valore": 138.08230474014977,
+        "tolleranza": 5.4e-13
+      },
+      {
+        "valore": 38.453119862724556,
+        "tolleranza": 5.2e-13
+      }
+    ]
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Spline: VC di autocad-spline-vertici (entità 142, il nome dal commento della ricetta autocad-spline-vertici.scr di dxf-test-file, non registrata: non se ne prende alcun dato). Dati della SPLINE 142 letti dal DXF autocad-spline-vertici (gruppi 71, 40, 10/20); estremi esatti della curva con fractions sui double del file: per ogni arco di nodi distinti i polinomi omogenei X(u), Y(u), W(u) (interpolati esattamente da de Boor in grado + 1 parametri), le radici di X'W − XW' e di Y'W − YW' isolate con le successioni di Sturm e ristrette per bisezione a 1e-40, più i nodi dell'intervallo utile; il minimo e il massimo dei valori di x e di y su questi parametri. x minimo dentro un arco, a u ≈ 3.29912, x massimo dentro un arco, a u ≈ 0.751046, y minimo dentro un arco, a u ≈ 4.41996, y massimo dentro un arco, a u ≈ 1.89858; una griglia di 401 parametri dà gli stessi estremi entro il passo. Il valore è il double più vicino all'estremo esatto; tolleranza kRelativePointError · M + 1 ulp del valore, con M = 141.6999999999999 (la grandezza di spline.hpp), arrotondata per eccesso a due cifre."
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "versione": 1,
+  "id": "spline-estremi-sc",
+  "componente": "geom2d",
+  "descrizione": "Estremi esatti della spline agganciata AutoCAD SC.",
+  "ingresso": {
+    "operazione": "splineEndpoints",
+    "spline": {
+      "grado": 3,
+      "nodi": [0.0, 0.0, 0.0, 0.0, 1.0, 2.0, 2.0, 2.0, 2.0],
+      "punti_di_controllo": [
+        [222.6, 19.4],
+        [238.1, 58.7],
+        [261.9, 17.2],
+        [284.3, 61.79999999999999],
+        [307.5, 23.6]
+      ]
+    }
+  },
+  "atteso": {
+    "inizio": ["7832041226974003/35184372088832", "2730307274093363/140737488355328"],
+    "fine": ["615/2", "3321404725185741/140737488355328"]
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-spline-snap",
+    "procedimento": "Entità SPLINE A6 (SC), gruppi 71, 40, 10/20, senza pesi. Le molteplicità dei due nodi d'estremo sono grado + 1: si prendono il primo e l'ultimo controllo senza arrotondare; le frazioni codificano i binary64 del DXF."
+  }
+}

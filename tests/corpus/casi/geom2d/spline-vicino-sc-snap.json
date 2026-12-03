@@ -1,0 +1,66 @@
+{
+  "versione": 1,
+  "id": "spline-vicino-sc-snap",
+  "componente": "geom2d",
+  "descrizione": "splineNearest, #325: _nea su SC, SPLINE A6 e LINE 156 di autocad-spline-snap.",
+  "ingresso": {
+    "operazione": "splineNearest",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        2.0,
+        2.0,
+        2.0,
+        2.0
+      ],
+      "punti_di_controllo": [
+        [
+          222.6,
+          19.4
+        ],
+        [
+          238.1,
+          58.7
+        ],
+        [
+          261.9,
+          17.2
+        ],
+        [
+          284.3,
+          61.79999999999999
+        ],
+        [
+          307.5,
+          23.6
+        ]
+      ]
+    },
+    "punto": [
+      250.216,
+      42.254
+    ]
+  },
+  "atteso": {
+    "punto": [
+      {
+        "valore": 250.1092368414026,
+        "tolleranza": 0.0005
+      },
+      {
+        "valore": 41.97346627084053,
+        "tolleranza": 0.0005
+      }
+    ]
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-spline-snap",
+    "procedimento": "SPLINE A6: grado, nodi, punti di controllo e, se presenti, pesi dai codici DXF 71, 40, 10/20 e 41. Punto dato: coordinate dopo _nea (il clic) nel blocco SC di autocad-spline-snap-ricetta. Atteso: fine della LINE 156 (codici 11/21), entro 5e-4 come nella scheda PS7. Si confronta solo il punto più vicino."
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "versione": 1,
+  "id": "spline-incontra-diagnosi-angolo-oltre-prima-del-nan",
+  "componente": "geom2d",
+  "descrizione": "meetsRectangle (#325, ADR 0019) sulla V3 di autocad-spline-vertici con la y del primo angolo 2^51, oltre kMaxCoordinate, e l'angolo opposto NaN: outOfDomain sul primo angolo (dato 1), che si controlla prima.",
+  "ingresso": {
+    "operazione": "splineMeetsRectangle",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        2,
+        2,
+        2
+      ],
+      "punti_di_controllo": [
+        [
+          11.9,
+          53.6
+        ],
+        [
+          24.3,
+          72.4
+        ],
+        [
+          39.1,
+          57.2
+        ],
+        [
+          53.6,
+          75.8
+        ],
+        [
+          68.2,
+          52.9
+        ]
+      ]
+    },
+    "angolo": [
+      11,
+      "0x1p+51"
+    ],
+    "angolo_opposto": [
+      69,
+      "nan"
+    ]
+  },
+  "atteso": {
+    "diagnosi": {
+      "codice": "outOfDomain",
+      "dato": "1"
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Spline: la V3 di autocad-spline-vertici (entità C5: grado 3, nodi 0,0,0,0,1,2,2,2,2, 5 punti di controllo), valida. Il primo angolo ha la y 2^51, finita ma oltre robust::kMaxCoordinate = 2^50: outOfDomain su corner, dato 1. L'angolo opposto NaN (invalidValue, dato 2) viene dopo e non conta. L'ordine è quello di spline.hpp («Checking the data» e meetsRectangle): prima la spline (dato 0), poi corner (dato 1), poi oppositeCorner (dato 2); per un punto invalidValue se una coordinata è NaN o infinita, outOfDomain se ha grandezza oltre robust::kMaxCoordinate = 2^50."
+  }
+}

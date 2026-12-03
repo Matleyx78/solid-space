@@ -1,0 +1,24 @@
+{
+  "versione": 1,
+  "id": "spline-estremi-r1",
+  "componente": "geom2d",
+  "descrizione": "Estremi esatti della spline agganciata AutoCAD R1.",
+  "ingresso": {
+    "operazione": "splineEndpoints",
+    "spline": {
+      "grado": 3,
+      "nodi": [0.0, 0.0, 0.0, 0.0, 1.0, 2.0, 2.0, 2.0, 2.0],
+      "punti_di_controllo": [[11.7, 13.4], [25.2, 32.1], [39.8, 16.9], [54.1, 35.3], [68.6, 12.4]],
+      "pesi": [1.0, 2.7, 1.0, 0.45, 1.0]
+    }
+  },
+  "atteso": {
+    "inizio": ["3293257227514675/281474976710656", "7543529375845581/562949953421312"],
+    "fine": ["2413647925293875/35184372088832", "6980579422424269/562949953421312"]
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-spline-razionali",
+    "procedimento": "Entità SPLINE A4 (R1), gruppi 71, 40, 10/20 e 41. Le molteplicità dei due nodi d'estremo sono grado + 1: si prendono il primo e l'ultimo controllo senza arrotondare; le frazioni codificano i binary64 del DXF."
+  }
+}

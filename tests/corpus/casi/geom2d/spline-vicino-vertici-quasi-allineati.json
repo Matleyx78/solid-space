@@ -1,0 +1,65 @@
+{
+  "versione": 1,
+  "id": "spline-vicino-vertici-quasi-allineati",
+  "componente": "geom2d",
+  "descrizione": "Distanza minima piccola e positiva su una spline con punti di controllo quasi allineati.",
+  "ingresso": {
+    "operazione": "splineNearest",
+    "spline": {
+      "grado": 2,
+      "nodi": [
+        0,
+        0,
+        0,
+        1,
+        1,
+        1
+      ],
+      "punti_di_controllo": [
+        [
+          0,
+          0
+        ],
+        [
+          2,
+          "0x1p-20"
+        ],
+        [
+          4,
+          0
+        ]
+      ]
+    },
+    "punto": [
+      2,
+      1.5735626220703125e-05
+    ]
+  },
+  "atteso": {
+    "punto": [
+      {
+        "valore": 2,
+        "tolleranza": 2.3e-13
+      },
+      {
+        "valore": 4.76837158203125e-07,
+        "tolleranza": 2.3e-13
+      }
+    ],
+    "distanza": {
+      "valore": 1.52587890625e-05,
+      "tolleranza": 2.3e-13
+    },
+    "posizione": {
+      "posizione": "inside",
+      "parametro": {
+        "valore": 0.5,
+        "tolleranza": 5.7e-14
+      }
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "C(u) = (4u, 2^-19 · u · (1 - u)); la y è massima (2^-21) a u = 1/2, dove x = 2. Il dato ha la stessa x e una y più alta di 2^-16: nessun altro punto può essere altrettanto vicino. Tolleranze per eccesso: 2^-44 · N con N = 4 per punto e distanza; divisa per 4 per il parametro."
+  }
+}

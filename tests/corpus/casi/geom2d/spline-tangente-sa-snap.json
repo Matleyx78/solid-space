@@ -1,0 +1,76 @@
+{
+  "versione": 1,
+  "id": "spline-tangente-sa-snap",
+  "componente": "geom2d",
+  "descrizione": "splineTangentsFrom, #328: _tan su SA, SPLINE 8C e LINE 14E di autocad-spline-snap.",
+  "ingresso": {
+    "operazione": "splineTangentsFrom",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        32.12039850313193,
+        63.46684965792774,
+        96.94594761471265,
+        129.6850679449842,
+        129.6850679449842,
+        129.6850679449842,
+        129.6850679449842
+      ],
+      "punti_di_controllo": [
+        [
+          12.4,
+          21.7
+        ],
+        [
+          18.3484384009073,
+          35.73678436741106
+        ],
+        [
+          30.10198640414945,
+          63.47213400948861
+        ],
+        [
+          57.32724457609858,
+          7.375469033824884
+        ],
+        [
+          77.46352510889508,
+          68.65090648461958
+        ],
+        [
+          93.41392272050525,
+          41.71664017257348
+        ],
+        [
+          101.3,
+          28.4
+        ]
+      ]
+    },
+    "punto": [
+      21.6,
+      81.3
+    ]
+  },
+  "atteso": {
+    "contiene": [
+      {
+        "valore": 83.5708639041653,
+        "tolleranza": 0.0005
+      },
+      {
+        "valore": 51.40620123108402,
+        "tolleranza": 0.0005
+      }
+    ]
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-spline-snap",
+    "procedimento": "SPLINE 8C: grado, nodi, punti di controllo e, se presenti, pesi dai codici DXF 71, 40, 10/20 e 41. Punto dato: coordinate dopo _LINE _non (origine); il clic dopo _tan sceglie solo la soluzione nel blocco SA di autocad-spline-snap-ricetta. Atteso: fine della LINE 14E (codici 11/21), entro 5e-4 come nella scheda PS7. Si richiede che la lista contenga lo snap scelto da AutoCAD, senza fissare il numero di soluzioni."
+  }
+}

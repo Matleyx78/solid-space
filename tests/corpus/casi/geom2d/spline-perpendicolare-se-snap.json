@@ -1,0 +1,73 @@
+{
+  "versione": 1,
+  "id": "spline-perpendicolare-se-snap",
+  "componente": "geom2d",
+  "descrizione": "splinePerpendicularFeet, #328: _per su SE, SPLINE EF e LINE 161 di autocad-spline-snap.",
+  "ingresso": {
+    "operazione": "splinePerpendicularFeet",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        2.0,
+        2.0,
+        2.0,
+        2.0
+      ],
+      "punti_di_controllo": [
+        [
+          442.7999999999998,
+          18.4
+        ],
+        [
+          459.6,
+          59.1
+        ],
+        [
+          482.3,
+          15.7
+        ],
+        [
+          506.8999999999999,
+          61.3
+        ],
+        [
+          529.3999999999997,
+          21.6
+        ]
+      ],
+      "pesi": [
+        1.0,
+        3.399999999999999,
+        1.0,
+        0.55,
+        1.0
+      ]
+    },
+    "punto": [
+      492.8,
+      80.7
+    ]
+  },
+  "atteso": {
+    "contiene": [
+      {
+        "valore": 491.2419566899286,
+        "tolleranza": 0.0005
+      },
+      {
+        "valore": 41.07042768913895,
+        "tolleranza": 0.0005
+      }
+    ]
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-spline-snap",
+    "procedimento": "SPLINE EF: grado, nodi, punti di controllo e, se presenti, pesi dai codici DXF 71, 40, 10/20 e 41. Punto dato: coordinate dopo _LINE _non (origine); il clic dopo _per sceglie solo la soluzione nel blocco SE di autocad-spline-snap-ricetta. Atteso: fine della LINE 161 (codici 11/21), entro 5e-4 come nella scheda PS7. Si richiede che la lista contenga lo snap scelto da AutoCAD, senza fissare il numero di soluzioni."
+  }
+}
