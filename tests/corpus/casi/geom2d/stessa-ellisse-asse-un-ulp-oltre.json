@@ -1,0 +1,43 @@
+{
+  "versione": 1,
+  "id": "stessa-ellisse-asse-un-ulp-oltre",
+  "componente": "geom2d",
+  "descrizione": "onSameEllipse: come stessa-ellisse-asse-a-epsilon con il secondo asse (3, 2^-22 + 2^-74): falso (#346).",
+  "ingresso": {
+    "operazione": "onSameEllipse",
+    "prima": {
+      "centro": [
+        1048576,
+        0
+      ],
+      "asse_maggiore": [
+        3,
+        0
+      ],
+      "rapporto": 0.5,
+      "parametro_iniziale": 0,
+      "parametro_finale": 1
+    },
+    "seconda": {
+      "centro": [
+        1048576,
+        0
+      ],
+      "asse_maggiore": [
+        3,
+        "0x1.0000000000001p-22"
+      ],
+      "rapporto": 0.5,
+      "parametro_iniziale": 0,
+      "parametro_finale": 1
+    },
+    "unita_in_metri": 1
+  },
+  "atteso": {
+    "risposta": false
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Regola di onSameEllipse (any_curve.hpp; ADR 0021 punto 8; #346: ogni confronto esatto, con <=): epsilon = max(f, 2^-42 * M), f = 1e-9 / unita_in_metri arrotondato al double, M il massimo valore assoluto fra le coordinate dei centri e degli assi maggiori delle due ellissi (ellipse.hpp, magnitude); a l'asse maggiore e b = rapporto * (-a.y, a.x), esatti. Aritmetica razionale esatta (fractions di Python), confronti fra quadrati. epsilon = 2^-22. |a1 - a2| = 2^-22 + 2^-74 > epsilon: ramo diretto falso; |a1 + a2| > 6: ramo invertito falso; |a| - |b| > 1.4: ramo del cerchio falso. I parametri degli archi non contano. Nessun valore e' stato ottenuto eseguendo solid-space."
+  }
+}

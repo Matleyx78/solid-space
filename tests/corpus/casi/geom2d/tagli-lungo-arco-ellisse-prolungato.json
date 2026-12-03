@@ -1,0 +1,191 @@
+{
+  "versione": 1,
+  "id": "tagli-lungo-arco-ellisse-prolungato",
+  "componente": "geom2d",
+  "descrizione": "anyIntersectAlong: arco d'ellisse da 0.5 a 2 (centro (0, 0), asse (0, 5), rapporto 0.5) prolungato, con due segmenti orizzontali y = 3 e y = -3: un taglio inside e tre afterEnd sulla sua ellisse, in ordine dopo la fine dell'arco (EXTEND di un arco d'ellisse, #324, ADR 0021 punto 7).",
+  "ingresso": {
+    "operazione": "anyIntersectAlong",
+    "curva": {
+      "ellisse": {
+        "centro": [
+          0,
+          0
+        ],
+        "asse_maggiore": [
+          0,
+          5
+        ],
+        "rapporto": 0.5,
+        "parametro_iniziale": 0.5,
+        "parametro_finale": 2
+      }
+    },
+    "prolunga": "extended",
+    "taglienti": [
+      {
+        "segmento": {
+          "inizio": [
+            -10,
+            3
+          ],
+          "fine": [
+            10,
+            3
+          ]
+        }
+      },
+      {
+        "segmento": {
+          "inizio": [
+            -10,
+            -3
+          ],
+          "fine": [
+            10,
+            -3
+          ]
+        }
+      }
+    ],
+    "prolunga_taglienti": "none"
+  },
+  "atteso": {
+    "tagli": [
+      {
+        "punto": [
+          {
+            "valore": -2.0,
+            "tolleranza": 3.552713678800501e-14
+          },
+          {
+            "valore": 3.0,
+            "tolleranza": 3.552713678800501e-14
+          }
+        ],
+        "sull_ospite": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 0.9272952180016122,
+            "tolleranza": 2.6616615571567133e-13
+          }
+        },
+        "taglienti": [
+          {
+            "tagliente": "0",
+            "contatto": "crossing",
+            "sul_tagliente": {
+              "posizione": "inside",
+              "parametro": {
+                "valore": 8.0,
+                "tolleranza": 1.4210854715202004e-13
+              }
+            }
+          }
+        ]
+      },
+      {
+        "punto": [
+          {
+            "valore": -2.0,
+            "tolleranza": 3.552713678800501e-14
+          },
+          {
+            "valore": -3.0,
+            "tolleranza": 3.552713678800501e-14
+          }
+        ],
+        "sull_ospite": {
+          "posizione": "afterEnd",
+          "parametro": {
+            "valore": 2.214297435588181,
+            "tolleranza": 2.663088475882368e-13
+          }
+        },
+        "taglienti": [
+          {
+            "tagliente": "1",
+            "contatto": "crossing",
+            "sul_tagliente": {
+              "posizione": "inside",
+              "parametro": {
+                "valore": 8.0,
+                "tolleranza": 1.4210854715202004e-13
+              }
+            }
+          }
+        ]
+      },
+      {
+        "punto": [
+          {
+            "valore": 2.0,
+            "tolleranza": 3.552713678800501e-14
+          },
+          {
+            "valore": -3.0,
+            "tolleranza": 3.552713678800501e-14
+          }
+        ],
+        "sull_ospite": {
+          "posizione": "afterEnd",
+          "parametro": {
+            "valore": 4.068887871591405,
+            "tolleranza": 2.661775980931236e-13
+          }
+        },
+        "taglienti": [
+          {
+            "tagliente": "1",
+            "contatto": "crossing",
+            "sul_tagliente": {
+              "posizione": "inside",
+              "parametro": {
+                "valore": 12.0,
+                "tolleranza": 1.7053025658242404e-13
+              }
+            }
+          }
+        ]
+      },
+      {
+        "punto": [
+          {
+            "valore": 2.0,
+            "tolleranza": 3.552713678800501e-14
+          },
+          {
+            "valore": 3.0,
+            "tolleranza": 3.552713678800501e-14
+          }
+        ],
+        "sull_ospite": {
+          "posizione": "afterEnd",
+          "parametro": {
+            "valore": 5.355890089177974,
+            "tolleranza": 2.664313122681515e-13
+          }
+        },
+        "taglienti": [
+          {
+            "tagliente": "0",
+            "contatto": "crossing",
+            "sul_tagliente": {
+              "posizione": "inside",
+              "parametro": {
+                "valore": 12.0,
+                "tolleranza": 1.7053025658242404e-13
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "sovrapposizioni": [],
+    "scartati": [],
+    "omessi_fuori_dominio": "0"
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "b = 0.5 * (-5, 0) = (-2.5, 0); F(cos t, sin t) = (-2.5 sin t, 5 cos t). y = +-3 da' cos t = +-3/5, sin t = +-4/5: t1 = atan(4/3) = 0.927 (-2, 3), t2 = pi - t1 = 2.214 (-2, -3), t3 = pi + t1 = 4.069 (2, -3), t4 = 2pi - t1 = 5.356 (2, 3). L'arco va da D0 = sinCos(0.5) a D1 = sinCos(2) in senso antiorario (ampiezza 1.5, nessun caso limite): t1 sta dentro con margine 0.43 e 1.07; t2, t3, t4 stanno dopo la fine, sul resto dell'ellisse, afterEnd, e seguono nell'ordine antiorario dalla fine (any_curve.hpp, AnyIntersections::points; ellipse.hpp: 'the points after the end of an arc follow those on it'). Stazione sul segmento: x + 10. Tangente (-2.5 cos t, -5 sin t) mai orizzontale nei quattro punti: crossing. |F'(t)| = sqrt(18.25). M = 10. Aritmetica razionale esatta (fractions di Python) sui double dei dati; parametri dell'ellisse con decimal a 80 cifre (atan per dimezzamenti e serie di Taylor), nell'intervallo [0, 2pi). Tolleranze, arrotondate per eccesso al double e aumentate dello scarto fra il valore esatto e il double scritto: punti 2^-48 * max(M, |p|) (kRelativePointError, curves.hpp); stazioni 2^-46 * max(M, |s|) (kRelativeStationError); parametro dell'ellisse 2 * 2^-44 * max(M, |p|) / |F'(t)|, perche' any_curve.hpp (AnyPosition) dichiara che F(sinCos(t)) sta entro kRelativeNearestError * max(N, |p|) dal punto esatto (il fattore 2 copre la curvatura e i 2 ulp di sinCos). M e N: la grandezza dell'ospite e di tutti i taglienti validi. Senza spline ogni decisione (numero e ordine dei tagli, unione, Location, contatto) e' esatta (any_curve.hpp, intersectAlong: 'decided exactly, as in intersection.hpp'). Nessun valore e' stato ottenuto eseguendo solid-space."
+  }
+}

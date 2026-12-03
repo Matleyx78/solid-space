@@ -1,0 +1,156 @@
+{
+  "versione": 1,
+  "id": "tagli-lungo-spline-tratto-in-comune",
+  "componente": "geom2d",
+  "descrizione": "anyIntersectAlong: ospite la spline di grado 1 da (0, 0) a (10, 0); il segmento (4, 0)-(7, 0) sta sulla spline (un tratto in comune, da u = 0.4 a u = 0.7) e il segmento (2, -1)-(2, 1) la taglia a u = 0.2 (#324, ADR 0021 punti 5 e 7).",
+  "ingresso": {
+    "operazione": "anyIntersectAlong",
+    "curva": {
+      "spline": {
+        "grado": 1,
+        "nodi": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "punti_di_controllo": [
+          [
+            0,
+            0
+          ],
+          [
+            10,
+            0
+          ]
+        ]
+      }
+    },
+    "prolunga": "none",
+    "taglienti": [
+      {
+        "segmento": {
+          "inizio": [
+            4,
+            0
+          ],
+          "fine": [
+            7,
+            0
+          ]
+        }
+      },
+      {
+        "segmento": {
+          "inizio": [
+            2,
+            -1
+          ],
+          "fine": [
+            2,
+            1
+          ]
+        }
+      }
+    ],
+    "prolunga_taglienti": "none"
+  },
+  "atteso": {
+    "tagli": [
+      {
+        "punto": [
+          {
+            "valore": 2.0,
+            "tolleranza": 2.2737367544323206e-12
+          },
+          {
+            "valore": 0.0,
+            "tolleranza": 2.2737367544323206e-12
+          }
+        ],
+        "sull_ospite": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 0.2,
+            "tolleranza": 4.547584531167104e-13
+          }
+        },
+        "taglienti": [
+          {
+            "tagliente": "1",
+            "contatto": "crossing",
+            "sul_tagliente": {
+              "posizione": "inside",
+              "parametro": {
+                "valore": 1.0,
+                "tolleranza": 2.2737367544323206e-12
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "sovrapposizioni": [
+      {
+        "tagliente": "0",
+        "intera": false,
+        "da": {
+          "punto": [
+            {
+              "valore": 4.0,
+              "tolleranza": 2.2737367544323206e-12
+            },
+            {
+              "valore": 0.0,
+              "tolleranza": 2.2737367544323206e-12
+            }
+          ],
+          "sulla_prima": {
+            "posizione": "inside",
+            "parametro": {
+              "valore": 0.4,
+              "tolleranza": 4.547695553469567e-13
+            }
+          },
+          "sulla_seconda": {
+            "parametro": {
+              "valore": 0.0,
+              "tolleranza": 2.2737367544323206e-12
+            }
+          }
+        },
+        "a": {
+          "punto": [
+            {
+              "valore": 7.0,
+              "tolleranza": 2.2737367544323206e-12
+            },
+            {
+              "valore": 0.0,
+              "tolleranza": 2.2737367544323206e-12
+            }
+          ],
+          "sulla_prima": {
+            "posizione": "inside",
+            "parametro": {
+              "valore": 0.7,
+              "tolleranza": 4.547917598074492e-13
+            }
+          },
+          "sulla_seconda": {
+            "parametro": {
+              "valore": 3.0,
+              "tolleranza": 2.2737367544323206e-12
+            }
+          }
+        }
+      }
+    ],
+    "scartati": [],
+    "omessi_fuori_dominio": "0"
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "La spline (nodi 0, 0, 1, 1) e' C(u) = (10u, 0), |C'| = 10. Il tagliente 0 giace sulla stessa retta, dentro la spline: una parte vicina con un tratto in comune esatto da (4, 0) a (7, 0), quindi una sovrapposizione, non intera, i cui estremi stanno nella parte vicina (any_curve.hpp, 'Band'); nella direzione dell'ospite da u = 2/5 a u = 7/10, sul tagliente stazioni 0 e 3. Si scrive solo la posizione inside sull'ospite (gli estremi distano 4 e 3 dagli estremi della spline); la Location sul tagliente non si scrive, perche' l'estremo puo' cadere ovunque nella parte vicina, entro delta dall'estremo esatto del segmento. Tolleranze degli estremi 2^-42 * N: coprono delta lungo la retta piu' l'errore del punto. Tagliente 1: incrocio ad angolo retto in (2, 0), u = 1/5, stazione 1. N = 10. Aritmetica razionale esatta (fractions di Python) sui double dei dati; radici e lunghezze con decimal a 80 cifre. Con una spline (any_curve.hpp, 'Band'; delta = 2^-44 * N, N la grandezza dell'ospite, del tagliente e del punto, cioe' della coppia) un incrocio netto e' fissato: un punto crossing dentro la sua parte vicina, entro kRelativeNearestError * max(N, |p|) da ciascuna curva. Tolleranze arrotondate per eccesso: punti e stazioni 2^-42 * max(N, |v|) (copre delta * sqrt(2) della parte vicina di un incrocio ad angolo retto, piu' l'errore del punto e della stazione); parametro della spline 2 * 2^-42 * max(N, |p|) / |C'(u)|, perche' pointAt del parametro sta entro l'errore dal punto. Nessun valore e' stato ottenuto eseguendo solid-space."
+  }
+}

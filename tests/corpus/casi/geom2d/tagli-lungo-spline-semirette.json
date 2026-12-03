@@ -1,0 +1,171 @@
+{
+  "versione": 1,
+  "id": "tagli-lungo-spline-semirette",
+  "componente": "geom2d",
+  "descrizione": "anyIntersectAlong: ospite la spline quadratica (0, 0), (5, 10), (10, 0) prolungata con le sue due semirette; il segmento y = -10 taglia le due semirette (beforeStart a u = -0.5, afterEnd a u = 1.5) e il segmento x = 5 la curva (u = 0.5): tre tagli nell'ordine beforeStart, curva, afterEnd (#324, ADR 0021 punto 7, spline.hpp).",
+  "ingresso": {
+    "operazione": "anyIntersectAlong",
+    "curva": {
+      "spline": {
+        "grado": 2,
+        "nodi": [
+          0,
+          0,
+          0,
+          1,
+          1,
+          1
+        ],
+        "punti_di_controllo": [
+          [
+            0,
+            0
+          ],
+          [
+            5,
+            10
+          ],
+          [
+            10,
+            0
+          ]
+        ]
+      }
+    },
+    "prolunga": "extended",
+    "taglienti": [
+      {
+        "segmento": {
+          "inizio": [
+            -20,
+            -10
+          ],
+          "fine": [
+            20,
+            -10
+          ]
+        }
+      },
+      {
+        "segmento": {
+          "inizio": [
+            5,
+            -20
+          ],
+          "fine": [
+            5,
+            20
+          ]
+        }
+      }
+    ],
+    "prolunga_taglienti": "none"
+  },
+  "atteso": {
+    "tagli": [
+      {
+        "punto": [
+          {
+            "valore": -5.0,
+            "tolleranza": 4.547473508864641e-12
+          },
+          {
+            "valore": -10.0,
+            "tolleranza": 4.547473508864641e-12
+          }
+        ],
+        "sull_ospite": {
+          "posizione": "beforeStart",
+          "parametro": {
+            "valore": -0.5,
+            "tolleranza": 4.0673839566803325e-13
+          }
+        },
+        "taglienti": [
+          {
+            "tagliente": "0",
+            "contatto": "crossing",
+            "sul_tagliente": {
+              "posizione": "inside",
+              "parametro": {
+                "valore": 15.0,
+                "tolleranza": 4.547473508864641e-12
+              }
+            }
+          }
+        ]
+      },
+      {
+        "punto": [
+          {
+            "valore": 5.0,
+            "tolleranza": 4.547473508864641e-12
+          },
+          {
+            "valore": 5.0,
+            "tolleranza": 4.547473508864641e-12
+          }
+        ],
+        "sull_ospite": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 0.5,
+            "tolleranza": 9.094947017729282e-13
+          }
+        },
+        "taglienti": [
+          {
+            "tagliente": "1",
+            "contatto": "crossing",
+            "sul_tagliente": {
+              "posizione": "inside",
+              "parametro": {
+                "valore": 25.0,
+                "tolleranza": 5.6843418860808015e-12
+              }
+            }
+          }
+        ]
+      },
+      {
+        "punto": [
+          {
+            "valore": 15.0,
+            "tolleranza": 4.547473508864641e-12
+          },
+          {
+            "valore": -10.0,
+            "tolleranza": 4.547473508864641e-12
+          }
+        ],
+        "sull_ospite": {
+          "posizione": "afterEnd",
+          "parametro": {
+            "valore": 1.5,
+            "tolleranza": 4.0673839566803325e-13
+          }
+        },
+        "taglienti": [
+          {
+            "tagliente": "0",
+            "contatto": "crossing",
+            "sul_tagliente": {
+              "posizione": "inside",
+              "parametro": {
+                "valore": 35.0,
+                "tolleranza": 7.958078640513122e-12
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "sovrapposizioni": [],
+    "scartati": [],
+    "omessi_fuori_dominio": "0"
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "C(u) = (10u, 20u(1 - u)), C'(0) = (10, 20), C'(1) = (10, -20), |C'| = sqrt(500) agli estremi. Semiretta iniziale: da (0, 0) nella direzione -(1, 2)/sqrt(5), il punto a distanza s ha parametro -s/sqrt(500) (spline.hpp, Spline); y = -10 a s = 5 sqrt(5): punto (-5, -10), u = -1/2. Semiretta finale: da (10, 0) nella direzione (1, -2)/sqrt(5); y = -10 a s = 5 sqrt(5): punto (15, -10), u = 1 + 1/2. Sulla curva y >= 0: y = -10 non la incontra. x = 5: u = 1/2, punto (5, 5), C'(1/2) = (10, 0), incrocio con la verticale; x = 5 non incontra le semirette (x <= 0 e x >= 10). Ordine: beforeStart, la curva, afterEnd (AnyIntersections::points). Stazioni: 15 e 35 sul primo segmento (x + 20), 25 sul secondo (y + 20). Incroci netti, lontani dagli estremi: crossing. N = 20. Aritmetica razionale esatta (fractions di Python) sui double dei dati; radici e lunghezze con decimal a 80 cifre. Con una spline (any_curve.hpp, 'Band'; delta = 2^-44 * N, N la grandezza dell'ospite, del tagliente e del punto, cioe' della coppia) un incrocio netto e' fissato: un punto crossing dentro la sua parte vicina, entro kRelativeNearestError * max(N, |p|) da ciascuna curva. Tolleranze arrotondate per eccesso: punti e stazioni 2^-42 * max(N, |v|) (copre delta * sqrt(2) della parte vicina di un incrocio ad angolo retto, piu' l'errore del punto e della stazione); parametro della spline 2 * 2^-42 * max(N, |p|) / |C'(u)|, perche' pointAt del parametro sta entro l'errore dal punto. Nessun valore e' stato ottenuto eseguendo solid-space."
+  }
+}
