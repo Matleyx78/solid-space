@@ -1,0 +1,59 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 The solid-space authors
+
+#include "solid_space/geom2d/arc_length.hpp"
+
+#include <gtest/gtest.h>
+
+#include <cmath>
+#include <cstdint>
+
+namespace {
+
+namespace geom2d = solid_space::geom2d;
+
+TEST(EllipseArcLength, CircleHasExpectedLengthAndArea) {
+    const geom2d::Ellipse circle{{1.0, -2.0}, {3.0, 4.0}, 1.0, 0.0, geom2d::kFullTurn};
+    const auto length = geom2d::length(circle);
+    const auto area = geom2d::area(circle);
+    ASSERT_TRUE(length.hasValue());
+    ASSERT_TRUE(area.hasValue());
+    EXPECT_NEAR(length.value(), geom2d::kFullTurn * 5.0, geom2d::kRelativeLengthError * 5.0);
+    EXPECT_NEAR(area.value(), 0.5 * geom2d::kFullTurn * 25.0, geom2d::kRelativeAreaError * 25.0);
+}
+
+TEST(EllipseArcLength, DistancesFromBothEndsReachTheSamePoint) {
+    const geom2d::Ellipse ellipse{{2.0, -1.0}, {4.0, 3.0}, 0.4, 0.3, 2.7};
+    const auto total = geom2d::length(ellipse);
+    ASSERT_TRUE(total.hasValue());
+    const double distance = total.value() * 0.37;
+    const auto fromStart = geom2d::pointAtDistance(ellipse, geom2d::MeasuredFrom::start, distance);
+    const auto fromEnd =
+        geom2d::pointAtDistance(ellipse, geom2d::MeasuredFrom::end, total.value() - distance);
+    ASSERT_TRUE(fromStart.hasValue());
+    ASSERT_TRUE(fromEnd.hasValue());
+    EXPECT_NEAR(fromStart.value().point.x, fromEnd.value().point.x, 0x1p-38);
+    EXPECT_NEAR(fromStart.value().point.y, fromEnd.value().point.y, 0x1p-38);
+}
+
+TEST(EllipseArcLength, DeterministicGeneratedArcSplitsIntoTwoLengths) {
+    std::uint64_t state = 0x13a5b7c9ULL;
+    for (int example = 0; example < 12; ++example) {
+        state = state * 6364136223846793005ULL + 1442695040888963407ULL;
+        const double ratio = 0.05 + static_cast<double>(state >> 48U) / 0x1p16 * 0.9;
+        const double split = 0.4 + static_cast<double>((state >> 32U) & 0xffffU) / 0x1p16 * 2.0;
+        const geom2d::Ellipse wholeArc{{0.0, 0.0}, {3.0, 4.0}, ratio, 0.2, 2.8};
+        const geom2d::Ellipse first{wholeArc.center, wholeArc.majorAxis, ratio, 0.2, split};
+        const geom2d::Ellipse second{wholeArc.center, wholeArc.majorAxis, ratio, split, 2.8};
+        const auto wholeLength = geom2d::length(wholeArc);
+        const auto firstLength = geom2d::length(first);
+        const auto secondLength = geom2d::length(second);
+        ASSERT_TRUE(wholeLength.hasValue());
+        ASSERT_TRUE(firstLength.hasValue());
+        ASSERT_TRUE(secondLength.hasValue());
+        EXPECT_NEAR(wholeLength.value(), firstLength.value() + secondLength.value(),
+                    geom2d::kRelativeLengthError * 5.0);
+    }
+}
+
+}  // namespace
