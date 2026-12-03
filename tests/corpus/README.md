@@ -106,6 +106,13 @@ In `ingresso`:
 | numero | un numero JSON, cioè il `double` più vicino a ciò che è scritto; oppure una stringa con il `double` in esadecimale C (`"0x1.0000000000001p+0"`, `"-0x1p-1074"`) quando serve un valore preciso al bit, e sempre per lo zero negativo (`"-0x0p+0"`: il JSON non lo distingue da 0); oppure `"nan"`, `"inf"`, `"-inf"`, che il JSON non ammette |
 | punto | `[x, y]`, due numeri |
 | curva | un oggetto con una sola chiave: `{"segmento": {"inizio": punto, "fine": punto}}`; `{"arco": {"centro": punto, "raggio": n, "angolo_iniziale": n, "ampiezza": n}}`; `{"cerchio": {"centro": punto, "raggio": n}}`; `{"pezzo": {"inizio": punto, "fine": punto, "bulge": n}}` (un segmento di polilinea) |
+| ellisse | `{"centro": punto, "asse_maggiore": punto, "rapporto": n, "parametro_iniziale": n, "parametro_finale": n}` |
+| spline | `{"grado": n, "nodi": [n, …], "punti_di_controllo": [punto, …], "pesi": [n, …]}`; il grado è intero, i numeri possono anche essere esadecimali e, se si omette `pesi`, la spline non è razionale |
+| curva qualsiasi | un oggetto con una sola chiave, come per una curva, oppure `{"ellisse": ellisse}` o `{"spline": spline}` |
+| curva da unire | una curva qualsiasi senza `cerchio`, con `"invertito": booleano` accanto alla chiave della curva (falso se manca) |
+| posizione sulla spline | `{"posizione": nome di Location, "parametro": n}` |
+| dati di passaggio | `{"punti": [punto, …], "nodi": "chord", "tangente_iniziale": punto, "tangente_finale": punto, "chiusa": booleano, "tolleranza": n}`; per `nodi` valgono anche `"squareRoot"` e `"uniform"`. Le tangenti sono facoltative, `chiusa` è falso e `tolleranza` è 0 se mancano |
+| estremo da cui misurare | `"start"` oppure `"end"` |
 | polilinea | `{"vertici": [[x, y, bulge], …], "chiusa": true}`; il bulge è quello del segmento che parte dal vertice |
 | prolungamento | `"none"` oppure `"extended"` |
 | unità del disegno | `"unita_in_metri"`: numero (0.001 per i millimetri) |
@@ -117,6 +124,10 @@ In `atteso`, oltre alle forme di sempre:
 | nome | il nome dell'enumeratore, come nel C++ (`"atStart"`) |
 | punto | `[x, y]`, ogni coordinata esatta o approssimata |
 | posizione su una curva | `{"posizione": nome di Location, "stazione": approssimato}` |
+| spline | `{"grado": intero esatto, "nodi": [approssimato, …], "punti_di_controllo": [punto, …], "pesi": [approssimato, …]}`; per una spline non razionale `pesi` è la lista vuota |
+| posizione sulla spline o su una curva qualsiasi | `{"posizione": nome di Location, "parametro": approssimato}`; in una curva qualsiasi il valore è la stazione delle curve di base, il parametro angolare di un'ellisse o il parametro di una spline |
+| polilinea | `{"vertici": [[x, y, bulge], …], "chiusa": booleano}`, con le stesse chiavi dell'ingresso |
+| nomi della tappa 0.4 | gli enumeratori C++ di `KnotParameterization` (`"chord"`, `"squareRoot"`, `"uniform"`), `MeasuredFrom` (`"start"`, `"end"`) e `OffsetOutcome` (`"done"`, `"vanished"`, `"failed"`) |
 | diagnosi | `{"diagnosi": {"codice": nome di DiagnosisCode, "dato": intero esatto}}` per `geom2d`; `{"diagnosi": {"codice": nome}}` per `robust`, la cui diagnosi non dice il dato. Quando la funzione intera dà una diagnosi, `atteso` ha solo questa chiave; una diagnosi dentro un elemento (per esempio un tagliente scartato da `intersectAlong`) ha la stessa forma, accanto alle altre chiavi dell'elemento |
 | conteggi e indici | interi esatti (`"0"`, `"3"`) |
 

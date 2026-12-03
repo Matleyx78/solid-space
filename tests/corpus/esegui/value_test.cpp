@@ -3,8 +3,10 @@
 
 #include "value.hpp"
 
+#include "any_curve_data.hpp"
 #include "operations.hpp"
 #include "plane_data.hpp"
+#include "spline_data.hpp"
 
 #include <gtest/gtest.h>
 
@@ -15,6 +17,8 @@
 #include <limits>
 #include <sstream>
 #include <stdexcept>
+#include <type_traits>
+#include <variant>
 
 namespace solid_space::corpus {
 namespace {
@@ -155,6 +159,268 @@ TEST(CorpusPlaneData, WritesPositionsDiagnosesAndEnumeratorNames) {
     EXPECT_EQ(robustDiagnosis.find("diagnosi")->find("dato"), nullptr);
     EXPECT_EQ(writeName(geom2d::Contact::sameCurve).asString(), "sameCurve");
     EXPECT_EQ(writeName(geom2d::Side::right).asString(), "right");
+}
+
+template <class Read>
+void expectMalformed(Read read, std::string_view path) {
+    try {
+        read();
+        ADD_FAILURE() << "Malformed data accepted at " << path;
+    } catch (const std::runtime_error& error) {
+        EXPECT_TRUE(std::string_view(error.what()).starts_with(std::string(path) + ":"))
+            << error.what();
+    }
+}
+
+Value ellipseData() {
+    return Value::group({{"centro", writePoint({1, 2})},
+                         {"asse_maggiore", writePoint({3, 0})},
+                         {"rapporto", Value::number(0.5)},
+                         {"parametro_iniziale", Value::number(1)},
+                         {"parametro_finale", Value::number(2)}});
+}
+
+Value::Group splineFields(Value degree = Value::number(1)) {
+    return {{"grado", std::move(degree)},
+            {"nodi", Value::list({Value::text("-0x0p+0"), Value::number(0),
+                                  Value::text("0x1.0000000000001p+0"),
+                                  Value::text("0x1.0000000000001p+0")})},
+            {"punti_di_controllo", Value::list({writePoint({0, 0}), writePoint({2, 1})})}};
+}
+
+TEST(CorpusSplineData, ReadsEllipseAndReportsBadEllipseFields) {
+    const auto ellipse = readEllipse(ellipseData());
+    EXPECT_EQ(ellipse.center.x, 1);
+    EXPECT_EQ(ellipse.center.y, 2);
+    EXPECT_EQ(ellipse.majorAxis.x, 3);
+    EXPECT_EQ(ellipse.majorAxis.y, 0);
+    EXPECT_EQ(ellipse.ratio, 0.5);
+    EXPECT_EQ(ellipse.startParameter, 1);
+    EXPECT_EQ(ellipse.endParameter, 2);
+    expectMalformed([] { static_cast<void>(readEllipse(Value::group({}))); }, "ingresso.centro");
+}
+
+TEST(CorpusSplineData, ReadsAndWritesSplineWithoutChangingDoubleBits) {
+    auto fields = splineFields(Value::text("0x1p+0"));
+    constexpr double kNextAfterOne = 0x1.0000000000001p+0;
+    EXPECT_TRUE(readSpline(Value::group(fields)).weights.empty());
+    fields.emplace_back("pesi",
+                        Value::list({Value::text("0x1.0000000000001p+0"), Value::number(2)}));
+    const auto spline = readSpline(Value::group(std::move(fields)));
+    EXPECT_EQ(spline.degree, 1);
+    ASSERT_EQ(spline.knots.size(), 4U);
+    EXPECT_EQ(std::bit_cast<std::uint64_t>(spline.knots.front()),
+              std::bit_cast<std::uint64_t>(-0.0));
+    EXPECT_EQ(std::bit_cast<std::uint64_t>(spline.knots.back()),
+              std::bit_cast<std::uint64_t>(kNextAfterOne));
+    ASSERT_EQ(spline.weights.size(), 2U);
+    EXPECT_EQ(std::bit_cast<std::uint64_t>(spline.weights.front()),
+              std::bit_cast<std::uint64_t>(kNextAfterOne));
+
+    const auto expected = Value::group(
+        {{"grado", Value::integer(1)},
+         {"nodi", Value::list({Value::number(-0.0), Value::number(0), Value::number(kNextAfterOne),
+                               Value::number(kNextAfterOne)})},
+         {"punti_di_controllo", Value::list({writePoint({0, 0}), writePoint({2, 1})})},
+         {"pesi", Value::list({Value::number(kNextAfterOne), Value::number(2)})}});
+    const auto written = writeSpline(spline);
+    EXPECT_EQ(canonicalText(written), canonicalText(expected));
+    EXPECT_EQ(canonicalText(writeSpline(readSpline(written))), canonicalText(expected));
+
+    const auto nonrational = writeSpline(readSpline(Value::group(splineFields())));
+    ASSERT_NE(nonrational.find("pesi"), nullptr);
+    EXPECT_TRUE(nonrational.find("pesi")->asList().empty());
+    EXPECT_TRUE(readSpline(nonrational).weights.empty());
+}
+
+TEST(CorpusSplineData, ReportsMalformedSplineWithKeyPaths) {
+    expectMalformed([] { static_cast<void>(readSpline(Value::group({}), "seconda_spline")); },
+                    "seconda_spline.grado");
+    const std::array invalidDegrees = {
+        Value::number(1.5), Value::number(std::numeric_limits<double>::infinity()),
+        Value::number(2.0 * std::numeric_limits<int>::max()), Value::text("not a number")};
+    for (const auto& degree : invalidDegrees) {
+        expectMalformed([&] { static_cast<void>(readSpline(Value::group(splineFields(degree)))); },
+                        "spline.grado");
+    }
+    auto fields = splineFields();
+    fields.emplace_back("pesi", Value::boolean(false));
+    expectMalformed([&] { static_cast<void>(readSpline(Value::group(fields))); }, "spline.pesi");
+    fields.back().second = Value::list({Value::boolean(false)});
+    expectMalformed([&] { static_cast<void>(readSpline(Value::group(fields))); }, "spline.pesi[0]");
+}
+
+TEST(CorpusSplineData, ReadsWritesAndChecksPositions) {
+    using geom2d::Location;
+    const std::array locations = {
+        std::pair{"beforeStart", Location::beforeStart}, std::pair{"atStart", Location::atStart},
+        std::pair{"inside", Location::inside}, std::pair{"atEnd", Location::atEnd},
+        std::pair{"afterEnd", Location::afterEnd}};
+    for (const auto& [name, location] : locations) {
+        const auto input =
+            Value::group({{"posizione", Value::text(name)}, {"parametro", Value::number(0.25)}});
+        const auto parsed = readSplinePosition(input);
+        EXPECT_EQ(parsed.location, location);
+        EXPECT_EQ(parsed.parameter, 0.25);
+        const auto expected =
+            Value::group({{"posizione", Value::name(name)}, {"parametro", Value::number(0.25)}});
+        const auto spline = writeSplinePosition(parsed);
+        const auto any = writeAnyPosition({location, 0.25});
+        EXPECT_EQ(canonicalText(spline), canonicalText(expected));
+        EXPECT_EQ(canonicalText(any), canonicalText(expected));
+        EXPECT_EQ(readSplinePosition(spline).location, location);
+        EXPECT_EQ(readSplinePosition(spline).parameter, 0.25);
+        EXPECT_EQ(readSplinePosition(any).location, location);
+        EXPECT_EQ(readSplinePosition(any).parameter, 0.25);
+    }
+    const auto badLocation = Value::group({{"posizione", Value::text("unknown")}});
+    expectMalformed([&] { static_cast<void>(readSplinePosition(badLocation, "sulla_prima")); },
+                    "sulla_prima.posizione");
+    const auto noParameter = Value::group({{"posizione", Value::text("inside")}});
+    expectMalformed([&] { static_cast<void>(readSplinePosition(noParameter, "sulla_prima")); },
+                    "sulla_prima.parametro");
+}
+
+TEST(CorpusSplineData, ReadsFitDataAndKeepsOptionalDefaults) {
+    using geom2d::KnotParameterization;
+    const auto points = Value::list({writePoint({0, 0}), writePoint({2, 1})});
+    const auto minimal =
+        readFitData(Value::group({{"punti", points}, {"nodi", Value::text("chord")}}));
+    ASSERT_EQ(minimal.points.size(), 2U);
+    EXPECT_EQ(minimal.points.back().x, 2);
+    EXPECT_EQ(minimal.points.back().y, 1);
+    EXPECT_EQ(minimal.knots, KnotParameterization::chord);
+    EXPECT_FALSE(minimal.startTangent.has_value());
+    EXPECT_FALSE(minimal.endTangent.has_value());
+    EXPECT_FALSE(minimal.closed);
+    EXPECT_EQ(minimal.tolerance, 0);
+
+    const std::array knotNames = {std::pair{"chord", KnotParameterization::chord},
+                                  std::pair{"squareRoot", KnotParameterization::squareRoot},
+                                  std::pair{"uniform", KnotParameterization::uniform}};
+    for (const auto& [name, knots] : knotNames) {
+        const auto written = writeName(knots);
+        EXPECT_EQ(written.kind(), Value::Kind::name);
+        EXPECT_EQ(written.asString(), name);
+        const auto data = readFitData(Value::group({{"punti", points},
+                                                    {"nodi", written},
+                                                    {"tangente_iniziale", writePoint({1, 0})},
+                                                    {"tangente_finale", writePoint({0, 1})},
+                                                    {"chiusa", Value::boolean(true)},
+                                                    {"tolleranza", Value::text("0x1p-1")}}));
+        EXPECT_EQ(data.knots, knots);
+        EXPECT_TRUE(data.startTangent.has_value());
+        const auto start = data.startTangent.value_or(robust::Point2{});
+        EXPECT_EQ(start.x, 1);
+        EXPECT_EQ(start.y, 0);
+        EXPECT_TRUE(data.endTangent.has_value());
+        const auto end = data.endTangent.value_or(robust::Point2{});
+        EXPECT_EQ(end.x, 0);
+        EXPECT_EQ(end.y, 1);
+        EXPECT_TRUE(data.closed);
+        EXPECT_EQ(data.tolerance, 0.5);
+    }
+    const auto unknown = Value::group({{"punti", points}, {"nodi", Value::text("unknown")}});
+    expectMalformed([&] { static_cast<void>(readFitData(unknown, "passaggio")); },
+                    "passaggio.nodi");
+    const auto wrongBoolean = Value::group(
+        {{"punti", points}, {"nodi", Value::text("chord")}, {"chiusa", Value::number(1)}});
+    expectMalformed([&] { static_cast<void>(readFitData(wrongBoolean, "passaggio")); },
+                    "passaggio.chiusa");
+}
+
+TEST(CorpusAnyCurveData, ReadsAllCurveAlternatives) {
+    const std::array<geom2d::Curve, 4> curves = {
+        geom2d::Segment{{1, 2}, {3, 4}}, geom2d::Arc{{1, 2}, 3, 4, 5}, geom2d::Circle{{1, 2}, 3},
+        geom2d::PolylineSegment{{1, 2}, {3, 4}, 0.5}};
+    for (const auto& curve : curves) {
+        const auto written = writeCurve(curve);
+        const auto actual = readAnyCurve(written);
+        std::visit(
+            [&](const auto& piece) {
+                using Piece = std::remove_cvref_t<decltype(piece)>;
+                const auto* read = std::get_if<Piece>(&actual);
+                ASSERT_NE(read, nullptr);
+                EXPECT_EQ(canonicalText(writeCurve(*read)), canonicalText(written));
+            },
+            curve);
+    }
+    const auto ellipse = readAnyCurve(Value::group({{"ellisse", ellipseData()}}));
+    ASSERT_TRUE(std::holds_alternative<geom2d::Ellipse>(ellipse));
+    EXPECT_EQ(std::get<geom2d::Ellipse>(ellipse).ratio, 0.5);
+    const auto spline = readAnyCurve(Value::group({{"spline", Value::group(splineFields())}}));
+    ASSERT_TRUE(std::holds_alternative<geom2d::Spline>(spline));
+    EXPECT_EQ(std::get<geom2d::Spline>(spline).degree, 1);
+}
+
+TEST(CorpusAnyCurveData, ValidatesCurveTagAndReportsNestedPath) {
+    const auto two =
+        Value::group({{"ellisse", ellipseData()}, {"spline", Value::group(splineFields())}});
+    expectMalformed([&] { static_cast<void>(readAnyCurve(two, "prima")); }, "prima");
+    const auto unknown = Value::group({{"sconosciuta", Value::group({})}});
+    expectMalformed([&] { static_cast<void>(readAnyCurve(unknown, "prima")); },
+                    "prima.sconosciuta");
+    const auto badSpline = Value::group({{"spline", Value::group({})}});
+    expectMalformed([&] { static_cast<void>(readAnyCurve(badSpline, "prima")); },
+                    "prima.spline.grado");
+}
+
+TEST(CorpusAnyCurveData, ReadsChainAndRejectsCirclesAndNonBooleanReversal) {
+    const auto segment = writeCurve(geom2d::Segment{{1, 2}, {3, 4}});
+    const auto forward = readChainPiece(segment);
+    EXPECT_FALSE(forward.reversed);
+    ASSERT_TRUE(std::holds_alternative<geom2d::Segment>(forward.curve));
+    EXPECT_EQ(std::get<geom2d::Segment>(forward.curve).end.x, 3);
+
+    const auto reverse = readChainPiece(Value::group(
+        {{"invertito", Value::boolean(true)}, {"spline", Value::group(splineFields())}}));
+    EXPECT_TRUE(reverse.reversed);
+    ASSERT_TRUE(std::holds_alternative<geom2d::Spline>(reverse.curve));
+    EXPECT_EQ(std::get<geom2d::Spline>(reverse.curve).degree, 1);
+
+    const auto circle = writeCurve(geom2d::Circle{{1, 2}, 3});
+    expectMalformed([&] { static_cast<void>(readChainPiece(circle, "catena[0]")); },
+                    "catena[0].cerchio");
+    const auto badFlag =
+        Value::group({segment.asGroup().front(), {"invertito", Value::text("true")}});
+    expectMalformed([&] { static_cast<void>(readChainPiece(badFlag, "catena[0]")); },
+                    "catena[0].invertito");
+}
+
+TEST(CorpusAnyCurveData, ReadsAndWritesMeasuredFromNamesAndWritesOffsetNames) {
+    using geom2d::MeasuredFrom;
+    const std::array ends = {std::pair{"start", MeasuredFrom::start},
+                             std::pair{"end", MeasuredFrom::end}};
+    for (const auto& [name, end] : ends) {
+        EXPECT_EQ(readMeasuredFrom(Value::text(name)), end);
+        const auto written = writeName(end);
+        EXPECT_EQ(written.kind(), Value::Kind::name);
+        EXPECT_EQ(written.asString(), name);
+        EXPECT_EQ(readMeasuredFrom(written), end);
+    }
+    expectMalformed([] { static_cast<void>(readMeasuredFrom(Value::text("middle"))); }, "estremo");
+    expectMalformed([] { static_cast<void>(readMeasuredFrom(Value::boolean(false))); }, "estremo");
+
+    using geom2d::OffsetOutcome;
+    const std::array outcomes = {std::pair{"done", OffsetOutcome::done},
+                                 std::pair{"vanished", OffsetOutcome::vanished},
+                                 std::pair{"failed", OffsetOutcome::failed}};
+    for (const auto& [name, outcome] : outcomes) {
+        const auto written = writeName(outcome);
+        EXPECT_EQ(written.kind(), Value::Kind::name);
+        EXPECT_EQ(written.asString(), name);
+    }
+}
+
+TEST(CorpusAnyCurveData, WritesPolylineInInputForm) {
+    const auto input = Value::group(
+        {{"vertici",
+          Value::list({Value::list({Value::number(1), Value::number(2), Value::number(0.5)}),
+                       Value::list({Value::number(3), Value::number(4), Value::number(-0.0)})})},
+         {"chiusa", Value::boolean(true)}});
+    const auto written = writePolyline(readPolyline(input));
+    EXPECT_EQ(canonicalText(written), canonicalText(input));
+    EXPECT_EQ(canonicalText(writePolyline(readPolyline(written))), canonicalText(input));
 }
 
 class CorpusResults : public testing::Test {
