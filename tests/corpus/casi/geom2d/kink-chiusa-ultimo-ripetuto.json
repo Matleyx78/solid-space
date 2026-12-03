@@ -1,0 +1,151 @@
+{
+  "versione": 1,
+  "id": "kink-chiusa-ultimo-ripetuto",
+  "componente": "geom2d",
+  "descrizione": "L’ultimo punto ripetuto di una chiusa è la stessa cucitura dell’indice zero.",
+  "ingresso": {
+    "operazione": "kinkSpline",
+    "passaggio": {
+      "punti": [
+        [
+          0,
+          0
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          5,
+          3
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "chiusa": true
+    },
+    "indice": 4
+  },
+  "atteso": {
+    "spline": {
+      "grado": "3",
+      "nodi": [
+        {
+          "valore": 0.0,
+          "tolleranza": 8.758711892030363e-13
+        },
+        {
+          "valore": 0.0,
+          "tolleranza": 8.758711892030363e-13
+        },
+        {
+          "valore": 0.0,
+          "tolleranza": 8.758711892030363e-13
+        },
+        {
+          "valore": 0.0,
+          "tolleranza": 8.758711892030363e-13
+        },
+        {
+          "valore": 4.0,
+          "tolleranza": 8.758711892030363e-13
+        },
+        {
+          "valore": 7.162277660168379,
+          "tolleranza": 8.758711892030363e-13
+        },
+        {
+          "valore": 11.28538328578604,
+          "tolleranza": 8.758711892030363e-13
+        },
+        {
+          "valore": 15.408488911403701,
+          "tolleranza": 8.758711892030363e-13
+        },
+        {
+          "valore": 15.408488911403701,
+          "tolleranza": 8.758711892030363e-13
+        },
+        {
+          "valore": 15.408488911403701,
+          "tolleranza": 8.758711892030363e-13
+        },
+        {
+          "valore": 15.408488911403701,
+          "tolleranza": 8.758711892030363e-13
+        }
+      ],
+      "punti_di_controllo": [
+        [
+          "0",
+          "0"
+        ],
+        [
+          {
+            "valore": 0.7794463836483924,
+            "tolleranza": 2.8421709430404007e-13
+          },
+          {
+            "valore": -1.0070465709772904,
+            "tolleranza": 2.8421709430404007e-13
+          }
+        ],
+        [
+          {
+            "valore": 4.3637228873062845,
+            "tolleranza": 2.8421709430404007e-13
+          },
+          {
+            "valore": -0.9080693187596683,
+            "tolleranza": 2.8421709430404007e-13
+          }
+        ],
+        [
+          {
+            "valore": 6.056034191378095,
+            "tolleranza": 2.8421709430404007e-13
+          },
+          {
+            "valore": 3.7768015301305735,
+            "tolleranza": 2.8421709430404007e-13
+          }
+        ],
+        [
+          {
+            "valore": 0.18709531504884702,
+            "tolleranza": 2.8421709430404007e-13
+          },
+          {
+            "valore": 5.371557061568611,
+            "tolleranza": 2.8421709430404007e-13
+          }
+        ],
+        [
+          {
+            "valore": -0.803434942322007,
+            "tolleranza": 2.8421709430404007e-13
+          },
+          {
+            "valore": 1.0380398455138602,
+            "tolleranza": 2.8421709430404007e-13
+          }
+        ],
+        [
+          "0",
+          "0"
+        ]
+      ],
+      "pesi": []
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Il punto finale ripetuto è Q0 per contratto; la cucitura restituisce fitSpline a tolleranza zero, con le condizioni periodiche."
+  }
+}

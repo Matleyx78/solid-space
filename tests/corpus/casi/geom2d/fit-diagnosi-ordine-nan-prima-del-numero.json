@@ -1,0 +1,27 @@
+{
+  "versione": 1,
+  "id": "fit-diagnosi-ordine-nan-prima-del-numero",
+  "componente": "geom2d",
+  "descrizione": "NaN prevale sul successivo difetto di numero dei punti.",
+  "ingresso": {
+    "operazione": "fitSpline",
+    "passaggio": {
+      "punti": [
+        [
+          "nan",
+          0
+        ]
+      ]
+    }
+  },
+  "atteso": {
+    "diagnosi": {
+      "codice": "invalidValue",
+      "dato": "0"
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Applicazione nell’ordine dichiarato dei controlli di FitData in spline_fit.hpp; il dato di passaggio è input 0."
+  }
+}

@@ -1,0 +1,150 @@
+{
+  "versione": 1,
+  "id": "fit-chiusa-con-tangente",
+  "componente": "geom2d",
+  "descrizione": "Una chiusa con tangente usa la stessa derivata ai due estremi.",
+  "ingresso": {
+    "operazione": "fitSpline",
+    "passaggio": {
+      "punti": [
+        [
+          0,
+          0
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          5,
+          3
+        ],
+        [
+          1,
+          4
+        ]
+      ],
+      "chiusa": true,
+      "tangente_iniziale": [
+        2,
+        1
+      ]
+    }
+  },
+  "atteso": {
+    "spline": {
+      "grado": "3",
+      "nodi": [
+        {
+          "valore": 0.0,
+          "tolleranza": 8.758711892030363e-13
+        },
+        {
+          "valore": 0.0,
+          "tolleranza": 8.758711892030363e-13
+        },
+        {
+          "valore": 0.0,
+          "tolleranza": 8.758711892030363e-13
+        },
+        {
+          "valore": 0.0,
+          "tolleranza": 8.758711892030363e-13
+        },
+        {
+          "valore": 4.0,
+          "tolleranza": 8.758711892030363e-13
+        },
+        {
+          "valore": 7.162277660168379,
+          "tolleranza": 8.758711892030363e-13
+        },
+        {
+          "valore": 11.28538328578604,
+          "tolleranza": 8.758711892030363e-13
+        },
+        {
+          "valore": 15.408488911403701,
+          "tolleranza": 8.758711892030363e-13
+        },
+        {
+          "valore": 15.408488911403701,
+          "tolleranza": 8.758711892030363e-13
+        },
+        {
+          "valore": 15.408488911403701,
+          "tolleranza": 8.758711892030363e-13
+        },
+        {
+          "valore": 15.408488911403701,
+          "tolleranza": 8.758711892030363e-13
+        }
+      ],
+      "punti_di_controllo": [
+        [
+          "0",
+          "0"
+        ],
+        [
+          {
+            "valore": 1.1925695879998879,
+            "tolleranza": 2.8421709430404007e-13
+          },
+          {
+            "valore": 0.5962847939999439,
+            "tolleranza": 2.8421709430404007e-13
+          }
+        ],
+        [
+          {
+            "valore": 4.22824014796432,
+            "tolleranza": 2.8421709430404007e-13
+          },
+          {
+            "valore": -1.4338778986504894,
+            "tolleranza": 2.8421709430404007e-13
+          }
+        ],
+        [
+          {
+            "valore": 6.064721686986116,
+            "tolleranza": 2.8421709430404007e-13
+          },
+          {
+            "valore": 3.8105177049779924,
+            "tolleranza": 2.8421709430404007e-13
+          }
+        ],
+        [
+          {
+            "valore": 0.37133944051360707,
+            "tolleranza": 2.8421709430404007e-13
+          },
+          {
+            "valore": 6.086608605657413,
+            "tolleranza": 2.8421709430404007e-13
+          }
+        ],
+        [
+          {
+            "valore": -1.2292725943057183,
+            "tolleranza": 2.8421709430404007e-13
+          },
+          {
+            "valore": -0.6146362971528592,
+            "tolleranza": 2.8421709430404007e-13
+          }
+        ],
+        [
+          "0",
+          "0"
+        ]
+      ],
+      "pesi": []
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Parametri cumulativi dalle distanze (o dalla parametrizzazione indicata); base B-spline cubica sui nodi agganciati. Risoluzione manuale del sistema lineare formato dalle equazioni C(t_i)=Q_i e dalle due condizioni del contratto agli estremi; tolleranze 2^-44 per il nodo massimo e 2^-44 per la massima coordinata."
+  }
+}

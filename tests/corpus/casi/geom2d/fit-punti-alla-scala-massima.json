@@ -1,0 +1,113 @@
+{
+  "versione": 1,
+  "id": "fit-punti-alla-scala-massima",
+  "componente": "geom2d",
+  "descrizione": "Punti validi vicini alla scala 2^50 mantengono nodi e controlli nel dominio.",
+  "ingresso": {
+    "operazione": "fitSpline",
+    "passaggio": {
+      "punti": [
+        [
+          1125899906840000,
+          0
+        ],
+        [
+          1125899906840500,
+          300
+        ],
+        [
+          1125899906841000,
+          0
+        ]
+      ]
+    }
+  },
+  "atteso": {
+    "spline": {
+      "grado": "3",
+      "nodi": [
+        {
+          "valore": 0.0,
+          "tolleranza": 6.629024818318271e-11
+        },
+        {
+          "valore": 0.0,
+          "tolleranza": 6.629024818318271e-11
+        },
+        {
+          "valore": 0.0,
+          "tolleranza": 6.629024818318271e-11
+        },
+        {
+          "valore": 0.0,
+          "tolleranza": 6.629024818318271e-11
+        },
+        {
+          "valore": 583.09518948453,
+          "tolleranza": 6.629024818318271e-11
+        },
+        {
+          "valore": 1166.19037896906,
+          "tolleranza": 6.629024818318271e-11
+        },
+        {
+          "valore": 1166.19037896906,
+          "tolleranza": 6.629024818318271e-11
+        },
+        {
+          "valore": 1166.19037896906,
+          "tolleranza": 6.629024818318271e-11
+        },
+        {
+          "valore": 1166.19037896906,
+          "tolleranza": 6.629024818318271e-11
+        }
+      ],
+      "punti_di_controllo": [
+        [
+          "1125899906840000",
+          "0"
+        ],
+        [
+          {
+            "valore": 1125899906840166.6,
+            "tolleranza": 63.999999999907686
+          },
+          {
+            "valore": 150.0,
+            "tolleranza": 63.999999999907686
+          }
+        ],
+        [
+          {
+            "valore": 1125899906840500.0,
+            "tolleranza": 63.999999999907686
+          },
+          {
+            "valore": 450.0,
+            "tolleranza": 63.999999999907686
+          }
+        ],
+        [
+          {
+            "valore": 1125899906840833.4,
+            "tolleranza": 63.999999999907686
+          },
+          {
+            "valore": 150.0,
+            "tolleranza": 63.999999999907686
+          }
+        ],
+        [
+          "1125899906841000",
+          "0"
+        ]
+      ],
+      "pesi": []
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Parametri cumulativi dalle distanze (o dalla parametrizzazione indicata); base B-spline cubica sui nodi agganciati. Risoluzione manuale del sistema lineare formato dalle equazioni C(t_i)=Q_i e dalle due condizioni del contratto agli estremi; tolleranze 2^-44 per il nodo massimo e 2^-44 per la massima coordinata."
+  }
+}

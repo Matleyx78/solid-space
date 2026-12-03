@@ -1,0 +1,117 @@
+{
+  "versione": 1,
+  "id": "fit-tangente-componenti-oltre-dominio",
+  "componente": "geom2d",
+  "descrizione": "Le componenti finite della tangente possono superare 2^50.",
+  "ingresso": {
+    "operazione": "fitSpline",
+    "passaggio": {
+      "punti": [
+        [
+          0,
+          0
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          8,
+          0
+        ]
+      ],
+      "tangente_iniziale": [
+        2251799813685248,
+        2251799813685248
+      ]
+    }
+  },
+  "atteso": {
+    "spline": {
+      "grado": "3",
+      "nodi": [
+        {
+          "valore": 0.0,
+          "tolleranza": 6.481925673502274e-13
+        },
+        {
+          "valore": 0.0,
+          "tolleranza": 6.481925673502274e-13
+        },
+        {
+          "valore": 0.0,
+          "tolleranza": 6.481925673502274e-13
+        },
+        {
+          "valore": 0.0,
+          "tolleranza": 6.481925673502274e-13
+        },
+        {
+          "valore": 5.0,
+          "tolleranza": 6.481925673502274e-13
+        },
+        {
+          "valore": 11.403124237432849,
+          "tolleranza": 6.481925673502274e-13
+        },
+        {
+          "valore": 11.403124237432849,
+          "tolleranza": 6.481925673502274e-13
+        },
+        {
+          "valore": 11.403124237432849,
+          "tolleranza": 6.481925673502274e-13
+        },
+        {
+          "valore": 11.403124237432849,
+          "tolleranza": 6.481925673502274e-13
+        }
+      ],
+      "punti_di_controllo": [
+        [
+          "0",
+          "0"
+        ],
+        [
+          {
+            "valore": 1.1785113019775793,
+            "tolleranza": 4.547473508864641e-13
+          },
+          {
+            "valore": 1.1785113019775793,
+            "tolleranza": 4.547473508864641e-13
+          }
+        ],
+        [
+          {
+            "valore": 2.9264736871094934,
+            "tolleranza": 4.547473508864641e-13
+          },
+          {
+            "valore": 6.46121615295165,
+            "tolleranza": 4.547473508864641e-13
+          }
+        ],
+        [
+          {
+            "valore": 6.175560711220079,
+            "tolleranza": 4.547473508864641e-13
+          },
+          {
+            "valore": 2.3234523437463928,
+            "tolleranza": 4.547473508864641e-13
+          }
+        ],
+        [
+          "8",
+          "0"
+        ]
+      ],
+      "pesi": []
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Parametri cumulativi dalle distanze (o dalla parametrizzazione indicata); base B-spline cubica sui nodi agganciati. Risoluzione manuale del sistema lineare formato dalle equazioni C(t_i)=Q_i e dalle due condizioni del contratto agli estremi; tolleranze 2^-44 per il nodo massimo e 2^-44 per la massima coordinata."
+  }
+}
