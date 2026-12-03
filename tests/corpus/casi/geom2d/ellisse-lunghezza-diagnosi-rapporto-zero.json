@@ -1,0 +1,32 @@
+{
+  "versione": 1,
+  "id": "ellisse-lunghezza-diagnosi-rapporto-zero",
+  "componente": "geom2d",
+  "descrizione": "length (#327, ADR 0020) dell'ellisse L8 di autocad-break-lengthen con il rapporto 0: ellisse non valida, invalidValue sul dato 0.",
+  "ingresso": {
+    "operazione": "ellipseLength",
+    "ellisse": {
+      "centro": [
+        279.6,
+        87.3
+      ],
+      "asse_maggiore": [
+        15.79999999999994,
+        0
+      ],
+      "rapporto": 0,
+      "parametro_iniziale": 0,
+      "parametro_finale": 0
+    }
+  },
+  "atteso": {
+    "diagnosi": {
+      "codice": "invalidValue",
+      "dato": "0"
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "L'ellisse L8 di autocad-break-lengthen (entità A2) con il rapporto 0 invece di 0.3924050632911404. ellipse.hpp, «Checking the data»: invalidValue quando ratio non è in (0, 1]; arc_length.hpp, length: «Diagnosis invalidValue, outOfDomain or degenerateCurve (input 0)»."
+  }
+}

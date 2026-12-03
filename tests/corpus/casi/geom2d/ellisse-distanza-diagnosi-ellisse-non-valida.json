@@ -1,0 +1,34 @@
+{
+  "versione": 1,
+  "id": "ellisse-distanza-diagnosi-ellisse-non-valida",
+  "componente": "geom2d",
+  "descrizione": "pointAtDistance (#327, ADR 0020) sull'ellisse L8 di autocad-break-lengthen con il rapporto 1.5 e la distanza NaN: si controlla prima l'ellisse, invalidValue sul dato 0.",
+  "ingresso": {
+    "operazione": "ellipsePointAtDistance",
+    "ellisse": {
+      "centro": [
+        279.6,
+        87.3
+      ],
+      "asse_maggiore": [
+        15.79999999999994,
+        0
+      ],
+      "rapporto": 1.5,
+      "parametro_iniziale": 0,
+      "parametro_finale": 0
+    },
+    "da": "start",
+    "distanza": "nan"
+  },
+  "atteso": {
+    "diagnosi": {
+      "codice": "invalidValue",
+      "dato": "0"
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "L'ellisse L8 di autocad-break-lengthen (entità A2) con il rapporto 1.5, fuori da (0, 1]: invalidValue (ellipse.hpp, «Checking the data»). arc_length.hpp: la distanza si controlla dopo l'ellisse («a distance given with a curve is checked after it (input 1)»), quindi la diagnosi è sull'ellisse, dato 0, anche se la distanza è NaN."
+  }
+}

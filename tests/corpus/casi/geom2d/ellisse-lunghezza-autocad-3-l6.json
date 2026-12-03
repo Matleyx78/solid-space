@@ -1,0 +1,33 @@
+{
+  "versione": 1,
+  "id": "ellisse-lunghezza-autocad-3-l6",
+  "componente": "geom2d",
+  "descrizione": "length (#327, ADR 0020) dell'arco d'ellisse L6 di autocad-curve-modifica-3 (angoli polari 25 e 240 gradi), com'era prima di LENGTHEN: la riga Current length, 40.1217.",
+  "ingresso": {
+    "operazione": "ellipseLength",
+    "ellisse": {
+      "centro": [
+        248.4,
+        72.7
+      ],
+      "asse_maggiore": [
+        13.70000000000002,
+        0
+      ],
+      "rapporto": 0.5182481751824813,
+      "parametro_iniziale": 0.7326917449079521,
+      "parametro_finale": 4.421656450041469
+    }
+  },
+  "atteso": {
+    "lunghezza": {
+      "valore": 40.1217,
+      "tolleranza": 5e-05
+    }
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-curve-modifica-3-cronologia",
+    "procedimento": "Cronologia di autocad-curve-modifica-3, LENGTHEN che misura gli archi della riga y 60 (pick 239.232911,67.423672, L6): «Current length: 40.1217». Centro, asse maggiore, rapporto e parametro iniziale sono quelli dell'entità 95 di autocad-curve-modifica-3 (sorgente autocad-curve-modifica-3), estremo che LENGTHEN non ha cambiato; il parametro finale è quello dell'angolo polare 240 gradi della ricetta, t1 = atan2(a sin 240°, b cos 240°) portato in [0, 2 pi) e arrotondato al double (4.421656450041469), perché nel file AutoCAD ha già spostato quell'estremo con LENGTHEN, con a e b i semiassi della ricetta autocad-curve-modifica-3-ricetta (ELLIPSE Arc Center 248.4,72.7, asse fino a 262.1,72.7, 7.1, angoli 25 e 240). Tolleranza delle quattro cifre, 5e-5. Controllo: l'integrale di sqrt((a sin t)^2 + (b cos t)^2) fra i due parametri, con mpmath a 40 cifre, vale 40.12172898146735: dista 2.90e-05 dalla riga di AutoCAD."
+  }
+}
