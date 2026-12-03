@@ -1,0 +1,20 @@
+{
+  "versione": 1,
+  "id": "unione-diagnosi-catena-vuota",
+  "componente": "geom2d",
+  "descrizione": "joinToSpline (ADR 0023, punto 6) di una catena vuota: invalidValue (dato 0).",
+  "ingresso": {
+    "operazione": "joinToSpline",
+    "pezzi": []
+  },
+  "atteso": {
+    "diagnosi": {
+      "codice": "invalidValue",
+      "dato": "0"
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Ordine di spline_fit.hpp (joinToSpline, «Diagnosis»): i pezzi nell'ordine dell'ingresso, per ciascuno i controlli dei dati (curves.hpp, ellipse.hpp, spline.hpp, «Checking the data»: invalidValue, outOfDomain, degenerateCurve) e poi invalidValue se il pezzo è chiuso (#359); la catena vuota dopo. Nessun pezzo: «then invalidValue for an empty chain… (input 0)»."
+  }
+}

@@ -1,0 +1,348 @@
+{
+  "versione": 1,
+  "id": "unione-autocad-2-j5-spline-arco-ellisse",
+  "componente": "geom2d",
+  "descrizione": "Join di SPLINEDIT, J5 di autocad-curve-modifica-2 (ADR 0023, «unione»): la spline per (262.3, 414.2), (274.6, 430.1), (288.1, 419.4) e l'arco d'ellisse che parte dalla sua fine, di ampiezza 212.93° del parametro (213° in 3 tratti); il risultato di AutoCAD è la SPLINE EF.",
+  "ingresso": {
+    "operazione": "joinToSpline",
+    "pezzi": [
+      {
+        "spline": {
+          "grado": 3,
+          "nodi": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            20.10223868130118,
+            37.32838160419606,
+            37.32838160419606,
+            37.32838160419606,
+            37.32838160419606
+          ],
+          "punti_di_controllo": [
+            [
+              262.3,
+              414.2
+            ],
+            [
+              266.089991798693,
+              422.0478016430799
+            ],
+            [
+              273.1277283603416,
+              436.6205932177527
+            ],
+            [
+              283.3723537895178,
+              424.8375764898973
+            ],
+            [
+              288.1,
+              419.3999999999999
+            ]
+          ]
+        }
+      },
+      {
+        "ellisse": {
+          "centro": [
+            300.2,
+            419.4
+          ],
+          "asse_maggiore": [
+            -12.1,
+            0
+          ],
+          "rapporto": 0.5619834710743802,
+          "parametro_iniziale": 0,
+          "parametro_finale": 3.7163161336456314
+        }
+      }
+    ]
+  },
+  "atteso": {
+    "spline": {
+      "grado": "3",
+      "nodi": [
+        {
+          "valore": 0.0,
+          "tolleranza": 2.4e-12
+        },
+        {
+          "valore": 0.0,
+          "tolleranza": 2.4e-12
+        },
+        {
+          "valore": 0.0,
+          "tolleranza": 2.4e-12
+        },
+        {
+          "valore": 0.0,
+          "tolleranza": 2.4e-12
+        },
+        {
+          "valore": 20.10223868130118,
+          "tolleranza": 2.4e-12
+        },
+        {
+          "valore": 37.32838160419606,
+          "tolleranza": 2.4e-12
+        },
+        {
+          "valore": 37.32838160419606,
+          "tolleranza": 2.4e-12
+        },
+        {
+          "valore": 37.32838160419606,
+          "tolleranza": 2.4e-12
+        },
+        {
+          "valore": 38.56715364874459,
+          "tolleranza": 2.4e-12
+        },
+        {
+          "valore": 38.56715364874459,
+          "tolleranza": 2.4e-12
+        },
+        {
+          "valore": 38.56715364874459,
+          "tolleranza": 2.4e-12
+        },
+        {
+          "valore": 39.80592569329314,
+          "tolleranza": 2.4e-12
+        },
+        {
+          "valore": 39.80592569329314,
+          "tolleranza": 2.4e-12
+        },
+        {
+          "valore": 39.80592569329314,
+          "tolleranza": 2.4e-12
+        },
+        {
+          "valore": 41.04469773784168,
+          "tolleranza": 2.4e-12
+        },
+        {
+          "valore": 41.04469773784168,
+          "tolleranza": 2.4e-12
+        },
+        {
+          "valore": 41.04469773784168,
+          "tolleranza": 2.4e-12
+        },
+        {
+          "valore": 41.04469773784168,
+          "tolleranza": 2.4e-12
+        }
+      ],
+      "punti_di_controllo": [
+        [
+          {
+            "valore": 262.3,
+            "tolleranza": 2.5e-11
+          },
+          {
+            "valore": 414.2,
+            "tolleranza": 2.5e-11
+          }
+        ],
+        [
+          {
+            "valore": 266.089991798693,
+            "tolleranza": 2.5e-11
+          },
+          {
+            "valore": 422.0478016430799,
+            "tolleranza": 2.5e-11
+          }
+        ],
+        [
+          {
+            "valore": 273.1277283603416,
+            "tolleranza": 2.5e-11
+          },
+          {
+            "valore": 436.6205932177527,
+            "tolleranza": 2.5e-11
+          }
+        ],
+        [
+          {
+            "valore": 283.3723537895178,
+            "tolleranza": 2.5e-11
+          },
+          {
+            "valore": 424.8375764898973,
+            "tolleranza": 2.5e-11
+          }
+        ],
+        [
+          {
+            "valore": 288.1,
+            "tolleranza": 2.5e-11
+          },
+          {
+            "valore": 419.3999999999999,
+            "tolleranza": 2.5e-11
+          }
+        ],
+        [
+          {
+            "valore": 288.1,
+            "tolleranza": 2.5e-11
+          },
+          {
+            "valore": 416.3962447908645,
+            "tolleranza": 2.5e-11
+          }
+        ],
+        [
+          {
+            "valore": 291.2029134571064,
+            "tolleranza": 2.5e-11
+          },
+          {
+            "valore": 413.950482030332,
+            "tolleranza": 2.5e-11
+          }
+        ],
+        [
+          {
+            "valore": 296.2559152193439,
+            "tolleranza": 2.5e-11
+          },
+          {
+            "valore": 412.9713857323843,
+            "tolleranza": 2.5e-11
+          }
+        ],
+        [
+          {
+            "valore": 301.3089169815814,
+            "tolleranza": 2.5e-11
+          },
+          {
+            "valore": 411.9922894344366,
+            "tolleranza": 2.5e-11
+          }
+        ],
+        [
+          {
+            "valore": 306.4346657679219,
+            "tolleranza": 2.5e-11
+          },
+          {
+            "valore": 412.8436231568019,
+            "tolleranza": 2.5e-11
+          }
+        ],
+        [
+          {
+            "valore": 309.7287926021483,
+            "tolleranza": 2.5e-11
+          },
+          {
+            "valore": 415.2090909597338,
+            "tolleranza": 2.5e-11
+          }
+        ],
+        [
+          {
+            "valore": 313.0229194363745,
+            "tolleranza": 2.5e-11
+          },
+          {
+            "valore": 417.5745587626653,
+            "tolleranza": 2.5e-11
+          }
+        ],
+        [
+          {
+            "valore": 313.2615576780569,
+            "tolleranza": 2.5e-11
+          },
+          {
+            "valore": 420.5753186104108,
+            "tolleranza": 2.5e-11
+          }
+        ],
+        [
+          {
+            "valore": 310.3560460831619,
+            "tolleranza": 2.5e-11
+          },
+          {
+            "valore": 423.0964984721066,
+            "tolleranza": 2.5e-11
+          }
+        ]
+      ],
+      "pesi": [
+        {
+          "valore": 1.0,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 1.0,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 1.0,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 1.0,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 1.0,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 0.8761566972554863,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 0.8761566972554863,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 1.0,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 0.8761566972554863,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 0.8761566972554863,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 1.0,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 0.8761566972554867,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 0.8761566972554867,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 1.0,
+          "tolleranza": 5.7e-14
+        }
+      ]
+    }
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-curve-modifica-2",
+    "procedimento": "Ingresso dalla ricetta autocad-curve-modifica-2-ricetta (sezione «J5: spline and an elliptical arc from its end»: ELLIPSE _A centro 300.2,419.4, asse a 288.1,419.4, semiasse 6.8, angoli 0 e 200; SPLINEDIT «262.3,414.2», Join «312.3,419.4»): la spline con i primi 5 punti di controllo di EF e i nodi di EF fino a 37.32838160419606; l'ellisse con centro (300.2, 419.4), asse maggiore (−12.1, 0), rapporto 6.8/12.1 (double), parametro iniziale 0 e finale 3.7163161336456314 = π + atan((12.1/6.8) · tan 20°), il parametro dell'angolo 200° dall'asse maggiore (calcolo decimale a 60 cifre, arrotondato al double; AutoCAD ha la stessa ampiezza: 3 · 1.23877204484854 dai nodi di EF). Atteso: EF (gruppi 71, 40, 41, 10, 20): grado 3, 14 punti di controllo, 18 nodi, l'arco in 3 tratti di 70.98° (212.93° sta fra 2 e 3 quarti di giro, lontano dalle soglie) con i pesi (1 + 2 cos(d/2))/3 = 0.8761566972554863. Modello indipendente del contratto (spline_fit.hpp, joinToSpline), in aritmetica decimale a 60 cifre e frazioni sui double dei dati: linea = un intervallo lungo 1 con i punti di controllo equidistanti; arco o arco d'ellisse = n tratti uguali (n il minimo con ampiezza ≤ n quarti di giro), ciascuno l'arco razionale quadratico (P0, Q, P2; pesi 1, c, 1 con c = cos(d/2), Q l'intersezione delle tangenti) alzato al terzo grado: P0, (P0 + 2cQ)/(1 + 2c), (P2 + 2cQ)/(1 + 2c), P2 con i pesi 1, (1 + 2c)/3, (1 + 2c)/3, 1, intervallo lungo |d|; spline con i nodi spostati (specchiati t → a + b − t e punti rovesciati se invertita); giunzioni con il nodo ripetuto grado volte e il punto comune. Il modello rifà EF entro 2.9e-13 sui punti, 1.5e-14 sui nodi e 4.5e-16 sui pesi. Tolleranze della scheda PS12 («Casi di verifica»): punti di controllo kRelativeFitError · M = 2^-44 · M, con M la grandezza dei pezzi (magnitude() di curves.hpp, ellipse.hpp e spline.hpp), 2.5e-11; nodi 2^-44 volte il nodo più grande (41.0447), 2.4e-12; pesi 2^-44, 5.7e-14; tutte arrotondate per eccesso. Esatti gli estremi dei segmenti (endpoints(), bit per bit) e i nodi delle linee quando i nodi prima sono fissati."
+  }
+}

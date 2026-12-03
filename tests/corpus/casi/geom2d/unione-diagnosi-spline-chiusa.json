@@ -1,0 +1,78 @@
+{
+  "versione": 1,
+  "id": "unione-diagnosi-spline-chiusa",
+  "componente": "geom2d",
+  "descrizione": "joinToSpline (#359) di due segmenti e di una spline chiusa (primo e ultimo punto uguali): invalidValue sulla spline (dato 2).",
+  "ingresso": {
+    "operazione": "joinToSpline",
+    "pezzi": [
+      {
+        "segmento": {
+          "inizio": [
+            0,
+            0
+          ],
+          "fine": [
+            5,
+            0
+          ]
+        }
+      },
+      {
+        "segmento": {
+          "inizio": [
+            5,
+            0
+          ],
+          "fine": [
+            5,
+            5
+          ]
+        }
+      },
+      {
+        "spline": {
+          "grado": 3,
+          "nodi": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1
+          ],
+          "punti_di_controllo": [
+            [
+              5,
+              5
+            ],
+            [
+              9,
+              9
+            ],
+            [
+              9,
+              1
+            ],
+            [
+              5,
+              5
+            ]
+          ]
+        }
+      }
+    ]
+  },
+  "atteso": {
+    "diagnosi": {
+      "codice": "invalidValue",
+      "dato": "2"
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Ordine di spline_fit.hpp (joinToSpline, «Diagnosis»): i pezzi nell'ordine dell'ingresso, per ciascuno i controlli dei dati (curves.hpp, ellipse.hpp, spline.hpp, «Checking the data»: invalidValue, outOfDomain, degenerateCurve) e poi invalidValue se il pezzo è chiuso (#359); la catena vuota dopo. I due segmenti (dati 0 e 1) sono validi e aperti. La spline (dato 2), di Bézier cubica con nodi agganciati, è valida e comincia e finisce nel punto (5, 5): isClosed() è vero, invalidValue, dato 2."
+  }
+}
