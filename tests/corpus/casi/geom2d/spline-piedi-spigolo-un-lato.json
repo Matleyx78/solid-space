@@ -1,0 +1,70 @@
+{
+  "versione": 1,
+  "id": "spline-piedi-spigolo-un-lato",
+  "componente": "geom2d",
+  "descrizione": "Lo stesso spigolo è un piede quando una sola tangente laterale è perpendicolare.",
+  "ingresso": {
+    "operazione": "splinePerpendicularFeet",
+    "spline": {
+      "grado": 1,
+      "nodi": [
+        0,
+        0,
+        1,
+        1,
+        2,
+        2
+      ],
+      "punti_di_controllo": [
+        [
+          -2,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          2
+        ]
+      ]
+    },
+    "punto": [
+      0,
+      -1
+    ]
+  },
+  "atteso": {
+    "punti": [
+      {
+        "punto": [
+          {
+            "valore": 0.0,
+            "tolleranza": 1.1368683772161603e-13
+          },
+          {
+            "valore": 0.0,
+            "tolleranza": 1.1368683772161603e-13
+          }
+        ],
+        "posizione": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 1.0,
+            "tolleranza": 1.1368683772161603e-13
+          }
+        }
+      }
+    ],
+    "tratti": []
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "I due tratti sono (−2+2u,0) per u≤1 e (0,2(u−1)) per u≥1. Sul lato orizzontale la proiezione ha ascissa 0 e coincide con lo spigolo. Sul lato verticale l'ordinata proiettata è −1, fuori dal tratto. L'altra tangente non è perpendicolare e non si elenca un secondo punto. Tolleranze assolute: E = 2^-44 × 2."
+  }
+}

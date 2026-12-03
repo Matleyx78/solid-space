@@ -1,0 +1,69 @@
+{
+  "versione": 1,
+  "id": "spline-vicino-cucitura-chiusa",
+  "componente": "geom2d",
+  "descrizione": "La cucitura chiusa ha la sola posizione atStart col primo parametro utile (#354).",
+  "ingresso": {
+    "operazione": "splineNearest",
+    "spline": {
+      "grado": 1,
+      "nodi": [
+        2,
+        2,
+        3,
+        4,
+        5,
+        5
+      ],
+      "punti_di_controllo": [
+        [
+          0,
+          0
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    "punto": [
+      -1,
+      -1
+    ]
+  },
+  "atteso": {
+    "punto": [
+      {
+        "valore": 0.0,
+        "tolleranza": 2.2737367544323206e-13
+      },
+      {
+        "valore": 0.0,
+        "tolleranza": 2.2737367544323206e-13
+      }
+    ],
+    "posizione": {
+      "posizione": "atStart",
+      "parametro": {
+        "valore": 2.0,
+        "tolleranza": 2.2737367544323206e-13
+      }
+    },
+    "distanza": {
+      "valore": 1.4142135623730951,
+      "tolleranza": 2.2737367544323206e-13
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Tutta la spezzata è nel primo quadrante e (x+1)²+(y+1)² ha il minimo unico in (0,0). L'inizio e la fine sono lo stesso punto. I parametri ai due estremi sono 2 e 5: si usa 2. Tolleranze assolute: E = 2^-44 × 4."
+  }
+}
