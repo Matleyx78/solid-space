@@ -1,0 +1,29 @@
+{
+  "versione": 1,
+  "id": "spline-grandezza-c2",
+  "componente": "geom2d",
+  "descrizione": "Grandezza esatta della spline AutoCAD C2: contano le coordinate, non i nodi.",
+  "ingresso": {
+    "operazione": "splineMagnitude",
+    "spline": {
+      "grado": 3,
+      "nodi": [0.0, 0.0, 0.0, 0.0, 1.0, 2.0, 3.0, 3.0, 3.0, 3.0],
+      "punti_di_controllo": [
+        [108.6, 13.2],
+        [121.7, 42.8],
+        [137.9, 17.4],
+        [153.1, 44.59999999999999],
+        [168.7, 16.1],
+        [184.2, 39.5]
+      ]
+    }
+  },
+  "atteso": {
+    "grandezza": "3240480669381427/17592186044416"
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-spline-cv-a-mano",
+    "procedimento": "Entità SPLINE 9B (C2), gruppi 71, 40, 10/20, senza pesi. Massimo dei valori assoluti delle coordinate 10 e 20 dei punti di controllo, convertite in binary64."
+  }
+}

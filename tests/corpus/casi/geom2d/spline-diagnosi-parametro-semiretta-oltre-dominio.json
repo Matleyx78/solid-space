@@ -1,0 +1,22 @@
+{
+  "versione": 1,
+  "id": "spline-diagnosi-parametro-semiretta-oltre-dominio",
+  "componente": "geom2d",
+  "descrizione": "Il parametro appena sopra 1 porta sulla semiretta a x = 2^50 + 2^-3, fuori dominio anche se arrotonderebbe a 2^50.",
+  "ingresso": {
+    "operazione": "splinePointAt",
+    "spline": {
+      "grado": 1,
+      "nodi": [0, 0, 1, 1],
+      "punti_di_controllo": [[562949953421312, 0], [1125899906842624, 0]]
+    },
+    "parametro": "0x1.0000000000001p+0"
+  },
+  "atteso": {
+    "diagnosi": {"codice": "outOfDomain", "dato": "1"}
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Controllo dei dati in spline.hpp, nell'ordine di curves.hpp. Il parametro appena sopra 1 porta sulla semiretta a x = 2^50 + 2^-3, fuori dominio anche se arrotonderebbe a 2^50. Risulta outOfDomain sul dato 1."
+  }
+}

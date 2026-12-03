@@ -1,0 +1,83 @@
+{
+  "versione": 1,
+  "id": "spline-ingombro-autocad-c3",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #325, ADR 0019: bounds della C3 di autocad-spline-cv-a-mano (entità 9A), spline per punti di controllo di grado 5: gli estremi della curva, non dei punti di controllo.",
+  "ingresso": {
+    "operazione": "splineBounds",
+    "spline": {
+      "grado": 5,
+      "nodi": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "punti_di_controllo": [
+        [
+          207.3,
+          14.8
+        ],
+        [
+          218.9,
+          43.1
+        ],
+        [
+          231.6,
+          12.9
+        ],
+        [
+          246.2,
+          45.7
+        ],
+        [
+          259.4,
+          16.6
+        ],
+        [
+          273.8,
+          41.29999999999999
+        ],
+        [
+          288.5,
+          18.2
+        ]
+      ]
+    }
+  },
+  "atteso": {
+    "minimo": [
+      {
+        "valore": 207.3,
+        "tolleranza": 1.1e-12
+      },
+      {
+        "valore": 14.8,
+        "tolleranza": 1.1e-12
+      }
+    ],
+    "massimo": [
+      {
+        "valore": 288.5,
+        "tolleranza": 1.1e-12
+      },
+      {
+        "valore": 31.833617025754723,
+        "tolleranza": 1.1e-12
+      }
+    ]
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Spline: C3 di autocad-spline-cv-a-mano (entità 9A, il nome dal commento della ricetta autocad-spline-cv-a-mano.scr di dxf-test-file, non registrata: non se ne prende alcun dato). Dati della SPLINE 9A letti dal DXF autocad-spline-cv-a-mano (gruppi 71, 40, 10/20); estremi esatti della curva con fractions sui double del file: per ogni arco di nodi distinti i polinomi omogenei X(u), Y(u), W(u) (interpolati esattamente da de Boor in grado + 1 parametri), le radici di X'W − XW' e di Y'W − YW' isolate con le successioni di Sturm e ristrette per bisezione a 1e-40, più i nodi dell'intervallo utile; il minimo e il massimo dei valori di x e di y su questi parametri. x minimo all'inizio (u = 0.0), x massimo alla fine (u = 2.0), y minimo all'inizio (u = 0.0), y massimo dentro un arco, a u ≈ 1.66592; una griglia di 401 parametri dà gli stessi estremi entro il passo. Il valore è il double più vicino all'estremo esatto; tolleranza kRelativePointError · M + 1 ulp del valore, con M = 288.5 (la grandezza di spline.hpp), arrotondata per eccesso a due cifre."
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "versione": 1,
+  "id": "spline-grandezza-vc",
+  "componente": "geom2d",
+  "descrizione": "Grandezza esatta della spline AutoCAD VC: contano le coordinate, non i nodi.",
+  "ingresso": {
+    "operazione": "splineMagnitude",
+    "spline": {
+      "grado": 3,
+      "nodi": [0.0, 0.0, 0.0, 0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 5.0, 5.0, 5.0],
+      "punti_di_controllo": [
+        [132.0166666666667, 17.08333333333333],
+        [137.1, 20.56666666666667],
+        [141.6999999999999, 33.5],
+        [122.3, 41.79999999999998],
+        [107.6, 29.4],
+        [111.2, 12.6],
+        [126.9333333333333, 13.6],
+        [132.0166666666667, 17.08333333333333]
+      ]
+    }
+  },
+  "atteso": {
+    "grandezza": "4985625524987491/35184372088832"
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-spline-vertici",
+    "procedimento": "Entità SPLINE 142 (VC), gruppi 71, 40, 10/20, senza pesi. Massimo dei valori assoluti delle coordinate 10 e 20 dei punti di controllo, convertite in binary64."
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "versione": 1,
+  "id": "spline-diagnosi-coordinata-nan",
+  "componente": "geom2d",
+  "descrizione": "La coordinata y del secondo controllo non è finita.",
+  "ingresso": {
+    "operazione": "splineEndpoints",
+    "spline": {
+      "grado": 1,
+      "nodi": [0, 0, 1, 1],
+      "punti_di_controllo": [[0, 0], [2, "nan"]]
+    }
+  },
+  "atteso": {
+    "diagnosi": {"codice": "invalidValue", "dato": "0"}
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Controllo dei dati in spline.hpp, nell'ordine di curves.hpp. La coordinata y del secondo controllo non è finita. Risulta invalidValue sul dato 0."
+  }
+}

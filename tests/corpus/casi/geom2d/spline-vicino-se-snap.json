@@ -1,0 +1,73 @@
+{
+  "versione": 1,
+  "id": "spline-vicino-se-snap",
+  "componente": "geom2d",
+  "descrizione": "splineNearest, #325: _nea su SE, SPLINE EF e LINE 160 di autocad-spline-snap.",
+  "ingresso": {
+    "operazione": "splineNearest",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        2.0,
+        2.0,
+        2.0,
+        2.0
+      ],
+      "punti_di_controllo": [
+        [
+          442.7999999999998,
+          18.4
+        ],
+        [
+          459.6,
+          59.1
+        ],
+        [
+          482.3,
+          15.7
+        ],
+        [
+          506.8999999999999,
+          61.3
+        ],
+        [
+          529.3999999999997,
+          21.6
+        ]
+      ],
+      "pesi": [
+        1.0,
+        3.399999999999999,
+        1.0,
+        0.55,
+        1.0
+      ]
+    },
+    "punto": [
+      464.922,
+      50.815
+    ]
+  },
+  "atteso": {
+    "punto": [
+      {
+        "valore": 464.7267095856514,
+        "tolleranza": 0.0005
+      },
+      {
+        "valore": 50.58713625278628,
+        "tolleranza": 0.0005
+      }
+    ]
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-spline-snap",
+    "procedimento": "SPLINE EF: grado, nodi, punti di controllo e, se presenti, pesi dai codici DXF 71, 40, 10/20 e 41. Punto dato: coordinate dopo _nea (il clic) nel blocco SE di autocad-spline-snap-ricetta. Atteso: fine della LINE 160 (codici 11/21), entro 5e-4 come nella scheda PS7. Si confronta solo il punto più vicino."
+  }
+}

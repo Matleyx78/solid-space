@@ -1,0 +1,90 @@
+{
+  "versione": 1,
+  "id": "spline-ingombro-autocad-r4",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #325, ADR 0019: bounds della R4 di autocad-spline-razionali (entità F6), spline razionale per punti di passaggio di grado 3 (peso 0.6), con i nodi alle corde: gli estremi della curva, non dei punti di controllo.",
+  "ingresso": {
+    "operazione": "splineBounds",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0,
+        0,
+        0,
+        0,
+        23.58410481659204,
+        45.559545654036,
+        68.18541580304904,
+        94.01756631360468,
+        94.01756631360468,
+        94.01756631360468,
+        94.01756631360468
+      ],
+      "punti_di_controllo": [
+        [
+          112.4,
+          55.2
+        ],
+        [
+          116.8837716097492,
+          65.55462717490745
+        ],
+        [
+          125.5454782526455,
+          85.55759583428296
+        ],
+        [
+          144.365805296644,
+          45.88227162185654
+        ],
+        [
+          159.3423639631085,
+          90.37057661108587
+        ],
+        [
+          167.5334634978979,
+          67.1033595467934
+        ],
+        [
+          171.9,
+          54.7
+        ]
+      ],
+      "pesi": [
+        1,
+        1,
+        0.6,
+        1,
+        1,
+        1,
+        1
+      ]
+    }
+  },
+  "atteso": {
+    "minimo": [
+      {
+        "valore": 112.4,
+        "tolleranza": 6.3e-13
+      },
+      {
+        "valore": 54.7,
+        "tolleranza": 6.2e-13
+      }
+    ],
+    "massimo": [
+      {
+        "valore": 171.9,
+        "tolleranza": 6.4e-13
+      },
+      {
+        "valore": 77.02802370994684,
+        "tolleranza": 6.3e-13
+      }
+    ]
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Spline: R4 di autocad-spline-razionali (entità F6, il nome dal commento della ricetta autocad-spline-razionali.scr di dxf-test-file, non registrata: non se ne prende alcun dato). Dati della SPLINE F6 letti dal DXF autocad-spline-razionali (gruppi 71, 40, 10/20, 41); estremi esatti della curva con fractions sui double del file: per ogni arco di nodi distinti i polinomi omogenei X(u), Y(u), W(u) (interpolati esattamente da de Boor in grado + 1 parametri), le radici di X'W − XW' e di Y'W − YW' isolate con le successioni di Sturm e ristrette per bisezione a 1e-40, più i nodi dell'intervallo utile; il minimo e il massimo dei valori di x e di y su questi parametri. x minimo all'inizio (u = 0.0), x massimo alla fine (u = 94.01756631360468), y minimo alla fine (u = 94.01756631360468), y massimo dentro un arco, a u ≈ 70.7666; una griglia di 401 parametri dà gli stessi estremi entro il passo. Il valore è il double più vicino all'estremo esatto; tolleranza kRelativePointError · M + 1 ulp del valore, con M = 171.9 (la grandezza di spline.hpp), arrotondata per eccesso a due cifre."
+  }
+}

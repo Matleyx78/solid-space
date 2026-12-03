@@ -1,0 +1,64 @@
+{
+  "versione": 1,
+  "id": "raccordo-qualsiasi-spline-lato-destro-nessuno",
+  "componente": "geom2d",
+  "descrizione": "anyFillet fra una spline e un segmento: i punti indicati chiedono il lato destro (dentro) della spline e il lato sinistro (sopra) del segmento, dove non entra un cerchio di raggio 1: none (#328, ADR 0022).",
+  "ingresso": {
+    "operazione": "anyFillet",
+    "prima": {
+      "spline": {
+        "grado": 2,
+        "nodi": [
+          0,
+          0,
+          0,
+          1,
+          1,
+          1
+        ],
+        "punti_di_controllo": [
+          [
+            0,
+            0
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            8,
+            0
+          ]
+        ]
+      }
+    },
+    "punto_prima": [
+      4,
+      2
+    ],
+    "seconda": {
+      "segmento": {
+        "inizio": [
+          -2,
+          1
+        ],
+        "fine": [
+          10,
+          1
+        ]
+      }
+    },
+    "punto_seconda": [
+      4,
+      1
+    ],
+    "raggio": 1
+  },
+  "atteso": {
+    "esito": "none"
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Valori attesi indipendenti da solid-space: le regole di fillet() di tangency.hpp con i cambiamenti di any_tangency.hpp, calcolate con mpmath a 80 cifre sui double dei dati (i dati sono i double scritti, presi esatti). Prima curva: la spline di grado 2 con nodi 0,0,0,1,1,1 e punti di controllo (0, 0), (4, 4), (8, 0): C(u) = (8u, 8u - 8u^2), aperta, con le semirette dalle tangenti agli estremi; punto indicato [4, 2]. Seconda curva: il segmento da (-2, 1) a (10, 1); punto indicato [4, 1]. Raggio 1. Regola 3: lato della prima dal punto della seconda = destra, lato della seconda dal punto della prima = sinistra (ellisse: sinistra dentro l'ellisse intera; spline: lato locale rispetto alla tangente nel punto della spline data piu' vicino al punto indicato; curve di curves.hpp: side()). Candidati: i centri c = P1(s) + s1 r n1(s) = P2(t) + s2 r n2(t), n la normale sinistra unitaria, s1 e s2 i lati, sulle curve prolungate (l'ellisse intera, le semirette della spline, la retta o il cerchio); radici del sistema 2x2 trovate con Newton da semi su una griglia di 400 punti per tratto, residuo < 1e-35. Il punto (4, 1) ha come punto piu' vicino sulla spline il vertice (4, 2), con tangente orizzontale: lato destro. I centri a distanza 1 dentro la parabola (raggio di curvatura minimo 4) stanno a y <= 1, quelli a distanza 1 sopra la retta a y = 2: i due luoghi distano almeno 1, nessun candidato.  Nessun valore e' stato ottenuto eseguendo solid-space."
+  }
+}

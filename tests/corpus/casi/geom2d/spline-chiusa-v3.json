@@ -1,0 +1,22 @@
+{
+  "versione": 1,
+  "id": "spline-chiusa-v3",
+  "componente": "geom2d",
+  "descrizione": "Chiusura geometrica della spline AutoCAD V3.",
+  "ingresso": {
+    "operazione": "splineIsClosed",
+    "spline": {
+      "grado": 3,
+      "nodi": [0.0, 0.0, 0.0, 0.0, 1.0, 2.0, 2.0, 2.0, 2.0],
+      "punti_di_controllo": [[11.9, 53.6], [24.3, 72.4], [39.1, 57.2], [53.6, 75.8], [68.2, 52.9]]
+    }
+  },
+  "atteso": {
+    "chiusa": false
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-spline-vertici",
+    "procedimento": "Entità SPLINE C5 (V3), gruppi 71, 40, 10/20, senza pesi. Nodi agganciati da entrambi i lati: primo e ultimo punto di controllo sono distinti esattamente."
+  }
+}

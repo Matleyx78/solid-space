@@ -1,0 +1,30 @@
+{
+  "versione": 1,
+  "id": "spline-estremi-ve",
+  "componente": "geom2d",
+  "descrizione": "Estremi esatti della spline agganciata AutoCAD VE.",
+  "ingresso": {
+    "operazione": "splineEndpoints",
+    "spline": {
+      "grado": 3,
+      "nodi": [0.0, 0.0, 0.0, 0.0, 1.0, 2.0, 3.0, 3.0, 3.0, 3.0],
+      "punti_di_controllo": [
+        [113.4, 57.1],
+        [136.9, 55.8],
+        [144.2, 74.59999999999998],
+        [125.7, 83.3],
+        [109.8, 71.2],
+        [113.4, 57.1]
+      ]
+    }
+  },
+  "atteso": {
+    "inizio": ["3989907794873549/35184372088832", "8036110585089229/140737488355328"],
+    "fine": ["3989907794873549/35184372088832", "8036110585089229/140737488355328"]
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-spline-vertici",
+    "procedimento": "Entità SPLINE 164 (VE), gruppi 71, 40, 10/20, senza pesi. Le molteplicità dei due nodi d'estremo sono grado + 1: si prendono il primo e l'ultimo controllo senza arrotondare; le frazioni codificano i binary64 del DXF."
+  }
+}

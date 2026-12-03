@@ -1,0 +1,22 @@
+{
+  "versione": 1,
+  "id": "spline-diagnosi-parametro-nan",
+  "componente": "geom2d",
+  "descrizione": "La spline è valida, ma il parametro non è finito.",
+  "ingresso": {
+    "operazione": "splinePointAt",
+    "spline": {
+      "grado": 1,
+      "nodi": [0, 0, 1, 1],
+      "punti_di_controllo": [[0, 0], [2, 0]]
+    },
+    "parametro": "nan"
+  },
+  "atteso": {
+    "diagnosi": {"codice": "invalidValue", "dato": "1"}
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Controllo dei dati in spline.hpp, nell'ordine di curves.hpp. La spline è valida, ma il parametro non è finito. Risulta invalidValue sul dato 1."
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "versione": 1,
+  "id": "spline-grandezza-g1",
+  "componente": "geom2d",
+  "descrizione": "Grandezza esatta della spline AutoCAD G1: contano le coordinate, non i nodi.",
+  "ingresso": {
+    "operazione": "splineMagnitude",
+    "spline": {
+      "grado": 1,
+      "nodi": [0.0, 0.0, 1.0, 2.0, 3.0, 4.0, 4.0],
+      "punti_di_controllo": [[101.7, 12.4], [118.3, 33.9], [136.2, 16.8], [152.9, 35.2], [169.4, 14.6]]
+    }
+  },
+  "atteso": {
+    "grandezza": "5960232631848141/35184372088832"
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-spline-a-mano",
+    "procedimento": "Entità SPLINE 8E (G1), gruppi 71, 40, 10/20, senza pesi. Massimo dei valori assoluti delle coordinate 10 e 20 dei punti di controllo, convertite in binary64."
+  }
+}

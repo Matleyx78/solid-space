@@ -1,0 +1,86 @@
+{
+  "versione": 1,
+  "id": "spline-ingombro-autocad-c4",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #325, ADR 0019: bounds della C4 di autocad-spline-cv-a-mano (entità 9C), spline per punti di controllo chiusa di grado 3: gli estremi della curva, non dei punti di controllo.",
+  "ingresso": {
+    "operazione": "splineBounds",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        5,
+        5,
+        5
+      ],
+      "punti_di_controllo": [
+        [
+          54.66666666666665,
+          99.93333333333334
+        ],
+        [
+          46.73333333333332,
+          103.5333333333333
+        ],
+        [
+          23.60000000000002,
+          101.2000000000001
+        ],
+        [
+          14.7,
+          72.3
+        ],
+        [
+          39.8,
+          63.39999999999999
+        ],
+        [
+          71.2,
+          79.59999999999998
+        ],
+        [
+          62.59999999999998,
+          96.33333333333331
+        ],
+        [
+          54.66666666666665,
+          99.93333333333334
+        ]
+      ]
+    }
+  },
+  "atteso": {
+    "minimo": [
+      {
+        "valore": 19.382489243105095,
+        "tolleranza": 3.8e-13
+      },
+      {
+        "valore": 67.3152713669471,
+        "tolleranza": 3.9e-13
+      }
+    ],
+    "massimo": [
+      {
+        "valore": 64.81956656251005,
+        "tolleranza": 3.9e-13
+      },
+      {
+        "valore": 102.00216386979253,
+        "tolleranza": 3.9e-13
+      }
+    ]
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Spline: C4 di autocad-spline-cv-a-mano (entità 9C, il nome dal commento della ricetta autocad-spline-cv-a-mano.scr di dxf-test-file, non registrata: non se ne prende alcun dato). Dati della SPLINE 9C letti dal DXF autocad-spline-cv-a-mano (gruppi 71, 40, 10/20); estremi esatti della curva con fractions sui double del file: per ogni arco di nodi distinti i polinomi omogenei X(u), Y(u), W(u) (interpolati esattamente da de Boor in grado + 1 parametri), le radici di X'W − XW' e di Y'W − YW' isolate con le successioni di Sturm e ristrette per bisezione a 1e-40, più i nodi dell'intervallo utile; il minimo e il massimo dei valori di x e di y su questi parametri. x minimo dentro un arco, a u ≈ 1.7545, x massimo dentro un arco, a u ≈ 4.22123, y minimo dentro un arco, a u ≈ 2.85237, y massimo dentro un arco, a u ≈ 0.385956; una griglia di 401 parametri dà gli stessi estremi entro il passo. Il valore è il double più vicino all'estremo esatto; tolleranza kRelativePointError · M + 1 ulp del valore, con M = 103.5333333333333 (la grandezza di spline.hpp), arrotondata per eccesso a due cifre."
+  }
+}

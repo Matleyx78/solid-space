@@ -1,0 +1,21 @@
+{
+  "versione": 1,
+  "id": "spline-grandezza-puntiforme-nulla",
+  "componente": "geom2d",
+  "descrizione": "La grandezza accetta una spline puntiforme di coordinate nulle.",
+  "ingresso": {
+    "operazione": "splineMagnitude",
+    "spline": {
+      "grado": 1,
+      "nodi": [0, 0, 1, 1],
+      "punti_di_controllo": [[0, 0], [0, 0]]
+    }
+  },
+  "atteso": {
+    "grandezza": "0"
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Entrambi i controlli sono (0,0) e il massimo assoluto delle coordinate è zero; magnitude accetta la degenerazione."
+  }
+}

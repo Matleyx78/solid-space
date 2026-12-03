@@ -1,0 +1,41 @@
+{
+  "versione": 1,
+  "id": "spline-tangente-diagnosi-spline-non-valida",
+  "componente": "geom2d",
+  "descrizione": "splineTangentsFrom: Spline con un nodo mancante.",
+  "ingresso": {
+    "operazione": "splineTangentsFrom",
+    "spline": {
+      "grado": 1,
+      "nodi": [
+        0,
+        0,
+        1
+      ],
+      "punti_di_controllo": [
+        [
+          0,
+          0
+        ],
+        [
+          4,
+          0
+        ]
+      ]
+    },
+    "punto": [
+      2,
+      1
+    ]
+  },
+  "atteso": {
+    "diagnosi": {
+      "codice": "invalidValue",
+      "dato": "0"
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "spline.hpp: due punti di controllo e grado 1 richiedono 2 + 1 + 1 = 4 nodi; 3 nodi danno invalidValue sul dato 0."
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "versione": 1,
+  "id": "spline-diagnosi-peso-infinito-negativo",
+  "componente": "geom2d",
+  "descrizione": "Il secondo peso è meno infinito e il controllo della finitezza precede quello del segno.",
+  "ingresso": {
+    "operazione": "splineEndpoints",
+    "spline": {
+      "grado": 1,
+      "nodi": [0, 0, 1, 1],
+      "punti_di_controllo": [[0, 0], [2, 0]],
+      "pesi": [1, "-inf"]
+    }
+  },
+  "atteso": {
+    "diagnosi": {"codice": "invalidValue", "dato": "0"}
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Controllo dei dati in spline.hpp, nell'ordine di curves.hpp. Il secondo peso è meno infinito e il controllo della finitezza precede quello del segno. Risulta invalidValue sul dato 0."
+  }
+}

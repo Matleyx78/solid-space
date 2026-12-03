@@ -1,0 +1,205 @@
+{
+  "versione": 1,
+  "id": "kink-autocad-splinedit-f9",
+  "componente": "geom2d",
+  "descrizione": "F9 di autocad-splinedit: Kink sul terzo punto di passaggio, confrontato con il risultato salvato da AutoCAD.",
+  "ingresso": {
+    "operazione": "kinkSpline",
+    "passaggio": {
+      "punti": [
+        [
+          11.3,
+          -392.3
+        ],
+        [
+          24.9,
+          -373.4
+        ],
+        [
+          41.2,
+          -386.6
+        ],
+        [
+          57.8,
+          -368.9
+        ],
+        [
+          73.5,
+          -390.1
+        ]
+      ]
+    },
+    "indice": 2
+  },
+  "atteso": {
+    "spline": {
+      "grado": "3",
+      "nodi": [
+        {
+          "valore": 0.0,
+          "tolleranza": 2e-07
+        },
+        {
+          "valore": 0.0,
+          "tolleranza": 2e-07
+        },
+        {
+          "valore": 0.0,
+          "tolleranza": 2e-07
+        },
+        {
+          "valore": 0.0,
+          "tolleranza": 2e-07
+        },
+        {
+          "valore": 23.2845442300252,
+          "tolleranza": 2e-07
+        },
+        {
+          "valore": 44.25905256752861,
+          "tolleranza": 2e-07
+        },
+        {
+          "valore": 44.25905256752861,
+          "tolleranza": 2e-07
+        },
+        {
+          "valore": 44.25905256752861,
+          "tolleranza": 2e-07
+        },
+        {
+          "valore": 44.25905257752861,
+          "tolleranza": 2e-07
+        },
+        {
+          "valore": 68.52528424861168,
+          "tolleranza": 2e-07
+        },
+        {
+          "valore": 94.90576946022222,
+          "tolleranza": 2e-07
+        },
+        {
+          "valore": 94.90576946022222,
+          "tolleranza": 2e-07
+        },
+        {
+          "valore": 94.90576946022222,
+          "tolleranza": 2e-07
+        },
+        {
+          "valore": 94.90576946022222,
+          "tolleranza": 2e-07
+        }
+      ],
+      "punti_di_controllo": [
+        [
+          {
+            "valore": 11.3,
+            "tolleranza": 4e-07
+          },
+          {
+            "valore": -392.3,
+            "tolleranza": 7e-07
+          }
+        ],
+        [
+          {
+            "valore": 15.37605064250071,
+            "tolleranza": 4e-07
+          },
+          {
+            "valore": -381.9470434311615,
+            "tolleranza": 7e-07
+          }
+        ],
+        [
+          {
+            "valore": 23.12377109913396,
+            "tolleranza": 4e-07
+          },
+          {
+            "valore": -362.2682365589743,
+            "tolleranza": 7e-07
+          }
+        ],
+        [
+          {
+            "valore": 35.82798755889222,
+            "tolleranza": 4e-07
+          },
+          {
+            "valore": -386.5195049706567,
+            "tolleranza": 7e-07
+          }
+        ],
+        [
+          {
+            "valore": 41.2,
+            "tolleranza": 4e-07
+          },
+          {
+            "valore": -386.6,
+            "tolleranza": 7e-07
+          }
+        ],
+        [
+          {
+            "valore": 41.2,
+            "tolleranza": 4e-07
+          },
+          {
+            "valore": -386.6,
+            "tolleranza": 7e-07
+          }
+        ],
+        [
+          {
+            "valore": 47.41509197698309,
+            "tolleranza": 4e-07
+          },
+          {
+            "valore": -386.6931278578638,
+            "tolleranza": 7e-07
+          }
+        ],
+        [
+          {
+            "valore": 58.57494784841378,
+            "tolleranza": 4e-07
+          },
+          {
+            "valore": -355.0057806344638,
+            "tolleranza": 7e-07
+          }
+        ],
+        [
+          {
+            "valore": 68.38842763580743,
+            "tolleranza": 4e-07
+          },
+          {
+            "valore": -378.0808365136786,
+            "tolleranza": 7e-07
+          }
+        ],
+        [
+          {
+            "valore": 73.5,
+            "tolleranza": 4e-07
+          },
+          {
+            "valore": -390.1,
+            "tolleranza": 7e-07
+          }
+        ]
+      ],
+      "pesi": []
+    }
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-splinedit-ricetta",
+    "procedimento": "Ingresso, indice 2 e operazione dalla chiave autocad-splinedit-ricetta (F9); risultato dalla SPLINE B1 del DXF registrato come autocad-splinedit, gruppi 71, 40 e 10/20. Tolleranze 1e-9·M arrotondate per eccesso."
+  }
+}

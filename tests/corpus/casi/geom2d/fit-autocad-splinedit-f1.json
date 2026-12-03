@@ -1,0 +1,177 @@
+{
+  "versione": 1,
+  "id": "fit-autocad-splinedit-f1",
+  "componente": "geom2d",
+  "descrizione": "F1 di autocad-splinedit: dati di passaggio ricostruiti dalla ricetta e risultato salvato da AutoCAD.",
+  "ingresso": {
+    "operazione": "fitSpline",
+    "passaggio": {
+      "punti": [
+        [
+          11.3,
+          -32.3
+        ],
+        [
+          24.9,
+          -13.399999999999999
+        ],
+        [
+          41.2,
+          -26.6
+        ],
+        [
+          57.8,
+          -8.899999999999999
+        ],
+        [
+          73.5,
+          -30.1
+        ]
+      ],
+      "chiusa": true
+    }
+  },
+  "atteso": {
+    "spline": {
+      "grado": "3",
+      "nodi": [
+        {
+          "valore": 0.0,
+          "tolleranza": 2e-07
+        },
+        {
+          "valore": 0.0,
+          "tolleranza": 2e-07
+        },
+        {
+          "valore": 0.0,
+          "tolleranza": 2e-07
+        },
+        {
+          "valore": 0.0,
+          "tolleranza": 2e-07
+        },
+        {
+          "valore": 23.2845442300252,
+          "tolleranza": 2e-07
+        },
+        {
+          "valore": 44.25905256752861,
+          "tolleranza": 2e-07
+        },
+        {
+          "valore": 68.52528424861168,
+          "tolleranza": 2e-07
+        },
+        {
+          "valore": 94.90576946022222,
+          "tolleranza": 2e-07
+        },
+        {
+          "valore": 157.1446640519483,
+          "tolleranza": 2e-07
+        },
+        {
+          "valore": 157.1446640519483,
+          "tolleranza": 2e-07
+        },
+        {
+          "valore": 157.1446640519483,
+          "tolleranza": 2e-07
+        },
+        {
+          "valore": 157.1446640519483,
+          "tolleranza": 2e-07
+        }
+      ],
+      "punti_di_controllo": [
+        [
+          {
+            "valore": 11.3,
+            "tolleranza": 4e-07
+          },
+          {
+            "valore": -32.3,
+            "tolleranza": 7e-07
+          }
+        ],
+        [
+          {
+            "valore": 10.73036396198699,
+            "tolleranza": 4e-07
+          },
+          {
+            "valore": -23.86487439603769,
+            "tolleranza": 7e-07
+          }
+        ],
+        [
+          {
+            "valore": 24.87945487469463,
+            "tolleranza": 4e-07
+          },
+          {
+            "valore": -1.412528666108617,
+            "tolleranza": 7e-07
+          }
+        ],
+        [
+          {
+            "valore": 42.77002787100228,
+            "tolleranza": 4e-07
+          },
+          {
+            "valore": -40.26256615607793,
+            "tolleranza": 7e-07
+          }
+        ],
+        [
+          {
+            "valore": 56.23495247177536,
+            "tolleranza": 4e-07
+          },
+          {
+            "valore": 6.015248667927532,
+            "tolleranza": 7e-07
+          }
+        ],
+        [
+          {
+            "valore": 96.51234380800501,
+            "tolleranza": 4e-07
+          },
+          {
+            "valore": -52.59584607656067,
+            "tolleranza": 7e-07
+          }
+        ],
+        [
+          {
+            "valore": 12.8226201971273,
+            "tolleranza": 4e-07
+          },
+          {
+            "valore": -54.84684000453857,
+            "tolleranza": 7e-07
+          }
+        ],
+        [
+          {
+            "valore": 11.3,
+            "tolleranza": 4e-07
+          },
+          {
+            "valore": -32.3,
+            "tolleranza": 7e-07
+          }
+        ]
+      ],
+      "pesi": []
+    }
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-splinedit-ricetta",
+    "procedimento": "Ingresso e operazione dalla chiave autocad-splinedit-ricetta (f1); risultato dalla SPLINE A6 del DXF registrato come autocad-splinedit, gruppi 71, 40 e 10/20. Le traslazioni della ricetta sono applicate alle coordinate; tolleranze 1e-9·M arrotondate per eccesso."
+  }
+}

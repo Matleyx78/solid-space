@@ -1,0 +1,22 @@
+{
+  "versione": 1,
+  "id": "spline-diagnosi-parametro-fuori-chiusa",
+  "componente": "geom2d",
+  "descrizione": "Gli estremi esatti coincidono e il parametro supera di un ulp il nodo finale 2.",
+  "ingresso": {
+    "operazione": "splinePointAt",
+    "spline": {
+      "grado": 1,
+      "nodi": [0, 0, 1, 2, 2],
+      "punti_di_controllo": [[0, 0], [2, 0], [0, 0]]
+    },
+    "parametro": "0x1.0000000000001p+1"
+  },
+  "atteso": {
+    "diagnosi": {"codice": "outOfDomain", "dato": "1"}
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Controllo dei dati in spline.hpp, nell'ordine di curves.hpp. Gli estremi esatti coincidono e il parametro supera di un ulp il nodo finale 2. Risulta outOfDomain sul dato 1."
+  }
+}

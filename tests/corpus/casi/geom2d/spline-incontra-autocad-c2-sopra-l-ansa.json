@@ -1,0 +1,65 @@
+{
+  "versione": 1,
+  "id": "spline-incontra-autocad-c2-sopra-l-ansa",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #325, ADR 0019: meetsRectangle sulla C2 di autocad-spline-cv-a-mano (entità 9B) con il rettangolo di angoli [130, 34] e [145, 40]: falso.",
+  "ingresso": {
+    "operazione": "splineMeetsRectangle",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        3,
+        3,
+        3,
+        3
+      ],
+      "punti_di_controllo": [
+        [
+          108.6,
+          13.2
+        ],
+        [
+          121.7,
+          42.8
+        ],
+        [
+          137.9,
+          17.4
+        ],
+        [
+          153.1,
+          44.59999999999999
+        ],
+        [
+          168.7,
+          16.1
+        ],
+        [
+          184.2,
+          39.5
+        ]
+      ]
+    },
+    "angolo": [
+      130,
+      34
+    ],
+    "angolo_opposto": [
+      145,
+      40
+    ]
+  },
+  "atteso": {
+    "incontra": false
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Spline: C2 di autocad-spline-cv-a-mano (entità 9B, il nome dal commento della ricetta autocad-spline-cv-a-mano.scr di dxf-test-file, non registrata: non se ne prende alcun dato). Fascia: δ = kRelativeSplineBand · N = 2^-44 · 184.2 ≈ 1e-11 (N la grandezza della spline e degli angoli). Risposta esatta: il rettangolo [130, 145] × [34, 40], allargato di 1e-6 ≫ δ, non ha punti della curva: sui quattro lati allargati le radici esatte di X(u) − cW(u) e Y(u) − cW(u) su ogni arco (successioni di Sturm e bisezione con fractions) danno l'altra coordinata fuori dal lato, quindi la curva non attraversa il bordo, e il suo inizio è fuori; la distanza minima della curva dal rettangolo, su una griglia di 4001 parametri, è circa 2.392."
+  }
+}
