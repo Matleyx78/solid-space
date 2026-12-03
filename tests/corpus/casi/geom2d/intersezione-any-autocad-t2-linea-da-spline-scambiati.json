@@ -1,0 +1,88 @@
+{
+  "versione": 1,
+  "id": "intersezione-any-autocad-t2-linea-da-spline-scambiati",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #324, T2 in autocad-curve-modifica.dxf: il punto in cui TRIM ha tagliato l’entità 8F. Ingressi scambiati.",
+  "ingresso": {
+    "operazione": "anyIntersect",
+    "prima": {
+      "segmento": {
+        "inizio": [
+          133,
+          15
+        ],
+        "fine": [
+          133,
+          65
+        ]
+      }
+    },
+    "prolunga_prima": "none",
+    "seconda": {
+      "spline": {
+        "grado": 3,
+        "nodi": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          29.1547594742265,
+          54.1547594742265,
+          83.309518948453,
+          114.196409371414,
+          114.196409371414,
+          114.196409371414,
+          114.196409371414
+        ],
+        "punti_di_controllo": [
+          [
+            110.0,
+            25.0
+          ],
+          [
+            114.709024492905,
+            39.35492833566745
+          ],
+          [
+            123.4560041754831,
+            66.0191061682803
+          ],
+          [
+            141.5453040797814,
+            11.15443612628055
+          ],
+          [
+            155.271438858205,
+            73.85358653662855
+          ],
+          [
+            164.9969563739527,
+            43.57568941357765
+          ],
+          [
+            170.0,
+            28.0
+          ]
+        ]
+      }
+    },
+    "prolunga_seconda": "none"
+  },
+  "atteso": {
+    "contiene": [
+      {
+        "valore": 133.0,
+        "tolleranza": 1e-09
+      },
+      {
+        "valore": 38.05390875691637,
+        "tolleranza": 1e-09
+      }
+    ]
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-curve-modifica",
+    "procedimento": "LINE 8F, secondo estremo; linea prima del TRIM dalla ricetta autocad-curve-modifica-ricetta, spline 8E immutata nel DXF. Tolleranza assoluta 1e-9 per lo scarto fra l’estremo salvato da AutoCAD e l’intersezione delle curve di partenza."
+  }
+}

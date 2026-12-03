@@ -1,0 +1,81 @@
+{
+  "versione": 1,
+  "id": "intersezione-any-autocad2-t2-ellisse-da-spline-fine",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #324, T2 in autocad-curve-modifica-2.dxf: il punto in cui TRIM ha tagliato l’entità 8E (fine del tratto rimasto).",
+  "ingresso": {
+    "operazione": "anyIntersect",
+    "prima": {
+      "ellisse": {
+        "centro": [
+          95.6,
+          22.4
+        ],
+        "asse_maggiore": [
+          18.30000000000001,
+          0.0
+        ],
+        "rapporto": 0.5300546448087428,
+        "parametro_iniziale": 0.0,
+        "parametro_finale": 0.0
+      }
+    },
+    "prolunga_prima": "none",
+    "seconda": {
+      "spline": {
+        "grado": 3,
+        "nodi": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          20.6322562992999,
+          43.42041111709941,
+          43.42041111709941,
+          43.42041111709941,
+          43.42041111709941
+        ],
+        "punti_di_controllo": [
+          [
+            91.2,
+            2.799999999999998
+          ],
+          [
+            95.15822744155093,
+            8.985243492001441
+          ],
+          [
+            103.4882840438895,
+            22.00203677850106
+          ],
+          [
+            96.8722603547121,
+            36.10067172213664
+          ],
+          [
+            93.4,
+            43.5
+          ]
+        ]
+      }
+    },
+    "prolunga_seconda": "none"
+  },
+  "atteso": {
+    "contiene": [
+      {
+        "valore": 97.01918237761149,
+        "tolleranza": 1e-09
+      },
+      {
+        "valore": 12.729212614947473,
+        "tolleranza": 1e-09
+      }
+    ]
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-curve-modifica-2",
+    "procedimento": "ELLIPSE 8E, all’estremo indicato si applica F(cos t, sin t) al parametro DXF. Ellisse originale dalla ricetta autocad-curve-modifica-2-ricetta: stesso centro, asse e rapporto ma intera. Spline 8F immutata nel DXF. Tolleranza assoluta 1e-9 per lo scarto fra l’estremo salvato da AutoCAD e l’intersezione delle curve di partenza. Codice 42."
+  }
+}

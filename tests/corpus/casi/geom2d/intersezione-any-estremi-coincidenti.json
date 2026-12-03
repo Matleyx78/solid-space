@@ -1,0 +1,72 @@
+{
+  "versione": 1,
+  "id": "intersezione-any-estremi-coincidenti",
+  "componente": "geom2d",
+  "descrizione": "Ripete il caso obbligatorio intersezione-limite-incrocio-estremo della 0.2 con AnyCurve.",
+  "ingresso": {
+    "operazione": "anyIntersect",
+    "prima": {
+      "segmento": {
+        "inizio": [
+          0,
+          0
+        ],
+        "fine": [
+          1,
+          0
+        ]
+      }
+    },
+    "prolunga_prima": "none",
+    "seconda": {
+      "segmento": {
+        "inizio": [
+          1,
+          0
+        ],
+        "fine": [
+          1,
+          1
+        ]
+      }
+    },
+    "prolunga_seconda": "none"
+  },
+  "atteso": {
+    "punti": [
+      {
+        "punto": [
+          {
+            "valore": 1,
+            "tolleranza": 3.552713678800501e-15
+          },
+          {
+            "valore": 0,
+            "tolleranza": 3.552713678800501e-15
+          }
+        ],
+        "contatto": "crossing",
+        "sulla_prima": {
+          "posizione": "atEnd",
+          "parametro": {
+            "valore": 1,
+            "tolleranza": 1.4210854715202004e-14
+          }
+        },
+        "sulla_seconda": {
+          "posizione": "atStart",
+          "parametro": {
+            "valore": 0,
+            "tolleranza": 1.4210854715202004e-14
+          }
+        }
+      }
+    ],
+    "sovrapposizioni": [],
+    "omessi_fuori_dominio": "0"
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Intersezioni calcolate con Fraction sui double ricevuti; coordinate e stazioni con Decimal a 180 cifre. Tolleranze 2^-48*max(M,|p|) e 2^-46*max(M,|s|), arrotondate per eccesso. Decisioni esatte, nessuna esecuzione di solid-space. Due segmenti ortogonali di lunghezza 1: parametri 1 e 0."
+  }
+}

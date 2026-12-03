@@ -1,0 +1,48 @@
+{
+  "versione": 1,
+  "id": "intersezione-any-diagnosi-ellisse-dato-1",
+  "componente": "geom2d",
+  "descrizione": "Diagnosi di ellisse quando è il dato 1.",
+  "ingresso": {
+    "operazione": "anyIntersect",
+    "prima": {
+      "segmento": {
+        "inizio": [
+          -1,
+          0
+        ],
+        "fine": [
+          1,
+          0
+        ]
+      }
+    },
+    "prolunga_prima": "none",
+    "seconda": {
+      "ellisse": {
+        "centro": [
+          0,
+          0
+        ],
+        "asse_maggiore": [
+          1,
+          0
+        ],
+        "rapporto": 0,
+        "parametro_iniziale": 0,
+        "parametro_finale": 0
+      }
+    },
+    "prolunga_seconda": "none"
+  },
+  "atteso": {
+    "diagnosi": {
+      "codice": "invalidValue",
+      "dato": "1"
+    }
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Il rapporto dell’ellisse è fuori da (0, 1]. L’altra curva è un segmento valido. any_curve.hpp prescrive la diagnosi dell’intestazione del tipo e l’indice dell’ingresso."
+  }
+}
