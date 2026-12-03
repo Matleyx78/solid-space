@@ -1,0 +1,63 @@
+{
+  "versione": 1,
+  "id": "raccordo-qualsiasi-spline-spigolo-lati-diversi",
+  "componente": "geom2d",
+  "descrizione": "anyFillet con il punto della seconda curva che ha come punto piu' vicino uno spigolo della spline, dove i lati rispetto alle due tangenti da una parte sono diversi: ambiguousPick (#351, #328, ADR 0022).",
+  "ingresso": {
+    "operazione": "anyFillet",
+    "prima": {
+      "spline": {
+        "grado": 1,
+        "nodi": [
+          0,
+          0,
+          1,
+          2,
+          2
+        ],
+        "punti_di_controllo": [
+          [
+            0,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      }
+    },
+    "punto_prima": [
+      2,
+      0
+    ],
+    "seconda": {
+      "segmento": {
+        "inizio": [
+          5,
+          -3
+        ],
+        "fine": [
+          5,
+          3
+        ]
+      }
+    },
+    "punto_seconda": [
+      5,
+      0.3
+    ],
+    "raggio": 1
+  },
+  "atteso": {
+    "esito": "ambiguousPick"
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "La spline di grado 1 (nodi 0,0,1,2,2; punti (0, 0), (4, 0), (0, 2)) e' la spezzata da (0, 0) a (4, 0) e poi a (0, 2), con uno spigolo in (4, 0) (nodo interno ripetuto grado volte, tangenti (1, 0) e (-4, 2) diverse). Il lato della prima curva viene dal punto della seconda, (5, 0.3): sul primo tratto il punto piu' vicino e' (4, 0) (proiezione oltre la fine del tratto, x = 5 > 4); sul secondo tratto dot((1, 0.3), (-4, 2)) = -3.4 < 0, quindi ancora (4, 0): il punto piu' vicino e' lo spigolo, a distanza sqrt(1.09). Rispetto alla tangente entrante (1, 0): cross((1, 0), (1, 0.3)) = 0.3 > 0, sinistra; rispetto all'uscente (-4, 2): cross((-4, 2), (1, 0.3)) = -1.2 - 2 = -3.2 < 0, destra. Lati diversi: ambiguousPick (any_tangency.hpp, regola 3, #351), prima di costruire i candidati. Le distanze del punto dalle due rette tangenti, 0.3 e 3.2/sqrt(20) = 0.716, superano di molto delta = 2^-44 * 5: decisione fuori dalla fascia. Nessun valore e' stato ottenuto eseguendo solid-space."
+  }
+}

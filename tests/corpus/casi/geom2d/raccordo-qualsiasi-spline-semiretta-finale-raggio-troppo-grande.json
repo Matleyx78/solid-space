@@ -1,0 +1,64 @@
+{
+  "versione": 1,
+  "id": "raccordo-qualsiasi-spline-semiretta-finale-raggio-troppo-grande",
+  "componente": "geom2d",
+  "descrizione": "anyFillet fra una spline e un segmento che ne incrocia la semiretta finale: il cerchio scelto tocca la semiretta oltre l'incrocio e l'arco tornerebbe verso la spline: radiusTooLarge (#328, ADR 0022).",
+  "ingresso": {
+    "operazione": "anyFillet",
+    "prima": {
+      "spline": {
+        "grado": 2,
+        "nodi": [
+          0,
+          0,
+          0,
+          1,
+          1,
+          1
+        ],
+        "punti_di_controllo": [
+          [
+            0,
+            0
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            8,
+            0
+          ]
+        ]
+      }
+    },
+    "punto_prima": [
+      1,
+      0.875
+    ],
+    "seconda": {
+      "segmento": {
+        "inizio": [
+          2,
+          4
+        ],
+        "fine": [
+          18,
+          -4
+        ]
+      }
+    },
+    "punto_seconda": [
+      14,
+      -2
+    ],
+    "raggio": 1
+  },
+  "atteso": {
+    "esito": "radiusTooLarge"
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Valori attesi indipendenti da solid-space: le regole di fillet() di tangency.hpp con i cambiamenti di any_tangency.hpp, calcolate con mpmath a 80 cifre sui double dei dati (i dati sono i double scritti, presi esatti). Prima curva: la spline di grado 2 con nodi 0,0,0,1,1,1 e punti di controllo (0, 0), (4, 4), (8, 0): C(u) = (8u, 8u - 8u^2), aperta, con le semirette dalle tangenti agli estremi; punto indicato [1, 0.875]. Seconda curva: il segmento da (2, 4) a (18, -4); punto indicato [14, -2]. Raggio 1. Regola 3: lato della prima dal punto della seconda = sinistra, lato della seconda dal punto della prima = destra (ellisse: sinistra dentro l'ellisse intera; spline: lato locale rispetto alla tangente nel punto della spline data piu' vicino al punto indicato; curve di curves.hpp: side()). Candidati: i centri c = P1(s) + s1 r n1(s) = P2(t) + s2 r n2(t), n la normale sinistra unitaria, s1 e s2 i lati, sulle curve prolungate (l'ellisse intera, le semirette della spline, la retta o il cerchio); radici del sistema 2x2 trovate con Newton da semi su una griglia di 400 punti per tratto, residuo < 1e-35. Candidati sui lati indicati, con il punteggio di tangentCircleNear() (somma dei quadrati delle distanze fra punti di tangenza e punti indicati): centro (11.064495, -1.650282) punteggio 105.748542; centro (2.326850, 2.718541) punteggio 161.043647. Scelto il primo. Il segmento va da (2, 4) a (18, -4), sulla retta y = 5 - x/2. Il punto (14, -2) ha come punto piu' vicino sulla spline la fine (8, 0), con tangente (1, -1): lato sinistro. Il candidato scelto tocca la semiretta finale (u > 1, afterEnd) e l'arco lascia il punto di tangenza tornando verso la spline (dot(t, a) < 0): toEnd su afterEnd, radiusTooLarge.  Nessun valore e' stato ottenuto eseguendo solid-space."
+  }
+}

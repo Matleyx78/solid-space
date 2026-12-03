@@ -1,0 +1,154 @@
+{
+  "versione": 1,
+  "id": "raccordo-qualsiasi-spline-spline-scambiate",
+  "componente": "geom2d",
+  "descrizione": "anyFillet fra due spline di grado 2 che si incrociano, raggio 1 (#328, ADR 0022). Le stesse curve in ordine scambiato: i risultati si scambiano.",
+  "ingresso": {
+    "operazione": "anyFillet",
+    "prima": {
+      "spline": {
+        "grado": 2,
+        "nodi": [
+          0,
+          0,
+          0,
+          1,
+          1,
+          1
+        ],
+        "punti_di_controllo": [
+          [
+            2,
+            5
+          ],
+          [
+            6,
+            -3
+          ],
+          [
+            10,
+            5
+          ]
+        ]
+      }
+    },
+    "punto_prima": [
+      3,
+      3.25
+    ],
+    "seconda": {
+      "spline": {
+        "grado": 2,
+        "nodi": [
+          0,
+          0,
+          0,
+          1,
+          1,
+          1
+        ],
+        "punti_di_controllo": [
+          [
+            0,
+            0
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            8,
+            0
+          ]
+        ]
+      }
+    },
+    "punto_seconda": [
+      1,
+      0.875
+    ],
+    "raggio": 1
+  },
+  "atteso": {
+    "esito": "found",
+    "centro": [
+      {
+        "valore": 2.1856997427445273,
+        "tolleranza": 5.7e-13
+      },
+      {
+        "valore": 2.66874729926587,
+        "tolleranza": 5.7e-13
+      }
+    ],
+    "raggio": "1",
+    "sulla_prima": {
+      "punto": [
+        {
+          "valore": 3.016347073150882,
+          "tolleranza": 5.7e-13
+        },
+        {
+          "valore": 3.2255461969738275,
+          "tolleranza": 5.7e-13
+        }
+      ],
+      "sulla_curva": {
+        "posizione": "inside",
+        "parametro": {
+          "valore": 0.1270433841438602,
+          "tolleranza": 8e-14
+        }
+      }
+    },
+    "sulla_seconda": {
+      "punto": [
+        {
+          "valore": 2.530533489237479,
+          "tolleranza": 5.7e-13
+        },
+        {
+          "valore": 1.7300835217184276,
+          "tolleranza": 5.7e-13
+        }
+      ],
+      "sulla_curva": {
+        "posizione": "inside",
+        "parametro": {
+          "valore": 0.3163166861546849,
+          "tolleranza": 1.4e-13
+        }
+      }
+    },
+    "parte_prima": "fromStart",
+    "parte_seconda": "fromStart",
+    "semicerchio": false,
+    "arco": {
+      "arco": {
+        "centro": [
+          {
+            "valore": 2.1856997427445273,
+            "tolleranza": 5.7e-13
+          },
+          {
+            "valore": 2.66874729926587,
+            "tolleranza": 5.7e-13
+          }
+        ],
+        "raggio": "1",
+        "angolo_iniziale": {
+          "valore": 0.5905270557834215,
+          "tolleranza": 1.2e-12
+        },
+        "ampiezza": {
+          "valore": -1.8092617204522796,
+          "tolleranza": 2.3e-12
+        }
+      }
+    }
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Valori attesi indipendenti da solid-space: le regole di fillet() di tangency.hpp con i cambiamenti di any_tangency.hpp, calcolate con mpmath a 80 cifre sui double dei dati (i dati sono i double scritti, presi esatti). Prima curva: la spline di grado 2 con nodi 0,0,0,1,1,1 e punti di controllo (2, 5), (6, -3), (10, 5): C(u) = (2 + 8u, 5 - 16u + 16u^2); punto indicato [3, 3.25]. Seconda curva: la spline di grado 2 con nodi 0,0,0,1,1,1 e punti di controllo (0, 0), (4, 4), (8, 0): C(u) = (8u, 8u - 8u^2), aperta, con le semirette dalle tangenti agli estremi; punto indicato [1, 0.875]. Raggio 1. Regola 3: lato della prima dal punto della seconda = destra, lato della seconda dal punto della prima = sinistra (ellisse: sinistra dentro l'ellisse intera; spline: lato locale rispetto alla tangente nel punto della spline data piu' vicino al punto indicato; curve di curves.hpp: side()). Candidati: i centri c = P1(s) + s1 r n1(s) = P2(t) + s2 r n2(t), n la normale sinistra unitaria, s1 e s2 i lati, sulle curve prolungate (l'ellisse intera, le semirette della spline, la retta o il cerchio); radici del sistema 2x2 trovate con Newton da semi su una griglia di 400 punti per tratto, residuo < 1e-35. Candidati sui lati indicati, con il punteggio di tangentCircleNear() (somma dei quadrati delle distanze fra punti di tangenza e punti indicati): centro (2.185700, 2.668747) punteggio 3.074566; centro (8.398774, 1.004553) punteggio 70.205095. Scelto il primo. Regola 4: l'arco piu' corto fra i due punti di tangenza, con verso dal segno di cross(T1 - c, T2 - c). Regola 5: t la direzione della curva nel punto di tangenza (antioraria per l'ellisse e il cerchio, crescente in u per la spline), a la direzione in cui l'arco lascia quel punto verso l'altro: toEnd se dot(t, a) < 0, fromStart se > 0; su una semiretta della spline, beforeStart con fromStart o afterEnd con toEnd darebbe radiusTooLarge.  Tolleranze (any_tangency.hpp): e = 2^-44 * max(N, |p|) (kRelativeNearestError), con N il massimo fra le grandezze delle curve (ellipse.hpp, spline.hpp, curves.hpp), le coordinate dei punti indicati e il raggio; punti e centro entro e; parametro dell'ellisse o della spline entro 2e/|C'| (AnyPosition: il punto al parametro entro e; il fattore 2 copre curvatura e i 2 ulp di sinCos); angolo iniziale dell'arco entro 2e/r e ampiezza entro 4e/r (ogni punto dell'arco restituito entro e dall'arco esatto, con il centro spostato al piu' di e); a ogni tolleranza e' aggiunto lo scarto fra il valore esatto e il double scritto, e il totale e' arrotondato per eccesso a due cifre. Raggio esatto (quello chiesto, come in Fillet). Le decisioni (lati, candidato scelto, Location, parti tenute) stanno lontano dalla fascia delta = 2^-44 * N: i punti indicati distano dalle rette tangenti usate, e i punteggi dei candidati differiscono, di molto piu' di delta e di 8e(D + e). Nessun valore e' stato ottenuto eseguendo solid-space."
+  }
+}
