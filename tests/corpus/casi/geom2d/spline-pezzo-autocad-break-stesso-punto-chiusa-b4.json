@@ -1,0 +1,172 @@
+{
+  "versione": 1,
+  "id": "spline-pezzo-autocad-break-stesso-punto-chiusa-b4",
+  "componente": "geom2d",
+  "descrizione": "B4 di autocad-curve-modifica-3 (#325, ADR 0019, punto 7): BREAK con lo stesso punto due volte su una spline chiusa, nel punto 171.8,22.7 (il terzo punto di passaggio). AutoCAD rifiuta («Cannot break a closed, periodic curve at only one point.»); part con due posizioni uguali dà la curva intera aperta lì.",
+  "ingresso": {
+    "operazione": "splinePart",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0,
+        0,
+        0,
+        0,
+        23.73562722996805,
+        44.36788352926794,
+        66.37969853848516,
+        88.04857022115475,
+        104.209325154016,
+        104.209325154016,
+        104.209325154016,
+        104.209325154016
+      ],
+      "punti_di_controllo": [
+        [
+          139.6,
+          5.2
+        ],
+        [
+          145.5104805956209,
+          -0.0596574894726496
+        ],
+        [
+          165.020439049493,
+          -1.604476703540799
+        ],
+        [
+          178.0820670662003,
+          25.42436988904181
+        ],
+        [
+          152.0128484780861,
+          37.67860212752244
+        ],
+        [
+          130.5947261925655,
+          24.02741077039018
+        ],
+        [
+          135.575761351667,
+          8.78111605371173
+        ],
+        [
+          139.6,
+          5.2
+        ]
+      ]
+    },
+    "prima": {
+      "posizione": "inside",
+      "parametro": 44.36788352926794
+    },
+    "seconda": {
+      "posizione": "inside",
+      "parametro": 44.36788352926794
+    },
+    "parametri": [
+      55,
+      104.209325154016,
+      120,
+      140
+    ]
+  },
+  "atteso": {
+    "grado": "3",
+    "nodi": [
+      "390264030721931/8796093022208",
+      "390264030721931/8796093022208",
+      "390264030721931/8796093022208",
+      "390264030721931/8796093022208",
+      "4671056025045119/70368744177664",
+      "6195867313101523/70368744177664",
+      "3666539671344979/35184372088832",
+      "3666539671344979/35184372088832",
+      "3666539671344979/35184372088832",
+      "9003325623131975/70368744177664",
+      "5227595794232703/35184372088832",
+      "5227595794232703/35184372088832",
+      "5227595794232703/35184372088832",
+      "5227595794232703/35184372088832"
+    ],
+    "numero_punti_di_controllo": "10",
+    "inizio": [
+      {
+        "valore": 171.8,
+        "tolleranza": 1.3e-12
+      },
+      {
+        "valore": 22.700000000000003,
+        "tolleranza": 1.3e-12
+      }
+    ],
+    "fine": [
+      {
+        "valore": 171.8,
+        "tolleranza": 1.3e-12
+      },
+      {
+        "valore": 22.700000000000003,
+        "tolleranza": 1.3e-12
+      }
+    ],
+    "punti_ai_parametri": [
+      {
+        "parametro": "55",
+        "punto": [
+          {
+            "valore": 164.82611357249968,
+            "tolleranza": 1.3e-12
+          },
+          {
+            "valore": 30.37561111723236,
+            "tolleranza": 1.3e-12
+          }
+        ]
+      },
+      {
+        "parametro": "3666539671344979/35184372088832",
+        "punto": [
+          {
+            "valore": 139.6,
+            "tolleranza": 1.3e-12
+          },
+          {
+            "valore": 5.2,
+            "tolleranza": 1.3e-12
+          }
+        ]
+      },
+      {
+        "parametro": "120",
+        "punto": [
+          {
+            "valore": 155.16554188022582,
+            "tolleranza": 1.3e-12
+          },
+          {
+            "valore": 0.9361875476825625,
+            "tolleranza": 1.3e-12
+          }
+        ]
+      },
+      {
+        "parametro": "140",
+        "punto": [
+          {
+            "valore": 171.38097668995616,
+            "tolleranza": 1.3e-12
+          },
+          {
+            "valore": 14.258403843309019,
+            "tolleranza": 1.3e-12
+          }
+        ]
+      }
+    ]
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Spline: SPLINE 8F di autocad-curve-modifica-3 (file-pubblico, chiave autocad-curve-modifica-3), copiata dal DXF: AutoCAD non l'ha cambiata; i punti indicati da autocad-curve-modifica-3-ricetta («BREAK: object, First point, the same point twice»), la risposta di AutoCAD da autocad-curve-modifica-3-cronologia. Il punto indicato 171.8,22.7 è il terzo punto di passaggio, che la spline per passaggi tocca al nodo 44.36788352926794: il punto più vicino sta lì (scarto sotto 1e-13), e la posizione è inside con parametro 44.36788352926794. Il contratto (spline.hpp, part) decide il risultato al posto del messaggio di AutoCAD, che Tecnigrafo dà da sé. Atteso: la curva intera aperta in quel punto (spline.hpp, part, «Two equal positions give the whole closed curve opened at that position»): grado 3; nodi 44.36788352926794 ×4, 66.37969853848516, 88.04857022115475, poi l'inizio 104.209325154016 ripetuto 3 volte (nodo interno, grado volte), poi i nodi dopo l'inizio spostati di u_n - u_p = 104.209325154016: 23.73562722996805 + u_n = 127.94495238398405 e la fine 44.36788352926794 + u_n = 148.57720868328394 ×4 (somme arrotondate al double più vicino, uniche); 10 punti di controllo; inizio e fine = il punto della spline a 44.36788352926794 (lo stesso punto, entro l'errore); punti ai parametri 55, 104.209325154016 (l'inizio della spline, 139.6,5.2), 120 e 140 calcolati in modo esatto sulla spline al parametro u (fino a u_n) o u - u_n (oltre); tolleranza 2 · 2^-48 · M (l'errore di part, kRelativePointError · N, più quello di pointAt sulla spline restituita), con M = 178.0820670662003, arrotondata per eccesso a 1.3e-12."
+  }
+}

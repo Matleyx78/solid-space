@@ -4,7 +4,6 @@ geom2d/spline-estremi-v2 #371
 geom2d/spline-grandezza-v3 #371
 geom2d/spline-chiusa-v3 #371
 geom2d/spline-estremi-v3 #371
-geom2d/spline-punto-v3-meta #371
 geom2d/spline-grandezza-v5 #371
 geom2d/spline-chiusa-v5 #371
 geom2d/spline-estremi-v5 #371

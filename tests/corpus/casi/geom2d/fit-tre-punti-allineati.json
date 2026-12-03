@@ -1,0 +1,113 @@
+{
+  "versione": 1,
+  "id": "fit-tre-punti-allineati",
+  "componente": "geom2d",
+  "descrizione": "Tre punti allineati verificano il sistema esatto.",
+  "ingresso": {
+    "operazione": "fitSpline",
+    "passaggio": {
+      "punti": [
+        [
+          0,
+          0
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          9,
+          9
+        ]
+      ]
+    }
+  },
+  "atteso": {
+    "spline": {
+      "grado": "3",
+      "nodi": [
+        {
+          "valore": 0.0,
+          "tolleranza": 7.234986049614835e-13
+        },
+        {
+          "valore": 0.0,
+          "tolleranza": 7.234986049614835e-13
+        },
+        {
+          "valore": 0.0,
+          "tolleranza": 7.234986049614835e-13
+        },
+        {
+          "valore": 0.0,
+          "tolleranza": 7.234986049614835e-13
+        },
+        {
+          "valore": 4.242640687119285,
+          "tolleranza": 7.234986049614835e-13
+        },
+        {
+          "valore": 12.727922061357855,
+          "tolleranza": 7.234986049614835e-13
+        },
+        {
+          "valore": 12.727922061357855,
+          "tolleranza": 7.234986049614835e-13
+        },
+        {
+          "valore": 12.727922061357855,
+          "tolleranza": 7.234986049614835e-13
+        },
+        {
+          "valore": 12.727922061357855,
+          "tolleranza": 7.234986049614835e-13
+        }
+      ],
+      "punti_di_controllo": [
+        [
+          "0",
+          "0"
+        ],
+        [
+          {
+            "valore": 1.0,
+            "tolleranza": 5.115907697472721e-13
+          },
+          {
+            "valore": 1.0,
+            "tolleranza": 5.115907697472721e-13
+          }
+        ],
+        [
+          {
+            "valore": 4.0,
+            "tolleranza": 5.115907697472721e-13
+          },
+          {
+            "valore": 4.0,
+            "tolleranza": 5.115907697472721e-13
+          }
+        ],
+        [
+          {
+            "valore": 7.0,
+            "tolleranza": 5.115907697472721e-13
+          },
+          {
+            "valore": 7.0,
+            "tolleranza": 5.115907697472721e-13
+          }
+        ],
+        [
+          "9",
+          "9"
+        ]
+      ],
+      "pesi": []
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Parametri cumulativi dalle distanze (o dalla parametrizzazione indicata); base B-spline cubica sui nodi agganciati. Risoluzione manuale del sistema lineare formato dalle equazioni C(t_i)=Q_i e dalle due condizioni del contratto agli estremi; tolleranze 2^-44 per il nodo massimo e 2^-44 per la massima coordinata."
+  }
+}

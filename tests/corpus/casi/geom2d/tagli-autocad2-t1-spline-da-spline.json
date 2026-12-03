@@ -1,0 +1,138 @@
+{
+  "versione": 1,
+  "id": "tagli-autocad2-t1-spline-da-spline",
+  "componente": "geom2d",
+  "descrizione": "anyIntersectAlong, #324: T1 di autocad-curve-modifica-2 (TRIM della spline B per quattro punti con la spline A per tre punti). Un taglio solo, con il parametro della fine della spline rimasta nel file (entità 8D).",
+  "ingresso": {
+    "operazione": "anyIntersectAlong",
+    "curva": {
+      "spline": {
+        "grado": 3,
+        "nodi": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          16.81071087134628,
+          39.69695127906725,
+          57.80772155534207,
+          57.80772155534207,
+          57.80772155534207,
+          57.80772155534207
+        ],
+        "punti_di_controllo": [
+          [
+            8.6,
+            18.3
+          ],
+          [
+            13.17760788366926,
+            23.30682407994254
+          ],
+          [
+            23.98720888884912,
+            35.12997975048096
+          ],
+          [
+            40.27391848982236,
+            8.33142660273806
+          ],
+          [
+            52.08316651502754,
+            19.75398837969815
+          ],
+          [
+            57.3,
+            24.8
+          ]
+        ]
+      }
+    },
+    "prolunga": "none",
+    "taglienti": [
+      {
+        "spline": {
+          "grado": 3,
+          "nodi": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            19.27200041511,
+            38.82526101276992,
+            38.82526101276992,
+            38.82526101276992,
+            38.82526101276992
+          ],
+          "punti_di_controllo": [
+            [
+              31.4,
+              4.2
+            ],
+            [
+              33.94843673839199,
+              10.33160408685629
+            ],
+            [
+              39.08250271034088,
+              22.68429835685606
+            ],
+            [
+              35.10377521209107,
+              35.46390652879863
+            ],
+            [
+              33.1,
+              41.9
+            ]
+          ]
+        }
+      }
+    ],
+    "prolunga_taglienti": "none"
+  },
+  "atteso": {
+    "tagli": [
+      {
+        "punto": [
+          {
+            "valore": 36.24752700293419,
+            "tolleranza": 1e-09
+          },
+          {
+            "valore": 18.33964314583963,
+            "tolleranza": 1e-09
+          }
+        ],
+        "sull_ospite": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 33.30248273272369,
+            "tolleranza": 1e-09
+          }
+        },
+        "taglienti": [
+          {
+            "tagliente": "0",
+            "contatto": "crossing",
+            "sul_tagliente": {
+              "posizione": "inside",
+              "parametro": {
+                "valore": 14.764364353326357,
+                "tolleranza": 1e-09
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "sovrapposizioni": [],
+    "scartati": [],
+    "omessi_fuori_dominio": "0"
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-curve-modifica-2",
+    "procedimento": "Ospite dalla ricetta autocad-curve-modifica-2-ricetta: spline B per (8,6, 18,3), (22,4, 27,9), (41,7, 15,6), (57,3, 24,8), interpolazione cubica a corda con derivata seconda nulla agli estremi (come AutoCAD; lo stesso calcolo rifà l'entità A, 8C, entro 1e-13, e i primi due punti di controllo dell'entità 8D), scritta a 16 cifre. Tagliente: entità SPLINE 8C del DXF (non toccata). Taglio: ultimo nodo dell'entità 8D, 33,30248273272369, e suo ultimo punto di controllo (36,24752700293419, 18,33964314583963); ricalcolo con Newton sulle due curve, partito da una griglia 200 x 200 sui parametri: un'intersezione sola, u = 33,30248273272366 su B e 14,764364353326357 su A. Tolleranza dichiarata 1e-9 su punti e parametri: sopra lo scarto fra i valori di AutoCAD (16 cifre) e il ricalcolo indipendente in doppia precisione (bisezione, al più qualche 1e-12) e sopra l'errore del contratto (kRelativeNearestError o kRelativeStationError per N di qualche centinaio, sotto 3e-11). Ordine, numero dei tagli, posizione e contatto: fuori da ogni fascia (incroci netti, lontani dagli estremi). Nessun valore ottenuto eseguendo solid-space."
+  }
+}

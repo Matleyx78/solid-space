@@ -1,0 +1,162 @@
+{
+  "versione": 1,
+  "id": "tagli-lungo-due-ellissi-a-un-ulp",
+  "componente": "geom2d",
+  "descrizione": "anyIntersectAlong: come tagli-lungo-due-ellissi-stesso-punto, con il centro della seconda ellisse spostato di un ulp, (6 + 2^-50, 4): tre tagli, (3, 2) della prima e (3 + 2^-50, 2), (9 + 2^-50, 2) della seconda (#324, ADR 0021 punto 6).",
+  "ingresso": {
+    "operazione": "anyIntersectAlong",
+    "curva": {
+      "segmento": {
+        "inizio": [
+          0,
+          2
+        ],
+        "fine": [
+          10,
+          2
+        ]
+      }
+    },
+    "prolunga": "none",
+    "taglienti": [
+      {
+        "ellisse": {
+          "centro": [
+            0,
+            0
+          ],
+          "asse_maggiore": [
+            5,
+            0
+          ],
+          "rapporto": 0.5,
+          "parametro_iniziale": 0,
+          "parametro_finale": 0
+        }
+      },
+      {
+        "ellisse": {
+          "centro": [
+            "0x1.8000000000001p+2",
+            4
+          ],
+          "asse_maggiore": [
+            5,
+            0
+          ],
+          "rapporto": 0.5,
+          "parametro_iniziale": 0,
+          "parametro_finale": 0
+        }
+      }
+    ],
+    "prolunga_taglienti": "none"
+  },
+  "atteso": {
+    "tagli": [
+      {
+        "punto": [
+          {
+            "valore": 3.0,
+            "tolleranza": 3.552713678800501e-14
+          },
+          {
+            "valore": 2.0,
+            "tolleranza": 3.552713678800501e-14
+          }
+        ],
+        "sull_ospite": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 3.0,
+            "tolleranza": 1.4210854715202004e-13
+          }
+        },
+        "taglienti": [
+          {
+            "tagliente": "0",
+            "contatto": "crossing",
+            "sul_tagliente": {
+              "posizione": "inside",
+              "parametro": {
+                "valore": 0.9272952180016122,
+                "tolleranza": 2.6616615571567133e-13
+              }
+            }
+          }
+        ]
+      },
+      {
+        "punto": [
+          {
+            "valore": 3.000000000000001,
+            "tolleranza": 3.552713678800501e-14
+          },
+          {
+            "valore": 2.0,
+            "tolleranza": 3.552713678800501e-14
+          }
+        ],
+        "sull_ospite": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 3.000000000000001,
+            "tolleranza": 1.4210854715202004e-13
+          }
+        },
+        "taglienti": [
+          {
+            "tagliente": "1",
+            "contatto": "crossing",
+            "sul_tagliente": {
+              "posizione": "inside",
+              "parametro": {
+                "valore": 4.068887871591405,
+                "tolleranza": 2.661775980931236e-13
+              }
+            }
+          }
+        ]
+      },
+      {
+        "punto": [
+          {
+            "valore": 9.0,
+            "tolleranza": 3.6415315207705135e-14
+          },
+          {
+            "valore": 2.0,
+            "tolleranza": 3.552713678800501e-14
+          }
+        ],
+        "sull_ospite": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 9.0,
+            "tolleranza": 1.4299672557172016e-13
+          }
+        },
+        "taglienti": [
+          {
+            "tagliente": "1",
+            "contatto": "crossing",
+            "sul_tagliente": {
+              "posizione": "inside",
+              "parametro": {
+                "valore": 5.355890089177974,
+                "tolleranza": 2.664313122681515e-13
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "sovrapposizioni": [],
+    "scartati": [],
+    "omessi_fuori_dominio": "0"
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "La seconda ellisse traslata esattamente di 2^-50 (il double successivo a 6) incontra y = 2 in x = 6 + 2^-50 +- 3, con gli stessi parametri di prima (pi + atan(4/3) e 2pi - atan(4/3)). 3 + 2^-50 e' diverso da 3: nessuna unione, tre tagli in ordine di stazione esatta. Aritmetica razionale esatta (fractions di Python) sui double dei dati; parametri dell'ellisse con decimal a 80 cifre (atan per dimezzamenti e serie di Taylor), nell'intervallo [0, 2pi). Tolleranze, arrotondate per eccesso al double e aumentate dello scarto fra il valore esatto e il double scritto: punti 2^-48 * max(M, |p|) (kRelativePointError, curves.hpp); stazioni 2^-46 * max(M, |s|) (kRelativeStationError); parametro dell'ellisse 2 * 2^-44 * max(M, |p|) / |F'(t)|, perche' any_curve.hpp (AnyPosition) dichiara che F(sinCos(t)) sta entro kRelativeNearestError * max(N, |p|) dal punto esatto (il fattore 2 copre la curvatura e i 2 ulp di sinCos). M e N: la grandezza dell'ospite e di tutti i taglienti validi. Senza spline ogni decisione (numero e ordine dei tagli, unione, Location, contatto) e' esatta (any_curve.hpp, intersectAlong: 'decided exactly, as in intersection.hpp'). Nessun valore e' stato ottenuto eseguendo solid-space."
+  }
+}

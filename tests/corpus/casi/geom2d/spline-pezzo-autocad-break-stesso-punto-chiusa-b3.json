@@ -1,0 +1,144 @@
+{
+  "versione": 1,
+  "id": "spline-pezzo-autocad-break-stesso-punto-chiusa-b3",
+  "componente": "geom2d",
+  "descrizione": "B3 di autocad-curve-modifica-3 (#325, ADR 0019, punto 7): BREAK con lo stesso punto due volte su una spline chiusa, nel punto 92.4,4.8 (il primo punto di passaggio, l'inizio della spline). AutoCAD rifiuta («Cannot break a closed, periodic curve at only one point.»); part con due posizioni uguali dà la curva intera aperta lì.",
+  "ingresso": {
+    "operazione": "splinePart",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0,
+        0,
+        0,
+        0,
+        25.34442739538615,
+        45.00987933527301,
+        66.89366328595212,
+        87.15446287530693,
+        102.374515437634,
+        102.374515437634,
+        102.374515437634,
+        102.374515437634
+      ],
+      "punti_di_controllo": [
+        [
+          92.4,
+          4.799999999999998
+        ],
+        [
+          99.3214738849163,
+          -0.0439973546166241
+        ],
+        [
+          118.7482056426729,
+          0.4188597431004997
+        ],
+        [
+          131.2176949982373,
+          28.40001172499274
+        ],
+        [
+          103.531634696456,
+          35.18195664015254
+        ],
+        [
+          84.88077226621802,
+          22.99935966351687
+        ],
+        [
+          88.24345723445391,
+          7.708958770260478
+        ],
+        [
+          92.4,
+          4.799999999999998
+        ]
+      ]
+    },
+    "prima": {
+      "posizione": "atStart",
+      "parametro": 0
+    },
+    "seconda": {
+      "posizione": "atStart",
+      "parametro": 0
+    },
+    "parametri": [
+      25.34442739538615,
+      50,
+      90
+    ]
+  },
+  "atteso": {
+    "grado": "3",
+    "nodi": [
+      "0",
+      "0",
+      "0",
+      "0",
+      "1783455527715307/70368744177664",
+      "395911085551419/8796093022208",
+      "4707223078875959/70368744177664",
+      "1533237525503547/17592186044416",
+      "7203966087143181/70368744177664",
+      "7203966087143181/70368744177664",
+      "7203966087143181/70368744177664",
+      "7203966087143181/70368744177664"
+    ],
+    "numero_punti_di_controllo": "8",
+    "inizio": [
+      "3251035981008077/35184372088832",
+      "5404319552844593/1125899906842624"
+    ],
+    "fine": [
+      "3251035981008077/35184372088832",
+      "5404319552844593/1125899906842624"
+    ],
+    "punti_ai_parametri": [
+      {
+        "parametro": "1783455527715307/70368744177664",
+        "punto": [
+          {
+            "valore": 117.7,
+            "tolleranza": 9.4e-13
+          },
+          {
+            "valore": 6.3,
+            "tolleranza": 9.4e-13
+          }
+        ]
+      },
+      {
+        "parametro": "50",
+        "punto": [
+          {
+            "valore": 122.1587541639452,
+            "tolleranza": 9.4e-13
+          },
+          {
+            "valore": 28.119582884999648,
+            "tolleranza": 9.4e-13
+          }
+        ]
+      },
+      {
+        "parametro": "90",
+        "punto": [
+          {
+            "valore": 87.65870666354054,
+            "tolleranza": 9.4e-13
+          },
+          {
+            "valore": 16.40510800930309,
+            "tolleranza": 9.4e-13
+          }
+        ]
+      }
+    ]
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Spline: SPLINE 8E di autocad-curve-modifica-3 (file-pubblico, chiave autocad-curve-modifica-3), copiata dal DXF: AutoCAD non l'ha cambiata; i punti indicati da autocad-curve-modifica-3-ricetta («BREAK: object, First point, the same point twice»), la risposta di AutoCAD da autocad-curve-modifica-3-cronologia. Il punto indicato 92.4,4.8 è il primo punto di passaggio, l'inizio della spline, che la spline per passaggi tocca al nodo 0.0: il punto più vicino sta lì (scarto sotto 1e-13), e la posizione è atStart con parametro u_p = 0 (SplinePosition, #354: l'inizio di una chiusa è atStart a u_p). Il contratto (spline.hpp, part) decide il risultato al posto del messaggio di AutoCAD, che Tecnigrafo dà da sé. Atteso: la curva intera aperta all'inizio, cioè la spline stessa: grado 3, gli stessi 12 nodi, 8 punti di controllo; inizio e fine = primo punto di controllo (atStart, bit per bit: 92.4,4.799999999999998); punti ai parametri 25.34442739538615, 50, 90 calcolati in modo esatto (de Boor con fractions) sulla spline; tolleranza 2 · 2^-48 · M (l'errore di part, kRelativePointError · N, più quello di pointAt sulla spline restituita), con M = 131.2176949982373, arrotondata per eccesso a 9.4e-13."
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "versione": 1,
+  "id": "stessa-ellisse-centri-pavimento-millimetri",
+  "componente": "geom2d",
+  "descrizione": "onSameEllipse: millimetri, due ellissi uguali (asse (1, 0), rapporto 0.5) con i centri (0, 0) e (0, f), f = 1e-9 / 0.001 al double: i centri distano esattamente il pavimento della tolleranza: vero (#346, ADR 0009).",
+  "ingresso": {
+    "operazione": "onSameEllipse",
+    "prima": {
+      "centro": [
+        0,
+        0
+      ],
+      "asse_maggiore": [
+        1,
+        0
+      ],
+      "rapporto": 0.5,
+      "parametro_iniziale": 0,
+      "parametro_finale": 1
+    },
+    "seconda": {
+      "centro": [
+        0,
+        "0x1.0c6f7a0b5ed8dp-20"
+      ],
+      "asse_maggiore": [
+        1,
+        0
+      ],
+      "rapporto": 0.5,
+      "parametro_iniziale": 0,
+      "parametro_finale": 1
+    },
+    "unita_in_metri": 0.001
+  },
+  "atteso": {
+    "risposta": true
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Regola di onSameEllipse (any_curve.hpp; ADR 0021 punto 8; #346: ogni confronto esatto, con <=): epsilon = max(f, 2^-42 * M), f = 1e-9 / unita_in_metri arrotondato al double, M il massimo valore assoluto fra le coordinate dei centri e degli assi maggiori delle due ellissi (ellipse.hpp, magnitude); a l'asse maggiore e b = rapporto * (-a.y, a.x), esatti. Aritmetica razionale esatta (fractions di Python), confronti fra quadrati. f = 0x1.0c6f7a0b5ed8dp-20 (divisione IEEE), M = 1, 2^-42 * M < f, epsilon = f. Distanza dei centri = f <= epsilon: vero. I parametri degli archi non contano. Nessun valore e' stato ottenuto eseguendo solid-space."
+  }
+}

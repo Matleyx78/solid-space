@@ -1,0 +1,170 @@
+{
+  "versione": 1,
+  "id": "tagli-lungo-ellisse-due-linee-stesso-punto",
+  "componente": "geom2d",
+  "descrizione": "anyIntersectAlong: ellisse intera (centro (0, 0), asse (5, 0), rapporto 0.5) con il segmento x = 3 e il segmento y = 2, che passano tutti e due per il punto esatto (3, 2) dell'ellisse: un taglio solo con i due taglienti, poi (-3, 2) e (3, -2). Unione esatta senza spline (any_curve.hpp, AnyHostIntersections::cuts; #324).",
+  "ingresso": {
+    "operazione": "anyIntersectAlong",
+    "curva": {
+      "ellisse": {
+        "centro": [
+          0,
+          0
+        ],
+        "asse_maggiore": [
+          5,
+          0
+        ],
+        "rapporto": 0.5,
+        "parametro_iniziale": 0,
+        "parametro_finale": 0
+      }
+    },
+    "prolunga": "none",
+    "taglienti": [
+      {
+        "segmento": {
+          "inizio": [
+            3,
+            -10
+          ],
+          "fine": [
+            3,
+            10
+          ]
+        }
+      },
+      {
+        "segmento": {
+          "inizio": [
+            -10,
+            2
+          ],
+          "fine": [
+            10,
+            2
+          ]
+        }
+      }
+    ],
+    "prolunga_taglienti": "none"
+  },
+  "atteso": {
+    "tagli": [
+      {
+        "punto": [
+          {
+            "valore": 3.0,
+            "tolleranza": 3.552713678800501e-14
+          },
+          {
+            "valore": 2.0,
+            "tolleranza": 3.552713678800501e-14
+          }
+        ],
+        "sull_ospite": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 0.9272952180016122,
+            "tolleranza": 2.6616615571567133e-13
+          }
+        },
+        "taglienti": [
+          {
+            "tagliente": "0",
+            "contatto": "crossing",
+            "sul_tagliente": {
+              "posizione": "inside",
+              "parametro": {
+                "valore": 12.0,
+                "tolleranza": 1.7053025658242404e-13
+              }
+            }
+          },
+          {
+            "tagliente": "1",
+            "contatto": "crossing",
+            "sul_tagliente": {
+              "posizione": "inside",
+              "parametro": {
+                "valore": 13.0,
+                "tolleranza": 1.8474111129762605e-13
+              }
+            }
+          }
+        ]
+      },
+      {
+        "punto": [
+          {
+            "valore": -3.0,
+            "tolleranza": 3.552713678800501e-14
+          },
+          {
+            "valore": 2.0,
+            "tolleranza": 3.552713678800501e-14
+          }
+        ],
+        "sull_ospite": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 2.214297435588181,
+            "tolleranza": 2.663088475882368e-13
+          }
+        },
+        "taglienti": [
+          {
+            "tagliente": "1",
+            "contatto": "crossing",
+            "sul_tagliente": {
+              "posizione": "inside",
+              "parametro": {
+                "valore": 7.0,
+                "tolleranza": 1.4210854715202004e-13
+              }
+            }
+          }
+        ]
+      },
+      {
+        "punto": [
+          {
+            "valore": 3.0,
+            "tolleranza": 3.552713678800501e-14
+          },
+          {
+            "valore": -2.0,
+            "tolleranza": 3.552713678800501e-14
+          }
+        ],
+        "sull_ospite": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 5.355890089177974,
+            "tolleranza": 2.664313122681515e-13
+          }
+        },
+        "taglienti": [
+          {
+            "tagliente": "0",
+            "contatto": "crossing",
+            "sul_tagliente": {
+              "posizione": "inside",
+              "parametro": {
+                "valore": 8.0,
+                "tolleranza": 1.4210854715202004e-13
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "sovrapposizioni": [],
+    "scartati": [],
+    "omessi_fuori_dominio": "0"
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "F(cos t, sin t) = (5 cos t, 2.5 sin t). x = 3: cos t = 3/5, sin t = +-4/5, punti (3, 2) e (3, -2); y = 2: sin t = 4/5, cos t = +-3/5, punti (3, 2) e (-3, 2). (3, 2) e' lo stesso punto razionale esatto per i due taglienti: un taglio, taglienti per indice crescente. Ordine per t: atan(4/3) (3, 2), pi - atan(4/3) (-3, 2), 2pi - atan(4/3) (3, -2). Stazioni: sul primo y + 10 (12 e 8), sul secondo x + 10 (13 e 7). Tangenti mai parallele ai segmenti: crossing. M = 10. Aritmetica razionale esatta (fractions di Python) sui double dei dati; parametri dell'ellisse con decimal a 80 cifre (atan per dimezzamenti e serie di Taylor), nell'intervallo [0, 2pi). Tolleranze, arrotondate per eccesso al double e aumentate dello scarto fra il valore esatto e il double scritto: punti 2^-48 * max(M, |p|) (kRelativePointError, curves.hpp); stazioni 2^-46 * max(M, |s|) (kRelativeStationError); parametro dell'ellisse 2 * 2^-44 * max(M, |p|) / |F'(t)|, perche' any_curve.hpp (AnyPosition) dichiara che F(sinCos(t)) sta entro kRelativeNearestError * max(N, |p|) dal punto esatto (il fattore 2 copre la curvatura e i 2 ulp di sinCos). M e N: la grandezza dell'ospite e di tutti i taglienti validi. Senza spline ogni decisione (numero e ordine dei tagli, unione, Location, contatto) e' esatta (any_curve.hpp, intersectAlong: 'decided exactly, as in intersection.hpp'). Nessun valore e' stato ottenuto eseguendo solid-space."
+  }
+}

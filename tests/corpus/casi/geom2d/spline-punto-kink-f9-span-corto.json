@@ -1,0 +1,51 @@
+{
+  "versione": 1,
+  "id": "spline-punto-kink-f9-span-corto",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #325, ADR 0019: F9 di autocad-splinedit.dxf (entità B1), all’interno del brevissimo intervallo dopo il nodo triplo.",
+  "ingresso": {
+    "operazione": "splinePointAt",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0,
+        0,
+        0,
+        0,
+        "0x1.748d7e4023947p+4",
+        "0x1.62128a270bd78p+5",
+        "0x1.62128a270bd78p+5",
+        "0x1.62128a270bd78p+5",
+        "0x1.62128a2863706p+5",
+        "0x1.1219e41d33908p+6",
+        "0x1.7b9f8207857aep+6",
+        "0x1.7b9f8207857aep+6",
+        "0x1.7b9f8207857aep+6",
+        "0x1.7b9f8207857aep+6"
+      ],
+      "punti_di_controllo": [
+        ["0x1.699999999999ap+3", "-0x1.884cccccccccdp+8"],
+        ["0x1.ec089b5b65c55p+3", "-0x1.7df2717034bafp+8"],
+        ["0x1.71faf7676f868p+4", "-0x1.6a44ab26b062ep+8"],
+        ["0x1.1e9fb7f0f77eep+5", "-0x1.8284fe471b148p+8"],
+        ["0x1.499999999999ap+5", "-0x1.829999999999ap+8"],
+        ["0x1.499999999999ap+5", "-0x1.829999999999ap+8"],
+        ["0x1.7b521bbe0fcb8p+5", "-0x1.82b170d3c978bp+8"],
+        ["0x1.d4997e41eebdfp+5", "-0x1.63017ad6f3f8ep+8"],
+        ["0x1.118dbff9629f4p+6", "-0x1.7a14b1b3a6928p+8"],
+        ["0x1.2600000000000p+6", "-0x1.861999999999ap+8"]
+      ]
+    },
+    "parametro": "0x1.62128a27b7a3fp+5"
+  },
+  "atteso": {
+    "punto": [
+      {"valore": 41.200000001600756, "tolleranza": 1.3937295761934366e-12},
+      {"valore": -386.600000000024, "tolleranza": 1.3937295761934366e-12}
+    ]
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "De Boor con fractions sui double di nodi, parametro e coordinate: interpolazione dei controlli omogenei (w*x, w*y, w), con w=1 se omesso, poi divisione per il peso risultante. Dati di ingresso dalla copia registrata come autocad-splinedit (gruppi 71, 40, 10 e 20 di B1). Il quarto nodo vicino a 44.25905257 è distinto; il parametro è il double più vicino alla media tra il nodo triplo e il successivo. Tolleranza per coordinata: 2^-48 * max(M, |p|) sul punto esatto, arrotondata per eccesso."
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "versione": 1,
+  "id": "spline-grandezza-nodi-eccedenti",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #325, ADR 0019: La grandezza conta i controlli inattivi ma non i nodi.",
+  "ingresso": {
+    "operazione": "splineMagnitude",
+    "spline": {
+      "grado": 1,
+      "nodi": [-4096, -4096, -4096, -4095, -4095, -4095],
+      "punti_di_controllo": [[901, -902], [1, 2], [4, -2], [-903, 904]]
+    }
+  },
+  "atteso": {
+    "grandezza": "904"
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Il massimo modulo fra tutte le coordinate è |P3.y| = 904, anche se P3 è inattivo. Il modulo dei nodi non conta."
+  }
+}

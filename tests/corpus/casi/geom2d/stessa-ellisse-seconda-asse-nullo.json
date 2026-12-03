@@ -1,0 +1,46 @@
+{
+  "versione": 1,
+  "id": "stessa-ellisse-seconda-asse-nullo",
+  "componente": "geom2d",
+  "descrizione": "onSameEllipse, #324: la prima ellisse è l'arco unito di J1 di autocad-curve-modifica (entità A7), la seconda ha l'asse maggiore nullo. Diagnosi degenerateCurve sulla seconda (dato 1).",
+  "ingresso": {
+    "operazione": "onSameEllipse",
+    "prima": {
+      "centro": [
+        40,
+        430
+      ],
+      "asse_maggiore": [
+        25,
+        0
+      ],
+      "rapporto": 0.4,
+      "parametro_iniziale": 0.7382718651757074,
+      "parametro_finale": 4.641974794245033
+    },
+    "seconda": {
+      "centro": [
+        40,
+        430
+      ],
+      "asse_maggiore": [
+        0,
+        0
+      ],
+      "rapporto": 0.4,
+      "parametro_iniziale": 0.0,
+      "parametro_finale": 0.0
+    },
+    "unita_in_metri": 0.001
+  },
+  "atteso": {
+    "diagnosi": {
+      "codice": "degenerateCurve",
+      "dato": "1"
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "ellipse.hpp, «Checking the data»: la prima è valida (rapporto 0,4, valori finiti, parametri nel dominio, asse non nullo); la seconda ha valori validi ma majorAxis = (0, 0): la curva è il solo centro, degenerateCurve. any_curve.hpp, onSameEllipse: diagnosi sulla seconda (input 1)."
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "versione": 1,
+  "id": "stessa-ellisse-autocad2-j3-ricetta-e-file",
+  "componente": "geom2d",
+  "descrizione": "onSameEllipse, #324: J3 di autocad-curve-modifica-2: l'arco da 180 a 360 gradi di centro (144,2, 421,6) come lo darebbe Tecnigrafo dalla ricetta e lo stesso arco come AutoCAD lo scrive nel file (entità EB), con assi e rapporti diversi nelle ultime cifre. Vero; la linea di J3 non è un'ellisse e non entra.",
+  "ingresso": {
+    "operazione": "onSameEllipse",
+    "prima": {
+      "centro": [
+        144.2,
+        421.6
+      ],
+      "asse_maggiore": [
+        14.700000000000017,
+        0.0
+      ],
+      "rapporto": 0.5034013605442171,
+      "parametro_iniziale": 3.141592653589793,
+      "parametro_finale": 6.283185307179586
+    },
+    "seconda": {
+      "centro": [
+        144.2,
+        421.6
+      ],
+      "asse_maggiore": [
+        14.70000000000001,
+        0.0
+      ],
+      "rapporto": 0.5034013605442171,
+      "parametro_iniziale": 3.141592653589792,
+      "parametro_finale": 6.283185307179584
+    },
+    "unita_in_metri": 0.001
+  },
+  "atteso": {
+    "risposta": true
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-curve-modifica-2",
+    "procedimento": "Prima: dalla ricetta autocad-curve-modifica-2-ricetta, asse = 158,9 - 144,2 in double (14.700000000000017), rapporto = 7,4 / asse in double (0.5034013605442171), parametri pi e 2*pi. Seconda: entità ELLIPSE EB del DXF (codici 10, 20, 11, 21, 40, 41, 42). Regola di onSameEllipse con epsilon = max(1e-9 / 0,001, 2^-42 * M) = 1e-6 (millimetri, M = 421,6): centri uguali; |a1 - a2| e |b1 - b2| sotto 1e-13 <= epsilon. Nessun valore ottenuto eseguendo solid-space."
+  }
+}

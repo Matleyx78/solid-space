@@ -1,0 +1,46 @@
+{
+  "versione": 1,
+  "id": "spline-pezzo-nodo-fuori-dominio-semiretta",
+  "componente": "geom2d",
+  "descrizione": "Segmento come spline di grado 1, nodi 0,0,2^49,2^49 (velocità 2^-49): la posizione a −3·2^49 sulla semiretta d'inizio ha il punto (−3, 0) ma darebbe un nodo oltre 2^50 (#338).",
+  "ingresso": {
+    "operazione": "splinePart",
+    "spline": {
+      "grado": 1,
+      "nodi": [
+        0,
+        0,
+        562949953421312,
+        562949953421312
+      ],
+      "punti_di_controllo": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ]
+      ]
+    },
+    "prima": {
+      "posizione": "beforeStart",
+      "parametro": -1688849860263936
+    },
+    "seconda": {
+      "posizione": "inside",
+      "parametro": 281474976710656
+    }
+  },
+  "atteso": {
+    "diagnosi": {
+      "codice": "outOfDomain",
+      "dato": "1"
+    }
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Il punto della prima posizione è (0,0) + (−3·2^49)·(2^-49, 0) = (−3, 0), dentro il dominio, quindi pointAt la accetta; il nodo −3·2^49 del pezzo ha modulo 1,5·2^50 > kMaxCoordinate = 2^50: outOfDomain sulla posizione che lo dà, la prima (dato 1)."
+  }
+}

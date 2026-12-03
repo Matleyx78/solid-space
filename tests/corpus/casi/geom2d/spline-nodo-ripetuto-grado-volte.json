@@ -1,0 +1,55 @@
+{
+  "versione": 1,
+  "id": "spline-nodo-ripetuto-grado-volte",
+  "componente": "geom2d",
+  "descrizione": "Spline di grado 2, nodi 0,0,0,1,1,2,2,2: il nodo 1, già ripetuto grado volte, non si inserisce (invalidValue, #325).",
+  "ingresso": {
+    "operazione": "splineInsertKnot",
+    "spline": {
+      "grado": 2,
+      "nodi": [
+        0,
+        0,
+        0,
+        1,
+        1,
+        2,
+        2,
+        2
+      ],
+      "punti_di_controllo": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          4,
+          0
+        ]
+      ]
+    },
+    "parametro": 1
+  },
+  "atteso": {
+    "diagnosi": {
+      "codice": "invalidValue",
+      "dato": "1"
+    }
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Spline valida (il nodo interno 1 ripetuto 2 volte è ammesso). Inserito, 1 sarebbe ripetuto 3 volte, più del grado: invalidValue sul parametro (dato 1)."
+  }
+}

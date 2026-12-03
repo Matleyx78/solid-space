@@ -1,0 +1,50 @@
+{
+  "versione": 1,
+  "id": "tagli-curve-qualsiasi-ospite-ellisse-asse-nullo",
+  "componente": "geom2d",
+  "descrizione": "anyIntersectAlong, #324: un'ospite ellisse con l'asse maggiore nullo (centro (240, 40)), prolungata, tagliata dalla linea di T3 di autocad-curve-modifica. Diagnosi degenerateCurve sull'ospite (dato 0).",
+  "ingresso": {
+    "operazione": "anyIntersectAlong",
+    "curva": {
+      "ellisse": {
+        "centro": [
+          240,
+          40
+        ],
+        "asse_maggiore": [
+          0,
+          0
+        ],
+        "rapporto": 0.4,
+        "parametro_iniziale": 0.0,
+        "parametro_finale": 0.0
+      }
+    },
+    "prolunga": "extended",
+    "taglienti": [
+      {
+        "segmento": {
+          "inizio": [
+            250,
+            20
+          ],
+          "fine": [
+            250,
+            60
+          ]
+        }
+      }
+    ],
+    "prolunga_taglienti": "none"
+  },
+  "atteso": {
+    "diagnosi": {
+      "codice": "degenerateCurve",
+      "dato": "0"
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "ellipse.hpp, «Checking the data»: valori finiti, rapporto 0,4 in (0, 1], coordinate nel dominio; con majorAxis = (0, 0) la curva è il solo centro: degenerateCurve. any_curve.hpp, intersectAlong: diagnosi sull'ospite (input 0)."
+  }
+}

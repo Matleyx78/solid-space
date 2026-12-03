@@ -1,0 +1,192 @@
+{
+  "versione": 1,
+  "id": "kink-punto-interno",
+  "componente": "geom2d",
+  "descrizione": "Kink divide la spline al secondo punto interno e ripete nodo e controllo.",
+  "ingresso": {
+    "operazione": "kinkSpline",
+    "passaggio": {
+      "punti": [
+        [
+          0,
+          0
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          7,
+          2
+        ],
+        [
+          10,
+          5
+        ],
+        [
+          14,
+          0
+        ]
+      ]
+    },
+    "indice": 2
+  },
+  "atteso": {
+    "spline": {
+      "grado": "3",
+      "nodi": [
+        {
+          "valore": 0.0,
+          "tolleranza": 1.143570266296576e-12
+        },
+        {
+          "valore": 0.0,
+          "tolleranza": 1.143570266296576e-12
+        },
+        {
+          "valore": 0.0,
+          "tolleranza": 1.143570266296576e-12
+        },
+        {
+          "valore": 0.0,
+          "tolleranza": 1.143570266296576e-12
+        },
+        {
+          "valore": 5.0,
+          "tolleranza": 1.143570266296576e-12
+        },
+        {
+          "valore": 9.47213595499958,
+          "tolleranza": 1.143570266296576e-12
+        },
+        {
+          "valore": 9.47213595499958,
+          "tolleranza": 1.143570266296576e-12
+        },
+        {
+          "valore": 9.47213595499958,
+          "tolleranza": 1.143570266296576e-12
+        },
+        {
+          "valore": 9.47213595499958,
+          "tolleranza": 1.143570266296576e-12
+        },
+        {
+          "valore": 4.242640687119285,
+          "tolleranza": 1.143570266296576e-12
+        },
+        {
+          "valore": 10.645764924552134,
+          "tolleranza": 1.143570266296576e-12
+        },
+        {
+          "valore": 10.645764924552134,
+          "tolleranza": 1.143570266296576e-12
+        },
+        {
+          "valore": 10.645764924552134,
+          "tolleranza": 1.143570266296576e-12
+        },
+        {
+          "valore": 10.645764924552134,
+          "tolleranza": 1.143570266296576e-12
+        }
+      ],
+      "punti_di_controllo": [
+        [
+          "0",
+          "0"
+        ],
+        [
+          {
+            "valore": 0.8400296332513405,
+            "tolleranza": 7.958078640513122e-13
+          },
+          {
+            "valore": 2.103064477075744,
+            "tolleranza": 7.958078640513122e-13
+          }
+        ],
+        [
+          {
+            "valore": 2.4314046117283667,
+            "tolleranza": 7.958078640513122e-13
+          },
+          {
+            "valore": 6.087167006874053,
+            "tolleranza": 7.958078640513122e-13
+          }
+        ],
+        [
+          {
+            "valore": 5.7451106452935345,
+            "tolleranza": 7.958078640513122e-13
+          },
+          {
+            "valore": 1.7839105721272823,
+            "tolleranza": 7.958078640513122e-13
+          }
+        ],
+        [
+          {
+            "valore": 7.0,
+            "tolleranza": 7.958078640513122e-13
+          },
+          {
+            "valore": 2.0,
+            "tolleranza": 7.958078640513122e-13
+          }
+        ],
+        [
+          {
+            "valore": 7.0,
+            "tolleranza": 7.958078640513122e-13
+          },
+          {
+            "valore": 2.0,
+            "tolleranza": 7.958078640513122e-13
+          }
+        ],
+        [
+          {
+            "valore": 8.190492571711411,
+            "tolleranza": 7.958078640513122e-13
+          },
+          {
+            "valore": 2.2050004311081386,
+            "tolleranza": 7.958078640513122e-13
+          }
+        ],
+        [
+          {
+            "valore": 10.4784725103874,
+            "tolleranza": 7.958078640513122e-13
+          },
+          {
+            "valore": 7.7956440482698985,
+            "tolleranza": 7.958078640513122e-13
+          }
+        ],
+        [
+          {
+            "valore": 12.677404855689778,
+            "tolleranza": 7.958078640513122e-13
+          },
+          {
+            "valore": 2.9278433848451626,
+            "tolleranza": 7.958078640513122e-13
+          }
+        ],
+        [
+          "14",
+          "0"
+        ]
+      ],
+      "pesi": []
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Prima si risolve la spline naturale completa. La sua derivata al parametro del punto 2 diventa la condizione di estremità delle due interpolazioni; si concatenano le parti ripetendo quattro volte il nodo e mantenendo due copie del controllo di cucitura. Sistemi lineari calcolati a mano con la base cubica."
+  }
+}

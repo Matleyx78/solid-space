@@ -1,0 +1,22 @@
+{
+  "versione": 1,
+  "id": "spline-estremi-chiusa-agganciata",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #325, ADR 0019: Copia esatta del primo controllo a entrambi gli estremi della cubica chiusa.",
+  "ingresso": {
+    "operazione": "splineEndpoints",
+    "spline": {
+      "grado": 3,
+      "nodi": [1, 1, 1, 1, 2, 2, 2, 2],
+      "punti_di_controllo": [[1, 2], [5, 4], [3, -1], [1, 2]]
+    }
+  },
+  "atteso": {
+    "inizio": ["1", "2"],
+    "fine": ["1", "2"]
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "I nodi quadrupli agganciano entrambi gli estremi. I due controlli estremi sono (1,2)."
+  }
+}

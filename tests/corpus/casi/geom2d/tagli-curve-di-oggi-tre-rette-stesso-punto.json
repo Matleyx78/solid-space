@@ -1,0 +1,114 @@
+{
+  "versione": 1,
+  "id": "tagli-curve-di-oggi-tre-rette-stesso-punto",
+  "componente": "geom2d",
+  "descrizione": "anyIntersectAlong, #324, con sole curve di curves.hpp: il caso obbligatorio tagli-tre-rette-stesso-punto di intersectAlong (0.2, #20) ripetuto. Lo stesso risultato: un taglio solo con i tre taglienti, la stazione come parametro.",
+  "ingresso": {
+    "operazione": "anyIntersectAlong",
+    "curva": {
+      "segmento": {
+        "inizio": [
+          -2,
+          0
+        ],
+        "fine": [
+          2,
+          0
+        ]
+      }
+    },
+    "prolunga": "none",
+    "taglienti": [
+      {
+        "segmento": {
+          "inizio": [
+            0,
+            -2
+          ],
+          "fine": [
+            0,
+            2
+          ]
+        }
+      },
+      {
+        "segmento": {
+          "inizio": [
+            -1,
+            -1
+          ],
+          "fine": [
+            1,
+            1
+          ]
+        }
+      },
+      {
+        "segmento": {
+          "inizio": [
+            -1,
+            1
+          ],
+          "fine": [
+            1,
+            -1
+          ]
+        }
+      }
+    ],
+    "prolunga_taglienti": "none"
+  },
+  "atteso": {
+    "tagli": [
+      {
+        "punto": [
+          {
+            "valore": 0.0,
+            "tolleranza": 7.105427357601002e-15
+          },
+          {
+            "valore": 0.0,
+            "tolleranza": 7.105427357601002e-15
+          }
+        ],
+        "sull_ospite": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 2.0,
+            "tolleranza": 2.842170943040401e-14
+          }
+        },
+        "taglienti": [
+          {
+            "tagliente": "0",
+            "contatto": "crossing",
+            "sul_tagliente": {
+              "posizione": "inside"
+            }
+          },
+          {
+            "tagliente": "1",
+            "contatto": "crossing",
+            "sul_tagliente": {
+              "posizione": "inside"
+            }
+          },
+          {
+            "tagliente": "2",
+            "contatto": "crossing",
+            "sul_tagliente": {
+              "posizione": "inside"
+            }
+          }
+        ]
+      }
+    ],
+    "sovrapposizioni": [],
+    "scartati": [],
+    "omessi_fuori_dominio": "0"
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "any_curve.hpp, intersectAlong: con sole curve di curves.hpp il risultato di intersectAlong() di intersection.hpp, bit per bit, con ogni stazione come parametro. Atteso copiato dal caso casi/geom2d/tagli-tre-rette-stesso-punto.json (stessi valori e tolleranze), con 'stazione' scritta come 'parametro' e l'indice del tagliente sotto la chiave 'tagliente' (vocabolario della scheda PS11). Nessun valore ottenuto eseguendo solid-space."
+  }
+}

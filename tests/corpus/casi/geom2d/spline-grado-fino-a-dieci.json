@@ -1,0 +1,220 @@
+{
+  "versione": 1,
+  "id": "spline-grado-fino-a-dieci",
+  "componente": "geom2d",
+  "descrizione": "Spline di grado 2, nodi 0,0,0,1,2,2,2, elevata a grado 10, il massimo (#325, Elevate order).",
+  "ingresso": {
+    "operazione": "splineElevateDegree",
+    "spline": {
+      "grado": 2,
+      "nodi": [
+        0,
+        0,
+        0,
+        1,
+        2,
+        2,
+        2
+      ],
+      "punti_di_controllo": [
+        [
+          0,
+          0
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          6,
+          2
+        ]
+      ]
+    },
+    "grado": 10
+  },
+  "atteso": {
+    "grado": "10",
+    "nodi": [
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "2",
+      "2",
+      "2",
+      "2",
+      "2",
+      "2",
+      "2",
+      "2",
+      "2",
+      "2",
+      "2"
+    ],
+    "numero_punti_di_controllo": "20",
+    "inizio": [
+      {
+        "valore": 0.0,
+        "tolleranza": 4.3e-14
+      },
+      {
+        "valore": 0.0,
+        "tolleranza": 4.3e-14
+      }
+    ],
+    "fine": [
+      {
+        "valore": 6.0,
+        "tolleranza": 4.3e-14
+      },
+      {
+        "valore": 2.0,
+        "tolleranza": 4.3e-14
+      }
+    ],
+    "punti_ai_parametri": [
+      {
+        "parametro": "0",
+        "punto": [
+          {
+            "valore": 0.0,
+            "tolleranza": 4.3e-14
+          },
+          {
+            "valore": 0.0,
+            "tolleranza": 4.3e-14
+          }
+        ]
+      },
+      {
+        "parametro": "1/4",
+        "punto": [
+          {
+            "valore": 0.9375,
+            "tolleranza": 4.3e-14
+          },
+          {
+            "valore": 0.8125,
+            "tolleranza": 4.3e-14
+          }
+        ]
+      },
+      {
+        "parametro": "1/2",
+        "punto": [
+          {
+            "valore": 1.75,
+            "tolleranza": 4.3e-14
+          },
+          {
+            "valore": 1.25,
+            "tolleranza": 4.3e-14
+          }
+        ]
+      },
+      {
+        "parametro": "3/4",
+        "punto": [
+          {
+            "valore": 2.4375,
+            "tolleranza": 4.3e-14
+          },
+          {
+            "valore": 1.3125,
+            "tolleranza": 4.3e-14
+          }
+        ]
+      },
+      {
+        "parametro": "1",
+        "punto": [
+          {
+            "valore": 3.0,
+            "tolleranza": 4.3e-14
+          },
+          {
+            "valore": 1.0,
+            "tolleranza": 4.3e-14
+          }
+        ]
+      },
+      {
+        "parametro": "5/4",
+        "punto": [
+          {
+            "valore": 3.5625,
+            "tolleranza": 4.3e-14
+          },
+          {
+            "valore": 0.6875,
+            "tolleranza": 4.3e-14
+          }
+        ]
+      },
+      {
+        "parametro": "3/2",
+        "punto": [
+          {
+            "valore": 4.25,
+            "tolleranza": 4.3e-14
+          },
+          {
+            "valore": 0.75,
+            "tolleranza": 4.3e-14
+          }
+        ]
+      },
+      {
+        "parametro": "7/4",
+        "punto": [
+          {
+            "valore": 5.0625,
+            "tolleranza": 4.3e-14
+          },
+          {
+            "valore": 1.1875,
+            "tolleranza": 4.3e-14
+          }
+        ]
+      },
+      {
+        "parametro": "2",
+        "punto": [
+          {
+            "valore": 6.0,
+            "tolleranza": 4.3e-14
+          },
+          {
+            "valore": 2.0,
+            "tolleranza": 4.3e-14
+          }
+        ]
+      }
+    ]
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Curva esatta con fractions di Python: de Boor in coordinate omogenee sui double dei dati; derivate esatte dai polinomi dell'arco; sulle semirette il punto all'estremo più (u − u_estremo) per la derivata, come dice Spline (#336 per l'estremo stazionario: prima derivata non nulla dove la curva lascia il punto, con il segno della direzione di arrivo). Tolleranza dei punti 2·2^-48·max(N, |p|), arrotondata per eccesso: l'errore dichiarato dell'operazione più quello di pointAt sulla spline restituita, con N il più grande valore assoluto fra le coordinate dei punti di controllo e dei punti delle semirette usati. t = 8. Nodi: 0 undici volte, 1 nove volte, 2 undici volte: 31 nodi, 20 punti di controllo (4 + 8 per ognuno dei 2 archi). La curva non cambia."
+  }
+}

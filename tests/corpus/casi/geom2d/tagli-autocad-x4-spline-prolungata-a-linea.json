@@ -1,0 +1,117 @@
+{
+  "versione": 1,
+  "id": "tagli-autocad-x4-spline-prolungata-a-linea",
+  "componente": "geom2d",
+  "descrizione": "anyIntersectAlong, #324: X4 di autocad-curve-modifica (EXTEND della spline per i punti (310, 105), (325, 130), (340, 112), (355, 116), (368, 118) fino alla linea x = 385). Un taglio sulla semiretta finale, con il parametro dell'ultimo nodo della spline prolungata nel file (entità 9A).",
+  "ingresso": {
+    "operazione": "anyIntersectAlong",
+    "curva": {
+      "spline": {
+        "grado": 3,
+        "nodi": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          29.1547594742265,
+          52.58550850194646,
+          68.10968319820648,
+          81.26262963617239,
+          81.26262963617239,
+          81.26262963617239,
+          81.26262963617239
+        ],
+        "punti_di_controllo": [
+          [
+            310.0,
+            105.0
+          ],
+          [
+            314.930571137984,
+            119.0187345238468
+          ],
+          [
+            323.8236848241083,
+            144.3038782459881
+          ],
+          [
+            336.2198452163168,
+            105.1851774756222
+          ],
+          [
+            354.3596808317832,
+            117.2442940544808
+          ],
+          [
+            363.7109706527086,
+            117.7623776292708
+          ],
+          [
+            368.0,
+            118.0
+          ]
+        ]
+      }
+    },
+    "prolunga": "extended",
+    "taglienti": [
+      {
+        "segmento": {
+          "inizio": [
+            385,
+            90
+          ],
+          "fine": [
+            385,
+            150
+          ]
+        }
+      }
+    ],
+    "prolunga_taglienti": "none"
+  },
+  "atteso": {
+    "tagli": [
+      {
+        "punto": [
+          {
+            "valore": 385.0,
+            "tolleranza": 1e-09
+          },
+          {
+            "valore": 118.9418402102908,
+            "tolleranza": 1e-09
+          }
+        ],
+        "sull_ospite": {
+          "posizione": "afterEnd",
+          "parametro": {
+            "valore": 98.64030582193716,
+            "tolleranza": 1e-09
+          }
+        },
+        "taglienti": [
+          {
+            "tagliente": "0",
+            "contatto": "crossing",
+            "sul_tagliente": {
+              "posizione": "inside",
+              "parametro": {
+                "valore": 28.941840210290806,
+                "tolleranza": 1e-09
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "sovrapposizioni": [],
+    "scartati": [],
+    "omessi_fuori_dominio": "0"
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-curve-modifica",
+    "procedimento": "Spline di partenza dalla ricetta autocad-curve-modifica-ricetta: interpolazione cubica a corda con derivata seconda nulla agli estremi (come AutoCAD), scritta a 16 cifre; i suoi nodi e i sette punti di controllo sono quelli dell'entità SPLINE 9A del DXF prima del tratto aggiunto (scarto sotto 1e-13). Taglio: ultimo punto di controllo di 9A, (385, 118,9418402102908), e ultimo nodo, 98,64030582193716. Ricalcolo con spline.hpp: semiretta finale C(u_n) + (u - u_n)*C'(u_n), C'(u_n) = 3/(81,26262963617239 - 68,10968319820648)*(P6 - P5); x = 385 dà u = 98,6403058219372. Curva e semiretta iniziale restano a x <= 368. Tolleranza dichiarata 1e-9 su punti e parametri: sopra lo scarto fra i valori di AutoCAD (16 cifre) e il ricalcolo indipendente in doppia precisione (bisezione, al più qualche 1e-12) e sopra l'errore del contratto (kRelativeNearestError o kRelativeStationError per N di qualche centinaio, sotto 3e-11). Ordine, numero dei tagli, posizione e contatto: fuori da ogni fascia (incroci netti, lontani dagli estremi). Nessun valore ottenuto eseguendo solid-space."
+  }
+}

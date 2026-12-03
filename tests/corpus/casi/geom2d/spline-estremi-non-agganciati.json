@@ -1,0 +1,28 @@
+{
+  "versione": 1,
+  "id": "spline-estremi-non-agganciati",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #325, ADR 0019: Nodi non uniformi e non agganciati: nessun estremo è un controllo.",
+  "ingresso": {
+    "operazione": "splineEndpoints",
+    "spline": {
+      "grado": 2,
+      "nodi": [-4, -2, 0, 1, 3, 7, 10, 14],
+      "punti_di_controllo": [[0, 0], [6, 0], [2, 9], [9, -4], [2, 5]]
+    }
+  },
+  "atteso": {
+    "inizio": [
+      {"valore": 4.0, "tolleranza": 3.197442310920451e-14},
+      {"valore": 0.0, "tolleranza": 3.197442310920451e-14}
+    ],
+    "fine": [
+      {"valore": 5.0, "tolleranza": 3.197442310920451e-14},
+      {"valore": 1.1428571428571428, "tolleranza": 3.197442310920451e-14}
+    ]
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "De Boor con fractions sui double di nodi, parametro e coordinate: interpolazione dei controlli omogenei (w*x, w*y, w), con w=1 se omesso, poi divisione per il peso risultante. Limite destro al nodo 0, limite sinistro al nodo 7. Tolleranza per coordinata: 2^-48 * max(M, |p|) sul punto esatto, arrotondata per eccesso."
+  }
+}

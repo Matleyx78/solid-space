@@ -1,0 +1,131 @@
+{
+  "versione": 1,
+  "id": "fit-punti-vicini-e-lontani",
+  "componente": "geom2d",
+  "descrizione": "La stessa spline contiene una distanza 1e-3 e una distanza circa 1e5.",
+  "ingresso": {
+    "operazione": "fitSpline",
+    "passaggio": {
+      "punti": [
+        [
+          0,
+          0
+        ],
+        [
+          0.001,
+          0
+        ],
+        [
+          100000.001,
+          50000
+        ],
+        [
+          100003,
+          50001
+        ]
+      ]
+    }
+  },
+  "atteso": {
+    "spline": {
+      "grado": "3",
+      "nodi": [
+        {
+          "valore": 0.0,
+          "tolleranza": 6.355467189904526e-09
+        },
+        {
+          "valore": 0.0,
+          "tolleranza": 6.355467189904526e-09
+        },
+        {
+          "valore": 0.0,
+          "tolleranza": 6.355467189904526e-09
+        },
+        {
+          "valore": 0.0,
+          "tolleranza": 6.355467189904526e-09
+        },
+        {
+          "valore": 0.001,
+          "tolleranza": 6.355467189904526e-09
+        },
+        {
+          "valore": 111803.39987498948,
+          "tolleranza": 6.355467189904526e-09
+        },
+        {
+          "valore": 111806.56120398217,
+          "tolleranza": 6.355467189904526e-09
+        },
+        {
+          "valore": 111806.56120398217,
+          "tolleranza": 6.355467189904526e-09
+        },
+        {
+          "valore": 111806.56120398217,
+          "tolleranza": 6.355467189904526e-09
+        },
+        {
+          "valore": 111806.56120398217,
+          "tolleranza": 6.355467189904526e-09
+        }
+      ],
+      "punti_di_controllo": [
+        [
+          "0",
+          "0"
+        ],
+        [
+          {
+            "valore": 0.00033333333359705623,
+            "tolleranza": 5.684512416337384e-09
+          },
+          {
+            "valore": -1.018956051350669e-12,
+            "tolleranza": 5.684512416337384e-09
+          }
+        ],
+        [
+          {
+            "valore": 37267.80032114828,
+            "tolleranza": 5.684512416337384e-09
+          },
+          {
+            "valore": -0.00011392275188315522,
+            "tolleranza": 5.684512416337384e-09
+          }
+        ],
+        [
+          {
+            "valore": 64646.765470743325,
+            "tolleranza": 5.684512416337384e-09
+          },
+          {
+            "valore": 38211.93282322357,
+            "tolleranza": 5.684512416337384e-09
+          }
+        ],
+        [
+          {
+            "valore": 100002.00033120772,
+            "tolleranza": 5.684512416337384e-09
+          },
+          {
+            "valore": 50000.66667370823,
+            "tolleranza": 5.684512416337384e-09
+          }
+        ],
+        [
+          "100003",
+          "50001"
+        ]
+      ],
+      "pesi": []
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Parametri cumulativi dalle distanze (o dalla parametrizzazione indicata); base B-spline cubica sui nodi agganciati. Risoluzione manuale del sistema lineare formato dalle equazioni C(t_i)=Q_i e dalle due condizioni del contratto agli estremi; tolleranze 2^-44 per il nodo massimo e 2^-44 per la massima coordinata."
+  }
+}

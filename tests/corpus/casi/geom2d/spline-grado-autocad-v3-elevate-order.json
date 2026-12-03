@@ -1,0 +1,230 @@
+{
+  "versione": 1,
+  "id": "spline-grado-autocad-v3-elevate-order",
+  "componente": "geom2d",
+  "descrizione": "V3 di autocad-splinedit (#325, ADR 0019, punto 8): SPLINEDIT Refine Elevate order 6 sulla spline per vertici A5, cioè il grado da 3 a 5; il risultato di AutoCAD è la SPLINE B8 (la copia spostata di -135 in y).",
+  "ingresso": {
+    "operazione": "splineElevateDegree",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        2,
+        2,
+        2
+      ],
+      "punti_di_controllo": [
+        [
+          131.9,
+          13.6
+        ],
+        [
+          144.3,
+          32.4
+        ],
+        [
+          159.1,
+          17.2
+        ],
+        [
+          173.6,
+          35.8
+        ],
+        [
+          188.2,
+          12.9
+        ]
+      ]
+    },
+    "grado": 5,
+    "parametri": [
+      0.5,
+      1,
+      1.5
+    ]
+  },
+  "atteso": {
+    "grado": "5",
+    "nodi": [
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "1",
+      "1",
+      "1",
+      "2",
+      "2",
+      "2",
+      "2",
+      "2",
+      "2"
+    ],
+    "numero_punti_di_controllo": "9",
+    "punti_di_controllo": [
+      [
+        {
+          "valore": 131.9,
+          "tolleranza": 1.9e-07
+        },
+        {
+          "valore": 13.599999999999994,
+          "tolleranza": 1.9e-07
+        }
+      ],
+      [
+        {
+          "valore": 139.34,
+          "tolleranza": 1.9e-07
+        },
+        {
+          "valore": 24.879999999999995,
+          "tolleranza": 1.9e-07
+        }
+      ],
+      [
+        {
+          "valore": 145.28,
+          "tolleranza": 1.9e-07
+        },
+        {
+          "valore": 28.239999999999995,
+          "tolleranza": 1.9e-07
+        }
+      ],
+      [
+        {
+          "valore": 150.2125,
+          "tolleranza": 1.9e-07
+        },
+        {
+          "valore": 27.165000000000006,
+          "tolleranza": 1.9e-07
+        }
+      ],
+      [
+        {
+          "valore": 159.0475,
+          "tolleranza": 1.9e-07
+        },
+        {
+          "valore": 23.114999999999995,
+          "tolleranza": 1.9e-07
+        }
+      ],
+      [
+        {
+          "valore": 167.7925,
+          "tolleranza": 1.9e-07
+        },
+        {
+          "valore": 29.205,
+          "tolleranza": 1.9e-07
+        }
+      ],
+      [
+        {
+          "valore": 172.885,
+          "tolleranza": 1.9e-07
+        },
+        {
+          "valore": 30.72,
+          "tolleranza": 1.9e-07
+        }
+      ],
+      [
+        {
+          "valore": 179.44,
+          "tolleranza": 1.9e-07
+        },
+        {
+          "valore": 26.64,
+          "tolleranza": 1.9e-07
+        }
+      ],
+      [
+        {
+          "valore": 188.2,
+          "tolleranza": 1.9e-07
+        },
+        {
+          "valore": 12.900000000000006,
+          "tolleranza": 1.9e-07
+        }
+      ]
+    ],
+    "inizio": [
+      {
+        "valore": 131.9,
+        "tolleranza": 1.4e-12
+      },
+      {
+        "valore": 13.6,
+        "tolleranza": 1.4e-12
+      }
+    ],
+    "fine": [
+      {
+        "valore": 188.2,
+        "tolleranza": 1.4e-12
+      },
+      {
+        "valore": 12.9,
+        "tolleranza": 1.4e-12
+      }
+    ],
+    "punti_ai_parametri": [
+      {
+        "parametro": "1/2",
+        "punto": [
+          {
+            "valore": 147.365625,
+            "tolleranza": 1.4e-12
+          },
+          {
+            "valore": 26.35625,
+            "tolleranza": 1.4e-12
+          }
+        ]
+      },
+      {
+        "parametro": "1",
+        "punto": [
+          {
+            "valore": 159.025,
+            "tolleranza": 1.4e-12
+          },
+          {
+            "valore": 25.65,
+            "tolleranza": 1.4e-12
+          }
+        ]
+      },
+      {
+        "parametro": "3/2",
+        "punto": [
+          {
+            "valore": 170.884375,
+            "tolleranza": 1.4e-12
+          },
+          {
+            "valore": 28.18125,
+            "tolleranza": 1.4e-12
+          }
+        ]
+      }
+    ]
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-splinedit",
+    "procedimento": "Ingresso: la SPLINE A5 (base della colonna V) e il grado 5 (Elevate order chiede l'ordine 6). Atteso dalla SPLINE B8 (V3): grado 5; nodi 0 ×6, 1 ×3, 2 ×6 (ogni nodo distinto di [0, 2] ripetuto 2 volte in più, #339; esatti); 9 punti di controllo, quelli di B8 con 135 aggiunto alla y, con la tolleranza 1e-9 · M (M = 188.2, arrotondata a 1.9e-07) della scheda per i punti di controllo di AutoCAD (la curva di B8 così spostata coincide con A5 entro 7.2e-15 su 41 parametri); inizio, fine e punti ai parametri 0.5, 1, 1.5 calcolati in modo esatto (de Boor con fractions) sulla curva data A5, con tolleranza 2 · 2^-48 · M (l'errore di elevateDegree, kRelativePointError · N, più quello di pointAt sulla spline restituita), con M = 188.2, arrotondata per eccesso a 1.4e-12."
+  }
+}

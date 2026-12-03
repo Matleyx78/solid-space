@@ -1,0 +1,35 @@
+{
+  "versione": 1,
+  "id": "fit-diagnosi-tangente-infinita",
+  "componente": "geom2d",
+  "descrizione": "Una componente infinita della tangente è un valore non valido.",
+  "ingresso": {
+    "operazione": "fitSpline",
+    "passaggio": {
+      "punti": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "tangente_iniziale": [
+        "inf",
+        1
+      ]
+    }
+  },
+  "atteso": {
+    "diagnosi": {
+      "codice": "invalidValue",
+      "dato": "0"
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Applicazione nell’ordine dichiarato dei controlli di FitData in spline_fit.hpp; il dato di passaggio è input 0."
+  }
+}

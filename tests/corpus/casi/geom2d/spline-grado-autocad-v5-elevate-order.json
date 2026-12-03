@@ -1,0 +1,268 @@
+{
+  "versione": 1,
+  "id": "spline-grado-autocad-v5-elevate-order",
+  "componente": "geom2d",
+  "descrizione": "V5 di autocad-spline-vertici (#325, ADR 0019, punto 8): spline per vertici di grado 3 con 6 punti di controllo, poi SPLINEDIT Refine Elevate order 6, cioè il grado da 3 a 5; il risultato di AutoCAD è la SPLINE E7, con 12 punti di controllo.",
+  "ingresso": {
+    "operazione": "splineElevateDegree",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        3,
+        3,
+        3,
+        3
+      ],
+      "punti_di_controllo": [
+        [
+          12.6,
+          93.1
+        ],
+        [
+          26.1,
+          111.7
+        ],
+        [
+          40.8,
+          96.4
+        ],
+        [
+          55.2,
+          114.9
+        ],
+        [
+          69.7,
+          92.2
+        ],
+        [
+          82.4,
+          109.6
+        ]
+      ]
+    },
+    "grado": 5,
+    "parametri": [
+      0.5,
+      1.5,
+      2.5
+    ]
+  },
+  "atteso": {
+    "grado": "5",
+    "nodi": [
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "1",
+      "1",
+      "1",
+      "2",
+      "2",
+      "2",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3"
+    ],
+    "numero_punti_di_controllo": "12",
+    "punti_di_controllo": [
+      [
+        {
+          "valore": 12.6,
+          "tolleranza": 1.2e-07
+        },
+        {
+          "valore": 93.10000000000002,
+          "tolleranza": 1.2e-07
+        }
+      ],
+      [
+        {
+          "valore": 20.7,
+          "tolleranza": 1.2e-07
+        },
+        {
+          "valore": 104.26,
+          "tolleranza": 1.2e-07
+        }
+      ],
+      [
+        {
+          "valore": 26.955,
+          "tolleranza": 1.2e-07
+        },
+        {
+          "valore": 107.545,
+          "tolleranza": 1.2e-07
+        }
+      ],
+      [
+        {
+          "valore": 31.8525,
+          "tolleranza": 1.2e-07
+        },
+        {
+          "valore": 106.2708333333333,
+          "tolleranza": 1.2e-07
+        }
+      ],
+      [
+        {
+          "valore": 39.90749999999999,
+          "tolleranza": 1.2e-07
+        },
+        {
+          "valore": 101.2358333333333,
+          "tolleranza": 1.2e-07
+        }
+      ],
+      [
+        {
+          "valore": 46.43249999999999,
+          "tolleranza": 1.2e-07
+        },
+        {
+          "valore": 104.4908333333333,
+          "tolleranza": 1.2e-07
+        }
+      ],
+      [
+        {
+          "valore": 49.56249999999998,
+          "tolleranza": 1.2e-07
+        },
+        {
+          "valore": 106.6241666666666,
+          "tolleranza": 1.2e-07
+        }
+      ],
+      [
+        {
+          "valore": 56.05749999999999,
+          "tolleranza": 1.2e-07
+        },
+        {
+          "valore": 108.7691666666666,
+          "tolleranza": 1.2e-07
+        }
+      ],
+      [
+        {
+          "valore": 64.0225,
+          "tolleranza": 1.2e-07
+        },
+        {
+          "valore": 100.4041666666666,
+          "tolleranza": 1.2e-07
+        }
+      ],
+      [
+        {
+          "valore": 68.79499999999999,
+          "tolleranza": 1.2e-07
+        },
+        {
+          "valore": 97.345,
+          "tolleranza": 1.2e-07
+        }
+      ],
+      [
+        {
+          "valore": 74.77999999999999,
+          "tolleranza": 1.2e-07
+        },
+        {
+          "valore": 99.16,
+          "tolleranza": 1.2e-07
+        }
+      ],
+      [
+        {
+          "valore": 82.4,
+          "tolleranza": 1.2e-07
+        },
+        {
+          "valore": 109.6,
+          "tolleranza": 1.2e-07
+        }
+      ]
+    ],
+    "inizio": [
+      {
+        "valore": 12.6,
+        "tolleranza": 8.2e-13
+      },
+      {
+        "valore": 93.1,
+        "tolleranza": 8.2e-13
+      }
+    ],
+    "fine": [
+      {
+        "valore": 82.4,
+        "tolleranza": 8.2e-13
+      },
+      {
+        "valore": 109.6,
+        "tolleranza": 8.2e-13
+      }
+    ],
+    "punti_ai_parametri": [
+      {
+        "parametro": "1/2",
+        "punto": [
+          {
+            "valore": 28.846875,
+            "tolleranza": 8.2e-13
+          },
+          {
+            "valore": 105.45729166666666,
+            "tolleranza": 8.2e-13
+          }
+        ]
+      },
+      {
+        "parametro": "3/2",
+        "punto": [
+          {
+            "valore": 47.99375,
+            "tolleranza": 8.2e-13
+          },
+          {
+            "valore": 105.41875,
+            "tolleranza": 8.2e-13
+          }
+        ]
+      },
+      {
+        "parametro": "5/2",
+        "punto": [
+          {
+            "valore": 66.909375,
+            "tolleranza": 8.2e-13
+          },
+          {
+            "valore": 100.37395833333333,
+            "tolleranza": 8.2e-13
+          }
+        ]
+      }
+    ]
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-spline-vertici",
+    "procedimento": "Ingresso: la spline di grado 3 prima dell'elevazione, che nel DXF non c'è più (la ricetta autocad-spline-vertici.scr non è nell'archivio): nodi 0, 0, 0, 0, 1, 2, 3, 3, 3, 3 (quelli della SPLINE E7 con ogni valore distinto ripetuto 2 volte in meno, #339) e i punti di controllo ottenuti dalla riduzione esatta del grado (fractions: la spline di grado 3 su quei nodi che passa per E7 a 6 parametri equidistanti), che sono i vertici della polilinea a un decimale entro 1.0e-13, e si scrivono a un decimale; la curva di E7 coincide con questa entro 7.0e-14 su 61 parametri. Atteso dalla SPLINE E7: grado 5; i suoi nodi (esatti); 12 punti di controllo, con la tolleranza 1e-9 · M (M = 114.9, arrotondata a 1.2e-07) della scheda per i punti di controllo di AutoCAD; inizio, fine e punti ai parametri 0.5, 1.5, 2.5 calcolati in modo esatto (de Boor con fractions) sulla curva data, con tolleranza 2 · 2^-48 · M (l'errore di elevateDegree, kRelativePointError · N, più quello di pointAt sulla spline restituita), con M = 114.9, arrotondata per eccesso a 8.2e-13."
+  }
+}

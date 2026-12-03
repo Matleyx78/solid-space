@@ -1,0 +1,43 @@
+{
+  "versione": 1,
+  "id": "stessa-ellisse-quasi-cerchi-assi-ruotati-non-cerchio",
+  "componente": "geom2d",
+  "descrizione": "onSameEllipse: come stessa-ellisse-quasi-cerchi-assi-ruotati con il rapporto della seconda 1 - 2^-20: non e' un quasi cerchio e gli assi sono diversi: falso.",
+  "ingresso": {
+    "operazione": "onSameEllipse",
+    "prima": {
+      "centro": [
+        10,
+        10
+      ],
+      "asse_maggiore": [
+        5,
+        0
+      ],
+      "rapporto": 1,
+      "parametro_iniziale": 0,
+      "parametro_finale": 1
+    },
+    "seconda": {
+      "centro": [
+        10,
+        10
+      ],
+      "asse_maggiore": [
+        3,
+        4
+      ],
+      "rapporto": "0x1.ffffep-1",
+      "parametro_iniziale": 2,
+      "parametro_finale": 3
+    },
+    "unita_in_metri": 1
+  },
+  "atteso": {
+    "risposta": false
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Regola di onSameEllipse (any_curve.hpp; ADR 0021 punto 8; #346: ogni confronto esatto, con <=): epsilon = max(f, 2^-42 * M), f = 1e-9 / unita_in_metri arrotondato al double, M il massimo valore assoluto fra le coordinate dei centri e degli assi maggiori delle due ellissi (ellipse.hpp, magnitude); a l'asse maggiore e b = rapporto * (-a.y, a.x), esatti. Aritmetica razionale esatta (fractions di Python), confronti fra quadrati. epsilon = f = 1e-9 come nel caso vero. |a2| - |b2| = 5 * 2^-20 = 4.8e-6 > epsilon: ramo del cerchio falso; rami degli assi falsi come nel caso vero. I parametri degli archi non contano. Nessun valore e' stato ottenuto eseguendo solid-space."
+  }
+}

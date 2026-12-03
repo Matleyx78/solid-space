@@ -1,0 +1,84 @@
+{
+  "versione": 1,
+  "id": "tagli-lungo-fascia-della-coppia-dentro",
+  "componente": "geom2d",
+  "descrizione": "anyIntersectAlong: come tagli-lungo-fascia-della-coppia-terzo-tagliente senza il terzo, con il secondo tagliente alto 2048 (y fra -1024 e 1024): i due punti distano 2^-36, meno di 2 delta della loro coppia (N = 1024), e l'unione e' libera (fascia, #345). Solo proprieta': al piu' due tagli e uno vicino a (2, 0).",
+  "ingresso": {
+    "operazione": "anyIntersectAlong",
+    "curva": {
+      "segmento": {
+        "inizio": [
+          0,
+          0
+        ],
+        "fine": [
+          10,
+          0
+        ]
+      }
+    },
+    "prolunga": "none",
+    "taglienti": [
+      {
+        "spline": {
+          "grado": 1,
+          "nodi": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "punti_di_controllo": [
+            [
+              2,
+              -1
+            ],
+            [
+              2,
+              1
+            ]
+          ]
+        }
+      },
+      {
+        "spline": {
+          "grado": 1,
+          "nodi": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "punti_di_controllo": [
+            [
+              "0x1.0000000008p+1",
+              -1024
+            ],
+            [
+              "0x1.0000000008p+1",
+              1024
+            ]
+          ]
+        }
+      }
+    ],
+    "prolunga_taglienti": "none"
+  },
+  "atteso": {
+    "al_piu": "2",
+    "contiene": [
+      {
+        "valore": 2.0,
+        "tolleranza": 2.473825588822365e-10
+      },
+      {
+        "valore": 0.0,
+        "tolleranza": 2.473825588822365e-10
+      }
+    ]
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Ognuno dei due taglienti da solo incrocia l'ospite ad angolo retto in un solo punto, (2, 0) e (2 + 2^-36, 0): fissato fuori dalla fascia della coppia, quindi ci sono uno o due tagli (uno se si uniscono). La coppia dei due punti ha N = max(10, 1, 1024, 2 + 2^-36) = 1024, 2 delta = 2048 * 2^-44 = 2^-33 > 2^-36: 'may form one Cut or two (band)' (any_curve.hpp, #345), il numero esatto non e' imposto. al_piu = 2. contiene: (2, 0) con tolleranza 2^-36 + 2^-42 * 1024 per ogni coordinata, arrotondata per eccesso: qualunque taglio, unito o no, sta entro kRelativeNearestError * 1024 da uno dei due punti esatti. Nessun valore e' stato ottenuto eseguendo solid-space."
+  }
+}

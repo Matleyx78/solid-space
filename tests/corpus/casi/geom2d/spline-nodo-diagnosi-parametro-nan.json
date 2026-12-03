@@ -1,0 +1,56 @@
+{
+  "versione": 1,
+  "id": "spline-nodo-diagnosi-parametro-nan",
+  "componente": "geom2d",
+  "descrizione": "insertKnot (#325, ADR 0019) nella spline A5 di autocad-splinedit con il parametro NaN: invalidValue sul parametro (dato 1).",
+  "ingresso": {
+    "operazione": "splineInsertKnot",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        2,
+        2,
+        2
+      ],
+      "punti_di_controllo": [
+        [
+          131.9,
+          13.6
+        ],
+        [
+          144.3,
+          32.4
+        ],
+        [
+          159.1,
+          17.2
+        ],
+        [
+          173.6,
+          35.8
+        ],
+        [
+          188.2,
+          12.9
+        ]
+      ]
+    },
+    "parametro": "nan"
+  },
+  "atteso": {
+    "diagnosi": {
+      "codice": "invalidValue",
+      "dato": "1"
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "La spline A5 di autocad-splinedit (base della colonna V, per vertici: grado 3, nodi 0,0,0,0,1,2,2,2,2, 5 punti di controllo), valida. Il parametro è NaN: invalidValue sul dato 1 (spline.hpp, insertKnot: «invalidValue for a parameter that is NaN or infinite ... (input 1)»). L'ordine dei controlli è quello di spline.hpp («Checking the data»): prima la spline (dato 0), poi gli altri dati nell'ordine degli argomenti, e per un parametro invalidValue se è NaN o infinito."
+  }
+}
