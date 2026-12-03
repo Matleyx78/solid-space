@@ -13,6 +13,9 @@
   un'ellisse intera e su una spline chiusa (#355); uno spigolo non è un
   piede (#363). Dove il testo sotto dice altro valgono `free_offset.hpp` e
   `any_tangency.hpp`.
+- **Corretto:** 2026-12-03 — raccordi di AutoCAD diversi dal contratto (#431):
+  `fillet` non cambia; F2 e F4 di `autocad-curve-modifica` e F2, F4 e F5 di
+  `autocad-curve-modifica-2` hanno nei riferimenti il risultato del contratto.
 - **Richiesta:** #328 — da Tecnigrafo: tappa 0.8.2, Matleyx78/tecnigrafo#1079
 - **Esito:** 3 pezzo nostro
 - **Tappa:** 0.4, per Tecnigrafo 0.8.2 (scheda da scrivere all'apertura)
@@ -152,9 +155,10 @@ Le risposte con i valori le scrive il pacchetto di riferimenti (Verifica).
 - **Decisioni esatte per i raccordi con un'ellisse:** i centri stanno su una
   curva di grado 8; scartate con la scelta 6.
 - **Il cerchio del raccordo con una spline scelto solo per vicinanza ai punti
-  indicati** (strada b, come `CIRCLE` tangente-tangente-raggio): torna anche
-  lui con F4, ma ignora il lato che i punti mostrano, che per linee e archi è
-  la regola 3 di `fillet()`; il lato locale (strada a) la estende alla spline.
+  indicati** (strada b, come `CIRCLE` tangente-tangente-raggio): non dà `CE` in
+  F4 nemmeno lui (il cerchio più vicino ai punti indicati è quello del
+  contratto, #431) e ignora il lato che i punti mostrano, che per linee e archi
+  è la regola 3 di `fillet()`; il lato locale (strada a) la estende alla spline.
 - **Tangenti e perpendicolari anche sull'ellisse:** mancano anche oggi
   (ADR 0017, punto 10), ma non sono nel piano della 0.8.2; restano fuori
   (scelta 12).
@@ -292,7 +296,9 @@ accettate.
   agente diverso da chi scrive il codice (ADR 0004), con dati in `double` come
   Tecnigrafo li darebbe:
   - i casi della richiesta (tabella sopra), con i valori di AutoCAD come
-    verità entro la tolleranza dichiarata
+    verità entro la tolleranza dichiarata, salvo i raccordi F2 e F4 di
+    `autocad-curve-modifica` e F2, F4 e F5 di `autocad-curve-modifica-2`, per i
+    quali vale il risultato del contratto elencato sopra
     ([ADR 0013](0013-esatto-dove-serve.md), punto 5): per la parallela la
     distanza dalla parallela esatta e quella dalla spline di AutoCAD, e un
     numero di punti di controllo al più 1,5 volte quello di AutoCAD (O1 di
@@ -328,6 +334,7 @@ accettate.
     sistemi operativi;
   - [ ] il responsabile verifica dal lato di Tecnigrafo che `OFFSET` di
     ellissi e spline sta entro la tolleranza dichiarata, che `FILLET` dà i
-    raccordi di AutoCAD dei file di prova e che gli snap *Tangente* e
-    *Perpendicolare* della spline danno i punti di AutoCAD, con lo stesso
-    risultato su Linux, Windows e macOS (PT13, PT19 e PT20).
+    raccordi di AutoCAD dei file di prova, salvo i cinque della #431, dove dà
+    quello del contratto, e che gli snap *Tangente* e *Perpendicolare* della
+    spline danno i punti di AutoCAD, con lo stesso risultato su Linux, Windows
+    e macOS (PT13, PT19 e PT20).
