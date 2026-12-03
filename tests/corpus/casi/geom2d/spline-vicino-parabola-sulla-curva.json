@@ -1,0 +1,65 @@
+{
+  "versione": 1,
+  "id": "spline-vicino-parabola-sulla-curva",
+  "componente": "geom2d",
+  "descrizione": "Il punto indicato giace sulla spline e la distanza minima è nulla.",
+  "ingresso": {
+    "operazione": "splineNearest",
+    "spline": {
+      "grado": 2,
+      "nodi": [
+        -1,
+        -1,
+        -1,
+        1,
+        1,
+        1
+      ],
+      "punti_di_controllo": [
+        [
+          -1,
+          1
+        ],
+        [
+          0,
+          -1
+        ],
+        [
+          1,
+          1
+        ]
+      ]
+    },
+    "punto": [
+      0,
+      0
+    ]
+  },
+  "atteso": {
+    "punto": [
+      {
+        "valore": 0.0,
+        "tolleranza": 5.684341886080802e-14
+      },
+      {
+        "valore": 0.0,
+        "tolleranza": 5.684341886080802e-14
+      }
+    ],
+    "posizione": {
+      "posizione": "inside",
+      "parametro": {
+        "valore": 0.0,
+        "tolleranza": 5.684341886080802e-14
+      }
+    },
+    "distanza": {
+      "valore": 0.0,
+      "tolleranza": 5.684341886080802e-14
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "C(u)=(u,u²). La distanza al quadrato è u²+u⁴: il solo piede è u=0, gli estremi sono a distanza √2. Tolleranze assolute: E = 2^-44 × 1."
+  }
+}

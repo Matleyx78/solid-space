@@ -1,0 +1,87 @@
+{
+  "versione": 1,
+  "id": "spline-tangenti-tratto-grado-uno",
+  "componente": "geom2d",
+  "descrizione": "Le tangenti del lato orizzontale danno un tratto continuo, non una lista di punti. Il punto indicato è fuori dalla curva.",
+  "ingresso": {
+    "operazione": "splineTangentsFrom",
+    "spline": {
+      "grado": 1,
+      "nodi": [
+        0,
+        0,
+        1,
+        2,
+        2
+      ],
+      "punti_di_controllo": [
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          4,
+          0
+        ]
+      ]
+    },
+    "punto": [
+      -1,
+      0
+    ]
+  },
+  "atteso": {
+    "punti": [],
+    "tratti": [
+      {
+        "intera": false,
+        "da": {
+          "punto": [
+            {
+              "valore": 0.0,
+              "tolleranza": 2.2737367544323206e-13
+            },
+            {
+              "valore": 0.0,
+              "tolleranza": 2.2737367544323206e-13
+            }
+          ],
+          "posizione": {
+            "posizione": "inside",
+            "parametro": {
+              "valore": 1.0,
+              "tolleranza": 2.2737367544323206e-13
+            }
+          }
+        },
+        "a": {
+          "punto": [
+            {
+              "valore": 4.0,
+              "tolleranza": 2.2737367544323206e-13
+            },
+            {
+              "valore": 0.0,
+              "tolleranza": 2.2737367544323206e-13
+            }
+          ],
+          "posizione": {
+            "posizione": "atEnd",
+            "parametro": {
+              "valore": 2.0,
+              "tolleranza": 2.2737367544323206e-13
+            }
+          }
+        }
+      }
+    ]
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "La tangente di tutto il secondo lato è y=0 e contiene p, il primo lato ha tangente x=0 e non contiene p. La tangente destra al vertice appartiene al tratto [1,2], gli estremi del tratto non sono duplicati in punti. Tolleranze assolute: E = 2^-44 × 4."
+  }
+}

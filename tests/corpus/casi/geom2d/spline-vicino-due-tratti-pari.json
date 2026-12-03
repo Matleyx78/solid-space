@@ -1,0 +1,45 @@
+{
+  "versione": 1,
+  "id": "spline-vicino-due-tratti-pari",
+  "componente": "geom2d",
+  "descrizione": "Due tratti offrono proiezioni interne. Lo scarto non supera E. Non si fissa quale dei due piedi venga restituito.",
+  "ingresso": {
+    "operazione": "splineNearest",
+    "spline": {
+      "grado": 1,
+      "nodi": [
+        0,
+        0,
+        1,
+        2,
+        2
+      ],
+      "punti_di_controllo": [
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          4,
+          0
+        ]
+      ]
+    },
+    "punto": [
+      1,
+      1
+    ]
+  },
+  "atteso": {
+    "distanza_minima": "1",
+    "sulla_curva": true
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "T=0. I tratti verticali e orizzontali sono sui lati x=T, y=T. Le distanze dei due piedi sono 1+d e 1, con d=0 nei double in ingresso. Il vertice e gli estremi sono più lontani. Sul tratto orizzontale x=T+4(u−1). Lo scarto non supera E. Non si fissa quale dei due piedi venga restituito. Tolleranze assolute: E = 2^-44 × 4."
+  }
+}

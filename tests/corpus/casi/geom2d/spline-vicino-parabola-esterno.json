@@ -1,0 +1,65 @@
+{
+  "versione": 1,
+  "id": "spline-vicino-parabola-esterno",
+  "componente": "geom2d",
+  "descrizione": "Il minimo interno è isolato e non cade sulla proiezione orizzontale.",
+  "ingresso": {
+    "operazione": "splineNearest",
+    "spline": {
+      "grado": 2,
+      "nodi": [
+        -1,
+        -1,
+        -1,
+        1,
+        1,
+        1
+      ],
+      "punti_di_controllo": [
+        [
+          -1,
+          1
+        ],
+        [
+          0,
+          -1
+        ],
+        [
+          1,
+          1
+        ]
+      ]
+    },
+    "punto": [
+      0.25,
+      1.25
+    ]
+  },
+  "atteso": {
+    "punto": [
+      {
+        "valore": 0.9396926207859084,
+        "tolleranza": 7.105427357601002e-14
+      },
+      {
+        "valore": 0.8830222215594891,
+        "tolleranza": 7.105427357601002e-14
+      }
+    ],
+    "posizione": {
+      "posizione": "inside",
+      "parametro": {
+        "valore": 0.9396926207859084,
+        "tolleranza": 7.105427357601002e-14
+      }
+    },
+    "distanza": {
+      "valore": 0.7812481046605282,
+      "tolleranza": 7.105427357601002e-14
+    }
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "C(u)=(u,u²), −1≤u≤1. La derivata della distanza al quadrato è 2(2u³−3u/2−1/4). Riflettere u<0 in −u riduce la distanza. Sul semintervallo positivo il cubico prima decresce fino a 1/2, poi cresce e cambia segno fra 9/10 e 1. Bisezione con Decimal a 100 cifre, segni dei due capi finali verificati come frazioni esatte (ampiezza minore di 10^-90), quindi sostituzione in C e radice della distanza al quadrato. Anche l'estremo positivo è fuori fascia (distanza √(5/8) contro una distanza minima inferiore a 79/100). Tolleranze assolute: E = 2^-44 × 5/4."
+  }
+}

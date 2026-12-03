@@ -1,0 +1,64 @@
+{
+  "versione": 1,
+  "id": "spline-vicino-due-tratti-fuori-fascia-traslata",
+  "componente": "geom2d",
+  "descrizione": "Due tratti offrono proiezioni interne. Lo scarto supera E, quindi può vincere solo il piede sul tratto orizzontale.",
+  "ingresso": {
+    "operazione": "splineNearest",
+    "spline": {
+      "grado": 1,
+      "nodi": [
+        0,
+        0,
+        1,
+        2,
+        2
+      ],
+      "punti_di_controllo": [
+        [
+          100000,
+          100004
+        ],
+        [
+          100000,
+          100000
+        ],
+        [
+          100004,
+          100000
+        ]
+      ]
+    },
+    "punto": [
+      100001.0000000596,
+      100001
+    ]
+  },
+  "atteso": {
+    "punto": [
+      {
+        "valore": 100001.0000000596,
+        "tolleranza": 5.684569259756245e-09
+      },
+      {
+        "valore": 100000.0,
+        "tolleranza": 5.684569259756245e-09
+      }
+    ],
+    "posizione": {
+      "posizione": "inside",
+      "parametro": {
+        "valore": 1.2500000149011612,
+        "tolleranza": 5.684569259756245e-09
+      }
+    },
+    "distanza": {
+      "valore": 1.0,
+      "tolleranza": 5.684569259756245e-09
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "T=100000. I tratti verticali e orizzontali sono sui lati x=T, y=T. Le distanze dei due piedi sono 1+d e 1, con d=0x1.0000000000000p-24 nei double in ingresso. Il vertice e gli estremi sono più lontani. Sul tratto orizzontale x=T+4(u−1). Lo scarto supera E, quindi può vincere solo il piede sul tratto orizzontale. Tolleranze assolute: E = 2^-44 × 100004."
+  }
+}
