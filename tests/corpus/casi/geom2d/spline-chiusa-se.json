@@ -1,0 +1,29 @@
+{
+  "versione": 1,
+  "id": "spline-chiusa-se",
+  "componente": "geom2d",
+  "descrizione": "Chiusura geometrica della spline AutoCAD SE.",
+  "ingresso": {
+    "operazione": "splineIsClosed",
+    "spline": {
+      "grado": 3,
+      "nodi": [0.0, 0.0, 0.0, 0.0, 1.0, 2.0, 2.0, 2.0, 2.0],
+      "punti_di_controllo": [
+        [442.7999999999998, 18.4],
+        [459.6, 59.1],
+        [482.3, 15.7],
+        [506.8999999999999, 61.3],
+        [529.3999999999997, 21.6]
+      ],
+      "pesi": [1.0, 3.399999999999999, 1.0, 0.55, 1.0]
+    }
+  },
+  "atteso": {
+    "chiusa": false
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-spline-snap",
+    "procedimento": "Entità SPLINE EF (SE), gruppi 71, 40, 10/20 e 41. Nodi agganciati da entrambi i lati: primo e ultimo punto di controllo sono distinti esattamente."
+  }
+}

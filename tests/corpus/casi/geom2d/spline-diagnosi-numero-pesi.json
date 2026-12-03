@@ -1,0 +1,22 @@
+{
+  "versione": 1,
+  "id": "spline-diagnosi-numero-pesi",
+  "componente": "geom2d",
+  "descrizione": "Due controlli richiedono due pesi o la lista vuota; un solo peso è invalido.",
+  "ingresso": {
+    "operazione": "splineEndpoints",
+    "spline": {
+      "grado": 1,
+      "nodi": [0, 0, 1, 1],
+      "punti_di_controllo": [[0, 0], [2, 0]],
+      "pesi": [1]
+    }
+  },
+  "atteso": {
+    "diagnosi": {"codice": "invalidValue", "dato": "0"}
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Controllo dei dati in spline.hpp, nell'ordine di curves.hpp. Due controlli richiedono due pesi o la lista vuota; un solo peso è invalido. Risulta invalidValue sul dato 0."
+  }
+}

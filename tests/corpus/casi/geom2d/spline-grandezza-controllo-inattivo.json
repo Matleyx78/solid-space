@@ -1,0 +1,21 @@
+{
+  "versione": 1,
+  "id": "spline-grandezza-controllo-inattivo",
+  "componente": "geom2d",
+  "descrizione": "La grandezza include anche il controllo non usato, mentre la curva è puntiforme.",
+  "ingresso": {
+    "operazione": "splineMagnitude",
+    "spline": {
+      "grado": 1,
+      "nodi": [0, 0, 0, 1, 1],
+      "punti_di_controllo": [[8, 0], [2, 0], [2, 0]]
+    }
+  },
+  "atteso": {
+    "grandezza": "8"
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Il primo controllo non contribuisce alla curva, ma il massimo delle coordinate di tutti i controlli vale 8; magnitude accetta la degenerazione."
+  }
+}

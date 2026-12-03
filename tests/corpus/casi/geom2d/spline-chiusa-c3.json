@@ -1,0 +1,30 @@
+{
+  "versione": 1,
+  "id": "spline-chiusa-c3",
+  "componente": "geom2d",
+  "descrizione": "Chiusura geometrica della spline AutoCAD C3.",
+  "ingresso": {
+    "operazione": "splineIsClosed",
+    "spline": {
+      "grado": 5,
+      "nodi": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0],
+      "punti_di_controllo": [
+        [207.3, 14.8],
+        [218.9, 43.1],
+        [231.6, 12.9],
+        [246.2, 45.7],
+        [259.4, 16.6],
+        [273.8, 41.29999999999999],
+        [288.5, 18.2]
+      ]
+    }
+  },
+  "atteso": {
+    "chiusa": false
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-spline-cv-a-mano",
+    "procedimento": "Entità SPLINE 9A (C3), gruppi 71, 40, 10/20, senza pesi. Nodi agganciati da entrambi i lati: primo e ultimo punto di controllo sono distinti esattamente."
+  }
+}

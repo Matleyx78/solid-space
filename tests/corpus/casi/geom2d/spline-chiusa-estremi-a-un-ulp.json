@@ -1,0 +1,21 @@
+{
+  "versione": 1,
+  "id": "spline-chiusa-estremi-a-un-ulp",
+  "componente": "geom2d",
+  "descrizione": "Gli estremi distano un solo ulp ma non coincidono: non si applica una tolleranza alla chiusura.",
+  "ingresso": {
+    "operazione": "splineIsClosed",
+    "spline": {
+      "grado": 2,
+      "nodi": [0, 0, 0, 1, 1, 1],
+      "punti_di_controllo": [[1, 0], [2, 1], [1.0000000000000002, 0]]
+    }
+  },
+  "atteso": {
+    "chiusa": false
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "I nodi sono agganciati: gli estremi sono (1,0) e (1 + 2^-52,0), distinti in aritmetica esatta."
+  }
+}

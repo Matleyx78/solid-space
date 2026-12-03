@@ -1,0 +1,43 @@
+{
+  "versione": 1,
+  "id": "spline-grandezza-r4",
+  "componente": "geom2d",
+  "descrizione": "Grandezza esatta della spline AutoCAD R4: contano le coordinate, non i nodi.",
+  "ingresso": {
+    "operazione": "splineMagnitude",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        23.58410481659204,
+        45.559545654036,
+        68.18541580304904,
+        94.01756631360468,
+        94.01756631360468,
+        94.01756631360468,
+        94.01756631360468
+      ],
+      "punti_di_controllo": [
+        [112.4, 55.2],
+        [116.8837716097492, 65.55462717490745],
+        [125.5454782526455, 85.55759583428296],
+        [144.365805296644, 45.88227162185654],
+        [159.3423639631085, 90.37057661108587],
+        [167.5334634978979, 67.1033595467934],
+        [171.9, 54.7]
+      ],
+      "pesi": [1.0, 1.0, 0.6, 1.0, 1.0, 1.0, 1.0]
+    }
+  },
+  "atteso": {
+    "grandezza": "6048193562070221/35184372088832"
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-spline-razionali",
+    "procedimento": "Entità SPLINE F6 (R4), gruppi 71, 40, 10/20 e 41. Massimo dei valori assoluti delle coordinate 10 e 20 dei punti di controllo, convertite in binary64."
+  }
+}

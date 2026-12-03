@@ -1,0 +1,31 @@
+{
+  "versione": 1,
+  "id": "spline-grandezza-sd",
+  "componente": "geom2d",
+  "descrizione": "Grandezza esatta della spline AutoCAD SD: contano le coordinate, non i nodi.",
+  "ingresso": {
+    "operazione": "splineMagnitude",
+    "spline": {
+      "grado": 3,
+      "nodi": [0.0, 0.0, 0.0, 0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 5.0, 5.0, 5.0],
+      "punti_di_controllo": [
+        [374.9166666666667, 21.98333333333334],
+        [384.3333333333334, 25.83333333333334],
+        [398.2, 44.9],
+        [368.6, 66.2],
+        [336.9, 52.4],
+        [341.7, 21.8],
+        [365.5, 18.13333333333333],
+        [374.9166666666667, 21.98333333333334]
+      ]
+    }
+  },
+  "atteso": {
+    "grandezza": "7005208482886451/17592186044416"
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-spline-snap",
+    "procedimento": "Entità SPLINE D6 (SD), gruppi 71, 40, 10/20, senza pesi. Massimo dei valori assoluti delle coordinate 10 e 20 dei punti di controllo, convertite in binary64."
+  }
+}

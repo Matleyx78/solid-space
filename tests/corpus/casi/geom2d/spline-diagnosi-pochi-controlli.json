@@ -1,0 +1,21 @@
+{
+  "versione": 1,
+  "id": "spline-diagnosi-pochi-controlli",
+  "componente": "geom2d",
+  "descrizione": "I due controlli non bastano per il grado 2, che ne richiede almeno tre.",
+  "ingresso": {
+    "operazione": "splineEndpoints",
+    "spline": {
+      "grado": 2,
+      "nodi": [0, 0, 0, 1, 1],
+      "punti_di_controllo": [[0, 0], [2, 0]]
+    }
+  },
+  "atteso": {
+    "diagnosi": {"codice": "invalidValue", "dato": "0"}
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Controllo dei dati in spline.hpp, nell'ordine di curves.hpp. I due controlli non bastano per il grado 2, che ne richiede almeno tre. Risulta invalidValue sul dato 0."
+  }
+}

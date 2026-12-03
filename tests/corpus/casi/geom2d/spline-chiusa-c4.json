@@ -1,0 +1,31 @@
+{
+  "versione": 1,
+  "id": "spline-chiusa-c4",
+  "componente": "geom2d",
+  "descrizione": "Chiusura geometrica della spline AutoCAD C4.",
+  "ingresso": {
+    "operazione": "splineIsClosed",
+    "spline": {
+      "grado": 3,
+      "nodi": [0.0, 0.0, 0.0, 0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 5.0, 5.0, 5.0],
+      "punti_di_controllo": [
+        [54.66666666666665, 99.93333333333334],
+        [46.73333333333332, 103.5333333333333],
+        [23.60000000000002, 101.2000000000001],
+        [14.7, 72.3],
+        [39.8, 63.39999999999999],
+        [71.2, 79.59999999999998],
+        [62.59999999999998, 96.33333333333331],
+        [54.66666666666665, 99.93333333333334]
+      ]
+    }
+  },
+  "atteso": {
+    "chiusa": true
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-spline-cv-a-mano",
+    "procedimento": "Entità SPLINE 9C (C4), gruppi 71, 40, 10/20, senza pesi. Nodi agganciati da entrambi i lati: primo e ultimo punto di controllo coincidono esattamente."
+  }
+}

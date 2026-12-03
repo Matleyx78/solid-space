@@ -1,0 +1,26 @@
+{
+  "versione": 1,
+  "id": "spline-punto-v3-meta",
+  "componente": "geom2d",
+  "descrizione": "Punto interno della spline AutoCAD V3.",
+  "ingresso": {
+    "operazione": "splinePointAt",
+    "spline": {
+      "grado": 3,
+      "nodi": [0.0, 0.0, 0.0, 0.0, 1.0, 2.0, 2.0, 2.0, 2.0],
+      "punti_di_controllo": [[11.9, 53.6], [24.3, 72.4], [39.1, 57.2], [53.6, 75.8], [68.2, 52.9]]
+    },
+    "parametro": 1.5
+  },
+  "atteso": {
+    "punto": [
+      {"valore": 50.884375, "tolleranza": 2.722932990195659e-13},
+      {"valore": 68.18125, "tolleranza": 2.759570350008289e-13}
+    ]
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-spline-vertici",
+    "procedimento": "Entità SPLINE C5 (V3), gruppi 71, 40, 10/20, senza pesi. Valutare de Boor con fractions sui binary64 dei gruppi DXF e del parametro, usando i controlli omogenei (w*x,w*y,w); dividere le due coordinate per w. Tolleranza assoluta 2^-48 × max(M, |p|), con l'errore di conversione del centro atteso incluso."
+  }
+}

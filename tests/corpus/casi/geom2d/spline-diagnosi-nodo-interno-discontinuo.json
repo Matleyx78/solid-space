@@ -1,0 +1,21 @@
+{
+  "versione": 1,
+  "id": "spline-diagnosi-nodo-interno-discontinuo",
+  "componente": "geom2d",
+  "descrizione": "Il nodo interno 1 compare grado + 1 = 2 volte, ma i limiti sinistro e destro sono i controlli (1,0) e (2,0), distinti.",
+  "ingresso": {
+    "operazione": "splineEndpoints",
+    "spline": {
+      "grado": 1,
+      "nodi": [0, 0, 1, 1, 2, 2],
+      "punti_di_controllo": [[0, 0], [1, 0], [2, 0], [3, 0]]
+    }
+  },
+  "atteso": {
+    "diagnosi": {"codice": "invalidValue", "dato": "0"}
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Controllo dei dati in spline.hpp, nell'ordine di curves.hpp. Il nodo interno 1 compare grado + 1 = 2 volte, ma i limiti sinistro e destro sono i controlli (1,0) e (2,0), distinti. Risulta invalidValue sul dato 0."
+  }
+}

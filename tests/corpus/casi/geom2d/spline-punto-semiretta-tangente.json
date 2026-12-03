@@ -1,0 +1,25 @@
+{
+  "versione": 1,
+  "id": "spline-punto-semiretta-tangente",
+  "componente": "geom2d",
+  "descrizione": "Il prolungamento di una quadratica aperta esce lungo la tangente, non lungo la corda degli estremi.",
+  "ingresso": {
+    "operazione": "splinePointAt",
+    "spline": {
+      "grado": 2,
+      "nodi": [0, 0, 0, 1, 1, 1],
+      "punti_di_controllo": [[0, 0], [1, 0], [2, 1]]
+    },
+    "parametro": -0.5
+  },
+  "atteso": {
+    "punto": [
+      {"valore": -1.0, "tolleranza": 7.105427357601002e-15},
+      {"valore": 0.0, "tolleranza": 7.105427357601002e-15}
+    ]
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "C(u) = (2u,u²) su [0,1]. La derivata destra all'inizio è (2,0); la semiretta a u = −1/2 dà (−1,0). Errore assoluto 2^-48 × 2."
+  }
+}
