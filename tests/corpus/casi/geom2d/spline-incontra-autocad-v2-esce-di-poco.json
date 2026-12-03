@@ -1,0 +1,59 @@
+{
+  "versione": 1,
+  "id": "spline-incontra-autocad-v2-esce-di-poco",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #325, ADR 0019: meetsRectangle sulla V2 di autocad-spline-vertici (entità AC) con il rettangolo di angoli [11, 11] e [67, 29]: vero.",
+  "ingresso": {
+    "operazione": "splineMeetsRectangle",
+    "spline": {
+      "grado": 2,
+      "nodi": [
+        0,
+        0,
+        0,
+        1,
+        2,
+        3,
+        3,
+        3
+      ],
+      "punti_di_controllo": [
+        [
+          11.4,
+          13.2
+        ],
+        [
+          23.7,
+          31.9
+        ],
+        [
+          38.2,
+          16.4
+        ],
+        [
+          52.9,
+          34.70000000000001
+        ],
+        [
+          67.3,
+          11.8
+        ]
+      ]
+    },
+    "angolo": [
+      11,
+      11
+    ],
+    "angolo_opposto": [
+      67,
+      29
+    ]
+  },
+  "atteso": {
+    "incontra": true
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Spline: V2 di autocad-spline-vertici (entità AC, il nome dal commento della ricetta autocad-spline-vertici.scr di dxf-test-file, non registrata: non se ne prende alcun dato). Fascia: δ = kRelativeSplineBand · N = 2^-44 · 67.3 ≈ 3.8e-12 (N la grandezza della spline e degli angoli). Risposta esatta: il punto esatto della curva al parametro 1 è (30.950000, 24.150000) (de Boor con fractions), dentro il rettangolo [11, 67] × [11, 29] più in là di 1e-6 ≫ δ dal bordo."
+  }
+}

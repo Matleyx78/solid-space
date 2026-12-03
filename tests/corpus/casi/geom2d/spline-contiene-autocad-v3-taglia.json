@@ -1,0 +1,60 @@
+{
+  "versione": 1,
+  "id": "spline-contiene-autocad-v3-taglia",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #325, ADR 0019: withinRectangle sulla V3 di autocad-spline-vertici (entità C5) con il rettangolo di angoli [30, 60] e [50, 80]: falso.",
+  "ingresso": {
+    "operazione": "splineWithinRectangle",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        2,
+        2,
+        2
+      ],
+      "punti_di_controllo": [
+        [
+          11.9,
+          53.6
+        ],
+        [
+          24.3,
+          72.4
+        ],
+        [
+          39.1,
+          57.2
+        ],
+        [
+          53.6,
+          75.8
+        ],
+        [
+          68.2,
+          52.9
+        ]
+      ]
+    },
+    "angolo": [
+      30,
+      60
+    ],
+    "angolo_opposto": [
+      50,
+      80
+    ]
+  },
+  "atteso": {
+    "contiene": false
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Spline: V3 di autocad-spline-vertici (entità C5, il nome dal commento della ricetta autocad-spline-vertici.scr di dxf-test-file, non registrata: non se ne prende alcun dato). Fascia: δ = kRelativeSplineBand · N = 2^-44 · 80 ≈ 4.5e-12 (N la grandezza della spline e degli angoli). Risposta esatta: gli estremi esatti della curva (x in [11.900000, 68.200000], y in [52.900000, 68.230388]) escono dal rettangolo [30, 50] × [60, 80] di più di 1e-6 ≫ δ su almeno un lato, e ogni estremo è un punto della curva: un punto è fuori più in là di δ."
+  }
+}

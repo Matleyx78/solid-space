@@ -1,0 +1,60 @@
+{
+  "versione": 1,
+  "id": "spline-incontra-autocad-v3-finestra",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #325, ADR 0019: meetsRectangle sulla V3 di autocad-spline-vertici (entità C5) con il rettangolo di angoli [11, 52] e [69, 70]: vero.",
+  "ingresso": {
+    "operazione": "splineMeetsRectangle",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        2,
+        2,
+        2
+      ],
+      "punti_di_controllo": [
+        [
+          11.9,
+          53.6
+        ],
+        [
+          24.3,
+          72.4
+        ],
+        [
+          39.1,
+          57.2
+        ],
+        [
+          53.6,
+          75.8
+        ],
+        [
+          68.2,
+          52.9
+        ]
+      ]
+    },
+    "angolo": [
+      11,
+      52
+    ],
+    "angolo_opposto": [
+      69,
+      70
+    ]
+  },
+  "atteso": {
+    "incontra": true
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Spline: V3 di autocad-spline-vertici (entità C5, il nome dal commento della ricetta autocad-spline-vertici.scr di dxf-test-file, non registrata: non se ne prende alcun dato). Fascia: δ = kRelativeSplineBand · N = 2^-44 · 75.8 ≈ 4.3e-12 (N la grandezza della spline e degli angoli). Risposta esatta: il punto esatto della curva al parametro 1 è (39.025000, 65.650000) (de Boor con fractions), dentro il rettangolo [11, 69] × [52, 70] più in là di 1e-6 ≫ δ dal bordo."
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "versione": 1,
+  "id": "spline-contiene-diagnosi-spline-non-valida",
+  "componente": "geom2d",
+  "descrizione": "withinRectangle (#325, ADR 0019) con la R1 di autocad-spline-razionali con il terzo peso 0: invalidValue sulla spline (dato 0).",
+  "ingresso": {
+    "operazione": "splineWithinRectangle",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        2,
+        2,
+        2
+      ],
+      "punti_di_controllo": [
+        [
+          11.7,
+          13.4
+        ],
+        [
+          25.2,
+          32.1
+        ],
+        [
+          39.8,
+          16.9
+        ],
+        [
+          54.1,
+          35.3
+        ],
+        [
+          68.6,
+          12.4
+        ]
+      ],
+      "pesi": [
+        1,
+        2.7,
+        0,
+        0.45,
+        1
+      ]
+    },
+    "angolo": [
+      11,
+      12
+    ],
+    "angolo_opposto": [
+      69,
+      30
+    ]
+  },
+  "atteso": {
+    "diagnosi": {
+      "codice": "invalidValue",
+      "dato": "0"
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Spline: la R1 di autocad-spline-razionali (entità A4: grado 3, nodi 0,0,0,0,1,2,2,2,2, pesi 1, 2.7, 1, 0.45, 1), con il terzo peso 0: un peso che non è maggiore di zero è invalidValue sulla spline (spline.hpp, «Checking the data»), dato 0; gli angoli sono validi. L'ordine è quello di spline.hpp («Checking the data» e meetsRectangle): prima la spline (dato 0), poi corner (dato 1), poi oppositeCorner (dato 2); per un punto invalidValue se una coordinata è NaN o infinita, outOfDomain se ha grandezza oltre robust::kMaxCoordinate = 2^50."
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "versione": 1,
+  "id": "spline-ingombro-diagnosi-punto-di-controllo-oltre",
+  "componente": "geom2d",
+  "descrizione": "bounds (#325, ADR 0019) della V3 di autocad-spline-vertici con la x del terzo punto di controllo 2^51, oltre kMaxCoordinate: outOfDomain (dato 0).",
+  "ingresso": {
+    "operazione": "splineBounds",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        2,
+        2,
+        2
+      ],
+      "punti_di_controllo": [
+        [
+          11.9,
+          53.6
+        ],
+        [
+          24.3,
+          72.4
+        ],
+        [
+          "0x1p+51",
+          57.2
+        ],
+        [
+          53.6,
+          75.8
+        ],
+        [
+          68.2,
+          52.9
+        ]
+      ]
+    }
+  },
+  "atteso": {
+    "diagnosi": {
+      "codice": "outOfDomain",
+      "dato": "0"
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Spline: la V3 di autocad-spline-vertici (entità C5: grado 3, nodi 0,0,0,0,1,2,2,2,2, 5 punti di controllo), con la x del terzo punto di controllo 2^51 (scritta in esadecimale): il valore è finito, quindi nessun invalidValue, ma la sua grandezza supera robust::kMaxCoordinate = 2^50: outOfDomain sulla spline (spline.hpp, «Checking the data»), dato 0."
+  }
+}

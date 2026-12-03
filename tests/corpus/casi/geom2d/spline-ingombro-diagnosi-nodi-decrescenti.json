@@ -1,0 +1,55 @@
+{
+  "versione": 1,
+  "id": "spline-ingombro-diagnosi-nodi-decrescenti",
+  "componente": "geom2d",
+  "descrizione": "bounds (#325, ADR 0019) della V3 di autocad-spline-vertici con i nodi 1 e 2 scambiati (0,0,0,0,2,1,2,2,2): invalidValue sulla spline (dato 0).",
+  "ingresso": {
+    "operazione": "splineBounds",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0,
+        0,
+        0,
+        0,
+        2,
+        1,
+        2,
+        2,
+        2
+      ],
+      "punti_di_controllo": [
+        [
+          11.9,
+          53.6
+        ],
+        [
+          24.3,
+          72.4
+        ],
+        [
+          39.1,
+          57.2
+        ],
+        [
+          53.6,
+          75.8
+        ],
+        [
+          68.2,
+          52.9
+        ]
+      ]
+    }
+  },
+  "atteso": {
+    "diagnosi": {
+      "codice": "invalidValue",
+      "dato": "0"
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Spline: la V3 di autocad-spline-vertici (entità C5: grado 3, nodi 0,0,0,0,1,2,2,2,2, 5 punti di controllo), con i nodi quinto e sesto scambiati: 2 seguito da 1 è una successione di nodi che decresce, invalidValue sulla spline (spline.hpp, «Checking the data»: «knots that decrease»), dato 0, l'unico dato di bounds."
+  }
+}
