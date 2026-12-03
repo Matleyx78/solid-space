@@ -1,0 +1,24 @@
+{
+  "versione": 1,
+  "id": "spline-lunghezza-nodo-spigolo-triplo",
+  "componente": "geom2d",
+  "descrizione": "#327 (PS9): Il nodo di molteplicità tre fra controlli coincidenti non interrompe la spline quadratica.",
+  "ingresso": {
+    "operazione": "splineLength",
+    "spline": {
+      "grado": 2,
+      "nodi": [0, 0, 0, 1, 1, 1, 2, 2, 2],
+      "punti_di_controllo": [[ 0, 0 ], [ 0.5, 0 ], [ 1, 0 ], [ 1, 0 ], [ 1, 1 ], [ 1, 2 ]]
+    }
+  },
+  "atteso": {
+    "lunghezza": {
+      "valore": 3.0,
+      "tolleranza": 2.7284841053187847e-12
+    }
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Sul primo arco di Bézier si ha C(t) = (t,0), sul secondo C(t) = (1,2t), 0 ≤ t ≤ 1: le lunghezze sono 1 e 2. Tolleranza 2^-40 × max(M,L), con M = 2."
+  }
+}

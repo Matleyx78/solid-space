@@ -1,0 +1,24 @@
+{
+  "versione": 1,
+  "id": "spline-lunghezza-chiusa-non-agganciata",
+  "componente": "geom2d",
+  "descrizione": "#327 (PS9): La spline periodica si misura solo sui quattro intervalli utili, senza aggiungere i tratti esterni ai nodi utili.",
+  "ingresso": {
+    "operazione": "splineLength",
+    "spline": {
+      "grado": 2,
+      "nodi": [0, 1, 2, 3, 4, 5, 6, 7, 8],
+      "punti_di_controllo": [[ 2, 0 ], [ 0, 2 ], [ -2, 0 ], [ 0, -2 ], [ 2, 0 ], [ 0, 2 ]]
+    }
+  },
+  "atteso": {
+    "lunghezza": {
+      "valore": 9.182348597570552,
+      "tolleranza": 8.351330023680897e-12
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Il primo arco sul tratto [2,3], per t = u−2, vale C(t) = (1−2t, 1+2t−2t²) dalla base quadratica uniforme. Sugli altri tre intervalli utili la formula ruota di multipli di 90°. C(2) = C(6) = (1,1), quindi la spline è chiusa ma non agganciata. Si integra 2√(1+(1−2t)²) da 0 a 1 e si moltiplica per quattro. Con mpmath 1.3.0 quadgl su [0,1/2,1] a 65 e 85 cifre, la stima a 65 cifre per il totale è 8e-69, prima dell’arrotondamento; il valore coincide entro 10^-60 con la primitiva, che dà 4(√2+asinh(1)). Tolleranza 2^-40 × max(M,L), con M = 2."
+  }
+}

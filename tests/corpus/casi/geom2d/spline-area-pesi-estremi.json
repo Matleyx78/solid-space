@@ -1,0 +1,25 @@
+{
+  "versione": 1,
+  "id": "spline-area-pesi-estremi",
+  "componente": "geom2d",
+  "descrizione": "#327 (PS9): L’area fra la corda e la Bézier razionale con rapporto dei pesi 2^20.",
+  "ingresso": {
+    "operazione": "splineArea",
+    "spline": {
+      "grado": 2,
+      "nodi": [0, 0, 0, 1, 1, 1],
+      "punti_di_controllo": [[ 0, 0 ], [ 1, 1 ], [ 2, 0 ]],
+      "pesi": ["0x1p-10", "0x1p+10", "0x1p-10"]
+    }
+  },
+  "atteso": {
+    "area": {
+      "valore": 0.9999999999876709,
+      "tolleranza": 3.63803384820137e-12
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Dalle basi di Bernstein e dai pesi divisi per 2^-10, w = 2^20, W = 1 + 2(w−1)t(1−t), x = 1 + (2t−1)/W, y = 2wt(1−t)/W. Si derivano x e y con la regola del quoziente. Si integra con mpmath 1.3.0 quadgl ai nodi di suddivisione 0, 2^-24, 2^-23, …, 1/2, poi i nodi riflessi 1−t in ordine crescente fino a 1. A 65 e 85 cifre, con maxdegree 7 e 8, i risultati coincidono entro 10^-60; la quadratura tanh-sinh sugli stessi intervalli concorda entro 10^-60. L’integranda è (x y′ − y x′)/2; la corda ha y = 0 e non contribuisce. Si prende il valore assoluto; a 65 cifre la stima di errore di quadgl è inferiore a 2e-68, prima dell’arrotondamento del riferimento. Tolleranza 2^-40 × M², con M = 2."
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "versione": 1,
+  "id": "spline-lunghezza-cubica-diritta",
+  "componente": "geom2d",
+  "descrizione": "#327 (PS9): La lunghezza di una Bézier cubica rettilinea non dipende dalla spaziatura dei controlli.",
+  "ingresso": {
+    "operazione": "splineLength",
+    "spline": {
+      "grado": 3,
+      "nodi": [0, 0, 0, 0, 1, 1, 1, 1],
+      "punti_di_controllo": [[ 0, 0 ], [ 0.03125, 0 ], [ 0.125, 0 ], [ 1, 0 ]]
+    }
+  },
+  "atteso": {
+    "lunghezza": {
+      "valore": 1.0,
+      "tolleranza": 9.094947017729282e-13
+    }
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Le tre differenze successive dei controlli lungo x sono positive, quindi la derivata di Bézier è non negativa e il suo integrale vale 1 − 0. Tolleranza 2^-40 × max(M,L), con M = 1."
+  }
+}

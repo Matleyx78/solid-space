@@ -1,0 +1,27 @@
+{
+  "versione": 1,
+  "id": "spline-distanza-zero-fine-chiusa-non-agganciata",
+  "componente": "geom2d",
+  "descrizione": "#327 (PS9): Da end con distanza zero, la spline non agganciata restituisce la posizione canonica della cucitura.",
+  "ingresso": {
+    "operazione": "splinePointAtDistance",
+    "spline": {
+      "grado": 2,
+      "nodi": [0, 1, 2, 3, 4, 5, 6, 7, 8],
+      "punti_di_controllo": [[ 2, 0 ], [ 0, 2 ], [ -2, 0 ], [ 0, -2 ], [ 2, 0 ], [ 0, 2 ]]
+    },
+    "da": "end",
+    "distanza": 0
+  },
+  "atteso": {
+    "punto": ["1", "1"],
+    "posizione": {
+      "posizione": "atStart",
+      "parametro": "2"
+    }
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "A u_p = 2 e u_n = 6 le due basi non nulle valgono 1/2 sui controlli (2,0) e (0,2). L’estremo (1,1) è esattamente rappresentabile; su una chiusa l’estremo è atStart a u_p anche partendo da end."
+  }
+}
