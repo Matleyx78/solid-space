@@ -1,0 +1,56 @@
+{
+  "versione": 1,
+  "id": "spline-grado-diagnosi-spline-non-valida",
+  "componente": "geom2d",
+  "descrizione": "elevateDegree (#325, ADR 0019) di una spline con i nodi che decrescono, al grado 11: invalidValue sulla spline (dato 0), che si controlla prima del grado nuovo.",
+  "ingresso": {
+    "operazione": "splineElevateDegree",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        2,
+        2,
+        1.5
+      ],
+      "punti_di_controllo": [
+        [
+          131.9,
+          13.6
+        ],
+        [
+          144.3,
+          32.4
+        ],
+        [
+          159.1,
+          17.2
+        ],
+        [
+          173.6,
+          35.8
+        ],
+        [
+          188.2,
+          12.9
+        ]
+      ]
+    },
+    "grado": 11
+  },
+  "atteso": {
+    "diagnosi": {
+      "codice": "invalidValue",
+      "dato": "0"
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "La spline A5 di autocad-splinedit (base della colonna V, per vertici: grado 3, nodi 0,0,0,0,1,2,2,2,2, 5 punti di controllo), valida. Con l'ultimo nodo 1.5 invece di 2 i nodi decrescono (2 poi 1.5): invalidValue sulla spline, dato 0 (spline.hpp, «Checking the data»: «knots that decrease»); il grado nuovo 11, anch'esso non valido (dato 1), viene dopo. L'ordine dei controlli è quello di spline.hpp («Checking the data»): prima la spline (dato 0), poi gli altri dati nell'ordine degli argomenti, e per un parametro invalidValue se è NaN o infinito."
+  }
+}

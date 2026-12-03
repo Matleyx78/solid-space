@@ -1,0 +1,70 @@
+{
+  "versione": 1,
+  "id": "spline-pezzo-diagnosi-spline-non-valida",
+  "componente": "geom2d",
+  "descrizione": "part (#325, ADR 0019) di una spline con un peso nullo e posizioni valide: invalidValue sulla spline (dato 0).",
+  "ingresso": {
+    "operazione": "splinePart",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        2,
+        2,
+        2
+      ],
+      "punti_di_controllo": [
+        [
+          131.9,
+          13.6
+        ],
+        [
+          144.3,
+          32.4
+        ],
+        [
+          159.1,
+          17.2
+        ],
+        [
+          173.6,
+          35.8
+        ],
+        [
+          188.2,
+          12.9
+        ]
+      ],
+      "pesi": [
+        1,
+        1,
+        0,
+        1,
+        1
+      ]
+    },
+    "prima": {
+      "posizione": "inside",
+      "parametro": 0.5
+    },
+    "seconda": {
+      "posizione": "inside",
+      "parametro": 1.5
+    }
+  },
+  "atteso": {
+    "diagnosi": {
+      "codice": "invalidValue",
+      "dato": "0"
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "La spline A5 di autocad-splinedit (base della colonna V, per vertici: grado 3, nodi 0,0,0,0,1,2,2,2,2, 5 punti di controllo), valida. Con i pesi 1, 1, 0, 1, 1 la spline non è valida: un peso non maggiore di zero dà invalidValue (spline.hpp, «Checking the data»), sulla spline, dato 0. L'ordine dei controlli è quello di spline.hpp («Checking the data»): prima la spline (dato 0), poi gli altri dati nell'ordine degli argomenti, e per un parametro invalidValue se è NaN o infinito."
+  }
+}

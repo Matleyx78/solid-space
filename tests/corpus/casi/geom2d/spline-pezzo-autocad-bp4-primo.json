@@ -1,0 +1,143 @@
+{
+  "versione": 1,
+  "id": "spline-pezzo-autocad-bp4-primo",
+  "componente": "geom2d",
+  "descrizione": "BP4 di autocad-spline-cv-a-mano (#325, ADR 0019, punto 7): BREAKATPOINT di una spline per punti di passaggio la divide in due; il primo pezzo, dall'inizio al punto, confrontato con la SPLINE B7 del file.",
+  "ingresso": {
+    "operazione": "splinePart",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0,
+        0,
+        0,
+        0,
+        21.17663807123312,
+        40.70559093614632,
+        60.45527447791473,
+        82.51745931985636,
+        82.51745931985636,
+        82.51745931985636,
+        82.51745931985636
+      ],
+      "punti_di_controllo": [
+        [
+          139.5,
+          329.3
+        ],
+        [
+          144.0357522954117,
+          338.27791596946446
+        ],
+        [
+          152.75434477943404,
+          355.5352055204693
+        ],
+        [
+          168.4069809737061,
+          320.069048872795
+        ],
+        [
+          181.44707058496223,
+          357.37608032968
+        ],
+        [
+          191.43161743866753,
+          339.9139544207842
+        ],
+        [
+          196.7,
+          330.7
+        ]
+      ]
+    },
+    "prima": {
+      "posizione": "atStart",
+      "parametro": 0
+    },
+    "seconda": {
+      "posizione": "inside",
+      "parametro": 40.70559093614632
+    },
+    "parametri": [
+      10,
+      21.17663807123312,
+      30
+    ]
+  },
+  "atteso": {
+    "grado": "3",
+    "nodi": [
+      "0",
+      "0",
+      "0",
+      "0",
+      "2980346853955167/140737488355328",
+      "2864401315186319/70368744177664",
+      "2864401315186319/70368744177664",
+      "2864401315186319/70368744177664",
+      "2864401315186319/70368744177664"
+    ],
+    "numero_punti_di_controllo": "5",
+    "inizio": [
+      "279/2",
+      "5793106864426189/17592186044416"
+    ],
+    "fine": [
+      {
+        "valore": 167.9,
+        "tolleranza": 3.6e-07
+      },
+      {
+        "valore": 331.8000000000001,
+        "tolleranza": 3.6e-07
+      }
+    ],
+    "punti_ai_parametri": [
+      {
+        "parametro": "10",
+        "punto": [
+          {
+            "valore": 145.9774841855524,
+            "tolleranza": 3.6e-07
+          },
+          {
+            "valore": 340.84622846213716,
+            "tolleranza": 3.6e-07
+          }
+        ]
+      },
+      {
+        "parametro": "2980346853955167/140737488355328",
+        "punto": [
+          {
+            "valore": 153.59999999999997,
+            "tolleranza": 3.6e-07
+          },
+          {
+            "valore": 345.1,
+            "tolleranza": 3.6e-07
+          }
+        ]
+      },
+      {
+        "parametro": "30",
+        "punto": [
+          {
+            "valore": 160.06193796042427,
+            "tolleranza": 3.6e-07
+          },
+          {
+            "valore": 338.5500274994982,
+            "tolleranza": 3.6e-07
+          }
+        ]
+      }
+    ]
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-spline-cv-a-mano",
+    "procedimento": "Spline di partenza: BP4 di autocad-spline-cv-a-mano, SPLINE per i punti di passaggio 139.5,329.3; 153.6,345.1; 167.9,331.8; 181.2,346.4; 196.7,330.7 (dalla ricetta autocad-spline-cv-a-mano.scr di dxf-test-file allo stesso commit, che RS0 non ha registrato: la spline non c'è più nel DXF). Ricostruita dai due pezzi di AutoCAD (handle B7 e C1 del DXF): nodi 0 ×4, 21.17663807123312 (B7), 40.70559093614632 (il nodo dove i pezzi si toccano), 60.45527447791473 (C1), 82.51745931985636 ×4; i 7 punti di controllo sono la soluzione esatta (fractions) del sistema che fa passare la curva per i pezzi a 7 parametri equidistanti in [0, 82.51745931985636], arrotondata ai double; coincide con i due pezzi entro 8.0e-14 su 201 parametri (senza il nodo 40.70559093614632, con 6 punti, lo scarto sarebbe 7.4). BREAKATPOINT nel punto 167.9,331.8, il terzo punto di passaggio, che la spline tocca al nodo 40.70559093614632: la posizione è quel nodo, dove AutoCAD ha diviso la spline in due pezzi. Atteso dal pezzo B7: grado 3, nodi 0 ×4, 21.17663807123312, 40.70559093614632 ×4, 5 punti di controllo; inizio = primo punto di controllo (atStart, bit per bit); fine e punti ai parametri 10, 21.17663807123312, 30 calcolati in modo esatto (de Boor con fractions) sulla SPLINE B7; la tolleranza dei punti presi da AutoCAD è 1e-9 · M (M = 357.37608032968), arrotondata per eccesso a 3.6e-07, come dichiara la scheda PS10 per i dati di AutoCAD."
+  }
+}

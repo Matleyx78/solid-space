@@ -1,0 +1,151 @@
+{
+  "versione": 1,
+  "id": "spline-pezzo-autocad-break-b11-chiusa",
+  "componente": "geom2d",
+  "descrizione": "B11 di autocad-break-lengthen (#325, ADR 0019, punto 7): BREAK di una spline chiusa fra il secondo e il quarto punto di passaggio; il pezzo che resta passa dall'inizio, con i nodi oltre la fine e l'inizio come nodo interno triplo, confrontato con la SPLINE 96 del file.",
+  "ingresso": {
+    "operazione": "splinePart",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0,
+        0,
+        0,
+        0,
+        26.158363863208294,
+        47.47220912866896,
+        65.75717563123601,
+        106.2540890938691,
+        106.2540890938691,
+        106.2540890938691,
+        106.2540890938691
+      ],
+      "punti_di_controllo": [
+        [
+          151.3,
+          33.6
+        ],
+        [
+          151.679604656522,
+          42.3111875880178
+        ],
+        [
+          163.18096067921473,
+          60.816575513160714
+        ],
+        [
+          187.5308360047889,
+          51.7550254282575
+        ],
+        [
+          201.4642454295485,
+          19.509385676409195
+        ],
+        [
+          150.71231733736974,
+          20.113827403215364
+        ],
+        [
+          151.3,
+          33.6
+        ]
+      ]
+    },
+    "prima": {
+      "posizione": "inside",
+      "parametro": 65.75717563123601
+    },
+    "seconda": {
+      "posizione": "inside",
+      "parametro": 26.158363863208294
+    },
+    "parametri": [
+      80,
+      106.2540890938691,
+      120
+    ]
+  },
+  "atteso": {
+    "grado": "3",
+    "nodi": [
+      "578406233730021/8796093022208",
+      "578406233730021/8796093022208",
+      "578406233730021/8796093022208",
+      "578406233730021/8796093022208",
+      "7476966813277193/70368744177664",
+      "7476966813277193/70368744177664",
+      "7476966813277193/70368744177664",
+      "2329424507018387/17592186044416",
+      "2329424507018387/17592186044416",
+      "2329424507018387/17592186044416",
+      "2329424507018387/17592186044416"
+    ],
+    "numero_punti_di_controllo": "7",
+    "inizio": [
+      {
+        "valore": 191.6999999999999,
+        "tolleranza": 2.1e-07
+      },
+      {
+        "valore": 30.8,
+        "tolleranza": 2.1e-07
+      }
+    ],
+    "fine": [
+      {
+        "valore": 166.2,
+        "tolleranza": 2.1e-07
+      },
+      {
+        "valore": 55.10000000000001,
+        "tolleranza": 2.1e-07
+      }
+    ],
+    "punti_ai_parametri": [
+      {
+        "parametro": "80",
+        "punto": [
+          {
+            "valore": 177.41113115946922,
+            "tolleranza": 2.1e-07
+          },
+          {
+            "valore": 23.427562921560224,
+            "tolleranza": 2.1e-07
+          }
+        ]
+      },
+      {
+        "parametro": "7476966813277193/70368744177664",
+        "punto": [
+          {
+            "valore": 151.3,
+            "tolleranza": 2.1e-07
+          },
+          {
+            "valore": 33.6,
+            "tolleranza": 2.1e-07
+          }
+        ]
+      },
+      {
+        "parametro": "120",
+        "punto": [
+          {
+            "valore": 156.23729349535196,
+            "tolleranza": 2.1e-07
+          },
+          {
+            "valore": 47.244547504934054,
+            "tolleranza": 2.1e-07
+          }
+        ]
+      }
+    ]
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-break-lengthen",
+    "procedimento": "Spline di partenza: B11 della ricetta (autocad-break-lengthen-ricetta), SPLINE chiusa per i punti di passaggio 151.3,33.6; 166.2,55.1; 186.4,48.3; 191.7,30.8 (Close), che nel DXF non c'è più. Ricostruita dal pezzo di AutoCAD (SPLINE 96 di autocad-break-lengthen: nodi 65.75717563123601 ×4, 106.2540890938691 ×3, 132.4124529570774 ×4): nodi 0 ×4, a = 132.4124529570774 - 106.2540890938691 = 26.158363863208294 (differenza esatta in double), b = a + sqrt(454.28) (la corda dal secondo al terzo punto di passaggio) = 47.47220912866896, 65.75717563123601, 106.2540890938691 ×4; i 7 punti di controllo, il primo uguale all'ultimo (151.3,33.6), sono la soluzione esatta (fractions) del sistema che fa passare la curva per i due archi del pezzo (ai parametri 0, a/3, 2a/3, a del pezzo spostati di 106.2540890938691, e a 65.75717563123601, al punto medio, a 106.2540890938691), arrotondata ai double. La spline ricostruita coincide con il pezzo entro 1.2e-14 su 102 parametri e passa per il terzo punto di passaggio, che il pezzo non contiene, entro 7e-14 al nodo b: la scelta di b è confermata. BREAK, oggetto 166.2,55.1 (primo punto), secondo punto 191.7,30.8 (ricetta, «BREAK: past the end, closed objects...»): sono il secondo e il quarto punto di passaggio, toccati ai nodi a e 65.75717563123601; AutoCAD toglie il tratto dal primo al secondo nel verso della spline (guida della 0.8.2 di Tecnigrafo, «BREAK sugli oggetti chiusi») e tiene quello dal secondo al primo, cioè part(spline, posizione 65.75717563123601, posizione a). Atteso dal pezzo: grado 3, nodi come la SPLINE 96 (l'inizio 106.2540890938691 ripetuto 3 volte, la fine a + (u_n - u_p) = 132.4124529570774, esatta in double), 7 punti di controllo; inizio, fine e punti ai parametri 80, 106.2540890938691 (la cucitura, 151.3,33.6), 120 calcolati in modo esatto (de Boor con fractions) sulla SPLINE 96; la tolleranza dei punti presi da AutoCAD è 1e-9 · M (M = 201.4642454295485), arrotondata per eccesso a 2.1e-07, come dichiara la scheda PS10 per i dati di AutoCAD."
+  }
+}
