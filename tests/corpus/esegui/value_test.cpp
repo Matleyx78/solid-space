@@ -309,12 +309,14 @@ TEST(CorpusSplineData, ReadsFitDataAndKeepsOptionalDefaults) {
                                                     {"chiusa", Value::boolean(true)},
                                                     {"tolleranza", Value::text("0x1p-1")}}));
         EXPECT_EQ(data.knots, knots);
-        ASSERT_TRUE(data.startTangent.has_value());
-        EXPECT_EQ(data.startTangent->x, 1);
-        EXPECT_EQ(data.startTangent->y, 0);
-        ASSERT_TRUE(data.endTangent.has_value());
-        EXPECT_EQ(data.endTangent->x, 0);
-        EXPECT_EQ(data.endTangent->y, 1);
+        EXPECT_TRUE(data.startTangent.has_value());
+        const auto start = data.startTangent.value_or(robust::Point2{});
+        EXPECT_EQ(start.x, 1);
+        EXPECT_EQ(start.y, 0);
+        EXPECT_TRUE(data.endTangent.has_value());
+        const auto end = data.endTangent.value_or(robust::Point2{});
+        EXPECT_EQ(end.x, 0);
+        EXPECT_EQ(end.y, 1);
         EXPECT_TRUE(data.closed);
         EXPECT_EQ(data.tolerance, 0.5);
     }
