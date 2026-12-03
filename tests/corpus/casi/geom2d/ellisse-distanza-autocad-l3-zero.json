@@ -1,0 +1,44 @@
+{
+  "versione": 1,
+  "id": "ellisse-distanza-autocad-l3-zero",
+  "componente": "geom2d",
+  "descrizione": "pointAtDistance (#327, ADR 0020) con distanza zero dalla fine dell'arco L3 di autocad-break-lengthen (entità 9D): l'estremo finale e il suo parametro.",
+  "ingresso": {
+    "operazione": "ellipsePointAtDistance",
+    "ellisse": {
+      "centro": [
+        88.3,
+        85.4
+      ],
+      "asse_maggiore": [
+        19.29999999999999,
+        0
+      ],
+      "rapporto": 0.4093264248704664,
+      "parametro_iniziale": 0,
+      "parametro_finale": 2.187519862270923
+    },
+    "da": "end",
+    "distanza": 0
+  },
+  "atteso": {
+    "punto": [
+      {
+        "valore": 77.13754772883365,
+        "tolleranza": 1e-11
+      },
+      {
+        "valore": 91.84464482357427,
+        "tolleranza": 1e-11
+      }
+    ],
+    "parametro": {
+      "valore": 2.187519862270923,
+      "tolleranza": 1e-11
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "L'arco L3 dell'entità 9D di autocad-break-lengthen (vedi ellisse-lunghezza-autocad-l3-arco). A distanza zero dalla fine il punto esatto è l'estremo finale, F(cos t1, sin t1) con t1 = 2.187519862270923 (la direzione D1 di robust::sinCos differisce da (cos t1, sin t1) di 2 ulp, sotto 1e-15): (77.137547728833652, 91.844644823574265), calcolato con mpmath; il parametro è t1, già in [0, 2 pi). Tolleranze: parametro 2^-40 (circa 9.1e-13, distanza zero); punto kRelativePointError · M con M = 88.3, circa 3.1e-13; arrotondate per eccesso a 1e-11. La posizione non si scrive: a distanza zero da un estremo la scelta fra atEnd e inside è libera (fascia, arc_length.hpp)."
+  }
+}

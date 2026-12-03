@@ -1,0 +1,45 @@
+{
+  "versione": 1,
+  "id": "ellisse-distanza-autocad-percent",
+  "componente": "geom2d",
+  "descrizione": "pointAtDistance (#327, ADR 0020) dall'inizio dell'arco d'ellisse di autocad-curve-modifica a y 665, con una distanza negativa: LENGTHEN Percent 117 (entità BF), il parametro nuovo del file.",
+  "ingresso": {
+    "operazione": "ellipsePointAtDistance",
+    "ellisse": {
+      "centro": [
+        145.0,
+        665.0
+      ],
+      "asse_maggiore": [
+        20.0,
+        0
+      ],
+      "rapporto": 0.4,
+      "parametro_iniziale": 0,
+      "parametro_finale": 2.176687445634143
+    },
+    "da": "start",
+    "distanza": -5.869311523289964
+  },
+  "atteso": {
+    "punto": [
+      {
+        "valore": 161.59383350573967,
+        "tolleranza": 0.001
+      },
+      {
+        "valore": 660.5342245540772,
+        "tolleranza": 0.001
+      }
+    ],
+    "parametro": {
+      "valore": 5.69094410425023,
+      "tolleranza": 5e-05
+    }
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-curve-modifica",
+    "procedimento": "Ricetta autocad-curve-modifica-ricetta: arco d'ellisse ELLIPSE Arc Center 145,665, asse fino a 165,665, 8, angoli 0 e 150; LENGTHEN Percent 117 con il pick in 165,665, l'estremo iniziale (parametro 0), che quindi si sposta. L'arco iniziale: centro 145,665, asse maggiore 20,0, rapporto 0.4 (8/20), parametri 0 e 2.176687445634143 (il parametro finale, che LENGTHEN non cambia, dall'entità BF di autocad-curve-modifica). La nuova lunghezza è 1.17 L, quindi la distanza dall'inizio è -0.17 L = -5.869311523289964, con L = 34.52536190170567 la lunghezza dell'arco iniziale (integrale con mpmath a 40 cifre), come la calcolerebbe Tecnigrafo. Nel file l'entità BF ha il parametro iniziale -0.5922412029293565: in [0, 2 pi) è 5.69094410425023, il parametro atteso, con la tolleranza delle quattro cifre (5e-5). Il punto è F(cos t, sin t) = (145 + 20 cos t, 665 + 8 sin t) in quel parametro; tolleranza 1e-3 = 20 · 5e-5, quanto la tolleranza del parametro sposta il punto. Controllo con mpmath a 40 cifre: il parametro a quella distanza lungo l'ellisse, in senso orario da 0, è 5.6909441042553807, a meno di 1e-9 da quello del file. La posizione non si scrive: il punto è sull'ellisse fuori dall'arco, e il nome che lo dice lo fissa il contratto, non questo caso."
+  }
+}
