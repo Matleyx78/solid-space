@@ -1,0 +1,33 @@
+{
+  "versione": 1,
+  "id": "spline-punto-r3-meta",
+  "componente": "geom2d",
+  "descrizione": "Punto interno della spline AutoCAD R3 con i pesi del DXF.",
+  "ingresso": {
+    "operazione": "splinePointAt",
+    "spline": {
+      "grado": 2,
+      "nodi": [0.0, 0.0, 0.0, 1.0, 2.0, 3.0, 3.0, 3.0],
+      "punti_di_controllo": [
+        [12.3, 53.79999999999999],
+        [26.7, 72.2],
+        [41.39999999999999, 57.6],
+        [55.8, 75.09999999999998],
+        [70.2, 53.3]
+      ],
+      "pesi": [1.0, 4.099999999999998, 1.0, 1.0, 1.0]
+    },
+    "parametro": 0.5
+  },
+  "atteso": {
+    "punto": [
+      {"valore": 26.099999999999998, "tolleranza": 2.6774610897189896e-13},
+      {"valore": 70.0127659574468, "tolleranza": 2.7337576898152926e-13}
+    ]
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-spline-razionali",
+    "procedimento": "Entità SPLINE F5 (R3), gruppi 71, 40, 10/20 e 41. Valutare de Boor con fractions sui binary64 dei gruppi DXF e del parametro, usando i controlli omogenei (w*x,w*y,w); dividere le due coordinate per w. Tolleranza assoluta 2^-48 × max(M, |p|), con l'errore di conversione del centro atteso incluso."
+  }
+}

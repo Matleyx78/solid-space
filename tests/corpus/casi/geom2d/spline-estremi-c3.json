@@ -1,0 +1,31 @@
+{
+  "versione": 1,
+  "id": "spline-estremi-c3",
+  "componente": "geom2d",
+  "descrizione": "Estremi esatti della spline agganciata AutoCAD C3.",
+  "ingresso": {
+    "operazione": "splineEndpoints",
+    "spline": {
+      "grado": 5,
+      "nodi": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0],
+      "punti_di_controllo": [
+        [207.3, 14.8],
+        [218.9, 43.1],
+        [231.6, 12.9],
+        [246.2, 45.7],
+        [259.4, 16.6],
+        [273.8, 41.29999999999999],
+        [288.5, 18.2]
+      ]
+    }
+  },
+  "atteso": {
+    "inizio": ["3646860167007437/17592186044416", "4165829655317709/281474976710656"],
+    "fine": ["577/2", "5122844576133939/281474976710656"]
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-spline-cv-a-mano",
+    "procedimento": "Entità SPLINE 9A (C3), gruppi 71, 40, 10/20, senza pesi. Le molteplicità dei due nodi d'estremo sono grado + 1: si prendono il primo e l'ultimo controllo senza arrotondare; le frazioni codificano i binary64 del DXF."
+  }
+}

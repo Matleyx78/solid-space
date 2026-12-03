@@ -1,0 +1,22 @@
+{
+  "versione": 1,
+  "id": "spline-diagnosi-spline-prima-del-parametro",
+  "componente": "geom2d",
+  "descrizione": "Si diagnostica prima la degenerazione della spline, anche se il parametro è NaN.",
+  "ingresso": {
+    "operazione": "splinePointAt",
+    "spline": {
+      "grado": 1,
+      "nodi": [0, 0, 0, 1, 1],
+      "punti_di_controllo": [[8, 0], [2, 0], [2, 0]]
+    },
+    "parametro": "nan"
+  },
+  "atteso": {
+    "diagnosi": {"codice": "degenerateCurve", "dato": "0"}
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Controllo dei dati in spline.hpp, nell'ordine di curves.hpp. Si diagnostica prima la degenerazione della spline, anche se il parametro è NaN. Risulta degenerateCurve sul dato 0."
+  }
+}

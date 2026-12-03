@@ -1,0 +1,28 @@
+{
+  "versione": 1,
+  "id": "spline-chiusa-sc",
+  "componente": "geom2d",
+  "descrizione": "Chiusura geometrica della spline AutoCAD SC.",
+  "ingresso": {
+    "operazione": "splineIsClosed",
+    "spline": {
+      "grado": 3,
+      "nodi": [0.0, 0.0, 0.0, 0.0, 1.0, 2.0, 2.0, 2.0, 2.0],
+      "punti_di_controllo": [
+        [222.6, 19.4],
+        [238.1, 58.7],
+        [261.9, 17.2],
+        [284.3, 61.79999999999999],
+        [307.5, 23.6]
+      ]
+    }
+  },
+  "atteso": {
+    "chiusa": false
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-spline-snap",
+    "procedimento": "Entità SPLINE A6 (SC), gruppi 71, 40, 10/20, senza pesi. Nodi agganciati da entrambi i lati: primo e ultimo punto di controllo sono distinti esattamente."
+  }
+}

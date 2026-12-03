@@ -1,0 +1,21 @@
+{
+  "versione": 1,
+  "id": "spline-diagnosi-nodo-infinito",
+  "componente": "geom2d",
+  "descrizione": "L'ultimo nodo è infinito: non finito prima del controllo del dominio.",
+  "ingresso": {
+    "operazione": "splineEndpoints",
+    "spline": {
+      "grado": 1,
+      "nodi": [0, 0, 1, "inf"],
+      "punti_di_controllo": [[0, 0], [2, 0]]
+    }
+  },
+  "atteso": {
+    "diagnosi": {"codice": "invalidValue", "dato": "0"}
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Controllo dei dati in spline.hpp, nell'ordine di curves.hpp. L'ultimo nodo è infinito: non finito prima del controllo del dominio. Risulta invalidValue sul dato 0."
+  }
+}

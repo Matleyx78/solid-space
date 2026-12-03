@@ -1,0 +1,21 @@
+{
+  "versione": 1,
+  "id": "spline-diagnosi-nodi-decrescenti",
+  "componente": "geom2d",
+  "descrizione": "L'ultimo nodo 0 è minore del precedente 1.",
+  "ingresso": {
+    "operazione": "splineEndpoints",
+    "spline": {
+      "grado": 1,
+      "nodi": [0, 0, 1, 0],
+      "punti_di_controllo": [[0, 0], [2, 0]]
+    }
+  },
+  "atteso": {
+    "diagnosi": {"codice": "invalidValue", "dato": "0"}
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Controllo dei dati in spline.hpp, nell'ordine di curves.hpp. L'ultimo nodo 0 è minore del precedente 1. Risulta invalidValue sul dato 0."
+  }
+}

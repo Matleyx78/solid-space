@@ -1,0 +1,29 @@
+{
+  "versione": 1,
+  "id": "spline-grandezza-ve",
+  "componente": "geom2d",
+  "descrizione": "Grandezza esatta della spline AutoCAD VE: contano le coordinate, non i nodi.",
+  "ingresso": {
+    "operazione": "splineMagnitude",
+    "spline": {
+      "grado": 3,
+      "nodi": [0.0, 0.0, 0.0, 0.0, 1.0, 2.0, 3.0, 3.0, 3.0, 3.0],
+      "punti_di_controllo": [
+        [113.4, 57.1],
+        [136.9, 55.8],
+        [144.2, 74.59999999999998],
+        [125.7, 83.3],
+        [109.8, 71.2],
+        [113.4, 57.1]
+      ]
+    }
+  },
+  "atteso": {
+    "grandezza": "2536793227604787/17592186044416"
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-spline-vertici",
+    "procedimento": "Entità SPLINE 164 (VE), gruppi 71, 40, 10/20, senza pesi. Massimo dei valori assoluti delle coordinate 10 e 20 dei punti di controllo, convertite in binary64."
+  }
+}

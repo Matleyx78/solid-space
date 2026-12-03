@@ -1,0 +1,21 @@
+{
+  "versione": 1,
+  "id": "spline-diagnosi-nodo-oltre-dominio",
+  "componente": "geom2d",
+  "descrizione": "I nodi finali sono un ulp sopra 2^50, anche se le coordinate sono nel dominio.",
+  "ingresso": {
+    "operazione": "splineMagnitude",
+    "spline": {
+      "grado": 1,
+      "nodi": [0, 0, "0x1.0000000000001p+50", "0x1.0000000000001p+50"],
+      "punti_di_controllo": [[0, 0], [2, 0]]
+    }
+  },
+  "atteso": {
+    "diagnosi": {"codice": "outOfDomain", "dato": "0"}
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Controllo dei dati in spline.hpp, nell'ordine di curves.hpp. I nodi finali sono un ulp sopra 2^50, anche se le coordinate sono nel dominio. Risulta outOfDomain sul dato 0."
+  }
+}

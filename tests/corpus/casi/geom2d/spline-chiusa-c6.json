@@ -1,0 +1,22 @@
+{
+  "versione": 1,
+  "id": "spline-chiusa-c6",
+  "componente": "geom2d",
+  "descrizione": "Chiusura geometrica della spline AutoCAD C6.",
+  "ingresso": {
+    "operazione": "splineIsClosed",
+    "spline": {
+      "grado": 3,
+      "nodi": [0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0],
+      "punti_di_controllo": [[213.9, 71.4], [236.7, 104.3], [262.5, 66.79999999999998], [284.1, 98.9]]
+    }
+  },
+  "atteso": {
+    "chiusa": false
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-spline-cv-a-mano",
+    "procedimento": "Entità SPLINE 9E (C6), gruppi 71, 40, 10/20, senza pesi. Nodi agganciati da entrambi i lati: primo e ultimo punto di controllo sono distinti esattamente."
+  }
+}

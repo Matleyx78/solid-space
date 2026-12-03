@@ -1,0 +1,31 @@
+{
+  "versione": 1,
+  "id": "spline-chiusa-sd",
+  "componente": "geom2d",
+  "descrizione": "Chiusura geometrica della spline AutoCAD SD.",
+  "ingresso": {
+    "operazione": "splineIsClosed",
+    "spline": {
+      "grado": 3,
+      "nodi": [0.0, 0.0, 0.0, 0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 5.0, 5.0, 5.0],
+      "punti_di_controllo": [
+        [374.9166666666667, 21.98333333333334],
+        [384.3333333333334, 25.83333333333334],
+        [398.2, 44.9],
+        [368.6, 66.2],
+        [336.9, 52.4],
+        [341.7, 21.8],
+        [365.5, 18.13333333333333],
+        [374.9166666666667, 21.98333333333334]
+      ]
+    }
+  },
+  "atteso": {
+    "chiusa": true
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-spline-snap",
+    "procedimento": "Entità SPLINE D6 (SD), gruppi 71, 40, 10/20, senza pesi. Nodi agganciati da entrambi i lati: primo e ultimo punto di controllo coincidono esattamente. Il gruppo 70 vale 11 e non determina l'esito."
+  }
+}

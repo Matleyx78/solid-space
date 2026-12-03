@@ -1,0 +1,23 @@
+{
+  "versione": 1,
+  "id": "spline-estremi-c6",
+  "componente": "geom2d",
+  "descrizione": "Estremi esatti della spline agganciata AutoCAD C6.",
+  "ingresso": {
+    "operazione": "splineEndpoints",
+    "spline": {
+      "grado": 3,
+      "nodi": [0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0],
+      "punti_di_controllo": [[213.9, 71.4], [236.7, 104.3], [262.5, 66.79999999999998], [284.1, 98.9]]
+    }
+  },
+  "atteso": {
+    "inizio": ["7525937189801165/35184372088832", "2512164167142605/35184372088832"],
+    "fine": ["2498970027609293/8796093022208", "3479734399585485/35184372088832"]
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-spline-cv-a-mano",
+    "procedimento": "Entità SPLINE 9E (C6), gruppi 71, 40, 10/20, senza pesi. Si legge il grado 3 salvato nel gruppo 71, non il grado 5 richiesto a mano. Le molteplicità dei due nodi d'estremo sono grado + 1: si prendono il primo e l'ultimo controllo senza arrotondare; le frazioni codificano i binary64 del DXF."
+  }
+}

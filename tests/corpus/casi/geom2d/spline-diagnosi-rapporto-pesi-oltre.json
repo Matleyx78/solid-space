@@ -1,0 +1,22 @@
+{
+  "versione": 1,
+  "id": "spline-diagnosi-rapporto-pesi-oltre",
+  "componente": "geom2d",
+  "descrizione": "Con peso minimo 1 il rapporto è un ulp sopra 2^20.",
+  "ingresso": {
+    "operazione": "splineEndpoints",
+    "spline": {
+      "grado": 1,
+      "nodi": [0, 0, 1, 1],
+      "punti_di_controllo": [[0, 0], [2, 0]],
+      "pesi": [1, "0x1.0000000000001p+20"]
+    }
+  },
+  "atteso": {
+    "diagnosi": {"codice": "outOfDomain", "dato": "0"}
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Controllo dei dati in spline.hpp, nell'ordine di curves.hpp. Con peso minimo 1 il rapporto è un ulp sopra 2^20. Risulta outOfDomain sul dato 0."
+  }
+}

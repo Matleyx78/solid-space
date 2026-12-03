@@ -1,0 +1,30 @@
+{
+  "versione": 1,
+  "id": "spline-estremi-se",
+  "componente": "geom2d",
+  "descrizione": "Estremi esatti della spline agganciata AutoCAD SE.",
+  "ingresso": {
+    "operazione": "splineEndpoints",
+    "spline": {
+      "grado": 3,
+      "nodi": [0.0, 0.0, 0.0, 0.0, 1.0, 2.0, 2.0, 2.0, 2.0],
+      "punti_di_controllo": [
+        [442.7999999999998, 18.4],
+        [459.6, 59.1],
+        [482.3, 15.7],
+        [506.8999999999999, 61.3],
+        [529.3999999999997, 21.6]
+      ],
+      "pesi": [1.0, 3.399999999999999, 1.0, 0.55, 1.0]
+    }
+  },
+  "atteso": {
+    "inizio": ["7789819980467401/17592186044416", "2589569785738035/140737488355328"],
+    "fine": ["4656651645956913/8796093022208", "3039929748475085/140737488355328"]
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-spline-snap",
+    "procedimento": "Entità SPLINE EF (SE), gruppi 71, 40, 10/20 e 41. Le molteplicità dei due nodi d'estremo sono grado + 1: si prendono il primo e l'ultimo controllo senza arrotondare; le frazioni codificano i binary64 del DXF."
+  }
+}

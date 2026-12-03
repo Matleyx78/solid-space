@@ -1,0 +1,32 @@
+{
+  "versione": 1,
+  "id": "spline-snap-end-sc",
+  "componente": "geom2d",
+  "descrizione": "Lo snap _end di AutoCAD sulla spline SC dà i due estremi entro la precisione della guida DXF.",
+  "ingresso": {
+    "operazione": "splineEndpoints",
+    "spline": {
+      "grado": 3,
+      "nodi": [0.0, 0.0, 0.0, 0.0, 1.0, 2.0, 2.0, 2.0, 2.0],
+      "punti_di_controllo": [
+        [222.6, 19.4],
+        [238.1, 58.7],
+        [261.9, 17.2],
+        [284.3, 61.79999999999999],
+        [307.5, 23.6]
+      ]
+    }
+  },
+  "atteso": {
+    "inizio": [{"valore": 222.6, "tolleranza": 0.0005}, {"valore": 19.4, "tolleranza": 0.0005}],
+    "fine": [
+      {"valore": 307.5, "tolleranza": 0.0005},
+      {"valore": 23.60000000000002, "tolleranza": 0.0005}
+    ]
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-spline-snap",
+    "procedimento": "Entità SPLINE A6 (SC), gruppi 71, 40, 10/20, senza pesi. Prendere le coordinate finali (11/21) delle LINE 153 e 154, nell'ordine dei due _end di SC nella chiave autocad-spline-snap-ricetta. Tolleranza assoluta 5e-4 per coordinata, come nella guida dei DXF della 0.8.2."
+  }
+}

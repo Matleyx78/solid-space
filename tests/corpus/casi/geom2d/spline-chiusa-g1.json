@@ -1,0 +1,22 @@
+{
+  "versione": 1,
+  "id": "spline-chiusa-g1",
+  "componente": "geom2d",
+  "descrizione": "Chiusura geometrica della spline AutoCAD G1.",
+  "ingresso": {
+    "operazione": "splineIsClosed",
+    "spline": {
+      "grado": 1,
+      "nodi": [0.0, 0.0, 1.0, 2.0, 3.0, 4.0, 4.0],
+      "punti_di_controllo": [[101.7, 12.4], [118.3, 33.9], [136.2, 16.8], [152.9, 35.2], [169.4, 14.6]]
+    }
+  },
+  "atteso": {
+    "chiusa": false
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-spline-a-mano",
+    "procedimento": "Entità SPLINE 8E (G1), gruppi 71, 40, 10/20, senza pesi. Nodi agganciati da entrambi i lati: primo e ultimo punto di controllo sono distinti esattamente."
+  }
+}

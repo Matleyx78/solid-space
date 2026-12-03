@@ -1,0 +1,26 @@
+{
+  "versione": 1,
+  "id": "spline-rapporto-pesi-al-limite",
+  "componente": "geom2d",
+  "descrizione": "Il rapporto esatto 2^20 è valido e i pesi cambiano il punto interno.",
+  "ingresso": {
+    "operazione": "splinePointAt",
+    "spline": {
+      "grado": 1,
+      "nodi": [0, 0, 1, 1],
+      "punti_di_controllo": [[0, 0], [2, 0]],
+      "pesi": [1, 1048576]
+    },
+    "parametro": 0.5
+  },
+  "atteso": {
+    "punto": [
+      {"valore": 1.9999980926531862, "tolleranza": 7.107162079422619e-15},
+      {"valore": 0.0, "tolleranza": 7.105427357601002e-15}
+    ]
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Al parametro 1/2 ciascuna base lineare vale 1/2. Il quoziente razionale dà x = 2097152/1048577 e y = 0. Errore 2^-48 × 2, più la conversione del centro atteso."
+  }
+}

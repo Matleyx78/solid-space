@@ -1,0 +1,43 @@
+{
+  "versione": 1,
+  "id": "spline-snap-end-sa",
+  "componente": "geom2d",
+  "descrizione": "Lo snap _end di AutoCAD sulla spline SA dà i due estremi entro la precisione della guida DXF.",
+  "ingresso": {
+    "operazione": "splineEndpoints",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        32.12039850313193,
+        63.46684965792774,
+        96.94594761471265,
+        129.6850679449842,
+        129.6850679449842,
+        129.6850679449842,
+        129.6850679449842
+      ],
+      "punti_di_controllo": [
+        [12.4, 21.7],
+        [18.3484384009073, 35.73678436741106],
+        [30.10198640414945, 63.47213400948861],
+        [57.32724457609858, 7.375469033824884],
+        [77.46352510889508, 68.65090648461958],
+        [93.41392272050525, 41.71664017257348],
+        [101.3, 28.4]
+      ]
+    }
+  },
+  "atteso": {
+    "inizio": [{"valore": 12.4, "tolleranza": 0.0005}, {"valore": 21.7, "tolleranza": 0.0005}],
+    "fine": [{"valore": 101.3, "tolleranza": 0.0005}, {"valore": 28.4, "tolleranza": 0.0005}]
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-spline-snap",
+    "procedimento": "Entità SPLINE 8C (SA), gruppi 71, 40, 10/20, senza pesi. Prendere le coordinate finali (11/21) delle LINE 149 e 14A, nell'ordine dei due _end di SA nella chiave autocad-spline-snap-ricetta. Tolleranza assoluta 5e-4 per coordinata, come nella guida dei DXF della 0.8.2."
+  }
+}
