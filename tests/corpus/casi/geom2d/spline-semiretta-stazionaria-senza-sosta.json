@@ -1,0 +1,25 @@
+{
+  "versione": 1,
+  "id": "spline-semiretta-stazionaria-senza-sosta",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #325, ADR 0019: Tangente iniziale stazionaria senza intervallo costante, con due controlli iniziali coincidenti (#336).",
+  "ingresso": {
+    "operazione": "splinePointAt",
+    "spline": {
+      "grado": 2,
+      "nodi": [0, 0, 0, 1, 1, 1],
+      "punti_di_controllo": [[0, 0], [0, 0], [3, 4]]
+    },
+    "parametro": -0.25
+  },
+  "atteso": {
+    "punto": [
+      {"valore": -1.5, "tolleranza": 1.4210854715202004e-14},
+      {"valore": -2.0, "tolleranza": 1.4210854715202004e-14}
+    ]
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "C(u)=(3u²,4u²), quindi C′(0)=0 e C″(0)=(6,8). Per u=−1/4 si va in verso opposto a C″ di 10/4 unità. Tolleranza per coordinata: 2^-48 * max(M, |p|) sul punto esatto, arrotondata per eccesso."
+  }
+}

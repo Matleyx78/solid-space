@@ -1,0 +1,25 @@
+{
+  "versione": 1,
+  "id": "spline-parametro-fine-dentro",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #325, ADR 0019: Bordo di fine dell’intervallo utile corto, parametro dentro di un ulp.",
+  "ingresso": {
+    "operazione": "splinePointAt",
+    "spline": {
+      "grado": 1,
+      "nodi": [1, 1, "0x1.0040000000000p+0", "0x1.0040000000000p+0"],
+      "punti_di_controllo": [[0, 0], [4, 2]]
+    },
+    "parametro": "0x1.003ffffffffffp+0"
+  },
+  "atteso": {
+    "punto": [
+      {"valore": 3.9999999999990905, "tolleranza": 1.4210854715202004e-14},
+      {"valore": 1.9999999999995453, "tolleranza": 1.4210854715202004e-14}
+    ]
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Il tratto lineare è C(u) = 2^10 * (u - 1) * (4,2); sulle semirette continua con la stessa derivata. I nodi doppi agganciano gli estremi. Tolleranza per coordinata: 2^-48 * max(M, |p|) sul punto esatto, arrotondata per eccesso."
+  }
+}

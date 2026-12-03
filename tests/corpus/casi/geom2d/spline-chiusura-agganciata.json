@@ -1,0 +1,21 @@
+{
+  "versione": 1,
+  "id": "spline-chiusura-agganciata",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #325, ADR 0019: La cubica agganciata si chiude esattamente sul primo controllo.",
+  "ingresso": {
+    "operazione": "splineIsClosed",
+    "spline": {
+      "grado": 3,
+      "nodi": [1, 1, 1, 1, 2, 2, 2, 2],
+      "punti_di_controllo": [[1, 2], [5, 4], [3, -1], [1, 2]]
+    }
+  },
+  "atteso": {
+    "chiusa": true
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "I due estremi agganciati sono P0 e P3, entrambi (1,2)."
+  }
+}

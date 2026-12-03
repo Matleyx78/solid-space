@@ -1,0 +1,25 @@
+{
+  "versione": 1,
+  "id": "spline-punto-quasi-allineata",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #325, ADR 0019: Controlli quasi allineati e freccia molto piccola in millimetri.",
+  "ingresso": {
+    "operazione": "splinePointAt",
+    "spline": {
+      "grado": 2,
+      "nodi": [0, 0, 0, 1, 1, 1],
+      "punti_di_controllo": [[0, 0], [2, "0x1p-32"], [4, 0]]
+    },
+    "parametro": 0.5
+  },
+  "atteso": {
+    "punto": [
+      {"valore": 2.0, "tolleranza": 1.4210854715202004e-14},
+      {"valore": 1.1641532182693481e-10, "tolleranza": 1.4210854715202004e-14}
+    ]
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Al parametro 1/2 le basi di Bernstein valgono 1/4, 1/2, 1/4. L’unica ordinata non nulla è 2^-32 con coefficiente 1/2. Tolleranza per coordinata: 2^-48 * max(M, |p|) sul punto esatto, arrotondata per eccesso."
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "versione": 1,
+  "id": "spline-punto-pesi-estremi",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #325, ADR 0019: Pesi 2^-10, 1 e 2^10 al rapporto massimo, vicino all’estremo leggero.",
+  "ingresso": {
+    "operazione": "splinePointAt",
+    "spline": {
+      "grado": 2,
+      "nodi": [0, 0, 0, 1, 1, 1],
+      "punti_di_controllo": [[0, 0], [3, 6], [9, -3]],
+      "pesi": ["0x1p-10", 1, "0x1p+10"]
+    },
+    "parametro": "0x1p-10"
+  },
+  "atteso": {
+    "punto": [
+      {"valore": 3.752198518021416, "tolleranza": 3.197442310920451e-14},
+      {"valore": 2.2492663253789966, "tolleranza": 3.197442310920451e-14}
+    ]
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "De Boor con fractions sui double di nodi, parametro e coordinate: interpolazione dei controlli omogenei (w*x, w*y, w), con w=1 se omesso, poi divisione per il peso risultante. Tolleranza per coordinata: 2^-48 * max(M, |p|) sul punto esatto, arrotondata per eccesso."
+  }
+}

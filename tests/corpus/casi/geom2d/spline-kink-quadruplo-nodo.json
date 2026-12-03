@@ -1,0 +1,25 @@
+{
+  "versione": 1,
+  "id": "spline-kink-quadruplo-nodo",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #325, ADR 0019: Kink sintetico: nodo interno quadruplo fra due controlli identici.",
+  "ingresso": {
+    "operazione": "splinePointAt",
+    "spline": {
+      "grado": 3,
+      "nodi": [0, 0, 0, 0, 2, 2, 2, 2, 3, 3, 3, 3],
+      "punti_di_controllo": [[0, 0], [1, 0], [2, 0], [3, 0], [3, 0], [3, 2], [3, 4], [3, 6]]
+    },
+    "parametro": 2
+  },
+  "atteso": {
+    "punto": [
+      {"valore": 3.0, "tolleranza": 2.1316282072803006e-14},
+      {"valore": 0.0, "tolleranza": 2.1316282072803006e-14}
+    ]
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "I due Bézier cubici si uniscono nel controllo ripetuto (3,0) a u=2. Il secondo ha controlli equidistanti con y=0,2,4,6, quindi y=6*(u-2). Tolleranza per coordinata: 2^-48 * max(M, |p|) sul punto esatto, arrotondata per eccesso."
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "versione": 1,
+  "id": "spline-punto-v3-meta",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #325, ADR 0019: V3 di autocad-spline-vertici.dxf (entità C5), al parametro 1.5 della prova a secco.",
+  "ingresso": {
+    "operazione": "splinePointAt",
+    "spline": {
+      "grado": 3,
+      "nodi": [0, 0, 0, 0, 1, 2, 2, 2, 2],
+      "punti_di_controllo": [
+        ["0x1.7cccccccccccdp+3", "0x1.acccccccccccdp+5"],
+        ["0x1.84ccccccccccdp+4", "0x1.219999999999ap+6"],
+        ["0x1.38ccccccccccdp+5", "0x1.c99999999999ap+5"],
+        ["0x1.acccccccccccdp+5", "0x1.2f33333333333p+6"],
+        ["0x1.10ccccccccccdp+6", "0x1.a733333333333p+5"]
+      ]
+    },
+    "parametro": 1.5
+  },
+  "atteso": {
+    "punto": [
+      {"valore": 50.884375, "tolleranza": 2.6929569685307796e-13},
+      {"valore": 68.18125, "tolleranza": 2.6929569685307796e-13}
+    ]
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "De Boor con fractions sui double di nodi, parametro e coordinate: interpolazione dei controlli omogenei (w*x, w*y, w), con w=1 se omesso, poi divisione per il peso risultante. Dati di ingresso dalla copia registrata come autocad-spline-vertici (entità C5). Tolleranza per coordinata: 2^-48 * max(M, |p|) sul punto esatto, arrotondata per eccesso."
+  }
+}
