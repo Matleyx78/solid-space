@@ -1,0 +1,59 @@
+{
+  "versione": 1,
+  "id": "spline-vicino-punto-coincidente",
+  "componente": "geom2d",
+  "descrizione": "La distanza minima è nulla quando il punto dato coincide con un punto interno.",
+  "ingresso": {
+    "operazione": "splineNearest",
+    "spline": {
+      "grado": 1,
+      "nodi": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "punti_di_controllo": [
+        [
+          0,
+          0
+        ],
+        [
+          4,
+          0
+        ]
+      ]
+    },
+    "punto": [
+      2,
+      0
+    ]
+  },
+  "atteso": {
+    "punto": [
+      {
+        "valore": 2,
+        "tolleranza": 2.3e-13
+      },
+      {
+        "valore": 0,
+        "tolleranza": 2.3e-13
+      }
+    ],
+    "distanza": {
+      "valore": 0,
+      "tolleranza": 2.3e-13
+    },
+    "posizione": {
+      "posizione": "inside",
+      "parametro": {
+        "valore": 0.5,
+        "tolleranza": 5.7e-14
+      }
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "C(u) = (4u, 0): C(1/2) coincide con (2, 0), quindi è l’unico minimo. Tolleranze arrotondate per eccesso: 2^-44 · N con N = 4 per punto e distanza; divisa per 4 per il parametro."
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "versione": 1,
+  "id": "spline-tangente-parabola-mm",
+  "componente": "geom2d",
+  "descrizione": "Tangente da un punto esterno a una parabola in mm (ADR 0009).",
+  "ingresso": {
+    "operazione": "splineTangentsFrom",
+    "spline": {
+      "grado": 2,
+      "nodi": [
+        0,
+        0,
+        0,
+        1,
+        1,
+        1
+      ],
+      "punti_di_controllo": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          2.0,
+          0.0
+        ],
+        [
+          4.0,
+          4.0
+        ]
+      ]
+    },
+    "punto": [
+      0.0,
+      -1.0
+    ]
+  },
+  "atteso": {
+    "punti": [
+      {
+        "punto": [
+          {
+            "valore": 2.0,
+            "tolleranza": 2.3e-13
+          },
+          {
+            "valore": 1.0,
+            "tolleranza": 2.3e-13
+          }
+        ],
+        "posizione": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 0.5,
+            "tolleranza": 5.7e-14
+          }
+        }
+      }
+    ],
+    "tratti": []
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Bezier quadratica C(u) = (4u, 4u²) per 0 ≤ u ≤ 1, in mm vicino all’origine (ADR 0009). Nella scala base p = (0, -1) e (C - p) × C′ = 16u² - 4. Solo u = 1/2 è nel dominio e dà il contatto in (2, 1), lontano dagli estremi; non ci sono tratti rettilinei. Tolleranze arrotondate per eccesso: 2^-44 · N sul punto e sulla distanza (N = 4), diviso inoltre per la derivata costante della x (4 nella scala base) sul parametro."
+  }
+}
