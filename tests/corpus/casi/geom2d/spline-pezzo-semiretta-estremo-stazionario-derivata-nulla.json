@@ -1,0 +1,198 @@
+{
+  "versione": 1,
+  "id": "spline-pezzo-semiretta-estremo-stazionario-derivata-nulla",
+  "componente": "geom2d",
+  "descrizione": "Spline di grado 2, nodi 0,0,0,1,2,3,3,3, ferma nell'origine fino a u = 1 e con derivata prima nulla dove la lascia (#336): il tratto dritto da −1 all'inizio va lungo la derivata seconda (2, 0), con la sua velocità.",
+  "ingresso": {
+    "operazione": "splinePart",
+    "spline": {
+      "grado": 2,
+      "nodi": [
+        0,
+        0,
+        0,
+        1,
+        2,
+        3,
+        3,
+        3
+      ],
+      "punti_di_controllo": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          2,
+          2
+        ]
+      ]
+    },
+    "prima": {
+      "posizione": "beforeStart",
+      "parametro": -1
+    },
+    "seconda": {
+      "posizione": "inside",
+      "parametro": 2.5
+    }
+  },
+  "atteso": {
+    "grado": "2",
+    "nodi": [
+      "-1",
+      "-1",
+      "-1",
+      "0",
+      "0",
+      "1",
+      "2",
+      "5/2",
+      "5/2",
+      "5/2"
+    ],
+    "numero_punti_di_controllo": "7",
+    "inizio": [
+      {
+        "valore": -2.0,
+        "tolleranza": 1.5e-14
+      },
+      {
+        "valore": 0.0,
+        "tolleranza": 1.5e-14
+      }
+    ],
+    "fine": [
+      {
+        "valore": 1.75,
+        "tolleranza": 1.5e-14
+      },
+      {
+        "valore": 0.5,
+        "tolleranza": 1.5e-14
+      }
+    ],
+    "punti_ai_parametri": [
+      {
+        "parametro": "-1",
+        "punto": [
+          {
+            "valore": -2.0,
+            "tolleranza": 1.5e-14
+          },
+          {
+            "valore": 0.0,
+            "tolleranza": 1.5e-14
+          }
+        ]
+      },
+      {
+        "parametro": "-1/2",
+        "punto": [
+          {
+            "valore": -1.0,
+            "tolleranza": 1.5e-14
+          },
+          {
+            "valore": 0.0,
+            "tolleranza": 1.5e-14
+          }
+        ]
+      },
+      {
+        "parametro": "0",
+        "punto": [
+          {
+            "valore": 0.0,
+            "tolleranza": 1.5e-14
+          },
+          {
+            "valore": 0.0,
+            "tolleranza": 1.5e-14
+          }
+        ]
+      },
+      {
+        "parametro": "1/2",
+        "punto": [
+          {
+            "valore": 0.0,
+            "tolleranza": 1.5e-14
+          },
+          {
+            "valore": 0.0,
+            "tolleranza": 1.5e-14
+          }
+        ]
+      },
+      {
+        "parametro": "1",
+        "punto": [
+          {
+            "valore": 0.0,
+            "tolleranza": 1.5e-14
+          },
+          {
+            "valore": 0.0,
+            "tolleranza": 1.5e-14
+          }
+        ]
+      },
+      {
+        "parametro": "3/2",
+        "punto": [
+          {
+            "valore": 0.25,
+            "tolleranza": 1.5e-14
+          },
+          {
+            "valore": 0.0,
+            "tolleranza": 1.5e-14
+          }
+        ]
+      },
+      {
+        "parametro": "2",
+        "punto": [
+          {
+            "valore": 1.0,
+            "tolleranza": 1.5e-14
+          },
+          {
+            "valore": 0.0,
+            "tolleranza": 1.5e-14
+          }
+        ]
+      },
+      {
+        "parametro": "5/2",
+        "punto": [
+          {
+            "valore": 1.75,
+            "tolleranza": 1.5e-14
+          },
+          {
+            "valore": 0.5,
+            "tolleranza": 1.5e-14
+          }
+        ]
+      }
+    ]
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Curva esatta con fractions di Python: de Boor in coordinate omogenee sui double dei dati; derivate esatte dai polinomi dell'arco; sulle semirette il punto all'estremo più (u − u_estremo) per la derivata, come dice Spline (#336 per l'estremo stazionario: prima derivata non nulla dove la curva lascia il punto, con il segno della direzione di arrivo). Tolleranza dei punti 2·2^-48·max(N, |p|), arrotondata per eccesso: l'errore dichiarato dell'operazione più quello di pointAt sulla spline restituita, con N il più grande valore assoluto fra le coordinate dei punti di controllo e dei punti delle semirette usati. u_s = 1, C'(1) = (0, 0), sull'arco [1, 2] C(u) = ((u − 1)², 0), quindi C''(1) = (2, 0): la curva lascia l'origine verso +x, la semiretta d'inizio va verso −x con velocità 2, il punto a −1 è (−2, 0). Nodi: −1 tre volte, 0 due, 1, 2, 2,5 tre volte; il tratto fermo [0, 1] resta nel pezzo."
+  }
+}

@@ -1,0 +1,173 @@
+{
+  "versione": 1,
+  "id": "spline-grado-non-agganciata",
+  "componente": "geom2d",
+  "descrizione": "Spline non agganciata di grado 2, nodi 0…6, elevata a grado 3 (#339, Elevate order): i nodi prima di u_p e dopo u_n restano, ogni valore di [2, 4] è ripetuto una volta in più.",
+  "ingresso": {
+    "operazione": "splineElevateDegree",
+    "spline": {
+      "grado": 2,
+      "nodi": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "punti_di_controllo": [
+        [
+          0,
+          0
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          6,
+          4
+        ]
+      ]
+    },
+    "grado": 3
+  },
+  "atteso": {
+    "grado": "3",
+    "nodi": [
+      "0",
+      "1",
+      "2",
+      "2",
+      "3",
+      "3",
+      "4",
+      "4",
+      "5",
+      "6"
+    ],
+    "numero_punti_di_controllo": "6",
+    "inizio": [
+      {
+        "valore": 1.0,
+        "tolleranza": 4.3e-14
+      },
+      {
+        "valore": 2.0,
+        "tolleranza": 4.3e-14
+      }
+    ],
+    "fine": [
+      {
+        "valore": 5.0,
+        "tolleranza": 4.3e-14
+      },
+      {
+        "valore": 2.0,
+        "tolleranza": 4.3e-14
+      }
+    ],
+    "punti_ai_parametri": [
+      {
+        "parametro": "2",
+        "punto": [
+          {
+            "valore": 1.0,
+            "tolleranza": 4.3e-14
+          },
+          {
+            "valore": 2.0,
+            "tolleranza": 4.3e-14
+          }
+        ]
+      },
+      {
+        "parametro": "9/4",
+        "punto": [
+          {
+            "valore": 1.5,
+            "tolleranza": 4.3e-14
+          },
+          {
+            "valore": 2.75,
+            "tolleranza": 4.3e-14
+          }
+        ]
+      },
+      {
+        "parametro": "5/2",
+        "punto": [
+          {
+            "valore": 2.0,
+            "tolleranza": 4.3e-14
+          },
+          {
+            "valore": 3.0,
+            "tolleranza": 4.3e-14
+          }
+        ]
+      },
+      {
+        "parametro": "3",
+        "punto": [
+          {
+            "valore": 3.0,
+            "tolleranza": 4.3e-14
+          },
+          {
+            "valore": 2.0,
+            "tolleranza": 4.3e-14
+          }
+        ]
+      },
+      {
+        "parametro": "7/2",
+        "punto": [
+          {
+            "valore": 4.0,
+            "tolleranza": 4.3e-14
+          },
+          {
+            "valore": 1.0,
+            "tolleranza": 4.3e-14
+          }
+        ]
+      },
+      {
+        "parametro": "15/4",
+        "punto": [
+          {
+            "valore": 4.5,
+            "tolleranza": 4.3e-14
+          },
+          {
+            "valore": 1.25,
+            "tolleranza": 4.3e-14
+          }
+        ]
+      },
+      {
+        "parametro": "4",
+        "punto": [
+          {
+            "valore": 5.0,
+            "tolleranza": 4.3e-14
+          },
+          {
+            "valore": 2.0,
+            "tolleranza": 4.3e-14
+          }
+        ]
+      }
+    ]
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Curva esatta con fractions di Python: de Boor in coordinate omogenee sui double dei dati; derivate esatte dai polinomi dell'arco; sulle semirette il punto all'estremo più (u − u_estremo) per la derivata, come dice Spline (#336 per l'estremo stazionario: prima derivata non nulla dove la curva lascia il punto, con il segno della direzione di arrivo). Tolleranza dei punti 2·2^-48·max(N, |p|), arrotondata per eccesso: l'errore dichiarato dell'operazione più quello di pointAt sulla spline restituita, con N il più grande valore assoluto fra le coordinate dei punti di controllo e dei punti delle semirette usati. t = 1. Nodi: 0, 1 invariati, 2, 3, 4 due volte ciascuno, 5, 6 invariati: 10 nodi, 6 punti di controllo (4 + 1 per ognuno dei 2 archi di [2, 4]). La curva non cambia."
+  }
+}

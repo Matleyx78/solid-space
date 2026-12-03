@@ -1,0 +1,50 @@
+{
+  "versione": 1,
+  "id": "spline-nodo-estremo-inizio-intervallo",
+  "componente": "geom2d",
+  "descrizione": "Spline non agganciata di grado 2, nodi 0…6: il parametro 2, cioè u_p, non è strettamente dentro l'intervallo utile (outOfDomain, #325).",
+  "ingresso": {
+    "operazione": "splineInsertKnot",
+    "spline": {
+      "grado": 2,
+      "nodi": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "punti_di_controllo": [
+        [
+          0,
+          0
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          6,
+          4
+        ]
+      ]
+    },
+    "parametro": 2
+  },
+  "atteso": {
+    "diagnosi": {
+      "codice": "outOfDomain",
+      "dato": "1"
+    }
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Spline valida, intervallo utile [u_2, u_4] = [2, 4]. Il nodo 2 c'è una volta sola, quindi inserito non supererebbe il grado (niente invalidValue); è u_p, non strettamente interno: outOfDomain (dato 1)."
+  }
+}
