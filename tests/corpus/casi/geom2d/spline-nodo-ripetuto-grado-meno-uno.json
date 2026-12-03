@@ -1,0 +1,211 @@
+{
+  "versione": 1,
+  "id": "spline-nodo-ripetuto-grado-meno-uno",
+  "componente": "geom2d",
+  "descrizione": "Spline di grado 3, nodi 0×4, 1×2, 2×4 (#325, Add control point): il nodo 1, già ripetuto grado − 1 volte, si inserisce una volta ancora.",
+  "ingresso": {
+    "operazione": "splineInsertKnot",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2
+      ],
+      "punti_di_controllo": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          6,
+          3
+        ],
+        [
+          8,
+          0
+        ]
+      ]
+    },
+    "parametro": 1
+  },
+  "atteso": {
+    "grado": "3",
+    "nodi": [
+      "0",
+      "0",
+      "0",
+      "0",
+      "1",
+      "1",
+      "1",
+      "2",
+      "2",
+      "2",
+      "2"
+    ],
+    "numero_punti_di_controllo": "7",
+    "inizio": [
+      {
+        "valore": 0.0,
+        "tolleranza": 5.7e-14
+      },
+      {
+        "valore": 0.0,
+        "tolleranza": 5.7e-14
+      }
+    ],
+    "fine": [
+      {
+        "valore": 8.0,
+        "tolleranza": 5.7e-14
+      },
+      {
+        "valore": 0.0,
+        "tolleranza": 5.7e-14
+      }
+    ],
+    "punti_ai_parametri": [
+      {
+        "parametro": "0",
+        "punto": [
+          {
+            "valore": 0.0,
+            "tolleranza": 5.7e-14
+          },
+          {
+            "valore": 0.0,
+            "tolleranza": 5.7e-14
+          }
+        ]
+      },
+      {
+        "parametro": "1/4",
+        "punto": [
+          {
+            "valore": 0.90625,
+            "tolleranza": 5.7e-14
+          },
+          {
+            "valore": 1.8671875,
+            "tolleranza": 5.7e-14
+          }
+        ]
+      },
+      {
+        "parametro": "1/2",
+        "punto": [
+          {
+            "valore": 2.0,
+            "tolleranza": 5.7e-14
+          },
+          {
+            "valore": 2.9375,
+            "tolleranza": 5.7e-14
+          }
+        ]
+      },
+      {
+        "parametro": "3/4",
+        "punto": [
+          {
+            "valore": 3.09375,
+            "tolleranza": 5.7e-14
+          },
+          {
+            "valore": 3.1640625,
+            "tolleranza": 5.7e-14
+          }
+        ]
+      },
+      {
+        "parametro": "1",
+        "punto": [
+          {
+            "valore": 4.0,
+            "tolleranza": 5.7e-14
+          },
+          {
+            "valore": 2.5,
+            "tolleranza": 5.7e-14
+          }
+        ]
+      },
+      {
+        "parametro": "5/4",
+        "punto": [
+          {
+            "valore": 4.765625,
+            "tolleranza": 5.7e-14
+          },
+          {
+            "valore": 1.8984375,
+            "tolleranza": 5.7e-14
+          }
+        ]
+      },
+      {
+        "parametro": "3/2",
+        "punto": [
+          {
+            "valore": 5.625,
+            "tolleranza": 5.7e-14
+          },
+          {
+            "valore": 1.8125,
+            "tolleranza": 5.7e-14
+          }
+        ]
+      },
+      {
+        "parametro": "7/4",
+        "punto": [
+          {
+            "valore": 6.671875,
+            "tolleranza": 5.7e-14
+          },
+          {
+            "valore": 1.4453125,
+            "tolleranza": 5.7e-14
+          }
+        ]
+      },
+      {
+        "parametro": "2",
+        "punto": [
+          {
+            "valore": 8.0,
+            "tolleranza": 5.7e-14
+          },
+          {
+            "valore": 0.0,
+            "tolleranza": 5.7e-14
+          }
+        ]
+      }
+    ]
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Curva esatta con fractions di Python: de Boor in coordinate omogenee sui double dei dati; derivate esatte dai polinomi dell'arco; sulle semirette il punto all'estremo più (u − u_estremo) per la derivata, come dice Spline (#336 per l'estremo stazionario: prima derivata non nulla dove la curva lascia il punto, con il segno della direzione di arrivo). Tolleranza dei punti 2·2^-48·max(N, |p|), arrotondata per eccesso: l'errore dichiarato dell'operazione più quello di pointAt sulla spline restituita, con N il più grande valore assoluto fra le coordinate dei punti di controllo e dei punti delle semirette usati. Nodi: quelli della spline più 1, che diventa ripetuto 3 volte; 7 punti di controllo. La curva non cambia: i punti attesi sono quelli della spline data."
+  }
+}

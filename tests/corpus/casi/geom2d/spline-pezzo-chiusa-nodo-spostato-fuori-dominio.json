@@ -1,0 +1,56 @@
+{
+  "versione": 1,
+  "id": "spline-pezzo-chiusa-nodo-spostato-fuori-dominio",
+  "componente": "geom2d",
+  "descrizione": "Triangolo chiuso come spline di grado 1, nodi 0,0,2^48,2^49,2^50,2^50: il pezzo da 3·2^48 a 2^47 passa dall'inizio e il nodo 2^47 spostato di 2^50 uscirebbe dal dominio (#338).",
+  "ingresso": {
+    "operazione": "splinePart",
+    "spline": {
+      "grado": 1,
+      "nodi": [
+        0,
+        0,
+        281474976710656,
+        562949953421312,
+        1125899906842624,
+        1125899906842624
+      ],
+      "punti_di_controllo": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    "prima": {
+      "posizione": "inside",
+      "parametro": 844424930131968
+    },
+    "seconda": {
+      "posizione": "inside",
+      "parametro": 140737488355328
+    }
+  },
+  "atteso": {
+    "diagnosi": {
+      "codice": "outOfDomain",
+      "dato": "2"
+    }
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Spline chiusa ((0,0) all'inizio e alla fine), posizioni dentro l'intervallo utile. Il pezzo passa dall'inizio: il parametro della seconda diventa 2^47 + (2^50 − 0) > kMaxCoordinate = 2^50. Per i nodi spostati oltre u_n di una chiusa la diagnosi riguarda la seconda (dato 2)."
+  }
+}

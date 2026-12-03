@@ -1,0 +1,151 @@
+{
+  "versione": 1,
+  "id": "spline-pezzo-non-agganciata-ordine-inverso",
+  "componente": "geom2d",
+  "descrizione": "Spline non agganciata di grado 2, nodi 0…6, intervallo utile [2, 4] (#325): il pezzo fra 3,5 e 2,5, date in ordine inverso, va nel verso della spline ed è agganciato.",
+  "ingresso": {
+    "operazione": "splinePart",
+    "spline": {
+      "grado": 2,
+      "nodi": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "punti_di_controllo": [
+        [
+          0,
+          0
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          6,
+          4
+        ]
+      ]
+    },
+    "prima": {
+      "posizione": "inside",
+      "parametro": 3.5
+    },
+    "seconda": {
+      "posizione": "inside",
+      "parametro": 2.5
+    }
+  },
+  "atteso": {
+    "grado": "2",
+    "nodi": [
+      "5/2",
+      "5/2",
+      "5/2",
+      "3",
+      "7/2",
+      "7/2",
+      "7/2"
+    ],
+    "numero_punti_di_controllo": "4",
+    "inizio": [
+      {
+        "valore": 2.0,
+        "tolleranza": 4.3e-14
+      },
+      {
+        "valore": 3.0,
+        "tolleranza": 4.3e-14
+      }
+    ],
+    "fine": [
+      {
+        "valore": 4.0,
+        "tolleranza": 4.3e-14
+      },
+      {
+        "valore": 1.0,
+        "tolleranza": 4.3e-14
+      }
+    ],
+    "punti_ai_parametri": [
+      {
+        "parametro": "5/2",
+        "punto": [
+          {
+            "valore": 2.0,
+            "tolleranza": 4.3e-14
+          },
+          {
+            "valore": 3.0,
+            "tolleranza": 4.3e-14
+          }
+        ]
+      },
+      {
+        "parametro": "11/4",
+        "punto": [
+          {
+            "valore": 2.5,
+            "tolleranza": 4.3e-14
+          },
+          {
+            "valore": 2.75,
+            "tolleranza": 4.3e-14
+          }
+        ]
+      },
+      {
+        "parametro": "3",
+        "punto": [
+          {
+            "valore": 3.0,
+            "tolleranza": 4.3e-14
+          },
+          {
+            "valore": 2.0,
+            "tolleranza": 4.3e-14
+          }
+        ]
+      },
+      {
+        "parametro": "13/4",
+        "punto": [
+          {
+            "valore": 3.5,
+            "tolleranza": 4.3e-14
+          },
+          {
+            "valore": 1.25,
+            "tolleranza": 4.3e-14
+          }
+        ]
+      },
+      {
+        "parametro": "7/2",
+        "punto": [
+          {
+            "valore": 4.0,
+            "tolleranza": 4.3e-14
+          },
+          {
+            "valore": 1.0,
+            "tolleranza": 4.3e-14
+          }
+        ]
+      }
+    ]
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Curva esatta con fractions di Python: de Boor in coordinate omogenee sui double dei dati; derivate esatte dai polinomi dell'arco; sulle semirette il punto all'estremo più (u − u_estremo) per la derivata, come dice Spline (#336 per l'estremo stazionario: prima derivata non nulla dove la curva lascia il punto, con il segno della direzione di arrivo). Tolleranza dei punti 2·2^-48·max(N, |p|), arrotondata per eccesso: l'errore dichiarato dell'operazione più quello di pointAt sulla spline restituita, con N il più grande valore assoluto fra le coordinate dei punti di controllo e dei punti delle semirette usati. Il pezzo va da 2,5 a 3,5 qualunque sia l'ordine delle posizioni. Nodi: 2,5 tre volte, 3, 3,5 tre volte: 4 punti di controllo."
+  }
+}
