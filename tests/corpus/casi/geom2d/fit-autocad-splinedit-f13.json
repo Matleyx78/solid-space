@@ -1,0 +1,109 @@
+{
+  "versione": 1,
+  "id": "fit-autocad-splinedit-f13",
+  "componente": "geom2d",
+  "descrizione": "F13 di autocad-splinedit: dati di passaggio ricostruiti dalla ricetta e risultato salvato da AutoCAD.",
+  "ingresso": {
+    "operazione": "fitSpline",
+    "passaggio": {
+      "punti": [
+        [
+          11.3,
+          -572.3
+        ],
+        [
+          24.9,
+          -553.4
+        ],
+        [
+          41.2,
+          -566.6
+        ],
+        [
+          57.8,
+          -548.9
+        ],
+        [
+          73.5,
+          -570.1
+        ]
+      ],
+      "tolleranza": 0.65
+    }
+  },
+  "atteso": {
+    "nodi": [
+      {
+        "valore": 0.0,
+        "tolleranza": 2e-07
+      },
+      {
+        "valore": 0.0,
+        "tolleranza": 2e-07
+      },
+      {
+        "valore": 0.0,
+        "tolleranza": 2e-07
+      },
+      {
+        "valore": 0.0,
+        "tolleranza": 2e-07
+      },
+      {
+        "valore": 23.8332174119392,
+        "tolleranza": 2e-07
+      },
+      {
+        "valore": 44.75071839626981,
+        "tolleranza": 2e-07
+      },
+      {
+        "valore": 68.900025399866,
+        "tolleranza": 2e-07
+      },
+      {
+        "valore": 95.89225691649284,
+        "tolleranza": 2e-07
+      },
+      {
+        "valore": 95.89225691649284,
+        "tolleranza": 2e-07
+      },
+      {
+        "valore": 95.89225691649284,
+        "tolleranza": 2e-07
+      },
+      {
+        "valore": 95.89225691649284,
+        "tolleranza": 2e-07
+      }
+    ],
+    "numero_punti_di_controllo": "7",
+    "inizio": [
+      {
+        "valore": 11.3,
+        "tolleranza": 4e-07
+      },
+      {
+        "valore": -572.2999999999998,
+        "tolleranza": 7e-07
+      }
+    ],
+    "fine": [
+      {
+        "valore": 73.5,
+        "tolleranza": 4e-07
+      },
+      {
+        "valore": -570.1,
+        "tolleranza": 7e-07
+      }
+    ],
+    "entro_tolleranza": true
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-splinedit-ricetta",
+    "procedimento": "Ingresso e operazione dalla chiave autocad-splinedit-ricetta (f13); risultato dalla SPLINE B5 del DXF registrato come autocad-splinedit, gruppi 71, 40 e 10/20. Le traslazioni della ricetta sono applicate alle coordinate; tolleranze 1e-9·M arrotondate per eccesso."
+  }
+}

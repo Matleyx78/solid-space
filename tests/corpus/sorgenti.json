@@ -168,6 +168,27 @@
       "versione": "4f7191906d6eab7863279418851f500a146160e4",
       "sha256": "2f4684e803242f1a7c8dca637725d63d7ce5ffd3ad0fb1c3b6a557f8fd0a6f37",
       "licenza": "CC0-1.0"
+    },
+    "autocad-spline-a-mano-ricetta": {
+      "nome": "autocad-spline-a-mano.scr",
+      "indirizzo": "https://raw.githubusercontent.com/Matleyx78/dxf-test-file/8541b026b8a33c1f6bacc37b1ee68d914daa1d60/autocad-spline-a-mano.scr",
+      "versione": "8541b026b8a33c1f6bacc37b1ee68d914daa1d60",
+      "sha256": "823fcce8eb80229d9f27079ca847f6d1e4b98dfe37e7aca8eb25d3ed1cad17b7",
+      "licenza": "CC0-1.0"
+    },
+    "autocad-spline-cv-a-mano-ricetta": {
+      "nome": "autocad-spline-cv-a-mano.scr",
+      "indirizzo": "https://raw.githubusercontent.com/Matleyx78/dxf-test-file/6946ece453729592d618ac836e4af7931ed69b42/autocad-spline-cv-a-mano.scr",
+      "versione": "6946ece453729592d618ac836e4af7931ed69b42",
+      "sha256": "123da85001d80528ca6d7c149d840c7c9b12980145da06be736a39fde6711b14",
+      "licenza": "CC0-1.0"
+    },
+    "autocad-splinedit-ricetta": {
+      "nome": "autocad-splinedit.scr",
+      "indirizzo": "https://raw.githubusercontent.com/Matleyx78/dxf-test-file/8541b026b8a33c1f6bacc37b1ee68d914daa1d60/autocad-splinedit.scr",
+      "versione": "8541b026b8a33c1f6bacc37b1ee68d914daa1d60",
+      "sha256": "14bacc80b72f3e5b2543c69cc487b26fce59f0ccdeabb3cd2e20073e2cea73af",
+      "licenza": "CC0-1.0"
     }
   }
 }

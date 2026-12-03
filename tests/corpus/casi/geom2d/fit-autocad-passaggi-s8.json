@@ -1,0 +1,126 @@
+{
+  "versione": 1,
+  "id": "fit-autocad-passaggi-s8",
+  "componente": "geom2d",
+  "descrizione": "S8 di autocad-spline-passaggi.dxf: fitSpline confrontata con nodi e punti di controllo salvati da AutoCAD.",
+  "ingresso": {
+    "operazione": "fitSpline",
+    "passaggio": {
+      "punti": [
+        [
+          105.9,
+          133.6
+        ],
+        [
+          119.3,
+          154.1999999999999
+        ],
+        [
+          138.7,
+          158.9
+        ],
+        [
+          156.2,
+          146.5
+        ],
+        [
+          149.8,
+          129.3
+        ],
+        [
+          105.9,
+          133.6
+        ]
+      ],
+      "chiusa": true,
+      "tolleranza": 1.3,
+      "tangente_iniziale": [
+        -0.746141301283538,
+        0.665787622683772
+      ],
+      "tangente_finale": [
+        -0.746141301283538,
+        0.665787622683772
+      ]
+    }
+  },
+  "atteso": {
+    "nodi": [
+      {
+        "valore": 0.0,
+        "tolleranza": 2e-07
+      },
+      {
+        "valore": 0.0,
+        "tolleranza": 2e-07
+      },
+      {
+        "valore": 0.0,
+        "tolleranza": 2e-07
+      },
+      {
+        "valore": 0.0,
+        "tolleranza": 2e-07
+      },
+      {
+        "valore": 23.43594519148265,
+        "tolleranza": 2e-07
+      },
+      {
+        "valore": 43.38242055683122,
+        "tolleranza": 2e-07
+      },
+      {
+        "valore": 64.62524158789348,
+        "tolleranza": 2e-07
+      },
+      {
+        "valore": 82.7308348678739,
+        "tolleranza": 2e-07
+      },
+      {
+        "valore": 125.5548688610246,
+        "tolleranza": 2e-07
+      },
+      {
+        "valore": 125.5548688610246,
+        "tolleranza": 2e-07
+      },
+      {
+        "valore": 125.5548688610246,
+        "tolleranza": 2e-07
+      },
+      {
+        "valore": 125.5548688610246,
+        "tolleranza": 2e-07
+      }
+    ],
+    "numero_punti_di_controllo": "8",
+    "inizio": [
+      {
+        "valore": 105.9,
+        "tolleranza": 4e-07
+      },
+      {
+        "valore": 133.6,
+        "tolleranza": 7e-07
+      }
+    ],
+    "fine": [
+      {
+        "valore": 105.9,
+        "tolleranza": 4e-07
+      },
+      {
+        "valore": 133.6,
+        "tolleranza": 7e-07
+      }
+    ],
+    "entro_tolleranza": true
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-spline-passaggi",
+    "procedimento": "Ingresso e risultato dalla SPLINE 93 del DXF registrato: gruppi 11/21, 12/22, 13/23 e 44 per i dati di passaggio; gruppi 71, 40, 10/20 per il risultato. Tolleranze 1e-9·M arrotondate per eccesso."
+  }
+}
