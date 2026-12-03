@@ -1,0 +1,45 @@
+{
+  "versione": 1,
+  "id": "punto-a-distanza-ellisse-arco-da-inizio-negativa",
+  "componente": "geom2d",
+  "descrizione": "#327, ADR 0020: arco d'ellisse con centro (10, -5), asse (3, 4), rapporto 0,5, parametri 0,5 e 2,5 (lunghezza circa 8.8538, ellisse intera circa 24.2211): da start, distanza -2: fuori dall'arco prima dell'inizio, lungo l'ellisse (afterEnd, come dice arc_length.hpp).",
+  "ingresso": {
+    "operazione": "ellipsePointAtDistance",
+    "ellisse": {
+      "centro": [
+        10,
+        -5
+      ],
+      "asse_maggiore": [
+        3,
+        4
+      ],
+      "rapporto": 0.5,
+      "parametro_iniziale": 0.5,
+      "parametro_finale": 2.5
+    },
+    "da": "start",
+    "distanza": -2.0
+  },
+  "atteso": {
+    "punto": [
+      {
+        "valore": 13.388225716575796,
+        "tolleranza": 9.153169691403834e-12
+      },
+      {
+        "valore": -1.4688697063849188,
+        "tolleranza": 9.151615379169359e-12
+      }
+    ],
+    "parametro": {
+      "valore": 6.044154646469745,
+      "tolleranza": 4.552802579382843e-12
+    },
+    "posizione": "afterEnd"
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Oracolo indipendente (mai solid-space), mpmath a 60 cifre. Con A = asse_maggiore e B = rapporto*(-A.y, A.x) presi esatti dai double, a = |A|, b = rapporto*a, m = 1 - rapporto^2: la velocita' e' |P'(t)| = a*sqrt(1 - m*cos(t)^2), quindi la lunghezza da u a v e' a*(E(v - pi/2 | m) - E(u - pi/2 | m)) con E l'integrale ellittico incompleto di seconda specie (mpmath.ellipe); l'ellisse intera e' 4*a*E(m), controllata con mpmath.quad sulla velocita'. Dall'estremo iniziale (parametro t0) si cerca con mpmath.findroot il parametro t con lunghezza con segno da t0 a t pari alla distanza (verso orario dalla fine; una distanza negativa va fuori dall'arco lungo l'ellisse, una piu' lunga del giro fa un altro giro), verificato con mpmath.quad; t = -0.2390306607098413964785136, parametro = t ridotto in [0, 2*pi) = 6.044154646469745080446773, punto F(cos t, sin t). Lunghezza dell'ellisse intera 24.22112055136919049607126, dell'arco 8.853795578064314829378826. La posizione e' quella del punto esatto sull'ellisse com'e' (arc_length.hpp, EllipseStation::location: afterEnd per un punto dell'ellisse portante fuori dall'arco; ellipse.hpp: beforeStart non si usa per l'ellisse), lontano dagli estremi piu' di 1000 volte la fascia (distanza dall'estremo piu' vicino 2.0). Tolleranze: punto kRelativePointError*max(M,|p|) piu' lo spostamento S = 2^-40*max(M,|distanza|) + 2*a*2^-50 (errore della lunghezza e degli estremi D0, D1 di robust::sinCos); parametro 2^-40 + S/b + 2^-50 (b velocita' minima); ciascuna piu' un ulp, per eccesso."
+  }
+}

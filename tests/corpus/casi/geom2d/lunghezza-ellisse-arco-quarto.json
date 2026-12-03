@@ -1,0 +1,32 @@
+{
+  "versione": 1,
+  "id": "lunghezza-ellisse-arco-quarto",
+  "componente": "geom2d",
+  "descrizione": "#327, ADR 0020: un quarto dell'ellisse di semiassi 2 e 1 (parametri 0 e kQuarterTurn): circa 2*E(3/4), un quarto della lunghezza intera.",
+  "ingresso": {
+    "operazione": "ellipseLength",
+    "ellisse": {
+      "centro": [
+        0,
+        0
+      ],
+      "asse_maggiore": [
+        2,
+        0
+      ],
+      "rapporto": 0.5,
+      "parametro_iniziale": 0,
+      "parametro_finale": 1.5707963267948966
+    }
+  },
+  "atteso": {
+    "lunghezza": {
+      "valore": 2.422112055136919,
+      "tolleranza": 2.2068948841360177e-12
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Oracolo indipendente (mai solid-space), mpmath a 60 cifre. Con A = asse_maggiore e B = rapporto*(-A.y, A.x) presi esatti dai double, a = |A|, b = rapporto*a, m = 1 - rapporto^2: la velocita' e' |P'(t)| = a*sqrt(1 - m*cos(t)^2), quindi la lunghezza da u a v e' a*(E(v - pi/2 | m) - E(u - pi/2 | m)) con E l'integrale ellittico incompleto di seconda specie (mpmath.ellipe); l'ellisse intera e' 4*a*E(m), controllata con mpmath.quad sulla velocita'. Il parametro finale e' il double di pi/2, non pi/2: la lunghezza e' calcolata con il double esatto. Lunghezza esatta 2.422112055136918927142446. Tolleranza kRelativeLengthError*max(M, L) = 2^-40*max(2.0, L), piu' lo spostamento dei due estremi dovuto all'errore di D0 e D1 di robust::sinCos (2*a*2^-50), piu' un ulp per l'arrotondamento del valore, per eccesso."
+  }
+}
