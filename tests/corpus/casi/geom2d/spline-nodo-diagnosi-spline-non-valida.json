@@ -1,0 +1,56 @@
+{
+  "versione": 1,
+  "id": "spline-nodo-diagnosi-spline-non-valida",
+  "componente": "geom2d",
+  "descrizione": "insertKnot (#325, ADR 0019) in una spline di grado 11, oltre kMaxSplineDegree, con il parametro NaN: invalidValue sulla spline (dato 0), che si controlla prima del parametro.",
+  "ingresso": {
+    "operazione": "splineInsertKnot",
+    "spline": {
+      "grado": 11,
+      "nodi": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        2,
+        2,
+        2
+      ],
+      "punti_di_controllo": [
+        [
+          131.9,
+          13.6
+        ],
+        [
+          144.3,
+          32.4
+        ],
+        [
+          159.1,
+          17.2
+        ],
+        [
+          173.6,
+          35.8
+        ],
+        [
+          188.2,
+          12.9
+        ]
+      ]
+    },
+    "parametro": "nan"
+  },
+  "atteso": {
+    "diagnosi": {
+      "codice": "invalidValue",
+      "dato": "0"
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "La spline A5 di autocad-splinedit (base della colonna V, per vertici: grado 3, nodi 0,0,0,0,1,2,2,2,2, 5 punti di controllo), valida. Con grado 11 il grado è fuori da 1..kMaxSplineDegree = 10: invalidValue sulla spline, dato 0 (il primo controllo di «Checking the data»); il parametro NaN, dato 1, viene dopo e non conta. L'ordine dei controlli è quello di spline.hpp («Checking the data»): prima la spline (dato 0), poi gli altri dati nell'ordine degli argomenti, e per un parametro invalidValue se è NaN o infinito."
+  }
+}

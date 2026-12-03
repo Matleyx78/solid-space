@@ -1,0 +1,195 @@
+{
+  "versione": 1,
+  "id": "spline-nodo-autocad-v1-add-control-point",
+  "componente": "geom2d",
+  "descrizione": "V1 di autocad-splinedit (#325, ADR 0019, punto 8): SPLINEDIT Refine Add control point sulla spline per vertici A5; AutoCAD inserisce il nodo 0.9777719048903474 una volta (SPLINE B6, la copia spostata di -45 in y).",
+  "ingresso": {
+    "operazione": "splineInsertKnot",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        2,
+        2,
+        2
+      ],
+      "punti_di_controllo": [
+        [
+          131.9,
+          13.6
+        ],
+        [
+          144.3,
+          32.4
+        ],
+        [
+          159.1,
+          17.2
+        ],
+        [
+          173.6,
+          35.8
+        ],
+        [
+          188.2,
+          12.9
+        ]
+      ]
+    },
+    "parametro": 0.9777719048903474,
+    "parametri": [
+      0.5,
+      0.9777719048903474,
+      1.5
+    ]
+  },
+  "atteso": {
+    "grado": "3",
+    "nodi": [
+      "0",
+      "0",
+      "0",
+      "0",
+      "8806986373035017/9007199254740992",
+      "1",
+      "2",
+      "2",
+      "2",
+      "2"
+    ],
+    "numero_punti_di_controllo": "6",
+    "punti_di_controllo": [
+      [
+        {
+          "valore": 131.9,
+          "tolleranza": 1.9e-07
+        },
+        {
+          "valore": 13.600000000000001,
+          "tolleranza": 1.9e-07
+        }
+      ],
+      [
+        {
+          "valore": 144.0243716206403,
+          "tolleranza": 1.9e-07
+        },
+        {
+          "valore": 31.98211181193853,
+          "tolleranza": 1.9e-07
+        }
+      ],
+      [
+        {
+          "valore": 151.5355120961886,
+          "tolleranza": 1.9e-07
+        },
+        {
+          "valore": 24.96893352283335,
+          "tolleranza": 1.9e-07
+        }
+      ],
+      [
+        {
+          "valore": 166.188846310455,
+          "tolleranza": 1.9e-07
+        },
+        {
+          "valore": 26.29327871548023,
+          "tolleranza": 1.9e-07
+        }
+      ],
+      [
+        {
+          "valore": 173.6,
+          "tolleranza": 1.9e-07
+        },
+        {
+          "valore": 35.8,
+          "tolleranza": 1.9e-07
+        }
+      ],
+      [
+        {
+          "valore": 188.2,
+          "tolleranza": 1.9e-07
+        },
+        {
+          "valore": 12.899999999999999,
+          "tolleranza": 1.9e-07
+        }
+      ]
+    ],
+    "inizio": [
+      {
+        "valore": 131.9,
+        "tolleranza": 1.4e-12
+      },
+      {
+        "valore": 13.6,
+        "tolleranza": 1.4e-12
+      }
+    ],
+    "fine": [
+      {
+        "valore": 188.2,
+        "tolleranza": 1.4e-12
+      },
+      {
+        "valore": 12.9,
+        "tolleranza": 1.4e-12
+      }
+    ],
+    "punti_ai_parametri": [
+      {
+        "parametro": "1/2",
+        "punto": [
+          {
+            "valore": 147.365625,
+            "tolleranza": 1.4e-12
+          },
+          {
+            "valore": 26.35625,
+            "tolleranza": 1.4e-12
+          }
+        ]
+      },
+      {
+        "parametro": "8806986373035017/9007199254740992",
+        "punto": [
+          {
+            "valore": 158.53637235061674,
+            "tolleranza": 1.4e-12
+          },
+          {
+            "valore": 25.605460748653645,
+            "tolleranza": 1.4e-12
+          }
+        ]
+      },
+      {
+        "parametro": "3/2",
+        "punto": [
+          {
+            "valore": 170.884375,
+            "tolleranza": 1.4e-12
+          },
+          {
+            "valore": 28.18125,
+            "tolleranza": 1.4e-12
+          }
+        ]
+      }
+    ]
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-splinedit",
+    "procedimento": "Ingresso: la SPLINE A5 (base della colonna V, per vertici) e il nodo che AutoCAD ha inserito, letto dalla SPLINE B6 (V1, copia di A5 spostata di -45 in y, che non cambia i parametri; prova a secco della scheda PS10). Atteso: grado 3; i nodi di B6, cioè quelli di A5 più 0.9777719048903474 (esatti); 6 punti di controllo, quelli di B6 con 45 aggiunto alla y, con la tolleranza 1e-9 · M (M = 188.2, arrotondata a 1.9e-07) dichiarata dalla scheda per i punti di controllo di AutoCAD (l'algoritmo di Boehm in fractions sui double di A5 li ritrova entro 2.4e-14); inizio, fine (i punti di controllo estremi di A5) e punti ai parametri 0.5, 0.9777719048903474, 1.5 calcolati in modo esatto (de Boor con fractions) sulla curva data A5, con tolleranza 2 · 2^-48 · M (l'errore di insertKnot, kRelativePointError · N, più quello di pointAt sulla spline restituita), con M = 188.2, arrotondata per eccesso a 1.4e-12."
+  }
+}

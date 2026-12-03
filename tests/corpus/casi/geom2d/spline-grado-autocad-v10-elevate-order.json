@@ -1,0 +1,545 @@
+{
+  "versione": 1,
+  "id": "spline-grado-autocad-v10-elevate-order",
+  "componente": "geom2d",
+  "descrizione": "V10 di autocad-spline-vertici (#325, ADR 0019, punto 8): spline per vertici di grado 3 con 7 punti di controllo, poi SPLINEDIT Refine Elevate order 11, cioè il grado da 3 a 10; il risultato di AutoCAD è la SPLINE 112, con 35 punti di controllo.",
+  "ingresso": {
+    "operazione": "splineElevateDegree",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        3,
+        4,
+        4,
+        4,
+        4
+      ],
+      "punti_di_controllo": [
+        [
+          13.2,
+          133.4
+        ],
+        [
+          27.4,
+          152.6
+        ],
+        [
+          41.6,
+          136.1
+        ],
+        [
+          56.3,
+          155.2
+        ],
+        [
+          70.9,
+          131.7
+        ],
+        [
+          84.1,
+          150.3
+        ],
+        [
+          96.8,
+          138.9
+        ]
+      ]
+    },
+    "grado": 10,
+    "parametri": [
+      0.5,
+      1.5,
+      2.5,
+      3.5
+    ]
+  },
+  "atteso": {
+    "grado": "10",
+    "nodi": [
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "2",
+      "2",
+      "2",
+      "2",
+      "2",
+      "2",
+      "2",
+      "2",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "3",
+      "4",
+      "4",
+      "4",
+      "4",
+      "4",
+      "4",
+      "4",
+      "4",
+      "4",
+      "4",
+      "4"
+    ],
+    "numero_punti_di_controllo": "35",
+    "punti_di_controllo": [
+      [
+        {
+          "valore": 13.19999999999999,
+          "tolleranza": 1.6e-07
+        },
+        {
+          "valore": 133.4,
+          "tolleranza": 1.6e-07
+        }
+      ],
+      [
+        {
+          "valore": 17.45999999999999,
+          "tolleranza": 1.6e-07
+        },
+        {
+          "valore": 139.16,
+          "tolleranza": 1.6e-07
+        }
+      ],
+      [
+        {
+          "valore": 21.24666666666666,
+          "tolleranza": 1.6e-07
+        },
+        {
+          "valore": 143.09,
+          "tolleranza": 1.6e-07
+        }
+      ],
+      [
+        {
+          "valore": 24.60999999999999,
+          "tolleranza": 1.6e-07
+        },
+        {
+          "valore": 145.4796527777778,
+          "tolleranza": 1.6e-07
+        }
+      ],
+      [
+        {
+          "valore": 27.6,
+          "tolleranza": 1.6e-07
+        },
+        {
+          "valore": 146.618611111111,
+          "tolleranza": 1.6e-07
+        }
+      ],
+      [
+        {
+          "valore": 30.26666666666666,
+          "tolleranza": 1.6e-07
+        },
+        {
+          "valore": 146.7965277777778,
+          "tolleranza": 1.6e-07
+        }
+      ],
+      [
+        {
+          "valore": 32.66,
+          "tolleranza": 1.6e-07
+        },
+        {
+          "valore": 146.3030555555556,
+          "tolleranza": 1.6e-07
+        }
+      ],
+      [
+        {
+          "valore": 34.83,
+          "tolleranza": 1.6e-07
+        },
+        {
+          "valore": 145.4278472222222,
+          "tolleranza": 1.6e-07
+        }
+      ],
+      [
+        {
+          "valore": 36.82666666666667,
+          "tolleranza": 1.6e-07
+        },
+        {
+          "valore": 144.4605555555555,
+          "tolleranza": 1.6e-07
+        }
+      ],
+      [
+        {
+          "valore": 40.57333333333335,
+          "tolleranza": 1.6e-07
+        },
+        {
+          "valore": 142.9211111111111,
+          "tolleranza": 1.6e-07
+        }
+      ],
+      [
+        {
+          "valore": 44.02666666666667,
+          "tolleranza": 1.6e-07
+        },
+        {
+          "valore": 143.3305555555555,
+          "tolleranza": 1.6e-07
+        }
+      ],
+      [
+        {
+          "valore": 45.68902777777775,
+          "tolleranza": 1.6e-07
+        },
+        {
+          "valore": 143.9024305555555,
+          "tolleranza": 1.6e-07
+        }
+      ],
+      [
+        {
+          "valore": 47.29611111111109,
+          "tolleranza": 1.6e-07
+        },
+        {
+          "valore": 144.7213888888888,
+          "tolleranza": 1.6e-07
+        }
+      ],
+      [
+        {
+          "valore": 48.85694444444443,
+          "tolleranza": 1.6e-07
+        },
+        {
+          "valore": 145.667361111111,
+          "tolleranza": 1.6e-07
+        }
+      ],
+      [
+        {
+          "valore": 50.38055555555555,
+          "tolleranza": 1.6e-07
+        },
+        {
+          "valore": 146.6202777777777,
+          "tolleranza": 1.6e-07
+        }
+      ],
+      [
+        {
+          "valore": 51.87597222222222,
+          "tolleranza": 1.6e-07
+        },
+        {
+          "valore": 147.4600694444443,
+          "tolleranza": 1.6e-07
+        }
+      ],
+      [
+        {
+          "valore": 53.3522222222222,
+          "tolleranza": 1.6e-07
+        },
+        {
+          "valore": 148.0666666666666,
+          "tolleranza": 1.6e-07
+        }
+      ],
+      [
+        {
+          "valore": 56.28444444444443,
+          "tolleranza": 1.6e-07
+        },
+        {
+          "valore": 148.5733333333332,
+          "tolleranza": 1.6e-07
+        }
+      ],
+      [
+        {
+          "valore": 59.21222222222222,
+          "tolleranza": 1.6e-07
+        },
+        {
+          "valore": 147.1866666666666,
+          "tolleranza": 1.6e-07
+        }
+      ],
+      [
+        {
+          "valore": 60.6823611111111,
+          "tolleranza": 1.6e-07
+        },
+        {
+          "valore": 146.1505555555556,
+          "tolleranza": 1.6e-07
+        }
+      ],
+      [
+        {
+          "valore": 62.16611111111109,
+          "tolleranza": 1.6e-07
+        },
+        {
+          "valore": 144.9022222222222,
+          "tolleranza": 1.6e-07
+        }
+      ],
+      [
+        {
+          "valore": 63.67083333333332,
+          "tolleranza": 1.6e-07
+        },
+        {
+          "valore": 143.5722222222222,
+          "tolleranza": 1.6e-07
+        }
+      ],
+      [
+        {
+          "valore": 65.20388888888887,
+          "tolleranza": 1.6e-07
+        },
+        {
+          "valore": 142.2911111111111,
+          "tolleranza": 1.6e-07
+        }
+      ],
+      [
+        {
+          "valore": 66.77263888888885,
+          "tolleranza": 1.6e-07
+        },
+        {
+          "valore": 141.1894444444445,
+          "tolleranza": 1.6e-07
+        }
+      ],
+      [
+        {
+          "valore": 68.38444444444441,
+          "tolleranza": 1.6e-07
+        },
+        {
+          "valore": 140.3977777777778,
+          "tolleranza": 1.6e-07
+        }
+      ],
+      [
+        {
+          "valore": 71.70888888888885,
+          "tolleranza": 1.6e-07
+        },
+        {
+          "valore": 139.6955555555556,
+          "tolleranza": 1.6e-07
+        }
+      ],
+      [
+        {
+          "valore": 75.26444444444442,
+          "tolleranza": 1.6e-07
+        },
+        {
+          "valore": 141.2777777777778,
+          "tolleranza": 1.6e-07
+        }
+      ],
+      [
+        {
+          "valore": 77.14361111111111,
+          "tolleranza": 1.6e-07
+        },
+        {
+          "valore": 142.396111111111,
+          "tolleranza": 1.6e-07
+        }
+      ],
+      [
+        {
+          "valore": 79.16777777777777,
+          "tolleranza": 1.6e-07
+        },
+        {
+          "valore": 143.5977777777777,
+          "tolleranza": 1.6e-07
+        }
+      ],
+      [
+        {
+          "valore": 81.38055555555556,
+          "tolleranza": 1.6e-07
+        },
+        {
+          "valore": 144.6388888888889,
+          "tolleranza": 1.6e-07
+        }
+      ],
+      [
+        {
+          "valore": 83.82555555555552,
+          "tolleranza": 1.6e-07
+        },
+        {
+          "valore": 145.2755555555555,
+          "tolleranza": 1.6e-07
+        }
+      ],
+      [
+        {
+          "valore": 86.54638888888888,
+          "tolleranza": 1.6e-07
+        },
+        {
+          "valore": 145.2638888888889,
+          "tolleranza": 1.6e-07
+        }
+      ],
+      [
+        {
+          "valore": 89.58666666666664,
+          "tolleranza": 1.6e-07
+        },
+        {
+          "valore": 144.3599999999999,
+          "tolleranza": 1.6e-07
+        }
+      ],
+      [
+        {
+          "valore": 92.99,
+          "tolleranza": 1.6e-07
+        },
+        {
+          "valore": 142.32,
+          "tolleranza": 1.6e-07
+        }
+      ],
+      [
+        {
+          "valore": 96.79999999999998,
+          "tolleranza": 1.6e-07
+        },
+        {
+          "valore": 138.9,
+          "tolleranza": 1.6e-07
+        }
+      ]
+    ],
+    "inizio": [
+      {
+        "valore": 13.2,
+        "tolleranza": 1.2e-12
+      },
+      {
+        "valore": 133.4,
+        "tolleranza": 1.2e-12
+      }
+    ],
+    "fine": [
+      {
+        "valore": 96.8,
+        "tolleranza": 1.2e-12
+      },
+      {
+        "valore": 138.9,
+        "tolleranza": 1.2e-12
+      }
+    ],
+    "punti_ai_parametri": [
+      {
+        "parametro": "1/2",
+        "punto": [
+          {
+            "valore": 29.925,
+            "tolleranza": 1.2e-12
+          },
+          {
+            "valore": 145.95729166666666,
+            "tolleranza": 1.2e-12
+          }
+        ]
+      },
+      {
+        "parametro": "3/2",
+        "punto": [
+          {
+            "valore": 48.81041666666667,
+            "tolleranza": 1.2e-12
+          },
+          {
+            "valore": 145.67604166666666,
+            "tolleranza": 1.2e-12
+          }
+        ]
+      },
+      {
+        "parametro": "5/2",
+        "punto": [
+          {
+            "valore": 63.706250000000004,
+            "tolleranza": 1.2e-12
+          },
+          {
+            "valore": 143.63333333333333,
+            "tolleranza": 1.2e-12
+          }
+        ]
+      },
+      {
+        "parametro": "7/2",
+        "punto": [
+          {
+            "valore": 81.67083333333333,
+            "tolleranza": 1.2e-12
+          },
+          {
+            "valore": 144.13333333333333,
+            "tolleranza": 1.2e-12
+          }
+        ]
+      }
+    ]
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-spline-vertici",
+    "procedimento": "Ingresso: la spline di grado 3 prima dell'elevazione, che nel DXF non c'è più (la ricetta autocad-spline-vertici.scr non è nell'archivio): nodi 0, 0, 0, 0, 1, 2, 3, 4, 4, 4, 4 (quelli della SPLINE 112 con ogni valore distinto ripetuto 7 volte in meno, #339) e i punti di controllo ottenuti dalla riduzione esatta del grado (fractions: la spline di grado 3 su quei nodi che passa per 112 a 7 parametri equidistanti), che sono i vertici della polilinea a un decimale entro 1.8e-13, e si scrivono a un decimale; la curva di 112 coincide con questa entro 9.4e-14 su 61 parametri. Atteso dalla SPLINE 112: grado 10; i suoi nodi (esatti); 35 punti di controllo, con la tolleranza 1e-9 · M (M = 155.2, arrotondata a 1.6e-07) della scheda per i punti di controllo di AutoCAD; inizio, fine e punti ai parametri 0.5, 1.5, 2.5, 3.5 calcolati in modo esatto (de Boor con fractions) sulla curva data, con tolleranza 2 · 2^-48 · M (l'errore di elevateDegree, kRelativePointError · N, più quello di pointAt sulla spline restituita), con M = 155.2, arrotondata per eccesso a 1.2e-12."
+  }
+}

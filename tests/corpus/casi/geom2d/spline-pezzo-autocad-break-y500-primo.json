@@ -1,0 +1,142 @@
+{
+  "versione": 1,
+  "id": "spline-pezzo-autocad-break-y500-primo",
+  "componente": "geom2d",
+  "descrizione": "BREAK con First point della spline a y 500 di autocad-curve-modifica (#325, ADR 0019, punto 7): il primo pezzo, dall'inizio al primo punto indicato (295,515), confrontato con la SPLINE B5 del file.",
+  "ingresso": {
+    "operazione": "splinePart",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0,
+        0,
+        0,
+        0,
+        25,
+        46.21320343559647,
+        69.6439524633164,
+        95.45092826444427,
+        95.45092826444427,
+        95.45092826444427,
+        95.45092826444427
+      ],
+      "punti_di_controllo": [
+        [
+          280,
+          495
+        ],
+        [
+          284.7115884704825,
+          506.3965220667106
+        ],
+        [
+          293.42109233013144,
+          527.4633137757968
+        ],
+        [
+          311.0020087729867,
+          486.1413551610584
+        ],
+        [
+          325.6958657256407,
+          532.0073558528811
+        ],
+        [
+          335.08097915008324,
+          509.03861135793585
+        ],
+        [
+          340,
+          497
+        ]
+      ]
+    },
+    "prima": {
+      "posizione": "atStart",
+      "parametro": 0
+    },
+    "seconda": {
+      "posizione": "inside",
+      "parametro": 25
+    },
+    "parametri": [
+      5,
+      12.5,
+      20
+    ]
+  },
+  "atteso": {
+    "grado": "3",
+    "nodi": [
+      "0",
+      "0",
+      "0",
+      "0",
+      "25",
+      "25",
+      "25",
+      "25"
+    ],
+    "numero_punti_di_controllo": "4",
+    "inizio": [
+      "280",
+      "495"
+    ],
+    "fine": [
+      {
+        "valore": 295.0,
+        "tolleranza": 5.4e-07
+      },
+      {
+        "valore": 515.0,
+        "tolleranza": 5.4e-07
+      }
+    ],
+    "punti_ai_parametri": [
+      {
+        "parametro": "5",
+        "punto": [
+          {
+            "valore": 282.83387495899797,
+            "tolleranza": 5.4e-07
+          },
+          {
+            "valore": 501.7243967104253,
+            "tolleranza": 5.4e-07
+          }
+        ]
+      },
+      {
+        "parametro": "25/2",
+        "punto": [
+          {
+            "valore": 287.17553702929285,
+            "tolleranza": 5.4e-07
+          },
+          {
+            "valore": 510.32108732504935,
+            "tolleranza": 5.4e-07
+          }
+        ]
+      },
+      {
+        "parametro": "20",
+        "punto": [
+          {
+            "valore": 291.75081243849695,
+            "tolleranza": 5.4e-07
+          },
+          {
+            "valore": 515.0865950656379,
+            "tolleranza": 5.4e-07
+          }
+        ]
+      }
+    ]
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-curve-modifica",
+    "procedimento": "Spline di partenza: la SPLINE per i punti di passaggio 280,495; 295,515; 310,500; 325,518; 340,497 della ricetta (autocad-curve-modifica-ricetta, «y 500: BREAK sources»), che nel DXF non c'è più. Ricostruita dai due pezzi di AutoCAD (handle B5 e D2 di autocad-curve-modifica): nodi 0 ×4, 25 (fine di B5), b = 46.21320343559647 (il nodo ripetuto di D2), 69.6439524633164, 95.45092826444427 ×4 (D2), cioè le lunghezze delle corde dei punti di passaggio; i 7 punti di controllo sono la soluzione esatta (fractions) del sistema che fa passare la curva per B5 ai parametri 0, 8, 17, 25 e per D2 a b, 80, 95.45092826444427, arrotondata ai double. La spline ricostruita coincide con i due pezzi entro 8.6e-13 su 152 parametri e passa per i punti di passaggio entro 8e-13. BREAK, oggetto, First point 295,515, secondo punto 310,500 (ricetta, «BREAK: object, First point...»): i punti indicati sono il secondo e il terzo punto di passaggio, che la spline per passaggi tocca ai nodi 25 e b; il punto più vicino a ciascuno sta lì (scarto sotto 1e-12), e le posizioni sono quei nodi, gli stessi parametri a cui AutoCAD ha diviso (B5 finisce a 25, D2 comincia a b). Atteso dal pezzo B5: grado 3, nodi 0 ×4 e 25 ×4 (quelli della spline fra le due posizioni, agganciati), 4 punti di controllo; inizio = primo punto di controllo (posizione atStart, bit per bit: 280,495); fine e punti ai parametri 5, 12.5, 20 calcolati in modo esatto (de Boor con fractions) sulla SPLINE B5; la tolleranza dei punti presi da AutoCAD è 1e-9 · M (M = 532.0073558528811), arrotondata per eccesso a 5.4e-07, come dichiara la scheda PS10 per i dati di AutoCAD."
+  }
+}

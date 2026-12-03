@@ -1,0 +1,56 @@
+{
+  "versione": 1,
+  "id": "spline-grado-diagnosi-oltre-dieci",
+  "componente": "geom2d",
+  "descrizione": "elevateDegree (#325, ADR 0019) della spline A5 di autocad-splinedit al grado 11, oltre kMaxSplineDegree (Elevate order 12): invalidValue sul grado nuovo (dato 1).",
+  "ingresso": {
+    "operazione": "splineElevateDegree",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        2,
+        2,
+        2
+      ],
+      "punti_di_controllo": [
+        [
+          131.9,
+          13.6
+        ],
+        [
+          144.3,
+          32.4
+        ],
+        [
+          159.1,
+          17.2
+        ],
+        [
+          173.6,
+          35.8
+        ],
+        [
+          188.2,
+          12.9
+        ]
+      ]
+    },
+    "grado": 11
+  },
+  "atteso": {
+    "diagnosi": {
+      "codice": "invalidValue",
+      "dato": "1"
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "La spline A5 di autocad-splinedit (base della colonna V, per vertici: grado 3, nodi 0,0,0,0,1,2,2,2,2, 5 punti di controllo), valida. Il grado nuovo 11 supera kMaxSplineDegree = 10: invalidValue sul dato 1 (spline.hpp, elevateDegree: «invalidValue for a newDegree lower than the degree or higher than kMaxSplineDegree (input 1)»). L'ordine dei controlli è quello di spline.hpp («Checking the data»): prima la spline (dato 0), poi gli altri dati nell'ordine degli argomenti, e per un parametro invalidValue se è NaN o infinito."
+  }
+}
