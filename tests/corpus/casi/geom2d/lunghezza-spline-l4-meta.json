@@ -1,0 +1,76 @@
+{
+  "versione": 1,
+  "id": "lunghezza-spline-l4-meta",
+  "componente": "geom2d",
+  "descrizione": "L4: punto e parametro a metà sulla stessa spline aperta.",
+  "ingresso": {
+    "operazione": "splinePointAtDistance",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        18.38613608129777,
+        35.58206583225921,
+        53.19598078606775,
+        53.19598078606775,
+        53.19598078606775,
+        53.19598078606775
+      ],
+      "punti_di_controllo": [
+        [
+          121.4,
+          80.6
+        ],
+        [
+          125.0922012897677,
+          88.20814332050263
+        ],
+        [
+          132.2375932730297,
+          102.9319251577727
+        ],
+        [
+          146.9705815474059,
+          76.09413461284541
+        ],
+        [
+          155.1574255362783,
+          89.24540615194444
+        ],
+        [
+          159.3,
+          95.9
+        ]
+      ]
+    },
+    "da": "start",
+    "distanza": 27.731134465343764
+  },
+  "atteso": {
+    "punto": [
+      {
+        "valore": 139.5308286209011,
+        "tolleranza": 1.4546266413617564e-10
+      },
+      {
+        "valore": 89.53412419472777,
+        "tolleranza": 1.45455558709e-10
+      }
+    ],
+    "posizione": {
+      "posizione": "inside",
+      "parametro": {
+        "valore": 26.71112710227687,
+        "tolleranza": 1.26478692254e-10
+      }
+    }
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-break-lengthen",
+    "procedimento": "SPLINE 9E di autocad-break-lengthen. Sui nodi distinti del tratto utile, integrare |C′(u)| con Gauss–Kronrod adattiva in SciPy e ricontrollare con de Boor in coordinate omogenee e quadratura mpmath a 55 cifre. Per invertire la lunghezza, risolvere l’integrale parziale uguale a d nello stesso intervallo di nodi e valutare C(u). I due calcoli concordano entro 1e-12 sulle lunghezze e sulle coordinate. La lunghezza indipendente è 55.4622689306875276; d è la sua metà, non la metà del valore arrotondato di AutoCAD. M = 159.3; per il parametro si divide 2^-40 × max(M, d) + 2^-48 × M per il limite inferiore locale |C′| > 1.15; si arrotonda la tolleranza per eccesso includendo mezzo ulp del valore scritto. Per le coordinate la tolleranza è 2^-40 × max(M, d) + 2^-48 × M, con mezzo ulp."
+  }
+}

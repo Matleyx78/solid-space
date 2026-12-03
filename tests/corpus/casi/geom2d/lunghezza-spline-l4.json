@@ -1,0 +1,61 @@
+{
+  "versione": 1,
+  "id": "lunghezza-spline-l4",
+  "componente": "geom2d",
+  "descrizione": "L4: lunghezza della spline aperta misurata da AutoCAD con LENGTHEN.",
+  "ingresso": {
+    "operazione": "splineLength",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        18.38613608129777,
+        35.58206583225921,
+        53.19598078606775,
+        53.19598078606775,
+        53.19598078606775,
+        53.19598078606775
+      ],
+      "punti_di_controllo": [
+        [
+          121.4,
+          80.6
+        ],
+        [
+          125.0922012897677,
+          88.20814332050263
+        ],
+        [
+          132.2375932730297,
+          102.9319251577727
+        ],
+        [
+          146.9705815474059,
+          76.09413461284541
+        ],
+        [
+          155.1574255362783,
+          89.24540615194444
+        ],
+        [
+          159.3,
+          95.9
+        ]
+      ]
+    }
+  },
+  "atteso": {
+    "lunghezza": {
+      "valore": 55.4623,
+      "tolleranza": 5e-05
+    }
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-break-lengthen-cronologia",
+    "procedimento": "La cronologia autocad-break-lengthen-cronologia, riga Current length dopo il punto (121.4, 80.6), dà 55.4623 a quattro decimali (tolleranza 5e-5). Grado, nodi e punti di controllo della SPLINE 9E nel DXF autocad-break-lengthen."
+  }
+}

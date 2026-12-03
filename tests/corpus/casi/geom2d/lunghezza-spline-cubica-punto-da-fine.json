@@ -1,0 +1,65 @@
+{
+  "versione": 1,
+  "id": "lunghezza-spline-cubica-punto-da-fine",
+  "componente": "geom2d",
+  "descrizione": "Stazione ordinaria misurata dalla fine su una cubica traslata.",
+  "ingresso": {
+    "operazione": "splinePointAtDistance",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1
+      ],
+      "punti_di_controllo": [
+        [
+          100000,
+          -100000
+        ],
+        [
+          100001,
+          -100000
+        ],
+        [
+          100002,
+          -99999
+        ],
+        [
+          100002,
+          -99997
+        ]
+      ]
+    },
+    "da": "end",
+    "distanza": 2.375
+  },
+  "atteso": {
+    "punto": [
+      {
+        "valore": 100001.375,
+        "tolleranza": 9.131384359761797e-08
+      },
+      {
+        "valore": -99999.25,
+        "tolleranza": 9.131384359761797e-08
+      }
+    ],
+    "posizione": {
+      "posizione": "inside",
+      "parametro": {
+        "valore": 0.5,
+        "tolleranza": 2.44135208149e-08
+      }
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "La Bézier cubica di base ha C(t) = (3t − t³, 3t²), perché i suoi punti di controllo sono (0,0), (1,0), (2,1), (2,3). C′ = (3 − 3t², 6t), quindi |C′| = 3(1 + t²) e la lunghezza parziale è 3t + t³. Si applica la scala 1 e si trasla di (100000, -100000); lunghezza a t = 1: 4 × 1. A t = 1/2, L dall’inizio vale 13/8; d dalla fine è 4 − 13/8 = 19/8. Valutare C(1/2) e traslare. M = 100002; per il parametro si divide 2^-40 × max(M, d) + 2^-48 × M per il limite inferiore locale |C′| > 3.74; si arrotonda la tolleranza per eccesso includendo mezzo ulp del valore scritto. Per le coordinate la tolleranza è 2^-40 × max(M, d) + 2^-48 × M, con mezzo ulp."
+  }
+}

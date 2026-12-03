@@ -1,0 +1,71 @@
+{
+  "versione": 1,
+  "id": "lunghezza-spline-snap-sc",
+  "componente": "geom2d",
+  "descrizione": "_mid SC: spline aperta per vertici.",
+  "ingresso": {
+    "operazione": "splinePointAtDistance",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        2.0,
+        2.0,
+        2.0,
+        2.0
+      ],
+      "punti_di_controllo": [
+        [
+          222.6,
+          19.4
+        ],
+        [
+          238.1,
+          58.7
+        ],
+        [
+          261.9,
+          17.2
+        ],
+        [
+          284.3,
+          61.79999999999999
+        ],
+        [
+          307.5,
+          23.6
+        ]
+      ]
+    },
+    "da": "start",
+    "distanza": 54.85755704556204
+  },
+  "atteso": {
+    "punto": [
+      {
+        "valore": 263.778129581434,
+        "tolleranza": 2.80790501961e-10
+      },
+      {
+        "valore": 39.12000673978985,
+        "tolleranza": 2.8076563296508544e-10
+      }
+    ],
+    "posizione": {
+      "posizione": "inside",
+      "parametro": {
+        "valore": 1.0643343997322403,
+        "tolleranza": 7.82078178139457e-12
+      }
+    }
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-spline-snap",
+    "procedimento": "SPLINE A6 del DXF autocad-spline-snap; la sezione SC di autocad-spline-snap-ricetta identifica la LINE 155 come risposta a _mid. Sui nodi distinti del tratto utile, integrare |C′(u)| con Gauss–Kronrod adattiva in SciPy e ricontrollare con de Boor in coordinate omogenee e quadratura mpmath a 55 cifre. Per invertire la lunghezza, risolvere l’integrale parziale uguale a d nello stesso intervallo di nodi e valutare C(u). I due calcoli concordano entro 1e-12 sulle lunghezze e sulle coordinate. L = 109.7151140911240771; d = L/2 misurata dall’inizio, anche se la spline è chiusa. L’estremo DXF (263.7791505851986, 39.12028995909972) dista circa 0.00105956 dalla metà vera e supera 5e-4. Per la decisione della issue #387 valgono punto e parametro indipendenti. M = 307.5; per il parametro si divide 2^-40 × max(M, d) + 2^-48 × M per il limite inferiore locale |C′| > 35.9; si arrotonda la tolleranza per eccesso includendo mezzo ulp del valore scritto. Per le coordinate la tolleranza è 2^-40 × max(M, d) + 2^-48 × M, con mezzo ulp."
+  }
+}
