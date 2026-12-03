@@ -1,0 +1,143 @@
+{
+  "versione": 1,
+  "id": "tagli-autocad2-x2-spline-prolungata-ad-arco",
+  "componente": "geom2d",
+  "descrizione": "anyIntersectAlong, #324: X2 di autocad-curve-modifica-2 (EXTEND della spline per quattro punti dai due estremi fino all'arco aperto in alto che la contiene). Due tagli, uno sulla semiretta iniziale e uno sulla finale, con i parametri dei nodi estremi della spline prolungata nel file (entità 9B).",
+  "ingresso": {
+    "operazione": "anyIntersectAlong",
+    "curva": {
+      "spline": {
+        "grado": 3,
+        "nodi": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          14.69965986001037,
+          30.87185822634263,
+          44.79486077608023,
+          44.79486077608023,
+          44.79486077608023,
+          44.79486077608023
+        ],
+        "punti_di_controllo": [
+          [
+            113.6,
+            117.2
+          ],
+          [
+            117.7782107825713,
+            121.8534314054942
+          ],
+          [
+            126.5531846355531,
+            131.6264517328045
+          ],
+          [
+            137.1439839252099,
+            108.9414603233432
+          ],
+          [
+            145.7285193383768,
+            118.2797900011638
+          ],
+          [
+            149.7,
+            122.6
+          ]
+        ]
+      }
+    },
+    "prolunga": "extended",
+    "taglienti": [
+      {
+        "arco": {
+          "centro": [
+            131.4,
+            119.7001575633283
+          ],
+          "raggio": 26.00015756332832,
+          "angolo_iniziale": 2.0943916036013923,
+          "ampiezza": 5.235994753566593
+        }
+      }
+    ],
+    "prolunga_taglienti": "none"
+  },
+  "atteso": {
+    "tagli": [
+      {
+        "punto": [
+          {
+            "valore": 107.233419473438,
+            "tolleranza": 1e-09
+          },
+          {
+            "valore": 110.1092984270938,
+            "tolleranza": 1e-09
+          }
+        ],
+        "sull_ospite": {
+          "posizione": "beforeStart",
+          "parametro": {
+            "valore": -7.466239584513714,
+            "tolleranza": 1e-09
+          }
+        },
+        "taglienti": [
+          {
+            "tagliente": "0",
+            "contatto": "crossing",
+            "sul_tagliente": {
+              "posizione": "inside",
+              "parametro": {
+                "valore": 37.050264439732786,
+                "tolleranza": 1e-09
+              }
+            }
+          }
+        ]
+      },
+      {
+        "punto": [
+          {
+            "valore": 155.6515333935267,
+            "tolleranza": 1e-09
+          },
+          {
+            "valore": 129.0741279804225,
+            "tolleranza": 1e-09
+          }
+        ],
+        "sull_ospite": {
+          "posizione": "afterEnd",
+          "parametro": {
+            "valore": 51.74971562519125,
+            "tolleranza": 1e-09
+          }
+        },
+        "taglienti": [
+          {
+            "tagliente": "0",
+            "contatto": "crossing",
+            "sul_tagliente": {
+              "posizione": "inside",
+              "parametro": {
+                "valore": 118.49923481785139,
+                "tolleranza": 1e-09
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "sovrapposizioni": [],
+    "scartati": [],
+    "omessi_fuori_dominio": "0"
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-curve-modifica-2",
+    "procedimento": "Spline dalla ricetta autocad-curve-modifica-2-ricetta: interpolazione cubica a corda di (113,6, 117,2), (125,8, 125,4), (138,1, 114,9), (149,7, 122,6) con derivata seconda nulla agli estremi (come AutoCAD), a 16 cifre; coincide entro 1e-13 con i nodi e i punti di controllo centrali dell'entità SPLINE 9B. Arco: centro, raggio e angoli (in radianti; ampiezza fine - inizio + 360 gradi) dell'entità ARC 9A del DXF. Tagli: primo e ultimo nodo di 9B, -7,466239584513714 (beforeStart) e 51,74971562519125 (afterEnd), con il primo e l'ultimo punto di controllo; ricalcolo con le semirette di spline.hpp (C(u_p) + (u - u_p)*C'(u_p) e lo stesso alla fine) e bisezione di |C(u) - centro| = raggio: -7,466239584513698 e 51,74971562519117, a -158,35 e 21,13 gradi, dentro l'arco (da 120 a 60 gradi passando per 180), lontano dai suoi estremi. Tutti i punti di controllo stanno nel disco, quindi la curva no. Stazione sull'arco: angolo dall'inizio per il raggio. Tolleranza dichiarata 1e-9 su punti e parametri: sopra lo scarto fra i valori di AutoCAD (16 cifre) e il ricalcolo indipendente in doppia precisione (bisezione, al più qualche 1e-12) e sopra l'errore del contratto (kRelativeNearestError o kRelativeStationError per N di qualche centinaio, sotto 3e-11). Ordine, numero dei tagli, posizione e contatto: fuori da ogni fascia (incroci netti, lontani dagli estremi). Nessun valore ottenuto eseguendo solid-space."
+  }
+}

@@ -1,0 +1,142 @@
+{
+  "versione": 1,
+  "id": "tagli-autocad2-t2-ellisse-da-spline",
+  "componente": "geom2d",
+  "descrizione": "anyIntersectAlong, #324: T2 di autocad-curve-modifica-2 (TRIM dell'ellisse intera di centro (95,6, 22,4) con la spline per tre punti). Due tagli dall'inizio dell'ellisse, con i parametri dell'arco rimasto nel file (entità 8E).",
+  "ingresso": {
+    "operazione": "anyIntersectAlong",
+    "curva": {
+      "ellisse": {
+        "centro": [
+          95.6,
+          22.4
+        ],
+        "asse_maggiore": [
+          18.30000000000001,
+          0.0
+        ],
+        "rapporto": 0.5300546448087428,
+        "parametro_iniziale": 0.0,
+        "parametro_finale": 0.0
+      }
+    },
+    "prolunga": "none",
+    "taglienti": [
+      {
+        "spline": {
+          "grado": 3,
+          "nodi": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            20.6322562992999,
+            43.42041111709941,
+            43.42041111709941,
+            43.42041111709941,
+            43.42041111709941
+          ],
+          "punti_di_controllo": [
+            [
+              91.2,
+              2.799999999999998
+            ],
+            [
+              95.15822744155093,
+              8.985243492001441
+            ],
+            [
+              103.4882840438895,
+              22.00203677850106
+            ],
+            [
+              96.8722603547121,
+              36.10067172213664
+            ],
+            [
+              93.4,
+              43.5
+            ]
+          ]
+        }
+      }
+    ],
+    "prolunga_taglienti": "none"
+  },
+  "atteso": {
+    "tagli": [
+      {
+        "punto": [
+          {
+            "valore": 98.23795634473915,
+            "tolleranza": 1e-09
+          },
+          {
+            "valore": 31.998690855455045,
+            "tolleranza": 1e-09
+          }
+        ],
+        "sull_ospite": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 1.426141752894968,
+            "tolleranza": 1e-09
+          }
+        },
+        "taglienti": [
+          {
+            "tagliente": "0",
+            "contatto": "crossing",
+            "sul_tagliente": {
+              "posizione": "inside",
+              "parametro": {
+                "valore": 31.570304826569796,
+                "tolleranza": 1e-09
+              }
+            }
+          }
+        ]
+      },
+      {
+        "punto": [
+          {
+            "valore": 97.01918237764951,
+            "tolleranza": 1e-09
+          },
+          {
+            "valore": 12.729212614949041,
+            "tolleranza": 1e-09
+          }
+        ],
+        "sull_ospite": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 4.790017874951268,
+            "tolleranza": 1e-09
+          }
+        },
+        "taglienti": [
+          {
+            "tagliente": "0",
+            "contatto": "crossing",
+            "sul_tagliente": {
+              "posizione": "inside",
+              "parametro": {
+                "valore": 10.999214964813177,
+                "tolleranza": 1e-09
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "sovrapposizioni": [],
+    "scartati": [],
+    "omessi_fuori_dominio": "0"
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-curve-modifica-2",
+    "procedimento": "Ellisse dalla ricetta autocad-curve-modifica-2-ricetta con il centro, l'asse e il rapporto dell'entità ELLIPSE 8E del DXF (il TRIM cambia solo i parametri), intera con i due parametri uguali. Tagliente: entità SPLINE 8F (non toccata). Parametri sull'ospite: codici 41 e 42 di 8E, 1,426141752894968 e 4,790017874951268; ricalcolo per bisezione dell'equazione implicita dell'ellisse lungo la spline: 1,4261417528947653 e 4,790017874953351, con i punti (98,23795634473915, 31,998690855455045) e (97,01918237764951, 12,729212614949041) e i parametri sulla spline 31,570304826569796 e 10,999214964813177. Tolleranza dichiarata 1e-9 su punti e parametri: sopra lo scarto fra i valori di AutoCAD (16 cifre) e il ricalcolo indipendente in doppia precisione (bisezione, al più qualche 1e-12) e sopra l'errore del contratto (kRelativeNearestError o kRelativeStationError per N di qualche centinaio, sotto 3e-11). Ordine, numero dei tagli, posizione e contatto: fuori da ogni fascia (incroci netti, lontani dagli estremi). Nessun valore ottenuto eseguendo solid-space."
+  }
+}

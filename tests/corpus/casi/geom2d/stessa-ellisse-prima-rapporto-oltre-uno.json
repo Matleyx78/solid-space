@@ -1,0 +1,46 @@
+{
+  "versione": 1,
+  "id": "stessa-ellisse-prima-rapporto-oltre-uno",
+  "componente": "geom2d",
+  "descrizione": "onSameEllipse, #324: la prima ellisse con rapporto 1,5, la seconda l'arco unito di J1 di autocad-curve-modifica (entità A7). Diagnosi invalidValue sulla prima (dato 0).",
+  "ingresso": {
+    "operazione": "onSameEllipse",
+    "prima": {
+      "centro": [
+        40,
+        430
+      ],
+      "asse_maggiore": [
+        25,
+        0
+      ],
+      "rapporto": 1.5,
+      "parametro_iniziale": 0.0,
+      "parametro_finale": 0.0
+    },
+    "seconda": {
+      "centro": [
+        40,
+        430
+      ],
+      "asse_maggiore": [
+        25,
+        0
+      ],
+      "rapporto": 0.4,
+      "parametro_iniziale": 0.7382718651757074,
+      "parametro_finale": 4.641974794245033
+    },
+    "unita_in_metri": 0.001
+  },
+  "atteso": {
+    "diagnosi": {
+      "codice": "invalidValue",
+      "dato": "0"
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "ellipse.hpp, «Checking the data»: invalidValue se il rapporto non sta in (0, 1]; 1,5 non ci sta. any_curve.hpp, onSameEllipse: prima la diagnosi sulla prima ellisse (input 0)."
+  }
+}

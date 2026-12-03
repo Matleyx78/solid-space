@@ -1,0 +1,44 @@
+{
+  "versione": 1,
+  "id": "stessa-ellisse-autocad2-j2-archi-con-vuoto",
+  "componente": "geom2d",
+  "descrizione": "onSameEllipse, #324: J2 di autocad-curve-modifica-2 (JOIN degli archi da 20 a 140 e da 170 a 300 gradi della stessa ellisse di centro (84,7, 421,3), con un vuoto fra loro). Vero: il vuoto non conta, AutoCAD li unisce in un arco solo (entità E9).",
+  "ingresso": {
+    "operazione": "onSameEllipse",
+    "prima": {
+      "centro": [
+        84.7,
+        421.3
+      ],
+      "asse_maggiore": [
+        16.79999999999999,
+        0.0
+      ],
+      "rapporto": 0.523809523809524,
+      "parametro_iniziale": 0.6072627473369968,
+      "parametro_finale": 2.1288574886324994
+    },
+    "seconda": {
+      "centro": [
+        84.7,
+        421.3
+      ],
+      "asse_maggiore": [
+        16.79999999999999,
+        0.0
+      ],
+      "rapporto": 0.523809523809524,
+      "parametro_iniziale": 2.816883216746666,
+      "parametro_finale": 5.006065914981576
+    },
+    "unita_in_metri": 0.001
+  },
+  "atteso": {
+    "risposta": true
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-curve-modifica-2",
+    "procedimento": "Archi dalla ricetta autocad-curve-modifica-2-ricetta con centro, asse e rapporto dell'entità ELLIPSE E9 del DXF (risultato del JOIN, da 0,6072627473369972 = 20 gradi a 5,006065914981576 = 300 gradi); parametri dagli angoli con t = atan2(a*sin(angolo), b*cos(angolo)). Centri e assi uguali: differenze 0 <= epsilon (i parametri non contano). Nessun valore ottenuto eseguendo solid-space."
+  }
+}
