@@ -1,0 +1,46 @@
+{
+  "versione": 1,
+  "id": "unione-diagnosi-pezzo-bulge-infinito",
+  "componente": "geom2d",
+  "descrizione": "joinToSpline di un segmento e di un segmento di polilinea con bulge infinito: invalidValue (dato 1).",
+  "ingresso": {
+    "operazione": "joinToSpline",
+    "pezzi": [
+      {
+        "segmento": {
+          "inizio": [
+            0,
+            0
+          ],
+          "fine": [
+            5,
+            0
+          ]
+        }
+      },
+      {
+        "pezzo": {
+          "inizio": [
+            5,
+            0
+          ],
+          "fine": [
+            8,
+            0
+          ],
+          "bulge": "inf"
+        }
+      }
+    ]
+  },
+  "atteso": {
+    "diagnosi": {
+      "codice": "invalidValue",
+      "dato": "1"
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Ordine di spline_fit.hpp (joinToSpline, «Diagnosis»): i pezzi nell'ordine dell'ingresso, per ciascuno i controlli dei dati (curves.hpp, ellipse.hpp, spline.hpp, «Checking the data»: invalidValue, outOfDomain, degenerateCurve) e poi invalidValue se il pezzo è chiuso (#359); la catena vuota dopo. PolylineSegment (dato 1) con bulge infinito: invalidValue, dato 1."
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "versione": 1,
+  "id": "unione-diagnosi-segmento-nan",
+  "componente": "geom2d",
+  "descrizione": "joinToSpline di un segmento valido e di un segmento con una coordinata NaN: invalidValue (dato 1).",
+  "ingresso": {
+    "operazione": "joinToSpline",
+    "pezzi": [
+      {
+        "segmento": {
+          "inizio": [
+            0,
+            0
+          ],
+          "fine": [
+            5,
+            0
+          ]
+        }
+      },
+      {
+        "segmento": {
+          "inizio": [
+            5,
+            0
+          ],
+          "fine": [
+            "nan",
+            3
+          ]
+        }
+      }
+    ]
+  },
+  "atteso": {
+    "diagnosi": {
+      "codice": "invalidValue",
+      "dato": "1"
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Ordine di spline_fit.hpp (joinToSpline, «Diagnosis»): i pezzi nell'ordine dell'ingresso, per ciascuno i controlli dei dati (curves.hpp, ellipse.hpp, spline.hpp, «Checking the data»: invalidValue, outOfDomain, degenerateCurve) e poi invalidValue se il pezzo è chiuso (#359); la catena vuota dopo. Segmento 1 con NaN: invalidValue (curves.hpp), dato 1."
+  }
+}

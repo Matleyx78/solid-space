@@ -1,0 +1,230 @@
+{
+  "versione": 1,
+  "id": "unione-spline-grado-2-con-linea",
+  "componente": "geom2d",
+  "descrizione": "joinToSpline (ADR 0023, punto 6) di una spline di grado 2 e di una linea: il grado del risultato è 3 (almeno 3), la spline alzata come elevateDegree, la linea un intervallo lungo 1.",
+  "ingresso": {
+    "operazione": "joinToSpline",
+    "pezzi": [
+      {
+        "spline": {
+          "grado": 2,
+          "nodi": [
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            2.0,
+            2.0,
+            2.0
+          ],
+          "punti_di_controllo": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              2.0
+            ],
+            [
+              3.0,
+              2.0
+            ],
+            [
+              4.0,
+              0.0
+            ]
+          ]
+        }
+      },
+      {
+        "segmento": {
+          "inizio": [
+            4,
+            0
+          ],
+          "fine": [
+            7,
+            0
+          ]
+        }
+      }
+    ]
+  },
+  "atteso": {
+    "spline": {
+      "grado": "3",
+      "nodi": [
+        {
+          "valore": 0.0,
+          "tolleranza": 1.8e-13
+        },
+        {
+          "valore": 0.0,
+          "tolleranza": 1.8e-13
+        },
+        {
+          "valore": 0.0,
+          "tolleranza": 1.8e-13
+        },
+        {
+          "valore": 0.0,
+          "tolleranza": 1.8e-13
+        },
+        {
+          "valore": 1.0,
+          "tolleranza": 1.8e-13
+        },
+        {
+          "valore": 1.0,
+          "tolleranza": 1.8e-13
+        },
+        {
+          "valore": 2.0,
+          "tolleranza": 1.8e-13
+        },
+        {
+          "valore": 2.0,
+          "tolleranza": 1.8e-13
+        },
+        {
+          "valore": 2.0,
+          "tolleranza": 1.8e-13
+        },
+        "3",
+        "3",
+        "3",
+        "3"
+      ],
+      "punti_di_controllo": [
+        [
+          {
+            "valore": 0.0,
+            "tolleranza": 4e-13
+          },
+          {
+            "valore": 0.0,
+            "tolleranza": 4e-13
+          }
+        ],
+        [
+          {
+            "valore": 0.6666666666666666,
+            "tolleranza": 4e-13
+          },
+          {
+            "valore": 1.3333333333333333,
+            "tolleranza": 4e-13
+          }
+        ],
+        [
+          {
+            "valore": 1.3333333333333333,
+            "tolleranza": 4e-13
+          },
+          {
+            "valore": 2.0,
+            "tolleranza": 4e-13
+          }
+        ],
+        [
+          {
+            "valore": 2.6666666666666665,
+            "tolleranza": 4e-13
+          },
+          {
+            "valore": 2.0,
+            "tolleranza": 4e-13
+          }
+        ],
+        [
+          {
+            "valore": 3.3333333333333335,
+            "tolleranza": 4e-13
+          },
+          {
+            "valore": 1.3333333333333333,
+            "tolleranza": 4e-13
+          }
+        ],
+        [
+          {
+            "valore": 4.0,
+            "tolleranza": 4e-13
+          },
+          {
+            "valore": 0.0,
+            "tolleranza": 4e-13
+          }
+        ],
+        [
+          {
+            "valore": 5.0,
+            "tolleranza": 4e-13
+          },
+          {
+            "valore": 0.0,
+            "tolleranza": 4e-13
+          }
+        ],
+        [
+          {
+            "valore": 6.0,
+            "tolleranza": 4e-13
+          },
+          {
+            "valore": 0.0,
+            "tolleranza": 4e-13
+          }
+        ],
+        [
+          "7",
+          "0"
+        ]
+      ],
+      "pesi": [
+        {
+          "valore": 1.0,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 1.0,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 1.0,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 1.0,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 1.0,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 1.0,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 1.0,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 1.0,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 1.0,
+          "tolleranza": 5.7e-14
+        }
+      ]
+    }
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Spline di grado 2, nodi 0, 0, 0, 1, 2, 2, 2, punti (0, 0), (1, 2), (3, 2), (4, 0): due archi di Bézier quadratici (0, 0), (1, 2), (2, 2) e (2, 2), (3, 2), (4, 0); alzati al grado 3 (Q_i = i/3 P_{i−1} + (1 − i/3) P_i): (0, 0), (2/3, 4/3), (4/3, 2), (2, 2) e (2, 2), (8/3, 2), (10/3, 4/3), (4, 0); con il nodo 1 ripetuto 2 volte (una volta in più, come elevateDegree, #339) il punto (2, 2) non è un punto di controllo: 6 punti. Linea (4, 0)–(7, 0): (5, 0), (6, 0), (7, 0); nodi 0 ×4, 1 ×2, 2 ×3, 3 ×4 (2 il nodo della spline, 3 = 2 + 1 esatto). Razionale (entra una linea), pesi 1. Modello indipendente del contratto (spline_fit.hpp, joinToSpline), in aritmetica decimale a 60 cifre e frazioni sui double dei dati: linea = un intervallo lungo 1 con i punti di controllo equidistanti; arco o arco d'ellisse = n tratti uguali (n il minimo con ampiezza ≤ n quarti di giro), ciascuno l'arco razionale quadratico (P0, Q, P2; pesi 1, c, 1 con c = cos(d/2), Q l'intersezione delle tangenti) alzato al terzo grado: P0, (P0 + 2cQ)/(1 + 2c), (P2 + 2cQ)/(1 + 2c), P2 con i pesi 1, (1 + 2c)/3, (1 + 2c)/3, 1, intervallo lungo |d|; spline con i nodi spostati (specchiati t → a + b − t e punti rovesciati se invertita); giunzioni con il nodo ripetuto grado volte e il punto comune. Tolleranze della scheda PS12 («Casi di verifica»): punti di controllo kRelativeFitError · M = 2^-44 · M, con M la grandezza dei pezzi (magnitude() di curves.hpp, ellipse.hpp e spline.hpp), 4e-13; nodi 2^-44 volte il nodo più grande (3), 1.8e-13; pesi 2^-44, 5.7e-14; tutte arrotondate per eccesso. Esatti gli estremi dei segmenti (endpoints(), bit per bit) e i nodi delle linee quando i nodi prima sono fissati."
+  }
+}

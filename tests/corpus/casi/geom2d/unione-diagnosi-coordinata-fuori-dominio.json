@@ -1,0 +1,66 @@
+{
+  "versione": 1,
+  "id": "unione-diagnosi-coordinata-fuori-dominio",
+  "componente": "geom2d",
+  "descrizione": "joinToSpline di un segmento con una coordinata 2^51, oltre robust::kMaxCoordinate, seguito da una spline: outOfDomain (dato 0).",
+  "ingresso": {
+    "operazione": "joinToSpline",
+    "pezzi": [
+      {
+        "segmento": {
+          "inizio": [
+            0,
+            0
+          ],
+          "fine": [
+            2251799813685248,
+            0
+          ]
+        }
+      },
+      {
+        "spline": {
+          "grado": 3,
+          "nodi": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1
+          ],
+          "punti_di_controllo": [
+            [
+              5,
+              0
+            ],
+            [
+              6,
+              1
+            ],
+            [
+              7,
+              -1
+            ],
+            [
+              8,
+              0
+            ]
+          ]
+        }
+      }
+    ]
+  },
+  "atteso": {
+    "diagnosi": {
+      "codice": "outOfDomain",
+      "dato": "0"
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Ordine di spline_fit.hpp (joinToSpline, «Diagnosis»): i pezzi nell'ordine dell'ingresso, per ciascuno i controlli dei dati (curves.hpp, ellipse.hpp, spline.hpp, «Checking the data»: invalidValue, outOfDomain, degenerateCurve) e poi invalidValue se il pezzo è chiuso (#359); la catena vuota dopo. Segmento (dato 0) con la coordinata 2^51 = 2251799813685248, oltre kMaxCoordinate = 2^50: outOfDomain, dato 0."
+  }
+}
