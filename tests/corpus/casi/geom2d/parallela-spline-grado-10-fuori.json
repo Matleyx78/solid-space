@@ -1,0 +1,242 @@
+{
+  "versione": 1,
+  "id": "parallela-spline-grado-10-fuori",
+  "componente": "geom2d",
+  "descrizione": "#328, ADR 0022: spline di Bezier di grado 10 (il grado massimo), convessa, a 0,75 verso l'esterno: un pezzo aperto.",
+  "ingresso": {
+    "operazione": "freeOffsetCurve",
+    "spline": {
+      "grado": 10,
+      "nodi": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+      "punti_di_controllo": [
+        [0, 0],
+        [2, -1],
+        [4, -1.5],
+        [6, -1.5],
+        [8, -1],
+        [10, 0],
+        [11.5, 1.5],
+        [12.5, 3.5],
+        [13, 6],
+        [13, 8.5],
+        [12.5, 11]
+      ]
+    },
+    "distanza": -0.75
+  },
+  "atteso": {
+    "esito": "done",
+    "pezzi": [
+      {
+        "chiuso": false,
+        "inizio": [
+          {"valore": -0.33541019662496846, "tolleranza": 7.4e-13},
+          {"valore": -0.6708203932499369, "tolleranza": 7.4e-13}
+        ],
+        "fine": [
+          {"valore": 13.23543550676819, "tolleranza": 9.9e-13},
+          {"valore": 11.147087101353637, "tolleranza": 9.9e-13}
+        ],
+        "al_piu_punti_di_controllo": "4096",
+        "campioni": [
+          [
+            {"valore": -0.11432215825635968, "tolleranza": 0.0002},
+            {"valore": -0.7787728465075819, "tolleranza": 0.0002}
+          ],
+          [
+            {"valore": 0.32891062532327603, "tolleranza": 0.0002},
+            {"valore": -0.9796072637124144, "tolleranza": 0.0002}
+          ],
+          [
+            {"valore": 0.7735284441582106, "tolleranza": 0.0002},
+            {"valore": -1.160228680580875, "tolleranza": 0.0002}
+          ],
+          [
+            {"valore": 1.2194721017683257, "tolleranza": 0.0002},
+            {"valore": -1.320489009162367, "tolleranza": 0.0002}
+          ],
+          [
+            {"valore": 1.6666385620355852, "tolleranza": 0.0002},
+            {"valore": -1.4602385570917333, "tolleranza": 0.0002}
+          ],
+          [
+            {"valore": 2.114872090595286, "tolleranza": 0.0002},
+            {"valore": -1.5793319048226162, "tolleranza": 0.0002}
+          ],
+          [
+            {"valore": 2.563957514956308, "tolleranza": 0.0002},
+            {"valore": -1.6776338913136672, "tolleranza": 0.0002}
+          ],
+          [
+            {"valore": 3.0136160104046374, "tolleranza": 0.0002},
+            {"valore": -1.7550247330887594, "tolleranza": 0.0002}
+          ],
+          [
+            {"valore": 3.4635032865841917, "tolleranza": 0.0002},
+            {"valore": -1.8114034967620165, "tolleranza": 0.0002}
+          ],
+          [
+            {"valore": 3.9132096676294554, "tolleranza": 0.0002},
+            {"valore": -1.8466894693864364, "tolleranza": 0.0002}
+          ],
+          [
+            {"valore": 4.362261372342369, "tolleranza": 0.0002},
+            {"valore": -1.8608213603819364, "tolleranza": 0.0002}
+          ],
+          [
+            {"valore": 4.810122309240668, "tolleranza": 0.0002},
+            {"valore": -1.8537546428830236, "tolleranza": 0.0002}
+          ],
+          [
+            {"valore": 5.256195859081252, "tolleranza": 0.0002},
+            {"valore": -1.8254576308504242, "tolleranza": 0.0002}
+          ],
+          [
+            {"valore": 5.699826353423077, "tolleranza": 0.0002},
+            {"valore": -1.7759070515905748, "tolleranza": 0.0002}
+          ],
+          [
+            {"valore": 6.140300199986955, "tolleranza": 0.0002},
+            {"valore": -1.7050839088182732, "tolleranza": 0.0002}
+          ],
+          [
+            {"valore": 6.576846802321136, "tolleranza": 0.0002},
+            {"valore": -1.6129703655624583, "tolleranza": 0.0002}
+          ],
+          [
+            {"valore": 7.008639550693417, "tolleranza": 0.0002},
+            {"valore": -1.4995482484687543, "tolleranza": 0.0002}
+          ],
+          [
+            {"valore": 7.434797228336648, "tolleranza": 0.0002},
+            {"valore": -1.3647996213619373, "tolleranza": 0.0002}
+          ],
+          [
+            {"valore": 7.854386203433115, "tolleranza": 0.0002},
+            {"valore": -1.2087097180025652, "tolleranza": 0.0002}
+          ],
+          [
+            {"valore": 8.2664237863993, "tolleranza": 0.0002},
+            {"valore": -1.0312723660782777, "tolleranza": 0.0002}
+          ],
+          [
+            {"valore": 8.66988313890112, "tolleranza": 0.0002},
+            {"valore": -0.8324978670739922, "tolleranza": 0.0002}
+          ],
+          [
+            {"valore": 9.063700123907878, "tolleranza": 0.0002},
+            {"valore": -0.6124231047322729, "tolleranza": 0.0002}
+          ],
+          [
+            {"valore": 9.446782465001755, "tolleranza": 0.0002},
+            {"valore": -0.3711234285978582, "tolleranza": 0.0002}
+          ],
+          [
+            {"valore": 9.818021504261177, "tolleranza": 0.0002},
+            {"valore": -0.10872560511836471, "tolleranza": 0.0002}
+          ],
+          [
+            {"valore": 10.176306674758576, "tolleranza": 0.0002},
+            {"valore": 0.17457912227146755, "tolleranza": 0.0002}
+          ],
+          [
+            {"valore": 10.520542513597286, "tolleranza": 0.0002},
+            {"valore": 0.4785230144999728, "tolleranza": 0.0002}
+          ],
+          [
+            {"valore": 10.849667644759544, "tolleranza": 0.0002},
+            {"valore": 0.8027520709576704, "tolleranza": 0.0002}
+          ],
+          [
+            {"valore": 11.16267471371944, "tolleranza": 0.0002},
+            {"valore": 1.146819592707178, "tolleranza": 0.0002}
+          ],
+          [
+            {"valore": 11.458629856840556, "tolleranza": 0.0002},
+            {"valore": 1.5101837924951282, "tolleranza": 0.0002}
+          ],
+          [
+            {"valore": 11.736690056763129, "tolleranza": 0.0002},
+            {"valore": 1.8922096220504199, "tolleranza": 0.0002}
+          ],
+          [
+            {"valore": 11.996116767905841, "tolleranza": 0.0002},
+            {"valore": 2.292174356069274, "tolleranza": 0.0002}
+          ],
+          [
+            {"valore": 12.236284527856485, "tolleranza": 0.0002},
+            {"valore": 2.709275908298893, "tolleranza": 0.0002}
+          ],
+          [
+            {"valore": 12.456683848411163, "tolleranza": 0.0002},
+            {"valore": 3.1426425071074764, "tolleranza": 0.0002}
+          ],
+          [
+            {"valore": 12.65691837723479, "tolleranza": 0.0002},
+            {"valore": 3.5913423189046463, "tolleranza": 0.0002}
+          ],
+          [
+            {"valore": 12.836696979082264, "tolleranza": 0.0002},
+            {"valore": 4.054391881568159, "tolleranza": 0.0002}
+          ],
+          [
+            {"valore": 12.995821869304315, "tolleranza": 0.0002},
+            {"valore": 4.530762714140475, "tolleranza": 0.0002}
+          ],
+          [
+            {"valore": 13.134174171488064, "tolleranza": 0.0002},
+            {"valore": 5.01938607040546, "tolleranza": 0.0002}
+          ],
+          [
+            {"valore": 13.25169827061365, "tolleranza": 0.0002},
+            {"valore": 5.5191563678891, "tolleranza": 0.0002}
+          ],
+          [
+            {"valore": 13.348386156072145, "tolleranza": 0.0002},
+            {"valore": 6.0289342537368755, "tolleranza": 0.0002}
+          ],
+          [
+            {"valore": 13.424262684073671, "tolleranza": 0.0002},
+            {"valore": 6.547550523283507, "tolleranza": 0.0002}
+          ],
+          [
+            {"valore": 13.479372420516258, "tolleranza": 0.0002},
+            {"valore": 7.07381219444437, "tolleranza": 0.0002}
+          ],
+          [
+            {"valore": 13.513768514338437, "tolleranza": 0.0002},
+            {"valore": 7.606512002327979, "tolleranza": 0.0002}
+          ],
+          [
+            {"valore": 13.527503930678385, "tolleranza": 0.0002},
+            {"valore": 8.144442468696203, "tolleranza": 0.0002}
+          ],
+          [
+            {"valore": 13.520625351234685, "tolleranza": 0.0002},
+            {"valore": 8.686415577324489, "tolleranza": 0.0002}
+          ],
+          [
+            {"valore": 13.493170115272884, "tolleranza": 0.0002},
+            {"valore": 9.231289005987861, "tolleranza": 0.0002}
+          ],
+          [
+            {"valore": 13.445166699488128, "tolleranza": 0.0002},
+            {"valore": 9.777999890720064, "tolleranza": 0.0002}
+          ],
+          [
+            {"valore": 13.376639362784333, "tolleranza": 0.0002},
+            {"valore": 10.325607302883679, "tolleranza": 0.0002}
+          ],
+          [
+            {"valore": 13.287617613625791, "tolleranza": 0.0002},
+            {"valore": 10.873345094068839, "tolleranza": 0.0002}
+          ]
+        ]
+      }
+    ]
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Parallela esatta calcolata con mpmath a 50 cifre dai double dei dati letti come razionali (C(t) + d n(t), n normale unitaria a sinistra; per la spline la formula di Cox-de Boor con l'algoritmo di de Boor, derivata numerica a 50 cifre). Spline convessa che gira a sinistra con rotazione totale sotto pi (il poligono di controllo è convesso e gira sempre a sinistra, di meno di pi in tutto), parallela a destra (d < 0): la curva sta da una parte di ogni sua tangente, quindi ogni punto della parallela grezza dista esattamente |d| dalla curva e niente si toglie (regola 2), controllato anche su 200 punti per parte della parallela grezza. Un pezzo aperto. S = max(|d|, lato maggiore del riquadro esatto della curva) = 12.777787901654843, T = 2^-16 S = 0.000194974, scritto per eccesso 0.0002: tolleranza di ogni coordinata dei campioni. 48 campioni per pezzo, equidistanti in lunghezza d'arco (a metà dei 48 tratti); spaziatura massima fra campioni consecutivi, estremi compresi: 0.5549. Ogni campione è stato controllato: la sua distanza dalla curva (minimo con sezione aurea e Newton a 50 cifre) differisce da |d| per meno di 1e-25. Estremi dei pezzi con tolleranza 2^-44 max(N, |p|) (kRelativeNearestError), N il maggiore fra la grandezza della curva, |d| e le coordinate di p, arrotondata per eccesso. al_piu_punti_di_controllo è il tetto del contratto, kMaxOffsetControlPoints = 4096: per questi casi non c'è un file di AutoCAD con cui confrontare."
+  }
+}
