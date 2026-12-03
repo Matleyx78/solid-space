@@ -1,0 +1,25 @@
+{
+  "versione": 1,
+  "id": "spline-semiretta-stazionaria-iniziale",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #325, ADR 0019: Semiretta iniziale a distanza 7.5: il primo tratto non costante dà direzione e velocità (#336).",
+  "ingresso": {
+    "operazione": "splinePointAt",
+    "spline": {
+      "grado": 3,
+      "nodi": [0, 0, 0, 0, 1, 1, 1, 3, 3, 3, 4, 4, 4, 4],
+      "punti_di_controllo": [[1, -2], [1, -2], [1, -2], [1, -2], [1, -2], [7, 6], [7, 6], [7, 6], [7, 6], [7, 6]]
+    },
+    "parametro": -0.5
+  },
+  "atteso": {
+    "punto": [
+      {"valore": -3.5, "tolleranza": 2.842170943040401e-14},
+      {"valore": -8.0, "tolleranza": 2.842170943040401e-14}
+    ]
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "I tratti [0,1] e [3,4] sono costanti. Nel mezzo C=A+(3t²−2t³)(B−A) con t=(u−1)/2, A=(1,-2), B=(7,6). Prima derivata nulla ai bordi del tratto medio, seconda derivata ±3/2*(6,8), modulo 15. La direzione di percorrenza è (3/5,4/5) a entrambi gli estremi. La semiretta parte da u=0 in verso opposto: A−(9/2,6). Tolleranza per coordinata: 2^-48 * max(M, |p|) sul punto esatto, arrotondata per eccesso."
+  }
+}

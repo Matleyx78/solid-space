@@ -1,0 +1,21 @@
+{
+  "versione": 1,
+  "id": "spline-chiusura-periodica-non-agganciata",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #325, ADR 0019: Spline periodica scritta da ezdxf con estremi non agganciati.",
+  "ingresso": {
+    "operazione": "splineIsClosed",
+    "spline": {
+      "grado": 2,
+      "nodi": [0, 1, 2, 3, 4, 5, 6, 7, 8],
+      "punti_di_controllo": [[2, 0], [0, 2], [-2, 0], [0, -2], [2, 0], [0, 2]]
+    }
+  },
+  "atteso": {
+    "chiusa": true
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "DXF R2013 generato con ezdxf 1.4.4: set_closed sui quattro controlli (2,0,0), (0,2,0), (-2,0,0), (0,-2,0), grado 2. Ai nodi 2 e 6 le due basi non nulle valgono 1/2; i due controlli di quelle basi sono gli stessi e danno (1,1)."
+  }
+}

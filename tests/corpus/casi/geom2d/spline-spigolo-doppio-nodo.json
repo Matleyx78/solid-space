@@ -1,0 +1,25 @@
+{
+  "versione": 1,
+  "id": "spline-spigolo-doppio-nodo",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #325, ADR 0019: Nodo interno ripetuto grado volte: spigolo ad angolo retto.",
+  "ingresso": {
+    "operazione": "splinePointAt",
+    "spline": {
+      "grado": 2,
+      "nodi": [0, 0, 0, 1, 1, 2, 2, 2],
+      "punti_di_controllo": [[0, 0], [1, 0], [2, 0], [2, 1], [2, 2]]
+    },
+    "parametro": 1
+  },
+  "atteso": {
+    "punto": [
+      {"valore": 2.0, "tolleranza": 7.105427357601002e-15},
+      {"valore": 0.0, "tolleranza": 7.105427357601002e-15}
+    ]
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "I due Bézier quadratici con controlli equidistanti sono il segmento (0,0)→(2,0) e il segmento (2,0)→(2,2), ciascuno su un intervallo di ampiezza 1. Tolleranza per coordinata: 2^-48 * max(M, |p|) sul punto esatto, arrotondata per eccesso."
+  }
+}

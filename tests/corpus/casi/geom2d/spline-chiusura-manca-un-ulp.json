@@ -1,0 +1,21 @@
+{
+  "versione": 1,
+  "id": "spline-chiusura-manca-un-ulp",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #325, ADR 0019: L’ultimo controllo di una cubica agganciata è un ulp dopo il primo.",
+  "ingresso": {
+    "operazione": "splineIsClosed",
+    "spline": {
+      "grado": 3,
+      "nodi": [1, 1, 1, 1, 2, 2, 2, 2],
+      "punti_di_controllo": [[1, 2], [5, 4], [3, -1], ["0x1.0000000000001p+0", 2]]
+    }
+  },
+  "atteso": {
+    "chiusa": false
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Gli estremi agganciati sono distinti: x passa da 1 a 1 + 2^-52. La chiusura esatta non usa l’errore concesso ai punti costruiti."
+  }
+}

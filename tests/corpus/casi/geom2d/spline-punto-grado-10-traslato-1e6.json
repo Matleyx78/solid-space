@@ -1,0 +1,37 @@
+{
+  "versione": 1,
+  "id": "spline-punto-grado-10-traslato-1e6",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #325, ADR 0019: Stessa figura di grado 10 traslata di (10^6, −10^6) in millimetri.",
+  "ingresso": {
+    "operazione": "splinePointAt",
+    "spline": {
+      "grado": 10,
+      "nodi": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+      "punti_di_controllo": [
+        [1000000, -1000001],
+        [1000001, -1000000],
+        [1000002, -999999],
+        [1000003, -1000001],
+        [1000004, -1000000],
+        [1000005, -999999],
+        [1000006, -1000001],
+        [1000007, -1000000],
+        [1000008, -999999],
+        [1000009, -1000001],
+        [1000010, -1000000]
+      ]
+    },
+    "parametro": 0.625
+  },
+  "atteso": {
+    "punto": [
+      {"valore": 1000006.25, "tolleranza": 3.552749205937289e-09},
+      {"valore": -1000000.0002722247, "tolleranza": 3.552749205937289e-09}
+    ]
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "De Boor con fractions sui double di nodi, parametro e coordinate: interpolazione dei controlli omogenei (w*x, w*y, w), con w=1 se omesso, poi divisione per il peso risultante. Tolleranza per coordinata: 2^-48 * max(M, |p|) sul punto esatto, arrotondata per eccesso."
+  }
+}

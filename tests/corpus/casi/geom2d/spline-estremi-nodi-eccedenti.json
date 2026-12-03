@@ -1,0 +1,22 @@
+{
+  "versione": 1,
+  "id": "spline-estremi-nodi-eccedenti",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #325, ADR 0019: Nodi di bordo ripetuti oltre grado + 1 a entrambi gli estremi (#335).",
+  "ingresso": {
+    "operazione": "splineEndpoints",
+    "spline": {
+      "grado": 1,
+      "nodi": [-4096, -4096, -4096, -4095, -4095, -4095],
+      "punti_di_controllo": [[901, -902], [1, 2], [4, -2], [-903, 904]]
+    }
+  },
+  "atteso": {
+    "inizio": ["1", "2"],
+    "fine": ["4", "-2"]
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Con grado 1 e nodi tripli, il solo intervallo di lunghezza positiva usa P1 e P2. I due estremi agganciati sono quei controlli esatti, non P0 o P3."
+  }
+}

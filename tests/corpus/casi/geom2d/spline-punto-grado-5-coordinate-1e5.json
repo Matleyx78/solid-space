@@ -1,0 +1,32 @@
+{
+  "versione": 1,
+  "id": "spline-punto-grado-5-coordinate-1e5",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #325, ADR 0019: Bézier di grado 5 in coordinate dell’ordine di 10^5, scala ADR 0009.",
+  "ingresso": {
+    "operazione": "splinePointAt",
+    "spline": {
+      "grado": 5,
+      "nodi": [0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1],
+      "punti_di_controllo": [
+        [100000, -100003],
+        [100002, -99999],
+        [100005, -99996],
+        [100007, -100000],
+        [100009, -99992],
+        [100012, -99991]
+      ]
+    },
+    "parametro": 0.375
+  },
+  "atteso": {
+    "punto": [
+      {"valore": 100004.37594604492, "tolleranza": 3.553140004441957e-10},
+      {"valore": -99998.06558227539, "tolleranza": 3.553140004441957e-10}
+    ]
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "De Boor con fractions sui double di nodi, parametro e coordinate: interpolazione dei controlli omogenei (w*x, w*y, w), con w=1 se omesso, poi divisione per il peso risultante. Tolleranza per coordinata: 2^-48 * max(M, |p|) sul punto esatto, arrotondata per eccesso."
+  }
+}

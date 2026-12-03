@@ -1,0 +1,28 @@
+{
+  "versione": 1,
+  "id": "spline-estremi-periodica-non-agganciata",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #325, ADR 0019: Gli estremi non agganciati della periodica non sono controlli.",
+  "ingresso": {
+    "operazione": "splineEndpoints",
+    "spline": {
+      "grado": 2,
+      "nodi": [0, 1, 2, 3, 4, 5, 6, 7, 8],
+      "punti_di_controllo": [[2, 0], [0, 2], [-2, 0], [0, -2], [2, 0], [0, 2]]
+    }
+  },
+  "atteso": {
+    "inizio": [
+      {"valore": 1.0, "tolleranza": 7.105427357601002e-15},
+      {"valore": 1.0, "tolleranza": 7.105427357601002e-15}
+    ],
+    "fine": [
+      {"valore": 1.0, "tolleranza": 7.105427357601002e-15},
+      {"valore": 1.0, "tolleranza": 7.105427357601002e-15}
+    ]
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "DXF R2013 generato con ezdxf 1.4.4: set_closed sui quattro controlli (2,0,0), (0,2,0), (-2,0,0), (0,-2,0), grado 2. Ai nodi 2 e 6 le due basi non nulle valgono 1/2; i due controlli di quelle basi sono gli stessi e danno (1,1). Tolleranza per coordinata: 2^-48 * max(M, |p|) sul punto esatto, arrotondata per eccesso."
+  }
+}

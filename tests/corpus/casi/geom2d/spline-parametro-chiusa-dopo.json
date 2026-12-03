@@ -1,0 +1,22 @@
+{
+  "versione": 1,
+  "id": "spline-parametro-chiusa-dopo",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #325, ADR 0019: Sulla chiusa un ulp fuori dall’intervallo utile non viene riportato alla cucitura.",
+  "ingresso": {
+    "operazione": "splinePointAt",
+    "spline": {
+      "grado": 3,
+      "nodi": [1, 1, 1, 1, 2, 2, 2, 2],
+      "punti_di_controllo": [[1, 2], [5, 4], [3, -1], [1, 2]]
+    },
+    "parametro": "0x1.0000000000001p+1"
+  },
+  "atteso": {
+    "diagnosi": {"codice": "outOfDomain", "dato": "1"}
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "I nodi utili sono 1 e 2 inclusi. Il parametro esadecimale è il double adiacente all’esterno; una spline chiusa non ha semirette in pointAt."
+  }
+}

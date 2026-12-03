@@ -1,0 +1,25 @@
+{
+  "versione": 1,
+  "id": "spline-punto-nodi-eccedenti",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #325, ADR 0019: Il tratto fra i soli controlli attivi della spline con nodi di bordo eccedenti.",
+  "ingresso": {
+    "operazione": "splinePointAt",
+    "spline": {
+      "grado": 1,
+      "nodi": [-4096, -4096, -4096, -4095, -4095, -4095],
+      "punti_di_controllo": [[901, -902], [1, 2], [4, -2], [-903, 904]]
+    },
+    "parametro": -4095.5
+  },
+  "atteso": {
+    "punto": [
+      {"valore": 2.5, "tolleranza": 3.211653165635653e-12},
+      {"valore": 0.0, "tolleranza": 3.211653165635653e-12}
+    ]
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Sul solo tratto lineare la frazione di parametro è 1/2: media di P1 e P2. Tolleranza per coordinata: 2^-48 * max(M, |p|) sul punto esatto, arrotondata per eccesso."
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "versione": 1,
+  "id": "spline-punto-grado-10-millimetri",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #325, ADR 0019: Bézier di grado 10 in millimetri vicino all’origine, scala ADR 0009.",
+  "ingresso": {
+    "operazione": "splinePointAt",
+    "spline": {
+      "grado": 10,
+      "nodi": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+      "punti_di_controllo": [
+        [0, -1],
+        [1, 0],
+        [2, 1],
+        [3, -1],
+        [4, 0],
+        [5, 1],
+        [6, -1],
+        [7, 0],
+        [8, 1],
+        [9, -1],
+        [10, 0]
+      ]
+    },
+    "parametro": 0.625
+  },
+  "atteso": {
+    "punto": [
+      {"valore": 6.25, "tolleranza": 3.552713678800501e-14},
+      {"valore": -0.00027222465723752975, "tolleranza": 3.552713678800501e-14}
+    ]
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "De Boor con fractions sui double di nodi, parametro e coordinate: interpolazione dei controlli omogenei (w*x, w*y, w), con w=1 se omesso, poi divisione per il peso risultante. Tolleranza per coordinata: 2^-48 * max(M, |p|) sul punto esatto, arrotondata per eccesso."
+  }
+}
