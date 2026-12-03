@@ -1,0 +1,202 @@
+Command: CMDECHO
+Enter new value for CMDECHO <1>: 1
+Command: _ELLIPSE
+Specify axis endpoint of ellipse or [Arc/Center]: _C
+Specify center of ellipse: _non
+21.6,14.3
+Specify endpoint of axis: _non
+37.3,14.3
+Specify distance to other axis or [Rotation]: 8.9
+Command: _ELLIPSE
+Specify axis endpoint of ellipse or [Arc/Center]: _C
+Specify center of ellipse: _non
+66.2,15.1
+Specify endpoint of axis: _non
+79.6,15.1
+Specify distance to other axis or [Rotation]: 9.7
+Command: _SPLINE
+Specify first point or [Object]: _non
+92.4,4.8
+Specify next point: _non
+117.7,6.3
+Specify next point or [Close/Fit tolerance] <start tangent>: _non
+124.9,24.6
+Specify next point or [Close/Fit tolerance] <start tangent>: _non
+104.2,31.7
+Specify next point or [Close/Fit tolerance] <start tangent>: _non
+88.1,19.4
+Specify next point or [Close/Fit tolerance] <start tangent>: _C
+Specify tangent:
+Command: _SPLINE
+Specify first point or [Object]: _non
+139.6,5.2
+Specify next point: _non
+163.3,3.9
+Specify next point or [Close/Fit tolerance] <start tangent>: _non
+171.8,22.7
+Specify next point or [Close/Fit tolerance] <start tangent>: _non
+152.4,33.1
+Specify next point or [Close/Fit tolerance] <start tangent>: _non
+134.7,20.6
+Specify next point or [Close/Fit tolerance] <start tangent>: _C
+Specify tangent:
+Command: _ELLIPSE
+Specify axis endpoint of ellipse or [Arc/Center]: _A
+Specify axis endpoint of elliptical arc or [Center]: _C
+Specify center of elliptical arc: _non
+24.3,72.6
+Specify endpoint of axis: _non
+41.8,72.6
+Specify distance to other axis or [Rotation]: 9.4
+Specify start angle or [Parameter]: 35
+Specify end angle or [Parameter/Included angle]: 205
+Command: _ELLIPSE
+Specify axis endpoint of ellipse or [Arc/Center]: _A
+Specify axis endpoint of elliptical arc or [Center]: _C
+Specify center of elliptical arc: _non
+69.8,71.9
+Specify endpoint of axis: _non
+85.4,71.9
+Specify distance to other axis or [Rotation]: 8.3
+Specify start angle or [Parameter]: 50
+Specify end angle or [Parameter/Included angle]: 160
+Command: _ELLIPSE
+Specify axis endpoint of ellipse or [Arc/Center]: _A
+Specify axis endpoint of elliptical arc or [Center]: _C
+Specify center of elliptical arc: _non
+113.7,72.4
+Specify endpoint of axis: _non
+128.3,72.4
+Specify distance to other axis or [Rotation]: 7.8
+Specify start angle or [Parameter]: 200
+Specify end angle or [Parameter/Included angle]: 330
+Command: _ELLIPSE
+Specify axis endpoint of ellipse or [Arc/Center]: _A
+Specify axis endpoint of elliptical arc or [Center]: _C
+Specify center of elliptical arc: _non
+158.2,72.8
+Specify endpoint of axis: _non
+173.1,72.8
+Specify distance to other axis or [Rotation]: 8.6
+Specify start angle or [Parameter]: 210
+Specify end angle or [Parameter/Included angle]: 300
+Command: _ELLIPSE
+Specify axis endpoint of ellipse or [Arc/Center]: _A
+Specify axis endpoint of elliptical arc or [Center]: _C
+Specify center of elliptical arc: _non
+203.6,73.1
+Specify endpoint of axis: _non
+217.9,73.1
+Specify distance to other axis or [Rotation]: 7.4
+Specify start angle or [Parameter]: 20
+Specify end angle or [Parameter/Included angle]: 250
+Command: _ELLIPSE
+Specify axis endpoint of ellipse or [Arc/Center]: _A
+Specify axis endpoint of elliptical arc or [Center]: _C
+Specify center of elliptical arc: _non
+248.4,72.7
+Specify endpoint of axis: _non
+262.1,72.7
+Specify distance to other axis or [Rotation]: 7.1
+Specify start angle or [Parameter]: 25
+Specify end angle or [Parameter/Included angle]: 240
+Command: _ZOOM
+Specify corner of window, enter a scale factor (nX or nXP), or
+[All/Center/Dynamic/Extents/Previous/Scale/Window/Object] <real time>: _E
+Command: _BREAK
+Select object: _non
+37.3,14.3
+Specify second break point or [First point]: _F
+Specify first break point: _non
+37.3,14.3
+Specify second break point: _non
+37.3,14.3
+Cannot break a closed, periodic curve at only one point.
+Command: _BREAK
+Select object: _non
+66.2,24.8
+Specify second break point or [First point]: _F
+Specify first break point: _non
+66.2,24.8
+Specify second break point: _non
+66.2,24.8
+Cannot break a closed, periodic curve at only one point.
+Command: _BREAK
+Select object: _non
+92.4,4.8
+Specify second break point or [First point]: _F
+Specify first break point: _non
+92.4,4.8
+Specify second break point: _non
+92.4,4.8
+Cannot break a closed, periodic curve at only one point.
+Command: _BREAK
+Select object: _non
+171.8,22.7
+Specify second break point or [First point]: _F
+Specify first break point: _non
+171.8,22.7
+Specify second break point: _non
+171.8,22.7
+Cannot break a closed, periodic curve at only one point.
+Command: _LENGTHEN
+Select an object to measure or [DElta/Percent/Total/DYnamic] <Total>: _non
+7.477920,70.009009
+Current length: 40.3421
+Select an object to measure or [DElta/Percent/Total/DYnamic] <Total>: _non
+58.769134,77.768986
+Current length: 20.0110
+Select an object to measure or [DElta/Percent/Total/DYnamic] <Total>: _non
+122.074216,66.010614
+Current length: 22.9659
+Select an object to measure or [DElta/Percent/Total/DYnamic] <Total>: _non
+160.787358,64.330653
+Current length: 15.6876
+Select an object to measure or [DElta/Percent/Total/DYnamic] <Total>: _non
+196.450000,66.691412
+Current length: 44.5998
+Select an object to measure or [DElta/Percent/Total/DYnamic] <Total>: _non
+239.232911,67.423672
+Current length: 40.1217
+Select an object to measure or [DElta/Percent/Total/DYnamic] <Total>: _DE
+Enter delta length or [Angle] <0.0000>: _A
+Enter delta angle <0>: 23
+Select an object to change or [Undo]: _non
+7.477920,70.009009
+Select an object to change or [Undo]:
+Command: _LENGTHEN
+Select an object to measure or [DElta/Percent/Total/DYnamic] <DElta>: _T
+Specify total length or [Angle] <1.0000>: _A
+Specify total angle <57>: 131
+Select an object to change or [Undo]: _non
+58.769134,77.768986
+Select an object to change or [Undo]:
+Command: _LENGTHEN
+Select an object to measure or [DElta/Percent/Total/DYnamic] <Total>: _DY
+Select an object to change or [Undo]: _non
+122.074216,66.010614
+Specify new end point: _non
+130.6,62.9
+Select an object to change or [Undo]:
+Command: _LENGTHEN
+Select an object to measure or [DElta/Percent/Total/DYnamic] <DYnamic>: _DY
+Select an object to change or [Undo]: _non
+160.787358,64.330653
+Specify new end point: _non
+172.2014200497,69.8586267674
+Select an object to change or [Undo]:
+Command: _LENGTHEN
+Select an object to measure or [DElta/Percent/Total/DYnamic] <DYnamic>: _T
+Specify total length or [Angle] <1.0000>: 83.7
+Select an object to change or [Undo]: _non
+196.450000,66.691412
+Select an object to change or [Undo]:
+Command: _LENGTHEN
+Select an object to measure or [DElta/Percent/Total/DYnamic] <Total>: _T
+Specify total length or [Angle] <83.7000>: 66.1
+Select an object to change or [Undo]: _non
+239.232911,67.423672
+Select an object to change or [Undo]:
+Command: _ZOOM
+Specify corner of window, enter a scale factor (nX or nXP), or
+[All/Center/Dynamic/Extents/Previous/Scale/Window/Object] <real time>: _E

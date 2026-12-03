@@ -1,0 +1,721 @@
+;Tecnigrafo 0.8.2 (PR #1079, plan section 5) - autocad-break-lengthen
+;BREAK, LENGTHEN, EXPLODE and transformations of splines (command line
+;versions of AutoCAD 2021, accoreconsole). Everything is drawn first, then
+;ZOOM Extents, then the commands, because objects are picked on screen.
+;Every pick is a point on the object.
+;y 0 BREAK: B1 line and B2 arc without First point (the pick is the first
+;  point); B3 line, B4 arc, B5 open polyline, B6 spline from fit points with
+;  "@" as second point (the pick point again); B7 BREAKATPOINT on a line, for
+;  comparison with B3.
+;y 40 BREAK: B8 line, second point past the end; B9 closed polyline drawn
+;  counterclockwise and B10 the same drawn clockwise, picked at the same
+;  places; B11 closed spline; B12 and B13 circles with the two points in one
+;  order and in the other; B14 circle with the same point twice (message);
+;  B15 a text (message).
+;y 80 LENGTHEN, measuring (Current length): L1 line, L2 arc, L3 elliptical
+;  arc, L4 open spline, L5 open polyline, L6 circle, L7 closed polyline, L8
+;  full ellipse, L9 closed spline; then DElta 3.3 on L6..L9 (messages).
+;y 120 LENGTHEN: L10 arc DElta Angle 23; L11 line 30.46 long, DElta -38.4
+;  (message); L12 line and L13 arc Percent 64; L14 arc Total Angle 131; L15
+;  open spline Total 95.5, longer than the spline (message).
+;y 160 LENGTHEN DYnamic, new end point typed: L16 line, L17 arc, L18 spline
+;  (message; the typed point is then taken as a pick on empty space); L19
+;  DElta 2.5 on a polyline and a line, then Undo.
+;y 200 E1 EXPLODE of a spline (message). SF spline from 4 fit points with
+;  both tangents, SV spline by control vertices (PLINE, PEDIT Spline, SPLINE
+;  Object), drawn four times 40 apart: y 200 untouched; y 240 SCALE 1.37 from
+;  52.4,236.8; y 280 ROTATE 27.5 about 118.6,277.3; y 320 MIRROR about the
+;  line 40,316.2 - 200,341.9 with MIRRTEXT 0, source erased.
+;  Block SPLINE_FIT_BLK (base 221.6,202.8) with a spline from 4 fit points,
+;  inserted at 262.3,241.9 with scale 1 and rotation 0, then exploded.
+;MIRRTEXT is a drawing variable: it goes back to its value before the recipe.
+CMDECHO
+1
+(setq tg-mt (getvar "MIRRTEXT"))
+;=== y 0: BREAK sources
+;--- B1: line
+_LINE
+_non
+4.3,3.7
+_non
+41.9,3.7
+
+;--- B2: arc, center 66.5,2.4, radius 15.3
+_ARC
+_non
+51.2,2.4
+_non
+66.5,17.7
+_non
+81.8,2.4
+;--- B3: line
+_LINE
+_non
+94.6,4.1
+_non
+131.2,4.1
+
+;--- B4: arc, center 155.9,2.8, radius 14.6
+_ARC
+_non
+141.3,2.8
+_non
+155.9,17.4
+_non
+170.5,2.8
+;--- B5: open polyline
+_PLINE
+_non
+181.4,3.2
+_non
+207.6,3.2
+_non
+207.6,19.9
+
+;--- B6: spline from fit points
+_SPLINE
+_non
+219.1,2.6
+_non
+232.4,17.3
+_non
+246.8,5.1
+_non
+260.2,18.9
+_non
+274.7,3.4
+
+
+
+;--- B7: line for BREAKATPOINT
+_LINE
+_non
+285.3,4.4
+_non
+321.7,4.4
+
+;=== y 40: BREAK sources
+;--- B8: line
+_LINE
+_non
+4.6,42.3
+_non
+38.9,42.3
+
+;--- B9: closed polyline, counterclockwise
+_PLINE
+_non
+61.2,31.4
+_non
+92.7,31.4
+_non
+92.7,53.6
+_non
+61.2,53.6
+_C
+;--- B10: the same rectangle 45 to the right, clockwise
+_PLINE
+_non
+106.2,31.4
+_non
+106.2,53.6
+_non
+137.7,53.6
+_non
+137.7,31.4
+_C
+;--- B11: closed spline
+_SPLINE
+_non
+151.3,33.6
+_non
+166.2,55.1
+_non
+186.4,48.3
+_non
+191.7,30.8
+_C
+
+;--- B12, B13, B14: circles, radius 9.8
+_CIRCLE
+_non
+214.6,42.7
+9.8
+_CIRCLE
+_non
+243.8,42.7
+9.8
+_CIRCLE
+_non
+273.1,42.7
+9.8
+;--- B15: text
+_TEXT
+_non
+298.4,38.6
+4.2
+0
+BREAK-T1
+;=== y 80: LENGTHEN sources (measuring)
+;--- L1: line
+_LINE
+_non
+3.8,81.2
+_non
+33.4,89.7
+
+;--- L2: arc, center 57.1,80.3, radius 12.5
+_ARC
+_non
+44.6,80.3
+_non
+57.1,92.8
+_non
+69.6,80.3
+;--- L3: elliptical arc 0 to 150 degrees
+_ELLIPSE
+_A
+_C
+_non
+88.3,85.4
+_non
+107.6,85.4
+7.9
+0
+150
+;--- L4: open spline
+_SPLINE
+_non
+121.4,80.6
+_non
+133.2,94.7
+_non
+146.5,83.8
+_non
+159.3,95.9
+
+
+
+;--- L5: open polyline
+_PLINE
+_non
+171.2,80.9
+_non
+192.4,80.9
+_non
+192.4,95.3
+
+;--- L6: circle
+_CIRCLE
+_non
+213.7,87.6
+8.3
+;--- L7: closed polyline
+_PLINE
+_non
+232.1,80.4
+_non
+253.8,80.4
+_non
+253.8,94.2
+_C
+;--- L8: full ellipse
+_ELLIPSE
+_C
+_non
+279.6,87.3
+_non
+295.4,87.3
+6.2
+;--- L9: closed spline
+_SPLINE
+_non
+309.2,81.3
+_non
+324.6,97.4
+_non
+339.1,83.2
+_C
+
+;=== y 120: LENGTHEN sources
+;--- L10: arc, center 17.6,120.4, radius 12.7
+_ARC
+_non
+4.9,120.4
+_non
+17.6,133.1
+_non
+30.3,120.4
+;--- L11: line
+_LINE
+_non
+42.1,121.3
+_non
+71.6,128.9
+
+;--- L12: line
+_LINE
+_non
+83.2,120.7
+_non
+112.9,129.4
+
+;--- L13: arc, center 136.8,120.2, radius 13.3
+_ARC
+_non
+123.5,120.2
+_non
+136.8,133.5
+_non
+150.1,120.2
+;--- L14: arc, center 175.3,120.6, radius 12.9
+_ARC
+_non
+162.4,120.6
+_non
+175.3,133.5
+_non
+188.2,120.6
+;--- L15: open spline
+_SPLINE
+_non
+201.3,120.4
+_non
+213.9,134.6
+_non
+227.2,123.1
+_non
+240.6,135.2
+
+
+
+;=== y 160: LENGTHEN DYnamic and Undo sources
+;--- L16: line
+_LINE
+_non
+4.2,161.3
+_non
+31.7,168.4
+
+;--- L17: arc, center 57.9,160.6, radius 13.1
+_ARC
+_non
+44.8,160.6
+_non
+57.9,173.7
+_non
+71.0,160.6
+;--- L18: open spline
+_SPLINE
+_non
+84.3,160.9
+_non
+96.8,175.2
+_non
+110.1,163.4
+_non
+123.6,175.8
+
+
+
+;--- L19: open polyline and line
+_PLINE
+_non
+135.2,160.7
+_non
+158.4,160.7
+_non
+158.4,174.6
+
+_LINE
+_non
+168.3,161.2
+_non
+192.7,170.5
+
+;=== y 200: EXPLODE source
+_SPLINE
+_non
+4.8,201.2
+_non
+17.3,215.6
+_non
+30.9,203.7
+_non
+44.2,216.1
+
+
+
+;=== SF and SV four times, 40 apart
+_SPLINE
+_non
+61.3,202.4
+_non
+74.6,218.3
+_non
+89.2,205.1
+_non
+103.7,219.6
+
+_non
+66.8,197.2
+_non
+109.4,224.3
+_PLINE
+_non
+121.7,201.8
+_non
+134.2,219.4
+_non
+148.9,203.6
+_non
+162.3,220.7
+_non
+176.5,204.1
+
+_PEDIT
+_L
+_S
+
+_SPLINE
+_O
+_L
+
+_SPLINE
+_non
+61.3,242.4
+_non
+74.6,258.3
+_non
+89.2,245.1
+_non
+103.7,259.6
+
+_non
+66.8,237.2
+_non
+109.4,264.3
+_PLINE
+_non
+121.7,241.8
+_non
+134.2,259.4
+_non
+148.9,243.6
+_non
+162.3,260.7
+_non
+176.5,244.1
+
+_PEDIT
+_L
+_S
+
+_SPLINE
+_O
+_L
+
+_SPLINE
+_non
+61.3,282.4
+_non
+74.6,298.3
+_non
+89.2,285.1
+_non
+103.7,299.6
+
+_non
+66.8,277.2
+_non
+109.4,304.3
+_PLINE
+_non
+121.7,281.8
+_non
+134.2,299.4
+_non
+148.9,283.6
+_non
+162.3,300.7
+_non
+176.5,284.1
+
+_PEDIT
+_L
+_S
+
+_SPLINE
+_O
+_L
+
+_SPLINE
+_non
+61.3,322.4
+_non
+74.6,338.3
+_non
+89.2,325.1
+_non
+103.7,339.6
+
+_non
+66.8,317.2
+_non
+109.4,344.3
+_PLINE
+_non
+121.7,321.8
+_non
+134.2,339.4
+_non
+148.9,323.6
+_non
+162.3,340.7
+_non
+176.5,324.1
+
+_PEDIT
+_L
+_S
+
+_SPLINE
+_O
+_L
+
+;=== block with a spline from fit points
+_SPLINE
+_non
+221.6,202.8
+_non
+230.4,214.1
+_non
+240.8,205.7
+_non
+249.5,216.3
+
+
+
+_-BLOCK
+SPLINE_FIT_BLK
+_non
+221.6,202.8
+_L
+
+_-INSERT
+SPLINE_FIT_BLK
+_non
+262.3,241.9
+1
+1
+0
+_ZOOM
+_E
+;=== BREAK without First point: pick, second point
+_BREAK
+_non
+12.8,3.7
+_non
+27.6,3.7
+_BREAK
+_non
+66.5,17.7
+_non
+77.319,13.219
+;=== BREAK with @ as second point
+_BREAK
+_non
+108.3,4.1
+@
+_BREAK
+_non
+155.9,17.4
+@
+_BREAK
+_non
+207.6,11.3
+@
+_BREAK
+_non
+246.8,5.1
+@
+_BREAKATPOINT
+_non
+299.6,4.4
+_non
+299.6,4.4
+;=== BREAK: past the end, closed objects, circles, text
+_BREAK
+_non
+21.7,42.3
+_non
+52.4,42.3
+_BREAK
+_non
+92.7,44.1
+_non
+72.5,53.6
+_BREAK
+_non
+137.7,44.1
+_non
+117.5,53.6
+_BREAK
+_non
+166.2,55.1
+_non
+191.7,30.8
+_BREAK
+_non
+224.4,42.7
+_non
+214.6,52.5
+_BREAK
+_non
+243.8,52.5
+_non
+253.6,42.7
+_BREAK
+_non
+282.9,42.7
+_non
+282.9,42.7
+_BREAK
+_non
+301.2,40.3
+
+;=== LENGTHEN: measuring, then DElta on the closed objects
+_LENGTHEN
+_non
+33.4,89.7
+_non
+57.1,92.8
+_non
+88.3,93.3
+_non
+121.4,80.6
+_non
+192.4,88.1
+_non
+213.7,95.9
+_non
+243.0,80.4
+_non
+295.4,87.3
+_non
+309.2,81.3
+_DE
+3.3
+_non
+213.7,95.9
+_non
+243.0,80.4
+_non
+295.4,87.3
+_non
+309.2,81.3
+
+;=== LENGTHEN: DElta Angle, DElta negative, Percent, Total Angle, Total
+_LENGTHEN
+_DE
+_A
+23
+_non
+30.3,120.4
+
+_LENGTHEN
+_DE
+-38.4
+_non
+71.6,128.9
+
+_LENGTHEN
+_P
+64
+_non
+112.9,129.4
+_non
+150.1,120.2
+
+_LENGTHEN
+_T
+_A
+131
+_non
+188.2,120.6
+
+_LENGTHEN
+_T
+95.5
+_non
+240.6,135.2
+
+;=== LENGTHEN DYnamic: object near the end, new end point
+_LENGTHEN
+_DY
+_non
+31.7,168.4
+_non
+38.3,172.6
+_non
+71.0,160.6
+_non
+66.4,151.2
+_non
+123.6,175.8
+_non
+128.9,181.2
+
+;=== LENGTHEN Undo after two objects
+_LENGTHEN
+_DE
+2.5
+_non
+158.4,174.6
+_non
+192.7,170.5
+_U
+
+;=== EXPLODE of a spline
+_EXPLODE
+_non
+4.8,201.2
+;=== SCALE, ROTATE, MIRROR
+_SCALE
+_non
+61.3,242.4
+_non
+121.7,241.8
+
+_non
+52.4,236.8
+1.37
+_ROTATE
+_non
+61.3,282.4
+_non
+121.7,281.8
+
+_non
+118.6,277.3
+27.5
+(setvar "MIRRTEXT" 0)
+_MIRROR
+_non
+61.3,322.4
+_non
+121.7,321.8
+
+_non
+40,316.2
+_non
+200,341.9
+_Y
+;=== EXPLODE of the insert, picked at its insertion point (start of the spline)
+_EXPLODE
+_non
+262.3,241.9
+;--- back to the value before the recipe
+(setvar "MIRRTEXT" tg-mt)
+_ZOOM
+_E

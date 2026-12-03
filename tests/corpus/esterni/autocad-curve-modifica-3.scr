@@ -1,0 +1,226 @@
+;Tecnigrafo 0.8.2 (PR #1083, plan section 5) - autocad-curve-modifica-3
+;BREAK and LENGTHEN on ellipses and splines, third set (command line
+;versions of AutoCAD LT 2026, accoreconsole). Everything is drawn first, then
+;ZOOM Extents, then the commands, because objects are picked on screen.
+;Every pick is a point on the object (axis end, fit point or a point computed
+;at a parameter inside the arc, near the end that changes).
+;y 0 BREAK, First point, the same point twice: B1 full ellipse at the end of
+;  the major axis (parameter 0); B2 full ellipse at the end of the minor axis
+;  (parameter 90); B3 closed spline at its first fit point; B4 closed spline
+;  at its third fit point.
+;y 60 LENGTHEN on elliptical arcs (axes along X and Y; ELLIPSE angles are
+;  polar angles from the center): L1 DElta Angle 23; L2 Total Angle 131; L3
+;  DYnamic, new end point typed off the ellipse (130.6,62.9); L4 DYnamic, new
+;  end point typed on the ellipse (parameter 340); L5 Total 83.7, longer than
+;  the full ellipse (69.9069); L6, for comparison, Total 66.1, just shorter
+;  than its full ellipse (67.0006). All six are measured first.
+CMDECHO
+1
+;=== y 0: BREAK sources
+;--- B1: ellipse, center 21.6,14.3, half axes 15.7 and 8.9
+_ELLIPSE
+_C
+_non
+21.6,14.3
+_non
+37.3,14.3
+8.9
+;--- B2: ellipse, center 66.2,15.1, half axes 13.4 and 9.7
+_ELLIPSE
+_C
+_non
+66.2,15.1
+_non
+79.6,15.1
+9.7
+;--- B3: closed spline from 5 fit points
+_SPLINE
+_non
+92.4,4.8
+_non
+117.7,6.3
+_non
+124.9,24.6
+_non
+104.2,31.7
+_non
+88.1,19.4
+_C
+
+;--- B4: closed spline from 5 fit points
+_SPLINE
+_non
+139.6,5.2
+_non
+163.3,3.9
+_non
+171.8,22.7
+_non
+152.4,33.1
+_non
+134.7,20.6
+_C
+
+;=== y 60: LENGTHEN sources, elliptical arcs
+;--- L1: center 24.3,72.6, half axes 17.5 and 9.4, 35 to 205 degrees
+_ELLIPSE
+_A
+_C
+_non
+24.3,72.6
+_non
+41.8,72.6
+9.4
+35
+205
+;--- L2: center 69.8,71.9, half axes 15.6 and 8.3, 50 to 160 degrees
+_ELLIPSE
+_A
+_C
+_non
+69.8,71.9
+_non
+85.4,71.9
+8.3
+50
+160
+;--- L3: center 113.7,72.4, half axes 14.6 and 7.8, 200 to 330 degrees
+_ELLIPSE
+_A
+_C
+_non
+113.7,72.4
+_non
+128.3,72.4
+7.8
+200
+330
+;--- L4: center 158.2,72.8, half axes 14.9 and 8.6, 210 to 300 degrees
+_ELLIPSE
+_A
+_C
+_non
+158.2,72.8
+_non
+173.1,72.8
+8.6
+210
+300
+;--- L5: center 203.6,73.1, half axes 14.3 and 7.4, 20 to 250 degrees
+_ELLIPSE
+_A
+_C
+_non
+203.6,73.1
+_non
+217.9,73.1
+7.4
+20
+250
+;--- L6: center 248.4,72.7, half axes 13.7 and 7.1, 25 to 240 degrees
+_ELLIPSE
+_A
+_C
+_non
+248.4,72.7
+_non
+262.1,72.7
+7.1
+25
+240
+_ZOOM
+_E
+;=== BREAK: object, First point, the same point twice
+_BREAK
+_non
+37.3,14.3
+_F
+_non
+37.3,14.3
+_non
+37.3,14.3
+_BREAK
+_non
+66.2,24.8
+_F
+_non
+66.2,24.8
+_non
+66.2,24.8
+_BREAK
+_non
+92.4,4.8
+_F
+_non
+92.4,4.8
+_non
+92.4,4.8
+_BREAK
+_non
+171.8,22.7
+_F
+_non
+171.8,22.7
+_non
+171.8,22.7
+;=== LENGTHEN: measure L1..L6 first
+_LENGTHEN
+_non
+7.477920,70.009009
+_non
+58.769134,77.768986
+_non
+122.074216,66.010614
+_non
+160.787358,64.330653
+_non
+196.450000,66.691412
+_non
+239.232911,67.423672
+;--- L1: DElta Angle 23
+_DE
+_A
+23
+_non
+7.477920,70.009009
+
+;--- L2: Total Angle 131
+_LENGTHEN
+_T
+_A
+131
+_non
+58.769134,77.768986
+
+;--- L3: DYnamic, new end point off the ellipse
+_LENGTHEN
+_DY
+_non
+122.074216,66.010614
+_non
+130.6,62.9
+
+;--- L4: DYnamic, new end point on the ellipse (parameter 340)
+_LENGTHEN
+_DY
+_non
+160.787358,64.330653
+_non
+172.2014200497,69.8586267674
+
+;--- L5: Total 83.7, longer than the full ellipse
+_LENGTHEN
+_T
+83.7
+_non
+196.450000,66.691412
+
+;--- L6: Total 66.1, just shorter than the full ellipse
+_LENGTHEN
+_T
+66.1
+_non
+239.232911,67.423672
+
+_ZOOM
+_E
