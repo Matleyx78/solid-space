@@ -1,0 +1,71 @@
+{
+  "versione": 1,
+  "id": "spline-ingombro-estremo-al-nodo",
+  "componente": "geom2d",
+  "descrizione": "bounds di una cubica agganciata simmetrica rispetto a x = 2: il y massimo cade esattamente al nodo interno u = 1, dove la derivata si annulla, e il punto di controllo (2, 4) resta fuori.",
+  "ingresso": {
+    "operazione": "splineBounds",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        2,
+        2,
+        2
+      ],
+      "punti_di_controllo": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          4,
+          0
+        ]
+      ]
+    }
+  },
+  "atteso": {
+    "minimo": [
+      {
+        "valore": 0.0,
+        "tolleranza": 1.4210854715202007e-14
+      },
+      {
+        "valore": 0.0,
+        "tolleranza": 1.4210854715202007e-14
+      }
+    ],
+    "massimo": [
+      {
+        "valore": 4.0,
+        "tolleranza": 1.509903313490213e-14
+      },
+      {
+        "valore": 3.5,
+        "tolleranza": 1.4654943925052066e-14
+      }
+    ]
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Valori dalla definizione di spline.hpp (Spline): curva C(u) = sum N_(i,p)(u) w_i P_i / sum N_(i,p)(u) w_i sull'intervallo utile [u_p, u_n], con i double dei dati letti come razionali esatti (fractions di Python). Su ogni arco [u_j, u_(j+1)] le funzioni di base sono polinomi ricavati con la ricorrenza di Cox e de Boor in aritmetica esatta; x(u) = X(u)/W(u) e y(u) = Y(u)/W(u). Estremi di una coordinata: i valori agli estremi di ogni arco (estremi della spline, nodi, spigoli) e alle radici di X'W - XW' (o Y'W - YW') dentro l'arco, isolate con le successioni di Sturm su razionali e strette per bisezione fino a un intervallo largo 2^-200; il valore della coordinata lì si calcola in aritmetica esatta. Estremi esatti: x minimo 0 (u = 0), x massimo 4 (u = 2), y minimo 0 (u = 0), y massimo 3.5 (u = 1). Per simmetria (punti di controllo e nodi simmetrici) y(u) = y(2 - u), quindi y'(1) = 0; in u = 1 le funzioni di base non nulle sono N_1 = 1/4, N_2 = 1/2, N_3 = 1/4, da cui y = 3/4 + 2 + 3/4 = 7/2 (esatto), sotto il punto di controllo 4. Valore: il double più vicino all'estremo esatto. Tolleranza: kRelativePointError * M = 2^-48 * 4.0 (M grandezza della spline, la più grande coordinata assoluta dei punti di controllo) più un ulp del valore, arrotondata per eccesso."
+  }
+}

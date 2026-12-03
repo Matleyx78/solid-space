@@ -1,0 +1,26 @@
+# [0.4-RS6a] riferimenti di bounds, meetsRectangle e withinRectangle: casi delicati (#377)
+geom2d/spline-ingombro-v3-punti-di-controllo-fuori #379
+geom2d/spline-ingombro-estremo-al-nodo #379
+geom2d/spline-ingombro-estremo-allo-spigolo #379
+geom2d/spline-ingombro-razionale-pesi-lontani #379
+geom2d/spline-ingombro-non-agganciata #379
+geom2d/spline-ingombro-v3-chilometri #379
+geom2d/spline-finestra-v3-punti-di-controllo-fuori #379
+geom2d/spline-attraversamento-v3-punti-di-controllo-fuori #379
+geom2d/spline-attraversamento-tangente-fuori-v3 #379
+geom2d/spline-attraversamento-tangente-dentro-v3 #379
+geom2d/spline-finestra-tangente-lato-fuori-v3 #379
+geom2d/spline-finestra-tangente-lato-dentro-v3 #379
+geom2d/spline-finestra-segmento-che-taglia-v3 #379
+geom2d/spline-attraversamento-segmento-a-quattro-delta-v3 #379
+geom2d/spline-attraversamento-spigolo-fuori #379
+geom2d/spline-attraversamento-spigolo-dentro #379
+geom2d/spline-attraversamento-razionale-tangente-fuori #379
+geom2d/spline-attraversamento-razionale-tangente-dentro #379
+geom2d/spline-attraversamento-estremo-al-nodo-fuori #379
+geom2d/spline-attraversamento-estremo-al-nodo-dentro #379
+geom2d/spline-finestra-non-agganciata-allargata #379
+geom2d/spline-finestra-non-agganciata-inizio-fuori #379
+geom2d/spline-attraversamento-ansa-v3 #379
+geom2d/spline-attraversamento-tangente-fuori-v3-chilometri #379
+geom2d/spline-attraversamento-tangente-dentro-v3-chilometri #379
