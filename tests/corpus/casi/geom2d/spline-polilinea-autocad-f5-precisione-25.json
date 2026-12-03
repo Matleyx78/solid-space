@@ -1,0 +1,86 @@
+{
+  "versione": 1,
+  "id": "spline-polilinea-autocad-f5-precisione-25",
+  "componente": "geom2d",
+  "descrizione": "F5 di autocad-splinedit (#397, ADR 0023): SPLINEDIT Polyline con precisione 25 sulla spline 8C; AutoCAD ha scritto la LWPOLYLINE AD (la copia spostata di -225 in y) con 114 vertici, un numero che il contratto non garantisce e che il caso non confronta.",
+  "ingresso": {
+    "operazione": "toPolyline",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        23.2845442300252,
+        44.25905256752861,
+        68.52528424861168,
+        94.90576946022219,
+        94.90576946022219,
+        94.90576946022219,
+        94.90576946022219
+      ],
+      "punti_di_controllo": [
+        [
+          11.3,
+          12.7
+        ],
+        [
+          15.37605064250071,
+          23.0529565688385
+        ],
+        [
+          23.12377109913396,
+          42.73176344102557
+        ],
+        [
+          42.79342043770851,
+          5.184076247216859
+        ],
+        [
+          58.57494784841378,
+          49.99421936553621
+        ],
+        [
+          68.38842763580745,
+          26.9191634863213
+        ],
+        [
+          73.5,
+          14.9
+        ]
+      ]
+    },
+    "precisione": 25
+  },
+  "atteso": {
+    "chiusa": false,
+    "primo_vertice": [
+      {
+        "valore": 11.3,
+        "tolleranza": 2.7e-13
+      },
+      {
+        "valore": 12.7,
+        "tolleranza": 2.7e-13
+      }
+    ],
+    "ultimo_vertice": [
+      {
+        "valore": 73.5,
+        "tolleranza": 2.7e-13
+      },
+      {
+        "valore": 14.9,
+        "tolleranza": 2.7e-13
+      }
+    ],
+    "vertici_sulla_curva": true,
+    "entro_tolleranza": true
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-splinedit",
+    "procedimento": "Ingresso: la SPLINE 8C di autocad-splinedit (base della colonna F: grado 3, 7 punti di controllo, nodi serrati da 0 a 94.90576946022219, non razionale), copiata dal file. Atteso: chiusa falso (il primo e l'ultimo punto di controllo, (11.3, 12.7) e (73.5, 14.9), sono diversi: isClosed falso); primo e ultimo vertice gli estremi della curva, che con i nodi serrati sono il primo e l'ultimo punto di controllo, con la tolleranza kRelativePointError · M = 2^-48 · M (M = 73.5: 2.61e-13, arrotondata per eccesso a 2.7e-13); vertici_sulla_curva ed entro_tolleranza veri per contratto (spline_fit.hpp, toPolyline). Tolleranza della polilinea con precisione 25: 0.004 · 66.6052782 · 10^(-25/21) = 0.01718274 (D = 66.6052782 dalla curva campionata in 200001 punti: x da 11.3 a 73.5, y da 12.7 a 36.5206442). Controllo della formula sul file: i 114 vertici della LWPOLYLINE AD, riportati di +225 in y, stanno sulla curva e la distanza massima fra la curva e AD è 0.016875 (campionamento), sotto la tolleranza 0.017183; tutti i bulge di AD sono 0. Il numero dei vertici (114) non si confronta (ADR 0023, Decisione, punto 7)."
+  }
+}

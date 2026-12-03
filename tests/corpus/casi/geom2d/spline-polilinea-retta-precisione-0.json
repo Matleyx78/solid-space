@@ -1,0 +1,76 @@
+{
+  "versione": 1,
+  "id": "spline-polilinea-retta-precisione-0",
+  "componente": "geom2d",
+  "descrizione": "toPolyline (#397) su una spline cubica aperta con i punti di controllo allineati sull'asse x e un nodo interno, con la precisione 0: tre vertici, gli estremi e il nodo, perché la curva coincide con le sue corde.",
+  "ingresso": {
+    "operazione": "toPolyline",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        2,
+        2,
+        2
+      ],
+      "punti_di_controllo": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          6,
+          0
+        ]
+      ]
+    },
+    "precisione": 0
+  },
+  "atteso": {
+    "chiusa": false,
+    "primo_vertice": [
+      {
+        "valore": 0,
+        "tolleranza": 2.2e-14
+      },
+      {
+        "valore": 0,
+        "tolleranza": 2.2e-14
+      }
+    ],
+    "ultimo_vertice": [
+      {
+        "valore": 6,
+        "tolleranza": 2.2e-14
+      },
+      {
+        "valore": 0,
+        "tolleranza": 2.2e-14
+      }
+    ],
+    "numero_vertici": "3",
+    "vertici_sulla_curva": true,
+    "entro_tolleranza": true
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Tutti i punti di controllo hanno y = 0 e x crescenti, quindi la curva è il segmento da (0,0) a (6,0) percorso in avanti; nodi serrati, aperta (estremi diversi). Vertici iniziali (#362): u = 0, il nodo distinto interno u = 1 e u = 2. Ogni tratto sta sulla sua corda (distanza esatta 0), la tolleranza è 0.004 · 6 · 10^0 = 0.024 (D = 6, ingombro di altezza 0) e delta = 2^-44 · 6 = 3.4e-13: nessun dimezzamento, fuori dalla fascia, quindi 3 vertici (esatto). Primo e ultimo vertice gli estremi, il primo e l'ultimo punto di controllo, con la tolleranza kRelativePointError · M = 2^-48 · M = 2^-48 · 6 = 2.13e-14, arrotondata per eccesso a 2.2e-14."
+  }
+}

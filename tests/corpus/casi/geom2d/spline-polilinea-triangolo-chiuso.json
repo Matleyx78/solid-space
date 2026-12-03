@@ -1,0 +1,85 @@
+{
+  "versione": 1,
+  "id": "spline-polilinea-triangolo-chiuso",
+  "componente": "geom2d",
+  "descrizione": "toPolyline (#397) su una spline chiusa di grado 2 fatta di tre tratti diritti, un triangolo, con la precisione 99: i vertici sono solo l'inizio e i due nodi interni, perché ogni tratto coincide con la sua corda.",
+  "ingresso": {
+    "operazione": "toPolyline",
+    "spline": {
+      "grado": 2,
+      "nodi": [
+        0,
+        0,
+        0,
+        1,
+        1,
+        2,
+        2,
+        3,
+        3,
+        3
+      ],
+      "punti_di_controllo": [
+        [
+          0,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          2,
+          1.5
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          1.5
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    "precisione": 99
+  },
+  "atteso": {
+    "chiusa": true,
+    "primo_vertice": [
+      {
+        "valore": 0,
+        "tolleranza": 1.5e-14
+      },
+      {
+        "valore": 0,
+        "tolleranza": 1.5e-14
+      }
+    ],
+    "ultimo_vertice": [
+      {
+        "valore": 0,
+        "tolleranza": 1.5e-14
+      },
+      {
+        "valore": 3,
+        "tolleranza": 1.5e-14
+      }
+    ],
+    "numero_vertici": "3",
+    "vertici_sulla_curva": true,
+    "entro_tolleranza": true
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Grado 2, nodi 0,0,0,1,1,2,2,3,3,3 (i nodi interni ripetuti 2 volte, il grado): tre tratti di Bézier quadratici, (0,0)-(2,0)-(4,0) su [0,1], (4,0)-(2,1.5)-(0,3) su [1,2], (0,3)-(0,1.5)-(0,0) su [2,3]; in ognuno il punto di controllo di mezzo è il punto medio degli estremi, quindi il tratto è il segmento fra gli estremi. Il primo e l'ultimo punto di controllo sono (0,0): chiusa (isClosed vero). Vertici iniziali (#362): l'inizio u = 0, (0,0), e i nodi distinti interni u = 1, (4,0), e u = 2, (0,3); la fine u = 3 è l'inizio e non si ripete. Ogni tratto fra vertici consecutivi sta sulla sua corda (distanza esatta 0), mentre la tolleranza è 0.004 · 5 · 10^(-99/21) = 3.86e-7 (D = 5, la diagonale di [0,4]×[0,3]) e delta = 2^-44 · 4 = 2.3e-13: nessun intervallo si dimezza, fuori dalla fascia, quindi 3 vertici (esatto) e l'ultimo è (0,3). Tolleranza dei vertici kRelativePointError · M = 2^-48 · M = 2^-48 · 4 = 1.42e-14, arrotondata per eccesso a 1.5e-14."
+  }
+}
