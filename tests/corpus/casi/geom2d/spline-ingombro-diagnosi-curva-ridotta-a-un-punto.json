@@ -1,0 +1,44 @@
+{
+  "versione": 1,
+  "id": "spline-ingombro-diagnosi-curva-ridotta-a-un-punto",
+  "componente": "geom2d",
+  "descrizione": "bounds (#325, ADR 0019) di una spline di grado 2 con i tre punti di controllo tutti in (11.9, 53.6): degenerateCurve (dato 0).",
+  "ingresso": {
+    "operazione": "splineBounds",
+    "spline": {
+      "grado": 2,
+      "nodi": [
+        0,
+        0,
+        0,
+        1,
+        1,
+        1
+      ],
+      "punti_di_controllo": [
+        [
+          11.9,
+          53.6
+        ],
+        [
+          11.9,
+          53.6
+        ],
+        [
+          11.9,
+          53.6
+        ]
+      ]
+    }
+  },
+  "atteso": {
+    "diagnosi": {
+      "codice": "degenerateCurve",
+      "dato": "0"
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Grado 2, 3 punti di controllo, 6 nodi (3 + 2 + 1): i dati sono validi e nel dominio; i tre punti di controllo, tutti usati (u_0 = 0 < u_3 = 1 e u_(i+3) = 1 > u_2 = 0), sono lo stesso punto (11.9, 53.6), quindi la curva è esattamente un punto: degenerateCurve sulla spline (spline.hpp, «Checking the data»), dato 0."
+  }
+}

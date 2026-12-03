@@ -1,0 +1,79 @@
+{
+  "versione": 1,
+  "id": "spline-incontra-autocad-r4-lontano",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #325, ADR 0019: meetsRectangle sulla R4 di autocad-spline-razionali (entità F6) con il rettangolo di angoli [0, 0] e [10, 10]: falso.",
+  "ingresso": {
+    "operazione": "splineMeetsRectangle",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0,
+        0,
+        0,
+        0,
+        23.58410481659204,
+        45.559545654036,
+        68.18541580304904,
+        94.01756631360468,
+        94.01756631360468,
+        94.01756631360468,
+        94.01756631360468
+      ],
+      "punti_di_controllo": [
+        [
+          112.4,
+          55.2
+        ],
+        [
+          116.8837716097492,
+          65.55462717490745
+        ],
+        [
+          125.5454782526455,
+          85.55759583428296
+        ],
+        [
+          144.365805296644,
+          45.88227162185654
+        ],
+        [
+          159.3423639631085,
+          90.37057661108587
+        ],
+        [
+          167.5334634978979,
+          67.1033595467934
+        ],
+        [
+          171.9,
+          54.7
+        ]
+      ],
+      "pesi": [
+        1,
+        1,
+        0.6,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "angolo": [
+      0,
+      0
+    ],
+    "angolo_opposto": [
+      10,
+      10
+    ]
+  },
+  "atteso": {
+    "incontra": false
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Spline: R4 di autocad-spline-razionali (entità F6, il nome dal commento della ricetta autocad-spline-razionali.scr di dxf-test-file, non registrata: non se ne prende alcun dato). Fascia: δ = kRelativeSplineBand · N = 2^-44 · 171.9 ≈ 9.8e-12 (N la grandezza della spline e degli angoli). Risposta esatta: il rettangolo [0, 10] × [0, 10], allargato di 1e-6 ≫ δ, non ha punti della curva: sui quattro lati allargati le radici esatte di X(u) − cW(u) e Y(u) − cW(u) su ogni arco (successioni di Sturm e bisezione con fractions) danno l'altra coordinata fuori dal lato, quindi la curva non attraversa il bordo, e il suo inizio è fuori; la distanza minima della curva dal rettangolo, su una griglia di 4001 parametri, è circa 111.932."
+  }
+}

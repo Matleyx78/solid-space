@@ -1,0 +1,60 @@
+{
+  "versione": 1,
+  "id": "spline-finestra-v3-punti-di-controllo-fuori",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #325, ADR 0019: withinRectangle sulla V3 di autocad-spline-vertici (entità C5) con il rettangolo di angoli [11, 52] e [69, 70]: vero.",
+  "ingresso": {
+    "operazione": "splineWithinRectangle",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        2,
+        2,
+        2
+      ],
+      "punti_di_controllo": [
+        [
+          11.9,
+          53.6
+        ],
+        [
+          24.3,
+          72.4
+        ],
+        [
+          39.1,
+          57.2
+        ],
+        [
+          53.6,
+          75.8
+        ],
+        [
+          68.2,
+          52.9
+        ]
+      ]
+    },
+    "angolo": [
+      11,
+      52
+    ],
+    "angolo_opposto": [
+      69,
+      70
+    ]
+  },
+  "atteso": {
+    "contiene": true
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Spline: V3 di autocad-spline-vertici (entità C5, il nome dal commento della ricetta autocad-spline-vertici.scr di dxf-test-file, non registrata: non se ne prende alcun dato). Fascia: δ = kRelativeSplineBand · N = 2^-44 · 75.8 ≈ 4.3e-12 (N la grandezza della spline e degli angoli). Risposta esatta: gli estremi esatti della curva (come nel caso spline-ingombro-autocad-v3: x in [11.900000, 68.200000], y in [52.900000, 68.230388]) stanno dentro il rettangolo [11, 69] × [52, 70] con un margine di almeno 0.8000 su ogni lato, ben oltre 2δ: tutta la curva è dentro, fuori dalla fascia; i punti di controllo restano in parte fuori (ADR 0019, «I casi della richiesta»: la finestra guarda la curva)."
+  }
+}

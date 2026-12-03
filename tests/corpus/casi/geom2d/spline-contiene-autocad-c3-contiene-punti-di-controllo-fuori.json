@@ -1,0 +1,72 @@
+{
+  "versione": 1,
+  "id": "spline-contiene-autocad-c3-contiene-punti-di-controllo-fuori",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #325, ADR 0019: withinRectangle sulla C3 di autocad-spline-cv-a-mano (entità 9A) con il rettangolo di angoli [207, 14] e [289, 32]: vero.",
+  "ingresso": {
+    "operazione": "splineWithinRectangle",
+    "spline": {
+      "grado": 5,
+      "nodi": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "punti_di_controllo": [
+        [
+          207.3,
+          14.8
+        ],
+        [
+          218.9,
+          43.1
+        ],
+        [
+          231.6,
+          12.9
+        ],
+        [
+          246.2,
+          45.7
+        ],
+        [
+          259.4,
+          16.6
+        ],
+        [
+          273.8,
+          41.29999999999999
+        ],
+        [
+          288.5,
+          18.2
+        ]
+      ]
+    },
+    "angolo": [
+      207,
+      14
+    ],
+    "angolo_opposto": [
+      289,
+      32
+    ]
+  },
+  "atteso": {
+    "contiene": true
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Spline: C3 di autocad-spline-cv-a-mano (entità 9A, il nome dal commento della ricetta autocad-spline-cv-a-mano.scr di dxf-test-file, non registrata: non se ne prende alcun dato). Fascia: δ = kRelativeSplineBand · N = 2^-44 · 289 ≈ 1.6e-11 (N la grandezza della spline e degli angoli). Risposta esatta: gli estremi esatti della curva (come nel caso spline-ingombro-autocad-c3: x in [207.300000, 288.500000], y in [14.800000, 31.833617]) stanno dentro il rettangolo [207, 289] × [14, 32] con un margine di almeno 0.1664 su ogni lato, ben oltre 2δ: tutta la curva è dentro, fuori dalla fascia; i punti di controllo restano in parte fuori (ADR 0019, «I casi della richiesta»: la finestra guarda la curva)."
+  }
+}

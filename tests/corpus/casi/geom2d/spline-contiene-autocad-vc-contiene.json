@@ -1,0 +1,75 @@
+{
+  "versione": 1,
+  "id": "spline-contiene-autocad-vc-contiene",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #325, ADR 0019: withinRectangle sulla VC di autocad-spline-vertici (entità 142) con il rettangolo di angoli [109, 14] e [139, 39]: vero.",
+  "ingresso": {
+    "operazione": "splineWithinRectangle",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        5,
+        5,
+        5
+      ],
+      "punti_di_controllo": [
+        [
+          132.0166666666667,
+          17.08333333333333
+        ],
+        [
+          137.1,
+          20.56666666666667
+        ],
+        [
+          141.6999999999999,
+          33.5
+        ],
+        [
+          122.3,
+          41.79999999999998
+        ],
+        [
+          107.6,
+          29.4
+        ],
+        [
+          111.2,
+          12.6
+        ],
+        [
+          126.9333333333333,
+          13.6
+        ],
+        [
+          132.0166666666667,
+          17.08333333333333
+        ]
+      ]
+    },
+    "angolo": [
+      109,
+      14
+    ],
+    "angolo_opposto": [
+      139,
+      39
+    ]
+  },
+  "atteso": {
+    "contiene": true
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Spline: VC di autocad-spline-vertici (entità 142, il nome dal commento della ricetta autocad-spline-vertici.scr di dxf-test-file, non registrata: non se ne prende alcun dato). Fascia: δ = kRelativeSplineBand · N = 2^-44 · 141.6999999999999 ≈ 8.1e-12 (N la grandezza della spline e degli angoli). Risposta esatta: gli estremi esatti della curva (come nel caso spline-ingombro-autocad-vc: x in [109.816143, 138.082305], y in [14.046121, 38.453120]) stanno dentro il rettangolo [109, 139] × [14, 39] con un margine di almeno 0.0461 su ogni lato, ben oltre 2δ: tutta la curva è dentro, fuori dalla fascia."
+  }
+}
