@@ -1,0 +1,66 @@
+{
+  "versione": 1,
+  "id": "spline-perpendicolare-sc-snap",
+  "componente": "geom2d",
+  "descrizione": "splinePerpendicularFeet, #328: _per su SC, SPLINE A6 e LINE 157 di autocad-spline-snap.",
+  "ingresso": {
+    "operazione": "splinePerpendicularFeet",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        2.0,
+        2.0,
+        2.0,
+        2.0
+      ],
+      "punti_di_controllo": [
+        [
+          222.6,
+          19.4
+        ],
+        [
+          238.1,
+          58.7
+        ],
+        [
+          261.9,
+          17.2
+        ],
+        [
+          284.3,
+          61.79999999999999
+        ],
+        [
+          307.5,
+          23.6
+        ]
+      ]
+    },
+    "punto": [
+      271.4,
+      79.3
+    ]
+  },
+  "atteso": {
+    "contiene": [
+      {
+        "valore": 278.7266872939692,
+        "tolleranza": 0.0005
+      },
+      {
+        "valore": 45.53255166575463,
+        "tolleranza": 0.0005
+      }
+    ]
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-spline-snap",
+    "procedimento": "SPLINE A6: grado, nodi, punti di controllo e, se presenti, pesi dai codici DXF 71, 40, 10/20 e 41. Punto dato: coordinate dopo _LINE _non (origine); il clic dopo _per sceglie solo la soluzione nel blocco SC di autocad-spline-snap-ricetta. Atteso: fine della LINE 157 (codici 11/21), entro 5e-4 come nella scheda PS7. Si richiede che la lista contenga lo snap scelto da AutoCAD, senza fissare il numero di soluzioni."
+  }
+}

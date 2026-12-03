@@ -1,0 +1,42 @@
+{
+  "versione": 1,
+  "id": "spline-vicino-diagnosi-vertici-coincidenti",
+  "componente": "geom2d",
+  "descrizione": "Spline collassata in un punto, con entrambi i vertici coincidenti.",
+  "ingresso": {
+    "operazione": "splineNearest",
+    "spline": {
+      "grado": 1,
+      "nodi": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "punti_di_controllo": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    "punto": [
+      1,
+      0
+    ]
+  },
+  "atteso": {
+    "diagnosi": {
+      "codice": "degenerateCurve",
+      "dato": "0"
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Entrambi i punti di controllo usati sono (0, 0), perciò C(u) è esattamente il punto (0, 0) per ogni u. spline.hpp prescrive degenerateCurve sul dato 0."
+  }
+}

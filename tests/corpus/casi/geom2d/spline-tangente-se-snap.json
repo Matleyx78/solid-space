@@ -1,0 +1,73 @@
+{
+  "versione": 1,
+  "id": "spline-tangente-se-snap",
+  "componente": "geom2d",
+  "descrizione": "splineTangentsFrom, #328: _tan su SE, SPLINE EF e LINE 162 di autocad-spline-snap.",
+  "ingresso": {
+    "operazione": "splineTangentsFrom",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        2.0,
+        2.0,
+        2.0,
+        2.0
+      ],
+      "punti_di_controllo": [
+        [
+          442.7999999999998,
+          18.4
+        ],
+        [
+          459.6,
+          59.1
+        ],
+        [
+          482.3,
+          15.7
+        ],
+        [
+          506.8999999999999,
+          61.3
+        ],
+        [
+          529.3999999999997,
+          21.6
+        ]
+      ],
+      "pesi": [
+        1.0,
+        3.399999999999999,
+        1.0,
+        0.55,
+        1.0
+      ]
+    },
+    "punto": [
+      451.7,
+      84.9
+    ]
+  },
+  "atteso": {
+    "contiene": [
+      {
+        "valore": 519.8865630984593,
+        "tolleranza": 0.0005
+      },
+      {
+        "valore": 32.69661023634351,
+        "tolleranza": 0.0005
+      }
+    ]
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-spline-snap",
+    "procedimento": "SPLINE EF: grado, nodi, punti di controllo e, se presenti, pesi dai codici DXF 71, 40, 10/20 e 41. Punto dato: coordinate dopo _LINE _non (origine); il clic dopo _tan sceglie solo la soluzione nel blocco SE di autocad-spline-snap-ricetta. Atteso: fine della LINE 162 (codici 11/21), entro 5e-4 come nella scheda PS7. Si richiede che la lista contenga lo snap scelto da AutoCAD, senza fissare il numero di soluzioni."
+  }
+}

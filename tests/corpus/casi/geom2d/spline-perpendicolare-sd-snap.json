@@ -1,0 +1,81 @@
+{
+  "versione": 1,
+  "id": "spline-perpendicolare-sd-snap",
+  "componente": "geom2d",
+  "descrizione": "splinePerpendicularFeet, #328: _per su SD, SPLINE D6 e LINE 15B di autocad-spline-snap.",
+  "ingresso": {
+    "operazione": "splinePerpendicularFeet",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        2.0,
+        3.0,
+        4.0,
+        5.0,
+        5.0,
+        5.0,
+        5.0
+      ],
+      "punti_di_controllo": [
+        [
+          374.9166666666667,
+          21.98333333333334
+        ],
+        [
+          384.3333333333334,
+          25.83333333333334
+        ],
+        [
+          398.2,
+          44.9
+        ],
+        [
+          368.6,
+          66.2
+        ],
+        [
+          336.9,
+          52.4
+        ],
+        [
+          341.7,
+          21.8
+        ],
+        [
+          365.5,
+          18.13333333333333
+        ],
+        [
+          374.9166666666667,
+          21.98333333333334
+        ]
+      ]
+    },
+    "punto": [
+      411.6,
+      8.8
+    ]
+  },
+  "atteso": {
+    "contiene": [
+      {
+        "valore": 385.4497427609326,
+        "tolleranza": 0.0005
+      },
+      {
+        "valore": 29.83964703188823,
+        "tolleranza": 0.0005
+      }
+    ]
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-spline-snap",
+    "procedimento": "SPLINE D6: grado, nodi, punti di controllo e, se presenti, pesi dai codici DXF 71, 40, 10/20 e 41. Punto dato: coordinate dopo _LINE _non (origine); il clic dopo _per sceglie solo la soluzione nel blocco SD di autocad-spline-snap-ricetta. Atteso: fine della LINE 15B (codici 11/21), entro 5e-4 come nella scheda PS7. Si richiede che la lista contenga lo snap scelto da AutoCAD, senza fissare il numero di soluzioni."
+  }
+}
