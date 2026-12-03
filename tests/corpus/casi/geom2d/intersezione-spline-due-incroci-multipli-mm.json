@@ -1,0 +1,156 @@
+{
+  "versione": 1,
+  "id": "intersezione-spline-due-incroci-multipli-mm",
+  "componente": "geom2d",
+  "descrizione": "#324 — Tre incroci di due spline vicino all’origine (scala in mm dell’ADR 0009).",
+  "ingresso": {
+    "operazione": "anyIntersect",
+    "prima": {
+      "spline": {
+        "grado": 3,
+        "nodi": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1
+        ],
+        "punti_di_controllo": [
+          [
+            0,
+            -18
+          ],
+          [
+            4,
+            26
+          ],
+          [
+            8,
+            -26
+          ],
+          [
+            12,
+            18
+          ]
+        ]
+      }
+    },
+    "prolunga_prima": "none",
+    "seconda": {
+      "spline": {
+        "grado": 1,
+        "nodi": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "punti_di_controllo": [
+          [
+            14,
+            0
+          ],
+          [
+            -2,
+            0
+          ]
+        ]
+      }
+    },
+    "prolunga_seconda": "none"
+  },
+  "atteso": {
+    "punti": [
+      {
+        "punto": [
+          {
+            "valore": 3.0,
+            "tolleranza": 7.389644451905044e-12
+          },
+          {
+            "valore": 0.0,
+            "tolleranza": 1.4779288903810086e-12
+          }
+        ],
+        "contatto": "crossing",
+        "sulla_prima": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 0.25,
+            "tolleranza": 7.389644451905043e-13
+          }
+        },
+        "sulla_seconda": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 0.6875,
+            "tolleranza": 5.542233338928782e-13
+          }
+        }
+      },
+      {
+        "punto": [
+          {
+            "valore": 6.0,
+            "tolleranza": 7.389644451905044e-12
+          },
+          {
+            "valore": 0.0,
+            "tolleranza": 1.4779288903810086e-12
+          }
+        ],
+        "contatto": "crossing",
+        "sulla_prima": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 0.5,
+            "tolleranza": 7.389644451905043e-13
+          }
+        },
+        "sulla_seconda": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 0.5,
+            "tolleranza": 5.542233338928782e-13
+          }
+        }
+      },
+      {
+        "punto": [
+          {
+            "valore": 9.0,
+            "tolleranza": 7.389644451905044e-12
+          },
+          {
+            "valore": 0.0,
+            "tolleranza": 1.4779288903810086e-12
+          }
+        ],
+        "contatto": "crossing",
+        "sulla_prima": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 0.75,
+            "tolleranza": 7.389644451905043e-13
+          }
+        },
+        "sulla_seconda": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 0.3125,
+            "tolleranza": 5.542233338928782e-13
+          }
+        }
+      }
+    ],
+    "sovrapposizioni": [],
+    "omessi_fuori_dominio": "0"
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Detratta la traslazione (0,0), la cubica ha x=12u e y=3(4u−1)(4u−2)(4u−3), per espansione di Bernstein. Le radici 1/4, 1/2, 3/4 sono semplici e danno x=3,6,9. La spline affine ha x=14−16v e y=0, perciò ha ordine contrario. E=26·2^-44. Presso le radici la pendenza della cubica ha modulo >1/2, quindi |Δx|≤5E e |Δy|≤E. Per i parametri si aggiunge E in x e si divide per 12 o 16. Il banco confronta anche i bit dei punti con gli ingressi scambiati."
+  }
+}

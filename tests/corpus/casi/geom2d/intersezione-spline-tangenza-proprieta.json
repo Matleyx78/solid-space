@@ -1,0 +1,72 @@
+{
+  "versione": 1,
+  "id": "intersezione-spline-tangenza-proprieta",
+  "componente": "geom2d",
+  "descrizione": "#324 — Una tangenza liscia e un incrocio netto con lo stesso segmento, in due zone separate.",
+  "ingresso": {
+    "operazione": "anyIntersect",
+    "prima": {
+      "spline": {
+        "grado": 3,
+        "nodi": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1
+        ],
+        "punti_di_controllo": [
+          [
+            0,
+            -9
+          ],
+          [
+            4,
+            7
+          ],
+          [
+            8,
+            -5
+          ],
+          [
+            12,
+            3
+          ]
+        ]
+      }
+    },
+    "prolunga_prima": "none",
+    "seconda": {
+      "segmento": {
+        "inizio": [
+          -2,
+          0
+        ],
+        "fine": [
+          14,
+          0
+        ]
+      }
+    },
+    "prolunga_seconda": "none"
+  },
+  "atteso": {
+    "contiene": [
+      {
+        "valore": 9.0,
+        "tolleranza": 8.753886504564436e-12
+      },
+      {
+        "valore": 0.0,
+        "tolleranza": 7.958078640513123e-13
+      }
+    ]
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Espandendo le ordinate di Bernstein si ottiene y=3(2u−1)²(4u−3), con x=12u. La radice doppia u=1/2 è una tangenza liscia in (6,0). La radice semplice u=3/4 in (9,0) è un incrocio nella sua parte vicina separata, perché tra le due radici y scende ben sotto −δ. E=14·2^-44; vicino a u=3/4 la pendenza è pari a 1/4 alla radice e maggiore di 1/5 in un suo intorno, quindi |Δx|≤11E e |Δy|≤E. Si richiede solo il punto dell’incrocio e si lasciano liberi numero e tipo degli esiti della parte tangente. Il banco verifica anche la ricostruzione dei punti restituiti dai parametri."
+  }
+}

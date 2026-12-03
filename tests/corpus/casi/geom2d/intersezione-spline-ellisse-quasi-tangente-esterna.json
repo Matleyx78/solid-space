@@ -1,0 +1,56 @@
+{
+  "versione": 1,
+  "id": "intersezione-spline-ellisse-quasi-tangente-esterna",
+  "componente": "geom2d",
+  "descrizione": "#324 — Quasi tangenza spline–ellisse a 2δ sul lato esterno: nessun punto.",
+  "ingresso": {
+    "operazione": "anyIntersect",
+    "prima": {
+      "spline": {
+        "grado": 1,
+        "nodi": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "punti_di_controllo": [
+          [
+            -2,
+            1.0000000000002274
+          ],
+          [
+            2,
+            1.0000000000002274
+          ]
+        ]
+      }
+    },
+    "prolunga_prima": "none",
+    "seconda": {
+      "ellisse": {
+        "centro": [
+          0,
+          0
+        ],
+        "asse_maggiore": [
+          2,
+          0
+        ],
+        "rapporto": 0.5,
+        "parametro_iniziale": 0,
+        "parametro_finale": 6.283185307179586
+      }
+    },
+    "prolunga_seconda": "none"
+  },
+  "atteso": {
+    "punti": [],
+    "sovrapposizioni": [],
+    "omessi_fuori_dominio": "0"
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "La spline è y=1+2^-42 e l’ellisse ha y≤1; la minima distanza è esattamente 2^-42, raggiunta per x=0, senza parti vicine. N=2, δ=2^-43: la separazione è 2δ."
+  }
+}

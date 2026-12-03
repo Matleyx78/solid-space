@@ -1,0 +1,113 @@
+{
+  "versione": 1,
+  "id": "intersezione-spline-due-semirette",
+  "componente": "geom2d",
+  "descrizione": "#324 — Una sola curva taglia le due semirette della spline, prima e dopo il dominio utile.",
+  "ingresso": {
+    "operazione": "anyIntersect",
+    "prima": {
+      "spline": {
+        "grado": 1,
+        "nodi": [
+          1,
+          1,
+          2,
+          4,
+          4
+        ],
+        "punti_di_controllo": [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            4,
+            0
+          ]
+        ]
+      }
+    },
+    "prolunga_prima": "extended",
+    "seconda": {
+      "segmento": {
+        "inizio": [
+          4,
+          -2
+        ],
+        "fine": [
+          0,
+          -2
+        ]
+      }
+    },
+    "prolunga_seconda": "extended"
+  },
+  "atteso": {
+    "punti": [
+      {
+        "punto": [
+          {
+            "valore": -2.0,
+            "tolleranza": 1.0231815394945445e-12
+          },
+          {
+            "valore": -2.0,
+            "tolleranza": 3.4106051316484814e-13
+          }
+        ],
+        "contatto": "crossing",
+        "sulla_prima": {
+          "posizione": "beforeStart",
+          "parametro": {
+            "valore": 0.0,
+            "tolleranza": 6.821210263296963e-13
+          }
+        },
+        "sulla_seconda": {
+          "posizione": "afterEnd",
+          "parametro": {
+            "valore": 6.0,
+            "tolleranza": 1.3642420526593926e-12
+          }
+        }
+      },
+      {
+        "punto": [
+          {
+            "valore": 6.0,
+            "tolleranza": 1.0231815394945445e-12
+          },
+          {
+            "valore": -2.0,
+            "tolleranza": 3.4106051316484814e-13
+          }
+        ],
+        "contatto": "crossing",
+        "sulla_prima": {
+          "posizione": "afterEnd",
+          "parametro": {
+            "valore": 6.0,
+            "tolleranza": 1.3642420526593926e-12
+          }
+        },
+        "sulla_seconda": {
+          "posizione": "beforeStart",
+          "parametro": {
+            "valore": -2.0,
+            "tolleranza": 1.3642420526593926e-12
+          }
+        }
+      }
+    ],
+    "sovrapposizioni": [],
+    "omessi_fuori_dominio": "0"
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "La prima campata ha (x,y)=(2(u−1),2(u−1)); la seconda ha (x,y)=(u,4−u). Le semirette continuano le stesse formule con le loro velocità, e a y=−2 si ottengono u=0, x=−2 e u=6, x=6. Il segmento deve essere prolungato e ha s=4−x (6 e −2). E=6·2^-44 usando max(N,|p|) anche per il punto x=6; pendenza di modulo 1, |Δx|≤3E, quindi 4E da propagare nella stazione e in u."
+  }
+}
