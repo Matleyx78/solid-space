@@ -1,0 +1,33 @@
+{
+  "versione": 1,
+  "id": "parallela-dominio-pezzo-oltre",
+  "componente": "geom2d",
+  "descrizione": "Dominio dei pezzi deciso sui pezzi esatti (#349, free_offset.hpp, diagnosi): un'ellisse di rapporto 1 (un cerchio di raggio 3 * 2^48) verso l'esterno a 2^49 ha per pezzo esatto un cerchio di raggio 1.25 * 2^50, oltre robust::kMaxCoordinate + T: diagnosi outOfDomain sul dato 1, lontano dalla fascia.",
+  "ingresso": {
+    "operazione": "freeOffsetCurve",
+    "ellisse": {
+      "centro": [
+        0,
+        0
+      ],
+      "asse_maggiore": [
+        844424930131968.0,
+        0
+      ],
+      "rapporto": 1,
+      "parametro_iniziale": 0,
+      "parametro_finale": 0
+    },
+    "distanza": -562949953421312.0
+  },
+  "atteso": {
+    "diagnosi": {
+      "codice": "outOfDomain",
+      "dato": "1"
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Dati validi: coordinate dell'ellisse 3 * 2^48 <= kMaxCoordinate = 2^50, |distanza| = 2^49 <= 2^50. L'ellisse di rapporto 1 e' il cerchio di centro (0, 0) e raggio 3 * 2^48; la parallela a -2^49 (a destra di una curva antioraria, cioe' fuori) e' il cerchio di raggio 3 * 2^48 + 2^49 = 5 * 2^48 = 1.25 * 2^50, senza niente da togliere. T = 2^-16 * S, S = max(2^49, 6 * 2^48) = 1.5 * 2^50, cioe' T = 1.5 * 2^34. Il punto (5 * 2^48, 0) del pezzo esatto ha una coordinata 1.25 * 2^50 > 2^50 + T: outOfDomain sul dato 1, lontano dalla fascia (scarto 2^48 contro T = 2.6e10)."
+  }
+}
