@@ -1,0 +1,65 @@
+{
+  "versione": 1,
+  "id": "spline-ingombro-razionale-pesi-lontani",
+  "componente": "geom2d",
+  "descrizione": "bounds di una quadratica razionale con pesi 1, 1024 e 2^-6 (rapporto 2^16): la curva si avvicina al punto di controllo (1, 4) senza raggiungerlo; il y massimo è un estremo dentro l'arco.",
+  "ingresso": {
+    "operazione": "splineBounds",
+    "spline": {
+      "grado": 2,
+      "nodi": [
+        0,
+        0,
+        0,
+        1,
+        1,
+        1
+      ],
+      "punti_di_controllo": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          3,
+          0
+        ]
+      ],
+      "pesi": [
+        1,
+        1024,
+        0.015625
+      ]
+    }
+  },
+  "atteso": {
+    "minimo": [
+      {
+        "valore": 0.0,
+        "tolleranza": 1.4210854715202007e-14
+      },
+      {
+        "valore": 0.0,
+        "tolleranza": 1.4210854715202007e-14
+      }
+    ],
+    "massimo": [
+      {
+        "valore": 3.0,
+        "tolleranza": 1.4654943925052066e-14
+      },
+      {
+        "valore": 3.9995117783473697,
+        "tolleranza": 1.4654943925052066e-14
+      }
+    ]
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Valori dalla definizione di spline.hpp (Spline): curva C(u) = sum N_(i,p)(u) w_i P_i / sum N_(i,p)(u) w_i sull'intervallo utile [u_p, u_n], con i double dei dati letti come razionali esatti (fractions di Python). Su ogni arco [u_j, u_(j+1)] le funzioni di base sono polinomi ricavati con la ricorrenza di Cox e de Boor in aritmetica esatta; x(u) = X(u)/W(u) e y(u) = Y(u)/W(u). Estremi di una coordinata: i valori agli estremi di ogni arco (estremi della spline, nodi, spigoli) e alle radici di X'W - XW' (o Y'W - YW') dentro l'arco, isolate con le successioni di Sturm su razionali e strette per bisezione fino a un intervallo largo 2^-200; il valore della coordinata lì si calcola in aritmetica esatta. Estremi esatti: x minimo 0 (u = 0), x massimo 3 (u = 1), y minimo 0 (u = 0), y massimo 3.999511778347369705846454290247 (u = 0.888888888888). Pesi letti esatti (1, 1024, 1/64). Il y massimo resta sotto 4 di circa 4.9e-4, il punto di controllo resta fuori dall'ingombro. Valore: il double più vicino all'estremo esatto. Tolleranza: kRelativePointError * M = 2^-48 * 4.0 (M grandezza della spline, la più grande coordinata assoluta dei punti di controllo) più un ulp del valore, arrotondata per eccesso."
+  }
+}

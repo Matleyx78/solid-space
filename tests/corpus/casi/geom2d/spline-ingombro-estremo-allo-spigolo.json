@@ -1,0 +1,70 @@
+{
+  "versione": 1,
+  "id": "spline-ingombro-estremo-allo-spigolo",
+  "componente": "geom2d",
+  "descrizione": "bounds di una quadratica con il nodo interno 1 ripetuto due volte (il grado): la curva passa per (2, 4) con uno spigolo, dove cade il y massimo senza che la derivata si annulli.",
+  "ingresso": {
+    "operazione": "splineBounds",
+    "spline": {
+      "grado": 2,
+      "nodi": [
+        0,
+        0,
+        0,
+        1,
+        1,
+        2,
+        2,
+        2
+      ],
+      "punti_di_controllo": [
+        [
+          0,
+          0
+        ],
+        [
+          0.5,
+          3
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          3.5,
+          3
+        ],
+        [
+          4,
+          0
+        ]
+      ]
+    }
+  },
+  "atteso": {
+    "minimo": [
+      {
+        "valore": 0.0,
+        "tolleranza": 1.4210854715202007e-14
+      },
+      {
+        "valore": 0.0,
+        "tolleranza": 1.4210854715202007e-14
+      }
+    ],
+    "massimo": [
+      {
+        "valore": 4.0,
+        "tolleranza": 1.509903313490213e-14
+      },
+      {
+        "valore": 4.0,
+        "tolleranza": 1.509903313490213e-14
+      }
+    ]
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Valori dalla definizione di spline.hpp (Spline): curva C(u) = sum N_(i,p)(u) w_i P_i / sum N_(i,p)(u) w_i sull'intervallo utile [u_p, u_n], con i double dei dati letti come razionali esatti (fractions di Python). Su ogni arco [u_j, u_(j+1)] le funzioni di base sono polinomi ricavati con la ricorrenza di Cox e de Boor in aritmetica esatta; x(u) = X(u)/W(u) e y(u) = Y(u)/W(u). Estremi di una coordinata: i valori agli estremi di ogni arco (estremi della spline, nodi, spigoli) e alle radici di X'W - XW' (o Y'W - YW') dentro l'arco, isolate con le successioni di Sturm su razionali e strette per bisezione fino a un intervallo largo 2^-200; il valore della coordinata lì si calcola in aritmetica esatta. Estremi esatti: x minimo 0 (u = 0), x massimo 4 (u = 2), y minimo 0 (u = 0), y massimo 4 (u = 1). Al nodo doppio la curva vale P_2 = (2, 4); a sinistra arriva con direzione (1.5, 1), a destra riparte con (1.5, -1): spigolo. Su [0, 1] y = 6t - 2t^2 cresce, su [1, 2] y = 4 - 2t - 2t^2 (t = u - 1) decresce; x cresce su entrambi gli archi. Valore: il double più vicino all'estremo esatto. Tolleranza: kRelativePointError * M = 2^-48 * 4.0 (M grandezza della spline, la più grande coordinata assoluta dei punti di controllo) più un ulp del valore, arrotondata per eccesso."
+  }
+}

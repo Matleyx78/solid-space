@@ -1,0 +1,71 @@
+{
+  "versione": 1,
+  "id": "spline-ingombro-non-agganciata",
+  "componente": "geom2d",
+  "descrizione": "bounds di una cubica con nodi uniformi non agganciati (0..8, intervallo utile [3, 5]): gli estremi della spline non sono punti di controllo e la curva sta lontana da tutti i punti di controllo.",
+  "ingresso": {
+    "operazione": "splineBounds",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "punti_di_controllo": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          3,
+          -1
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          6,
+          0
+        ]
+      ]
+    }
+  },
+  "atteso": {
+    "minimo": [
+      {
+        "valore": 1.1666666666666667,
+        "tolleranza": 2.1538326677728037e-14
+      },
+      {
+        "valore": 0.14800413513649507,
+        "tolleranza": 2.1344037648418634e-14
+      }
+    ],
+    "massimo": [
+      {
+        "valore": 4.166666666666667,
+        "tolleranza": 2.220446049250313e-14
+      },
+      {
+        "valore": 1.8333333333333333,
+        "tolleranza": 2.1538326677728037e-14
+      }
+    ]
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Valori dalla definizione di spline.hpp (Spline): curva C(u) = sum N_(i,p)(u) w_i P_i / sum N_(i,p)(u) w_i sull'intervallo utile [u_p, u_n], con i double dei dati letti come razionali esatti (fractions di Python). Su ogni arco [u_j, u_(j+1)] le funzioni di base sono polinomi ricavati con la ricorrenza di Cox e de Boor in aritmetica esatta; x(u) = X(u)/W(u) e y(u) = Y(u)/W(u). Estremi di una coordinata: i valori agli estremi di ogni arco (estremi della spline, nodi, spigoli) e alle radici di X'W - XW' (o Y'W - YW') dentro l'arco, isolate con le successioni di Sturm su razionali e strette per bisezione fino a un intervallo largo 2^-200; il valore della coordinata lì si calcola in aritmetica esatta. Estremi esatti: x minimo 1.166666666666666666666666666666 (u = 3), x massimo 4.166666666666666666666666666666 (u = 5), y minimo 0.148004135136495072932897414184 (u = 4.076436455808), y massimo 1.833333333333333333333333333333 (u = 3). Intervallo utile [u_3, u_5] = [3, 5], archi [3, 4] e [4, 5]. Inizio C(3) = (7/6, 11/6), fine C(5) = (25/6, 7/6): x minimo e y massimo all'inizio; y minimo a una radice dentro il secondo arco. Valore: il double più vicino all'estremo esatto. Tolleranza: kRelativePointError * M = 2^-48 * 6.0 (M grandezza della spline, la più grande coordinata assoluta dei punti di controllo) più un ulp del valore, arrotondata per eccesso."
+  }
+}

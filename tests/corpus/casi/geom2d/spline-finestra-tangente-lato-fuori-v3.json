@@ -1,0 +1,60 @@
+{
+  "versione": 1,
+  "id": "spline-finestra-tangente-lato-fuori-v3",
+  "componente": "geom2d",
+  "descrizione": "withinRectangle di V3 in una finestra con il lato alto a circa 4 delta sopra il punto più alto della curva: la contiene.",
+  "ingresso": {
+    "operazione": "splineWithinRectangle",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        2,
+        2,
+        2
+      ],
+      "punti_di_controllo": [
+        [
+          11.9,
+          53.6
+        ],
+        [
+          24.3,
+          72.4
+        ],
+        [
+          39.1,
+          57.2
+        ],
+        [
+          53.6,
+          75.8
+        ],
+        [
+          68.2,
+          52.9
+        ]
+      ]
+    },
+    "angolo": [
+      11,
+      52
+    ],
+    "angolo_opposto": [
+      69,
+      68.23038846140933
+    ]
+  },
+  "atteso": {
+    "contiene": true
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Valori dalla definizione di spline.hpp (Spline): curva C(u) = sum N_(i,p)(u) w_i P_i / sum N_(i,p)(u) w_i sull'intervallo utile [u_p, u_n], con i double dei dati letti come razionali esatti (fractions di Python). Su ogni arco [u_j, u_(j+1)] le funzioni di base sono polinomi ricavati con la ricorrenza di Cox e de Boor in aritmetica esatta; x(u) = X(u)/W(u) e y(u) = Y(u)/W(u). Estremi di una coordinata: i valori agli estremi di ogni arco (estremi della spline, nodi, spigoli) e alle radici di X'W - XW' (o Y'W - YW') dentro l'arco, isolate con le successioni di Sturm su razionali e strette per bisezione fino a un intervallo largo 2^-200; il valore della coordinata lì si calcola in aritmetica esatta. Fascia: N = 75.8 (grandezza della spline e degli angoli), delta = 2^-44 * N = 4.308731e-12. V3 di autocad-spline-vertici.dxf (entità C5; sorgente autocad-spline-vertici in sorgenti.json), i dati della prova a secco della scheda PS6. Y massimo esatto 68.230388461392100900542273223723; lato alto y = 68.23038846140933, a 3.999 delta sopra. Gli altri lati distano dalla curva almeno 0.7. Nessun punto della curva entro delta dal bordo: risposta esatta vera; concorda con bounds, il cui lato alto sta entro 2^-48 * M < delta dal massimo."
+  }
+}
