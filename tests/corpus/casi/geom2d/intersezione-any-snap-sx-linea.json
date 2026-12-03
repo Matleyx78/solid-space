@@ -1,0 +1,88 @@
+{
+  "versione": 1,
+  "id": "intersezione-any-snap-sx-linea",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #324, _int di SX con linea in autocad-spline-snap.dxf (LINE 163).",
+  "ingresso": {
+    "operazione": "anyIntersect",
+    "prima": {
+      "spline": {
+        "grado": 3,
+        "nodi": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          32.90136775272421,
+          64.90761714249183,
+          99.14049607488664,
+          132.0916720781797,
+          132.0916720781797,
+          132.0916720781797,
+          132.0916720781797
+        ],
+        "punti_di_controllo": [
+          [
+            12.6,
+            121.3
+          ],
+          [
+            18.57587522525529,
+            135.8874749640269
+          ],
+          [
+            30.36504533293437,
+            164.6655563847408
+          ],
+          [
+            57.71898789930732,
+            106.0041489008754
+          ],
+          [
+            77.36039563027661,
+            169.677698299886
+          ],
+          [
+            93.69064525126026,
+            142.3185850583149
+          ],
+          [
+            101.7,
+            128.9
+          ]
+        ]
+      }
+    },
+    "prolunga_prima": "none",
+    "seconda": {
+      "segmento": {
+        "inizio": [
+          20.7,
+          108.4
+        ],
+        "fine": [
+          28.2,
+          162.6
+        ]
+      }
+    },
+    "prolunga_seconda": "none"
+  },
+  "atteso": {
+    "contiene": [
+      {
+        "valore": 25.93485112950934,
+        "tolleranza": 0.0005
+      },
+      {
+        "valore": 146.2305241625875,
+        "tolleranza": 0.0005
+      }
+    ]
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-spline-snap",
+    "procedimento": "Entità F0 e F1 del DXF. Secondo estremo della LINE 163 (codici 11 e 21), non il punto di mira; la sequenza _int è in autocad-spline-snap-ricetta. Tolleranza assoluta 5e-4 della scheda PS8."
+  }
+}

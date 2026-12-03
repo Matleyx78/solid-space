@@ -1,0 +1,84 @@
+{
+  "versione": 1,
+  "id": "intersezione-any-snap-sr-arco",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #324, _int di SR con arco in autocad-spline-snap.dxf (LINE 16A).",
+  "ingresso": {
+    "operazione": "anyIntersect",
+    "prima": {
+      "spline": {
+        "grado": 3,
+        "nodi": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0
+        ],
+        "punti_di_controllo": [
+          [
+            12.9,
+            218.6
+          ],
+          [
+            29.8,
+            259.3
+          ],
+          [
+            52.6,
+            215.9
+          ],
+          [
+            77.2,
+            261.4
+          ],
+          [
+            99.7,
+            221.8
+          ]
+        ],
+        "pesi": [
+          1.0,
+          2.6,
+          1.0,
+          0.65,
+          1.0
+        ]
+      }
+    },
+    "prolunga_prima": "none",
+    "seconda": {
+      "arco": {
+        "centro": [
+          -38.7821850213345,
+          238.4328119682731
+        ],
+        "raggio": 82.9047185389072,
+        "angolo_iniziale": 5.883863652721543,
+        "ampiezza": 0.7730447068799969
+      }
+    },
+    "prolunga_seconda": "none"
+  },
+  "atteso": {
+    "contiene": [
+      {
+        "valore": 43.98404320352393,
+        "tolleranza": 0.0005
+      },
+      {
+        "valore": 243.2227828915747,
+        "tolleranza": 0.0005
+      }
+    ]
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-spline-snap",
+    "procedimento": "Entità 10F e 111 del DXF. Per l’arco, dai codici 50 e 51 in gradi: inizio in radianti e ampiezza antioraria modulo un giro. Secondo estremo della LINE 16A (codici 11 e 21), non il punto di mira; la sequenza _int è in autocad-spline-snap-ricetta. Tolleranza assoluta 5e-4 della scheda PS8."
+  }
+}

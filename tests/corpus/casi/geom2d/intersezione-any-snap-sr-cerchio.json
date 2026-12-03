@@ -1,0 +1,82 @@
+{
+  "versione": 1,
+  "id": "intersezione-any-snap-sr-cerchio",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #324, _int di SR con cerchio in autocad-spline-snap.dxf (LINE 16B).",
+  "ingresso": {
+    "operazione": "anyIntersect",
+    "prima": {
+      "spline": {
+        "grado": 3,
+        "nodi": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0
+        ],
+        "punti_di_controllo": [
+          [
+            12.9,
+            218.6
+          ],
+          [
+            29.8,
+            259.3
+          ],
+          [
+            52.6,
+            215.9
+          ],
+          [
+            77.2,
+            261.4
+          ],
+          [
+            99.7,
+            221.8
+          ]
+        ],
+        "pesi": [
+          1.0,
+          2.6,
+          1.0,
+          0.65,
+          1.0
+        ]
+      }
+    },
+    "prolunga_prima": "none",
+    "seconda": {
+      "cerchio": {
+        "centro": [
+          58.3,
+          236.9
+        ],
+        "raggio": 9.8
+      }
+    },
+    "prolunga_seconda": "none"
+  },
+  "atteso": {
+    "contiene": [
+      {
+        "valore": 49.59824748236705,
+        "tolleranza": 0.0005
+      },
+      {
+        "valore": 241.4077159539915,
+        "tolleranza": 0.0005
+      }
+    ]
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-spline-snap",
+    "procedimento": "Entità 10F e 112 del DXF. Secondo estremo della LINE 16B (codici 11 e 21), non il punto di mira; la sequenza _int è in autocad-spline-snap-ricetta. Tolleranza assoluta 5e-4 della scheda PS8."
+  }
+}

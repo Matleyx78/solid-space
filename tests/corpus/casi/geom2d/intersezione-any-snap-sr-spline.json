@@ -1,0 +1,111 @@
+{
+  "versione": 1,
+  "id": "intersezione-any-snap-sr-spline",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #324, _int di SR con spline in autocad-spline-snap.dxf (LINE 16E).",
+  "ingresso": {
+    "operazione": "anyIntersect",
+    "prima": {
+      "spline": {
+        "grado": 3,
+        "nodi": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0
+        ],
+        "punti_di_controllo": [
+          [
+            12.9,
+            218.6
+          ],
+          [
+            29.8,
+            259.3
+          ],
+          [
+            52.6,
+            215.9
+          ],
+          [
+            77.2,
+            261.4
+          ],
+          [
+            99.7,
+            221.8
+          ]
+        ],
+        "pesi": [
+          1.0,
+          2.6,
+          1.0,
+          0.65,
+          1.0
+        ]
+      }
+    },
+    "prolunga_prima": "none",
+    "seconda": {
+      "spline": {
+        "grado": 3,
+        "nodi": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          28.78975512226528,
+          64.64013866275195,
+          64.64013866275195,
+          64.64013866275195,
+          64.64013866275195
+        ],
+        "punti_di_controllo": [
+          [
+            93.8,
+            268.2
+          ],
+          [
+            95.25822328258113,
+            258.6777489224936
+          ],
+          [
+            98.53229611810865,
+            237.2979342134924
+          ],
+          [
+            96.38880956418016,
+            215.7505179497316
+          ],
+          [
+            95.20000000000002,
+            203.8
+          ]
+        ]
+      }
+    },
+    "prolunga_seconda": "none"
+  },
+  "atteso": {
+    "contiene": [
+      {
+        "valore": 97.0163587272983,
+        "tolleranza": 0.0005
+      },
+      {
+        "valore": 226.0665085080201,
+        "tolleranza": 0.0005
+      }
+    ]
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-spline-snap",
+    "procedimento": "Entità 10F e 115 del DXF. Secondo estremo della LINE 16E (codici 11 e 21), non il punto di mira; la sequenza _int è in autocad-spline-snap-ricetta. Tolleranza assoluta 5e-4 della scheda PS8."
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "versione": 1,
+  "id": "intersezione-any-snap-sr-ellisse",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #324, _int di SR con ellisse in autocad-spline-snap.dxf (LINE 16C).",
+  "ingresso": {
+    "operazione": "anyIntersect",
+    "prima": {
+      "spline": {
+        "grado": 3,
+        "nodi": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0
+        ],
+        "punti_di_controllo": [
+          [
+            12.9,
+            218.6
+          ],
+          [
+            29.8,
+            259.3
+          ],
+          [
+            52.6,
+            215.9
+          ],
+          [
+            77.2,
+            261.4
+          ],
+          [
+            99.7,
+            221.8
+          ]
+        ],
+        "pesi": [
+          1.0,
+          2.6,
+          1.0,
+          0.65,
+          1.0
+        ]
+      }
+    },
+    "prolunga_prima": "none",
+    "seconda": {
+      "ellisse": {
+        "centro": [
+          75.09999999999998,
+          238.2
+        ],
+        "asse_maggiore": [
+          1.600000000000008,
+          21.19999999999999
+        ],
+        "rapporto": 0.2069585910443914,
+        "parametro_iniziale": 0,
+        "parametro_finale": 0
+      }
+    },
+    "prolunga_seconda": "none"
+  },
+  "atteso": {
+    "contiene": [
+      {
+        "valore": 70.99943070070563,
+        "tolleranza": 0.0005
+      },
+      {
+        "valore": 241.6822685438273,
+        "tolleranza": 0.0005
+      }
+    ]
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-spline-snap",
+    "procedimento": "Entità 10F e 113 del DXF. Ellisse intera con parametri uguali. Secondo estremo della LINE 16C (codici 11 e 21), non il punto di mira; la sequenza _int è in autocad-spline-snap-ricetta. Tolleranza assoluta 5e-4 della scheda PS8."
+  }
+}

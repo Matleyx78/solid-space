@@ -1,0 +1,72 @@
+{
+  "versione": 1,
+  "id": "intersezione-any-segmenti-quasi-allineati",
+  "componente": "geom2d",
+  "descrizione": "Due segmenti quasi allineati si incrociano nel mezzo.",
+  "ingresso": {
+    "operazione": "anyIntersect",
+    "prima": {
+      "segmento": {
+        "inizio": [
+          0,
+          0
+        ],
+        "fine": [
+          2,
+          0
+        ]
+      }
+    },
+    "prolunga_prima": "none",
+    "seconda": {
+      "segmento": {
+        "inizio": [
+          0,
+          "-0x1p-52"
+        ],
+        "fine": [
+          2,
+          "0x1p-52"
+        ]
+      }
+    },
+    "prolunga_seconda": "none"
+  },
+  "atteso": {
+    "punti": [
+      {
+        "punto": [
+          {
+            "valore": 1,
+            "tolleranza": 7.105427357601002e-15
+          },
+          {
+            "valore": 0,
+            "tolleranza": 7.105427357601002e-15
+          }
+        ],
+        "contatto": "crossing",
+        "sulla_prima": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 1,
+            "tolleranza": 2.842170943040401e-14
+          }
+        },
+        "sulla_seconda": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 1,
+            "tolleranza": 2.842170943040401e-14
+          }
+        }
+      }
+    ],
+    "sovrapposizioni": [],
+    "omessi_fuori_dominio": "0"
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Il segno della y agli estremi è opposto e la retta del secondo passa per la media (1, 0). Le stazioni esatte sono 1 e sqrt(1 + 2^-104), che arrotonda a 1. M=2; tolleranze 2^-48·M e 2^-46·M."
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "versione": 1,
+  "id": "intersezione-any-snap-sd2-ellisse",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #324, _int di SD2 con ellisse in autocad-spline-snap.dxf (LINE 170).",
+  "ingresso": {
+    "operazione": "anyIntersect",
+    "prima": {
+      "spline": {
+        "grado": 3,
+        "nodi": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0,
+          5.0,
+          5.0,
+          5.0
+        ],
+        "punti_di_controllo": [
+          [
+            375.4166666666666,
+            322.25
+          ],
+          [
+            384.8,
+            326.2333333333334
+          ],
+          [
+            398.6,
+            345.3
+          ],
+          [
+            369.2,
+            366.8
+          ],
+          [
+            337.4,
+            352.9
+          ],
+          [
+            342.3,
+            321.4
+          ],
+          [
+            366.0333333333333,
+            318.2666666666666
+          ],
+          [
+            375.4166666666666,
+            322.25
+          ]
+        ]
+      }
+    },
+    "prolunga_prima": "none",
+    "seconda": {
+      "ellisse": {
+        "centro": [
+          368.7,
+          341.2
+        ],
+        "asse_maggiore": [
+          29.80000000000002,
+          2.400000000000034
+        ],
+        "rapporto": 0.2441758369242529,
+        "parametro_iniziale": 0,
+        "parametro_finale": 0
+      }
+    },
+    "prolunga_seconda": "none"
+  },
+  "atteso": {
+    "contiene": [
+      {
+        "valore": 389.8354477474687,
+        "tolleranza": 0.0005
+      },
+      {
+        "valore": 337.6371667911103,
+        "tolleranza": 0.0005
+      }
+    ]
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-spline-snap",
+    "procedimento": "Entità 147 e 148 del DXF. Ellisse intera con parametri uguali. Secondo estremo della LINE 170 (codici 11 e 21), non il punto di mira; la sequenza _int è in autocad-spline-snap-ricetta. Tolleranza assoluta 5e-4 della scheda PS8."
+  }
+}

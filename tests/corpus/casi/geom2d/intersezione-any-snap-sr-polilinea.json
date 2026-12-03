@@ -1,0 +1,86 @@
+{
+  "versione": 1,
+  "id": "intersezione-any-snap-sr-polilinea",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #324, _int di SR con polilinea in autocad-spline-snap.dxf (LINE 16D).",
+  "ingresso": {
+    "operazione": "anyIntersect",
+    "prima": {
+      "spline": {
+        "grado": 3,
+        "nodi": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          2.0,
+          2.0,
+          2.0,
+          2.0
+        ],
+        "punti_di_controllo": [
+          [
+            12.9,
+            218.6
+          ],
+          [
+            29.8,
+            259.3
+          ],
+          [
+            52.6,
+            215.9
+          ],
+          [
+            77.2,
+            261.4
+          ],
+          [
+            99.7,
+            221.8
+          ]
+        ],
+        "pesi": [
+          1.0,
+          2.6,
+          1.0,
+          0.65,
+          1.0
+        ]
+      }
+    },
+    "prolunga_prima": "none",
+    "seconda": {
+      "pezzo": {
+        "inizio": [
+          85.6,
+          204.7
+        ],
+        "fine": [
+          89.19999999999997,
+          236.1
+        ],
+        "bulge": 0
+      }
+    },
+    "prolunga_seconda": "none"
+  },
+  "atteso": {
+    "contiene": [
+      {
+        "valore": 89.04079692301197,
+        "tolleranza": 0.0005
+      },
+      {
+        "valore": 234.7113953840488,
+        "tolleranza": 0.0005
+      }
+    ]
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-spline-snap",
+    "procedimento": "Entità 10F e 114 del DXF. Pezzo rettilineo 1 (vertici 1 e 2, bulge zero). Secondo estremo della LINE 16D (codici 11 e 21), non il punto di mira; la sequenza _int è in autocad-spline-snap-ricetta. Tolleranza assoluta 5e-4 della scheda PS8."
+  }
+}
