@@ -1,0 +1,32 @@
+{
+  "versione": 1,
+  "id": "area-ellisse-cerchio-rapporto-1",
+  "componente": "geom2d",
+  "descrizione": "#327, ADR 0020: area di un'ellisse di rapporto 1, cerchio di raggio 2,5: pi*r^2 = 6,25*pi.",
+  "ingresso": {
+    "operazione": "ellipseArea",
+    "ellisse": {
+      "centro": [
+        3,
+        -1
+      ],
+      "asse_maggiore": [
+        0,
+        2.5
+      ],
+      "rapporto": 1.0,
+      "parametro_iniziale": 0,
+      "parametro_finale": 6.283185307179586
+    }
+  },
+  "atteso": {
+    "area": {
+      "valore": 19.634954084936208,
+      "tolleranza": 8.189005029635156e-12
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Oracolo indipendente (mai solid-space), mpmath a 60 cifre. Con A = asse_maggiore e B = rapporto*(-A.y, A.x) presi esatti dai double, a = |A|, b = rapporto*a, m = 1 - rapporto^2: la velocita' e' |P'(t)| = a*sqrt(1 - m*cos(t)^2), quindi la lunghezza da u a v e' a*(E(v - pi/2 | m) - E(u - pi/2 | m)) con E l'integrale ellittico incompleto di seconda specie (mpmath.ellipe); l'ellisse intera e' 4*a*E(m), controllata con mpmath.quad sulla velocita'. Ellisse intera: pi*a*b. Area esatta 19.63495408493620774039152, verificata con mpmath.quad su (x dy - y dx)/2 lungo l'arco piu' la corda. Tolleranza kRelativeAreaError*M^2 = 2^-40*M^2, piu' un ulp, per eccesso."
+  }
+}

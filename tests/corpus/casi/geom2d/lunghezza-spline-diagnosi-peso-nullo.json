@@ -1,0 +1,56 @@
+{
+  "versione": 1,
+  "id": "lunghezza-spline-diagnosi-peso-nullo",
+  "componente": "geom2d",
+  "descrizione": "Un peso nullo rende non valida la spline di cui si chiede la lunghezza.",
+  "ingresso": {
+    "operazione": "splineLength",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1
+      ],
+      "punti_di_controllo": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      "pesi": [
+        1,
+        0,
+        1,
+        1
+      ]
+    }
+  },
+  "atteso": {
+    "diagnosi": {
+      "codice": "invalidValue",
+      "dato": "0"
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "spline.hpp richiede pesi strettamente positivi; il secondo è zero."
+  }
+}

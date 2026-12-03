@@ -1,0 +1,72 @@
+{
+  "versione": 1,
+  "id": "unione-diagnosi-spline-peso-nullo",
+  "componente": "geom2d",
+  "descrizione": "joinToSpline di un segmento e di una spline con un peso nullo: invalidValue (dato 1).",
+  "ingresso": {
+    "operazione": "joinToSpline",
+    "pezzi": [
+      {
+        "segmento": {
+          "inizio": [
+            0,
+            0
+          ],
+          "fine": [
+            5,
+            0
+          ]
+        }
+      },
+      {
+        "spline": {
+          "grado": 3,
+          "nodi": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1
+          ],
+          "punti_di_controllo": [
+            [
+              5,
+              0
+            ],
+            [
+              6,
+              1
+            ],
+            [
+              7,
+              -1
+            ],
+            [
+              8,
+              0
+            ]
+          ],
+          "pesi": [
+            1,
+            0,
+            1,
+            1
+          ]
+        }
+      }
+    ]
+  },
+  "atteso": {
+    "diagnosi": {
+      "codice": "invalidValue",
+      "dato": "1"
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Ordine di spline_fit.hpp (joinToSpline, «Diagnosis»): i pezzi nell'ordine dell'ingresso, per ciascuno i controlli dei dati (curves.hpp, ellipse.hpp, spline.hpp, «Checking the data»: invalidValue, outOfDomain, degenerateCurve) e poi invalidValue se il pezzo è chiuso (#359); la catena vuota dopo. Spline (dato 1) con un peso non maggiore di zero: invalidValue (spline.hpp), dato 1."
+  }
+}

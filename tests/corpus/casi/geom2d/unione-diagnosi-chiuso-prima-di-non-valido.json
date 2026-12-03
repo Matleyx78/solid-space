@@ -1,0 +1,44 @@
+{
+  "versione": 1,
+  "id": "unione-diagnosi-chiuso-prima-di-non-valido",
+  "componente": "geom2d",
+  "descrizione": "joinToSpline (#359): un cerchio intero come arco seguito da un segmento con NaN; il pezzo chiuso viene prima nell'ordine: invalidValue sul dato 0.",
+  "ingresso": {
+    "operazione": "joinToSpline",
+    "pezzi": [
+      {
+        "arco": {
+          "centro": [
+            0,
+            0
+          ],
+          "raggio": 5,
+          "angolo_iniziale": 0,
+          "ampiezza": 6.283185307179586
+        }
+      },
+      {
+        "segmento": {
+          "inizio": [
+            5,
+            0
+          ],
+          "fine": [
+            "nan",
+            0
+          ]
+        }
+      }
+    ]
+  },
+  "atteso": {
+    "diagnosi": {
+      "codice": "invalidValue",
+      "dato": "0"
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Ordine di spline_fit.hpp (joinToSpline, «Diagnosis»): i pezzi nell'ordine dell'ingresso, per ciascuno i controlli dei dati (curves.hpp, ellipse.hpp, spline.hpp, «Checking the data»: invalidValue, outOfDomain, degenerateCurve) e poi invalidValue se il pezzo è chiuso (#359); la catena vuota dopo. L'arco (dato 0) ha dati validi e, dopo i suoi controlli, è chiuso (cerchio intero): invalidValue, dato 0. Il segmento con NaN (dato 1) non si guarda più."
+  }
+}

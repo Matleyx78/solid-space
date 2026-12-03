@@ -1,0 +1,33 @@
+{
+  "versione": 1,
+  "id": "ellisse-lunghezza-autocad-3-l5",
+  "componente": "geom2d",
+  "descrizione": "length (#327, ADR 0020) dell'arco d'ellisse L5 di autocad-curve-modifica-3 (angoli polari 20 e 250 gradi), com'era prima di LENGTHEN: la riga Current length, 44.5998.",
+  "ingresso": {
+    "operazione": "ellipseLength",
+    "ellisse": {
+      "centro": [
+        203.6,
+        73.09999999999998
+      ],
+      "asse_maggiore": [
+        14.30000000000001,
+        0
+      ],
+      "rapporto": 0.5174825174825171,
+      "parametro_iniziale": 0.612969334950856,
+      "parametro_finale": 4.526221731251681
+    }
+  },
+  "atteso": {
+    "lunghezza": {
+      "valore": 44.5998,
+      "tolleranza": 5e-05
+    }
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-curve-modifica-3-cronologia",
+    "procedimento": "Cronologia di autocad-curve-modifica-3, LENGTHEN che misura gli archi della riga y 60 (pick 196.45,66.691412, L5): «Current length: 44.5998». Centro, asse maggiore, rapporto e parametro iniziale sono quelli dell'entità 94 di autocad-curve-modifica-3 (sorgente autocad-curve-modifica-3), estremo che LENGTHEN non ha cambiato; anche il parametro finale (4.526221731251681) è quello del file, perché AutoCAD ha lasciato l'arco com'era (Total 83.7 oltre l'ellisse intera), con a e b i semiassi della ricetta autocad-curve-modifica-3-ricetta (ELLIPSE Arc Center 203.6,73.1, asse fino a 217.9,73.1, 7.4, angoli 20 e 250). Tolleranza delle quattro cifre, 5e-5. Controllo: l'integrale di sqrt((a sin t)^2 + (b cos t)^2) fra i due parametri, con mpmath a 40 cifre, vale 44.59984830271927: dista 4.83e-05 dalla riga di AutoCAD."
+  }
+}

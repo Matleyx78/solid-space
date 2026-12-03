@@ -1,0 +1,46 @@
+{
+  "versione": 1,
+  "id": "ellisse-distanza-autocad-3-l5-oltre-giro",
+  "componente": "geom2d",
+  "descrizione": "pointAtDistance (#327, ADR 0020) dalla fine dell'arco L5 di autocad-curve-modifica-3, verso l'esterno: LENGTHEN Total 83.7, più dell'ellisse intera (69.9069). La distanza supera l'inizio e il punto torna dentro l'arco.",
+  "ingresso": {
+    "operazione": "ellipsePointAtDistance",
+    "ellisse": {
+      "centro": [
+        203.6,
+        73.09999999999998
+      ],
+      "asse_maggiore": [
+        14.30000000000001,
+        0
+      ],
+      "rapporto": 0.5174825174825171,
+      "parametro_iniziale": 0.612969334950856,
+      "parametro_finale": 4.526221731251681
+    },
+    "da": "end",
+    "distanza": -39.10015169728074
+  },
+  "atteso": {
+    "punto": [
+      {
+        "valore": 202.10500268656193,
+        "tolleranza": 1e-09
+      },
+      {
+        "valore": 80.45944895545524,
+        "tolleranza": 1e-09
+      }
+    ],
+    "parametro": {
+      "valore": 1.6755329778937553,
+      "tolleranza": 1e-09
+    },
+    "posizione": "inside"
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-curve-modifica-3",
+    "procedimento": "L'arco L5 è l'entità 94 di autocad-curve-modifica-3, che AutoCAD ha lasciato com'era (la cronologia autocad-curve-modifica-3-cronologia non dà messaggi; la ricetta scrive che l'ellisse intera misura 69.9069): centro 203.6, 73.09999999999998, asse 14.30000000000001, 0, rapporto 0.5174825174825171, parametri 0.612969334950856 e 4.526221731251681. Total 83.7 con il pick 196.45,66.691412, vicino alla fine: la distanza dalla fine è L - 83.7 = -39.10015169728074, con L = 44.59984830271927 (mpmath a 40 cifre), come la calcolerebbe Tecnigrafo. Il file non dà un parametro nuovo: il valore atteso è calcolato. Ellisse intera 69.90690704651398; dalla fine, in senso antiorario, si arriva all'inizio dopo 25.3070587438 e si prosegue nell'arco per 13.7930929535, lontano dai due estremi: posizione inside. Il parametro t con arco da 0.612969334950856 a t uguale a 13.7930929535 (findroot e quad di mpmath a 40 cifre) è 1.6755329778937554; il punto è F(cos t, sin t) = (203.6 + a cos t, 73.09999999999998 + b sin t). Tolleranze: kRelativeLengthError · max(M, |d|) con M = 203.6 è 1.9e-10 lungo la curva; sul parametro, diviso per la velocità minima b = 7.4, più 2^-40, sotto 3e-11; sul punto 1.9e-10 più kRelativePointError · 203.6; arrotondate per eccesso a 1e-9."
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "versione": 1,
+  "id": "ellisse-distanza-autocad-total",
+  "componente": "geom2d",
+  "descrizione": "pointAtDistance (#327, ADR 0020) dall'inizio dell'arco d'ellisse di autocad-curve-modifica a y 725, con una distanza negativa: LENGTHEN Total 47.3 (entità C4), il parametro nuovo del file.",
+  "ingresso": {
+    "operazione": "ellipsePointAtDistance",
+    "ellisse": {
+      "centro": [
+        145.0,
+        725.0
+      ],
+      "asse_maggiore": [
+        20.0,
+        0
+      ],
+      "rapporto": 0.4,
+      "parametro_iniziale": 0,
+      "parametro_finale": 2.176687445634143
+    },
+    "da": "start",
+    "distanza": -12.77463809829433
+  },
+  "atteso": {
+    "punto": [
+      {
+        "valore": 155.15598295807663,
+        "tolleranza": 0.001
+      },
+      {
+        "valore": 718.1081960543817,
+        "tolleranza": 0.001
+      }
+    ],
+    "parametro": {
+      "valore": 5.245017094178224,
+      "tolleranza": 5e-05
+    }
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-curve-modifica",
+    "procedimento": "Ricetta autocad-curve-modifica-ricetta: arco d'ellisse ELLIPSE Arc Center 145,725, asse fino a 165,725, 8, angoli 0 e 150; LENGTHEN Total 47.3 con il pick in 165,725, l'estremo iniziale (parametro 0), che quindi si sposta. L'arco iniziale: centro 145,725, asse maggiore 20,0, rapporto 0.4 (8/20), parametri 0 e 2.176687445634143 (il parametro finale, che LENGTHEN non cambia, dall'entità C4 di autocad-curve-modifica). La nuova lunghezza è 47.3, quindi la distanza dall'inizio è L - 47.3 = -12.77463809829433, con L = 34.52536190170567 come sopra. Nel file l'entità C4 ha il parametro iniziale -1.038168213001362: in [0, 2 pi) è 5.2450170941782244, il parametro atteso, con la tolleranza delle quattro cifre (5e-5). Il punto è F(cos t, sin t) = (145 + 20 cos t, 725 + 8 sin t) in quel parametro; tolleranza 1e-3 = 20 · 5e-5, quanto la tolleranza del parametro sposta il punto. Controllo con mpmath a 40 cifre: il parametro a quella distanza lungo l'ellisse, in senso orario da 0, è 5.2450170941451872, a meno di 1e-9 da quello del file. La posizione non si scrive: il punto è sull'ellisse fuori dall'arco, e il nome che lo dice lo fissa il contratto, non questo caso."
+  }
+}

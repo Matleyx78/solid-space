@@ -1,0 +1,52 @@
+{
+  "versione": 1,
+  "id": "lunghezza-spline-diagnosi-distanza-infinita",
+  "componente": "geom2d",
+  "descrizione": "Una distanza infinita non è valida su una spline valida.",
+  "ingresso": {
+    "operazione": "splinePointAtDistance",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1
+      ],
+      "punti_di_controllo": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          2,
+          3
+        ]
+      ]
+    },
+    "da": "start",
+    "distanza": "inf"
+  },
+  "atteso": {
+    "diagnosi": {
+      "codice": "invalidValue",
+      "dato": "1"
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "La cubica di Bézier ha nodi ordinati, quattro punti distinti e nessun peso. arc_length.hpp richiede una distanza finita dopo aver verificato la spline: invalidValue sul dato 1."
+  }
+}

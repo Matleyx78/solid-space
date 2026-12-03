@@ -1,0 +1,265 @@
+{
+  "versione": 1,
+  "id": "unione-autocad-splinedit-f3-spline-linea",
+  "componente": "geom2d",
+  "descrizione": "Join di SPLINEDIT, F3 di autocad-splinedit (ADR 0023, «unione»): la spline di partenza (per 5 punti di passaggio, spostata di −135 in y) con una linea dalla sua fine; il risultato di AutoCAD è la SPLINE A8.",
+  "ingresso": {
+    "operazione": "joinToSpline",
+    "pezzi": [
+      {
+        "spline": {
+          "grado": 3,
+          "nodi": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            23.2845442300252,
+            44.25905256752861,
+            68.52528424861168,
+            94.90576946022222,
+            94.90576946022222,
+            94.90576946022222,
+            94.90576946022222
+          ],
+          "punti_di_controllo": [
+            [
+              11.3,
+              -122.3
+            ],
+            [
+              15.37605064250071,
+              -111.9470434311615
+            ],
+            [
+              23.12377109913396,
+              -92.26823655897442
+            ],
+            [
+              42.7934204377085,
+              -129.8159237527831
+            ],
+            [
+              58.57494784841378,
+              -85.00578063446379
+            ],
+            [
+              68.38842763580743,
+              -108.0808365136787
+            ],
+            [
+              73.5,
+              -120.1
+            ]
+          ]
+        }
+      },
+      {
+        "segmento": {
+          "inizio": [
+            73.5,
+            -120.1
+          ],
+          "fine": [
+            89.39999999999995,
+            -111.6
+          ]
+        }
+      }
+    ]
+  },
+  "atteso": {
+    "spline": {
+      "grado": "3",
+      "nodi": [
+        {
+          "valore": 0.0,
+          "tolleranza": 5.5e-12
+        },
+        {
+          "valore": 0.0,
+          "tolleranza": 5.5e-12
+        },
+        {
+          "valore": 0.0,
+          "tolleranza": 5.5e-12
+        },
+        {
+          "valore": 0.0,
+          "tolleranza": 5.5e-12
+        },
+        {
+          "valore": 23.2845442300252,
+          "tolleranza": 5.5e-12
+        },
+        {
+          "valore": 44.25905256752861,
+          "tolleranza": 5.5e-12
+        },
+        {
+          "valore": 68.52528424861168,
+          "tolleranza": 5.5e-12
+        },
+        {
+          "valore": 94.90576946022222,
+          "tolleranza": 5.5e-12
+        },
+        {
+          "valore": 94.90576946022222,
+          "tolleranza": 5.5e-12
+        },
+        {
+          "valore": 94.90576946022222,
+          "tolleranza": 5.5e-12
+        },
+        "3374384278154199/35184372088832",
+        "3374384278154199/35184372088832",
+        "3374384278154199/35184372088832",
+        "3374384278154199/35184372088832"
+      ],
+      "punti_di_controllo": [
+        [
+          {
+            "valore": 11.3,
+            "tolleranza": 7.4e-12
+          },
+          {
+            "valore": -122.3,
+            "tolleranza": 7.4e-12
+          }
+        ],
+        [
+          {
+            "valore": 15.37605064250071,
+            "tolleranza": 7.4e-12
+          },
+          {
+            "valore": -111.9470434311615,
+            "tolleranza": 7.4e-12
+          }
+        ],
+        [
+          {
+            "valore": 23.12377109913396,
+            "tolleranza": 7.4e-12
+          },
+          {
+            "valore": -92.26823655897442,
+            "tolleranza": 7.4e-12
+          }
+        ],
+        [
+          {
+            "valore": 42.7934204377085,
+            "tolleranza": 7.4e-12
+          },
+          {
+            "valore": -129.8159237527831,
+            "tolleranza": 7.4e-12
+          }
+        ],
+        [
+          {
+            "valore": 58.57494784841378,
+            "tolleranza": 7.4e-12
+          },
+          {
+            "valore": -85.00578063446379,
+            "tolleranza": 7.4e-12
+          }
+        ],
+        [
+          {
+            "valore": 68.38842763580743,
+            "tolleranza": 7.4e-12
+          },
+          {
+            "valore": -108.0808365136787,
+            "tolleranza": 7.4e-12
+          }
+        ],
+        [
+          {
+            "valore": 73.5,
+            "tolleranza": 7.4e-12
+          },
+          {
+            "valore": -120.1,
+            "tolleranza": 7.4e-12
+          }
+        ],
+        [
+          {
+            "valore": 78.79999999999998,
+            "tolleranza": 7.4e-12
+          },
+          {
+            "valore": -117.2666666666666,
+            "tolleranza": 7.4e-12
+          }
+        ],
+        [
+          {
+            "valore": 84.09999999999998,
+            "tolleranza": 7.4e-12
+          },
+          {
+            "valore": -114.4333333333333,
+            "tolleranza": 7.4e-12
+          }
+        ],
+        [
+          "3145482864741579/35184372088832",
+          "-3926575925113651/35184372088832"
+        ]
+      ],
+      "pesi": [
+        {
+          "valore": 1.0,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 1.0,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 1.0,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 1.0,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 1.0,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 1.0,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 1.0,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 1.0,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 1.0,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 1.0,
+          "tolleranza": 5.7e-14
+        }
+      ]
+    }
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-splinedit",
+    "procedimento": "Ingresso: la spline con i primi 7 punti di controllo e i nodi di A8 fino a 94.90576946022221 (sono quelli della spline di partenza 8C spostati di −135 in y, entro 4.3e-14); la linea da (73.5, −120.1), la fine della spline, a (89.39999999999995, −111.6), l'ultimo punto di controllo di A8 (la linea non c'è più nel DXF e il file non ha una ricetta registrata). Atteso: A8 (gruppi 71, 40, 41, 10, 20): grado 3, 10 punti di controllo, 14 nodi, pesi tutti 1. Modello indipendente del contratto (spline_fit.hpp, joinToSpline), in aritmetica decimale a 60 cifre e frazioni sui double dei dati: linea = un intervallo lungo 1 con i punti di controllo equidistanti; arco o arco d'ellisse = n tratti uguali (n il minimo con ampiezza ≤ n quarti di giro), ciascuno l'arco razionale quadratico (P0, Q, P2; pesi 1, c, 1 con c = cos(d/2), Q l'intersezione delle tangenti) alzato al terzo grado: P0, (P0 + 2cQ)/(1 + 2c), (P2 + 2cQ)/(1 + 2c), P2 con i pesi 1, (1 + 2c)/3, (1 + 2c)/3, 1, intervallo lungo |d|; spline con i nodi spostati (specchiati t → a + b − t e punti rovesciati se invertita); giunzioni con il nodo ripetuto grado volte e il punto comune. Il modello rifà A8 entro 7.2e-14 sui punti e 1.5e-14 sui nodi. L'ultimo punto è la fine della linea, esatta; gli ultimi quattro nodi sono il double di 94.90576946022221 più 1, esatto (AutoCAD scrive 95.9057694602222). Tolleranze della scheda PS12 («Casi di verifica»): punti di controllo kRelativeFitError · M = 2^-44 · M, con M la grandezza dei pezzi (magnitude() di curves.hpp, ellipse.hpp e spline.hpp), 7.4e-12; nodi 2^-44 volte il nodo più grande (95.9058), 5.5e-12; pesi 2^-44, 5.7e-14; tutte arrotondate per eccesso. Esatti gli estremi dei segmenti (endpoints(), bit per bit) e i nodi delle linee quando i nodi prima sono fissati."
+  }
+}

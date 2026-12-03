@@ -1,0 +1,244 @@
+{
+  "versione": 1,
+  "id": "unione-autocad-j3-due-spline",
+  "componente": "geom2d",
+  "descrizione": "JOIN di J3 di autocad-curve-modifica (ADR 0023, «unione»): due spline non razionali, per (210, 410), (220, 425), (235, 415) e per (235, 415), (250, 430), (265, 412); il risultato di AutoCAD è la SPLINE AC, non razionale.",
+  "ingresso": {
+    "operazione": "joinToSpline",
+    "pezzi": [
+      {
+        "spline": {
+          "grado": 3,
+          "nodi": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            18.02775637731994,
+            36.0555127546399,
+            36.0555127546399,
+            36.0555127546399,
+            36.0555127546399
+          ],
+          "punti_di_controllo": [
+            [
+              210.0,
+              410.0
+            ],
+            [
+              212.9166666666666,
+              417.0833333333332
+            ],
+            [
+              218.75,
+              431.25
+            ],
+            [
+              229.5833333333333,
+              420.4166666666666
+            ],
+            [
+              235.0,
+              415.0
+            ]
+          ]
+        }
+      },
+      {
+        "spline": {
+          "grado": 3,
+          "nodi": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            21.213203435596427,
+            44.64395246331639,
+            44.64395246331639,
+            44.64395246331639,
+            44.64395246331639
+          ],
+          "punti_di_controllo": [
+            [
+              235.0,
+              415.0
+            ],
+            [
+              240.1124268425444,
+              422.4784903319148
+            ],
+            [
+              250.8717137000751,
+              438.2172432217839
+            ],
+            [
+              260.1371607479042,
+              421.023758204936
+            ],
+            [
+              265.0,
+              412.0
+            ]
+          ]
+        }
+      }
+    ]
+  },
+  "atteso": {
+    "spline": {
+      "grado": "3",
+      "nodi": [
+        {
+          "valore": 0.0,
+          "tolleranza": 4.6e-12
+        },
+        {
+          "valore": 0.0,
+          "tolleranza": 4.6e-12
+        },
+        {
+          "valore": 0.0,
+          "tolleranza": 4.6e-12
+        },
+        {
+          "valore": 0.0,
+          "tolleranza": 4.6e-12
+        },
+        {
+          "valore": 18.02775637731994,
+          "tolleranza": 4.6e-12
+        },
+        {
+          "valore": 36.0555127546399,
+          "tolleranza": 4.6e-12
+        },
+        {
+          "valore": 36.0555127546399,
+          "tolleranza": 4.6e-12
+        },
+        {
+          "valore": 36.0555127546399,
+          "tolleranza": 4.6e-12
+        },
+        {
+          "valore": 57.26871619023632,
+          "tolleranza": 4.6e-12
+        },
+        {
+          "valore": 80.69946521795627,
+          "tolleranza": 4.6e-12
+        },
+        {
+          "valore": 80.69946521795627,
+          "tolleranza": 4.6e-12
+        },
+        {
+          "valore": 80.69946521795627,
+          "tolleranza": 4.6e-12
+        },
+        {
+          "valore": 80.69946521795627,
+          "tolleranza": 4.6e-12
+        }
+      ],
+      "punti_di_controllo": [
+        [
+          {
+            "valore": 210.0,
+            "tolleranza": 2.5e-11
+          },
+          {
+            "valore": 410.0,
+            "tolleranza": 2.5e-11
+          }
+        ],
+        [
+          {
+            "valore": 212.9166666666666,
+            "tolleranza": 2.5e-11
+          },
+          {
+            "valore": 417.0833333333332,
+            "tolleranza": 2.5e-11
+          }
+        ],
+        [
+          {
+            "valore": 218.75,
+            "tolleranza": 2.5e-11
+          },
+          {
+            "valore": 431.25,
+            "tolleranza": 2.5e-11
+          }
+        ],
+        [
+          {
+            "valore": 229.5833333333333,
+            "tolleranza": 2.5e-11
+          },
+          {
+            "valore": 420.4166666666666,
+            "tolleranza": 2.5e-11
+          }
+        ],
+        [
+          {
+            "valore": 235.0,
+            "tolleranza": 2.5e-11
+          },
+          {
+            "valore": 415.0,
+            "tolleranza": 2.5e-11
+          }
+        ],
+        [
+          {
+            "valore": 240.1124268425444,
+            "tolleranza": 2.5e-11
+          },
+          {
+            "valore": 422.4784903319148,
+            "tolleranza": 2.5e-11
+          }
+        ],
+        [
+          {
+            "valore": 250.8717137000751,
+            "tolleranza": 2.5e-11
+          },
+          {
+            "valore": 438.2172432217839,
+            "tolleranza": 2.5e-11
+          }
+        ],
+        [
+          {
+            "valore": 260.1371607479042,
+            "tolleranza": 2.5e-11
+          },
+          {
+            "valore": 421.023758204936,
+            "tolleranza": 2.5e-11
+          }
+        ],
+        [
+          {
+            "valore": 265.0,
+            "tolleranza": 2.5e-11
+          },
+          {
+            "valore": 412.0,
+            "tolleranza": 2.5e-11
+          }
+        ]
+      ],
+      "pesi": []
+    }
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-curve-modifica",
+    "procedimento": "Ingresso dalla ricetta autocad-curve-modifica-ricetta (sezione «y 400: JOIN sources», le due SPLINE di J3; JOIN «220,425» poi «250,430»): la prima spline con i suoi 5 punti di controllo e i nodi di AC fino a 36.0555127546399; la seconda con i punti di controllo 5–9 di AC e i nodi Chord dei suoi punti di passaggio, 0, 15√2 = 21.213203435596427, 15√2 + √549 = 44.64395246331639 (double più vicini). Atteso: AC (gruppi 71, 40, 10, 20): grado 3, 9 punti di controllo, 13 nodi, nessun peso (due spline non razionali danno una spline non razionale: pesi vuoti). Modello indipendente del contratto (spline_fit.hpp, joinToSpline), in aritmetica decimale a 60 cifre e frazioni sui double dei dati: linea = un intervallo lungo 1 con i punti di controllo equidistanti; arco o arco d'ellisse = n tratti uguali (n il minimo con ampiezza ≤ n quarti di giro), ciascuno l'arco razionale quadratico (P0, Q, P2; pesi 1, c, 1 con c = cos(d/2), Q l'intersezione delle tangenti) alzato al terzo grado: P0, (P0 + 2cQ)/(1 + 2c), (P2 + 2cQ)/(1 + 2c), P2 con i pesi 1, (1 + 2c)/3, (1 + 2c)/3, 1, intervallo lungo |d|; spline con i nodi spostati (specchiati t → a + b − t e punti rovesciati se invertita); giunzioni con il nodo ripetuto grado volte e il punto comune. Il modello rifà AC entro 1e-15 sui punti e 1.5e-14 sui nodi. Tolleranze della scheda PS12 («Casi di verifica»): punti di controllo kRelativeFitError · M = 2^-44 · M, con M la grandezza dei pezzi (magnitude() di curves.hpp, ellipse.hpp e spline.hpp), 2.5e-11; nodi 2^-44 volte il nodo più grande (80.6995), 4.6e-12; pesi 2^-44, 5.7e-14; tutte arrotondate per eccesso. Esatti gli estremi dei segmenti (endpoints(), bit per bit) e i nodi delle linee quando i nodi prima sono fissati."
+  }
+}

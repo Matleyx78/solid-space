@@ -1,0 +1,59 @@
+{
+  "versione": 1,
+  "id": "spline-attraversamento-spigolo-fuori",
+  "componente": "geom2d",
+  "descrizione": "meetsRectangle di una quadratica con uno spigolo in (2, 4), il suo punto più alto, su un rettangolo con il lato basso a circa 4 delta sopra lo spigolo.",
+  "ingresso": {
+    "operazione": "splineMeetsRectangle",
+    "spline": {
+      "grado": 2,
+      "nodi": [
+        0,
+        0,
+        0,
+        1,
+        1,
+        2,
+        2,
+        2
+      ],
+      "punti_di_controllo": [
+        [
+          0,
+          0
+        ],
+        [
+          0.5,
+          3
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          3.5,
+          3
+        ],
+        [
+          4,
+          0
+        ]
+      ]
+    },
+    "angolo": [
+      1,
+      4.000000000001137
+    ],
+    "angolo_opposto": [
+      3,
+      5
+    ]
+  },
+  "atteso": {
+    "incontra": false
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Valori dalla definizione di spline.hpp (Spline): curva C(u) = sum N_(i,p)(u) w_i P_i / sum N_(i,p)(u) w_i sull'intervallo utile [u_p, u_n], con i double dei dati letti come razionali esatti (fractions di Python). Su ogni arco [u_j, u_(j+1)] le funzioni di base sono polinomi ricavati con la ricorrenza di Cox e de Boor in aritmetica esatta; x(u) = X(u)/W(u) e y(u) = Y(u)/W(u). Estremi di una coordinata: i valori agli estremi di ogni arco (estremi della spline, nodi, spigoli) e alle radici di X'W - XW' (o Y'W - YW') dentro l'arco, isolate con le successioni di Sturm su razionali e strette per bisezione fino a un intervallo largo 2^-200; il valore della coordinata lì si calcola in aritmetica esatta. Fascia: N = 5.0 (grandezza della spline e degli angoli), delta = 2^-44 * N = 2.842171e-13. Spline del caso spline-ingombro-estremo-allo-spigolo: y massimo esatto 4, solo allo spigolo (2, 4). Lato basso y = 4.000000000001137, a 4.000 delta sopra. Ogni punto della curva ha y <= 4: dista dal rettangolo almeno 3.9 delta > delta, risposta esatta falsa."
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "versione": 1,
+  "id": "spline-polilinea-diagnosi-spline-degenere",
+  "componente": "geom2d",
+  "descrizione": "toPolyline (#397) su una spline cubica con i quattro punti di controllo nello stesso punto: degenerateCurve sulla spline (dato 0).",
+  "ingresso": {
+    "operazione": "toPolyline",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1
+      ],
+      "punti_di_controllo": [
+        [
+          5,
+          5
+        ],
+        [
+          5,
+          5
+        ],
+        [
+          5,
+          5
+        ],
+        [
+          5,
+          5
+        ]
+      ]
+    },
+    "precisione": 10
+  },
+  "atteso": {
+    "diagnosi": {
+      "codice": "degenerateCurve",
+      "dato": "0"
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Tutti i punti di controllo usati dalla curva sono (5,5): la curva è un solo punto, degenerateCurve sulla spline (spline.hpp, «Checking the data»), dato 0; la precisione 10 è valida."
+  }
+}

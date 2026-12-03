@@ -1,0 +1,108 @@
+{
+  "versione": 1,
+  "id": "intersezione-spline-arco-razionale-in-comune",
+  "componente": "geom2d",
+  "descrizione": "#324 — Un arco razionale di grado 2 coincide esattamente con un quarto del cerchio unitario.",
+  "ingresso": {
+    "operazione": "anyIntersect",
+    "prima": {
+      "spline": {
+        "grado": 2,
+        "nodi": [
+          0,
+          0,
+          0,
+          1,
+          1,
+          1
+        ],
+        "punti_di_controllo": [
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "pesi": [
+          1,
+          1,
+          2
+        ]
+      }
+    },
+    "prolunga_prima": "none",
+    "seconda": {
+      "cerchio": {
+        "centro": [
+          0,
+          0
+        ],
+        "raggio": 1
+      }
+    },
+    "prolunga_seconda": "none"
+  },
+  "atteso": {
+    "punti": [],
+    "sovrapposizioni": [
+      {
+        "intera": false,
+        "da": {
+          "punto": [
+            {
+              "valore": 1.0,
+              "tolleranza": 1.7053025658242407e-13
+            },
+            {
+              "valore": 0.0,
+              "tolleranza": 1.7053025658242407e-13
+            }
+          ],
+          "sulla_prima": {
+            "parametro": {
+              "valore": 0.0,
+              "tolleranza": 1.7053025658242407e-13
+            }
+          }
+        },
+        "a": {
+          "punto": [
+            {
+              "valore": 0.0,
+              "tolleranza": 1.7053025658242407e-13
+            },
+            {
+              "valore": 1.0,
+              "tolleranza": 1.7053025658242407e-13
+            }
+          ],
+          "sulla_prima": {
+            "parametro": {
+              "valore": 1.0,
+              "tolleranza": 2.273736754432321e-13
+            }
+          },
+          "sulla_seconda": {
+            "posizione": "inside",
+            "parametro": {
+              "valore": 1.5707963267948966,
+              "tolleranza": 2.2743490778318944e-13
+            }
+          }
+        }
+      }
+    ],
+    "omessi_fuori_dominio": "0"
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Bernstein omogeneo dà x=(1−u²)/(1+u²), y=2u/(1+u²); il numeratore di x²+y² è (1+u²)². Per 0≤u≤1 l’angolo va da 0 a π/2; la stazione finale è π/2, da Machin a 85 cifre. Il cerchio non è coperto interamente. E=2^-44; si includono la fascia negli estremi e l’errore di costruzione. Per u si inverte y vicino a 0 e x vicino a 1. Non si impone la Location della spline agli estremi né la stazione circolare vicino alla discontinuità 0/2π."
+  }
+}

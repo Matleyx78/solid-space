@@ -1,0 +1,44 @@
+{
+  "versione": 1,
+  "id": "unione-diagnosi-arco-raggio-negativo",
+  "componente": "geom2d",
+  "descrizione": "joinToSpline di un arco con raggio negativo seguito da un segmento: invalidValue (dato 0).",
+  "ingresso": {
+    "operazione": "joinToSpline",
+    "pezzi": [
+      {
+        "arco": {
+          "centro": [
+            0,
+            0
+          ],
+          "raggio": -5,
+          "angolo_iniziale": 0,
+          "ampiezza": 1
+        }
+      },
+      {
+        "segmento": {
+          "inizio": [
+            0,
+            0
+          ],
+          "fine": [
+            5,
+            0
+          ]
+        }
+      }
+    ]
+  },
+  "atteso": {
+    "diagnosi": {
+      "codice": "invalidValue",
+      "dato": "0"
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Ordine di spline_fit.hpp (joinToSpline, «Diagnosis»): i pezzi nell'ordine dell'ingresso, per ciascuno i controlli dei dati (curves.hpp, ellipse.hpp, spline.hpp, «Checking the data»: invalidValue, outOfDomain, degenerateCurve) e poi invalidValue se il pezzo è chiuso (#359); la catena vuota dopo. Arco (dato 0) con raggio −5: «a radius is negative», invalidValue, dato 0."
+  }
+}

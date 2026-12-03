@@ -1,0 +1,89 @@
+{
+  "versione": 1,
+  "id": "intersezione-any-snap-sx-polilinea",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #324, _int di SX con polilinea in autocad-spline-snap.dxf (LINE 167).",
+  "ingresso": {
+    "operazione": "anyIntersect",
+    "prima": {
+      "spline": {
+        "grado": 3,
+        "nodi": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          32.90136775272421,
+          64.90761714249183,
+          99.14049607488664,
+          132.0916720781797,
+          132.0916720781797,
+          132.0916720781797,
+          132.0916720781797
+        ],
+        "punti_di_controllo": [
+          [
+            12.6,
+            121.3
+          ],
+          [
+            18.57587522525529,
+            135.8874749640269
+          ],
+          [
+            30.36504533293437,
+            164.6655563847408
+          ],
+          [
+            57.71898789930732,
+            106.0041489008754
+          ],
+          [
+            77.36039563027661,
+            169.677698299886
+          ],
+          [
+            93.69064525126026,
+            142.3185850583149
+          ],
+          [
+            101.7,
+            128.9
+          ]
+        ]
+      }
+    },
+    "prolunga_prima": "none",
+    "seconda": {
+      "pezzo": {
+        "inizio": [
+          88.1,
+          135.4
+        ],
+        "fine": [
+          85.29999999999998,
+          166.9
+        ],
+        "bulge": 0
+      }
+    },
+    "prolunga_seconda": "none"
+  },
+  "atteso": {
+    "contiene": [
+      {
+        "valore": 86.80500966300283,
+        "tolleranza": 0.0005
+      },
+      {
+        "valore": 149.9686412912176,
+        "tolleranza": 0.0005
+      }
+    ]
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-spline-snap",
+    "procedimento": "Entità F0 e F5 del DXF. Pezzo rettilineo 2 (vertici 2 e 3, bulge zero). Secondo estremo della LINE 167 (codici 11 e 21), non il punto di mira; la sequenza _int è in autocad-spline-snap-ricetta. Tolleranza assoluta 5e-4 della scheda PS8."
+  }
+}

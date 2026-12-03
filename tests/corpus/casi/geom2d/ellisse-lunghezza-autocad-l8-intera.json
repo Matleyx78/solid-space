@@ -1,0 +1,33 @@
+{
+  "versione": 1,
+  "id": "ellisse-lunghezza-autocad-l8-intera",
+  "componente": "geom2d",
+  "descrizione": "length (#327, ADR 0020) dell'ellisse intera L8 di autocad-break-lengthen (entità A2), con i due parametri uguali: la riga Current length di LENGTHEN, 72.4463.",
+  "ingresso": {
+    "operazione": "ellipseLength",
+    "ellisse": {
+      "centro": [
+        279.6,
+        87.3
+      ],
+      "asse_maggiore": [
+        15.79999999999994,
+        0
+      ],
+      "rapporto": 0.3924050632911404,
+      "parametro_iniziale": 0,
+      "parametro_finale": 0
+    }
+  },
+  "atteso": {
+    "lunghezza": {
+      "valore": 72.4463,
+      "tolleranza": 5e-05
+    }
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-break-lengthen-cronologia",
+    "procedimento": "Cronologia di autocad-break-lengthen, LENGTHEN che misura l'ottavo oggetto (pick 295.4,87.3, L8): «Current length: 72.4463». L'ellisse è l'entità A2 di autocad-break-lengthen (sorgente autocad-break-lengthen): 10/20 = 279.6, 87.3; 11/21 = 15.79999999999994, 0; 40 = 0.3924050632911404; nel file i parametri sono 0 e 6.283185307179585, qui 0 e 0, l'ellisse intera come nella prova a secco della scheda PS13 (ricetta autocad-break-lengthen-ricetta: ELLIPSE Center 279.6,87.3, asse fino a 295.4,87.3, 6.2). Tolleranza delle quattro cifre, 5e-5. Controllo: il perimetro, integrale di sqrt((a sin t)^2 + (b cos t)^2) da 0 a 2 pi con mpmath a 40 cifre, vale 72.44631469594006: dista 1.47e-05 dalla riga di AutoCAD."
+  }
+}

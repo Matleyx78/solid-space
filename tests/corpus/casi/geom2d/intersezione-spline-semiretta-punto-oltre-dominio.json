@@ -1,0 +1,53 @@
+{
+  "versione": 1,
+  "id": "intersezione-spline-semiretta-punto-oltre-dominio",
+  "componente": "geom2d",
+  "descrizione": "#324 — Un incrocio isolato su una semiretta oltre il dominio viene contato ma non restituito.",
+  "ingresso": {
+    "operazione": "anyIntersect",
+    "prima": {
+      "spline": {
+        "grado": 1,
+        "nodi": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "punti_di_controllo": [
+          [
+            0,
+            1024
+          ],
+          [
+            2,
+            1024
+          ]
+        ]
+      }
+    },
+    "prolunga_prima": "extended",
+    "seconda": {
+      "segmento": {
+        "inizio": [
+          1125899906840576,
+          -2048
+        ],
+        "fine": [
+          1125899906841600,
+          -1024
+        ]
+      }
+    },
+    "prolunga_seconda": "extended"
+  },
+  "atteso": {
+    "punti": [],
+    "sovrapposizioni": [],
+    "omessi_fuori_dominio": "1"
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "La spline prolungata è la retta y=1024, e il segmento prolungato è l’altra retta x=2^50+y. L’unico incrocio, a 45 gradi, ha x=2^50+1024: oltre il limite di 1024, più della fascia locale (circa 64). Tutti i dati sono dentro il dominio. Il conteggio omessi_fuori_dominio vale esattamente 1 e non si restituiscono punti o tratti."
+  }
+}

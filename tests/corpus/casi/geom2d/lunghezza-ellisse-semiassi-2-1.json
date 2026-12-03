@@ -1,0 +1,32 @@
+{
+  "versione": 1,
+  "id": "lunghezza-ellisse-semiassi-2-1",
+  "componente": "geom2d",
+  "descrizione": "#327, ADR 0020: lunghezza dell'ellisse intera di semiassi 2 e 1 (8*E(3/4)), con i due parametri uguali.",
+  "ingresso": {
+    "operazione": "ellipseLength",
+    "ellisse": {
+      "centro": [
+        0,
+        0
+      ],
+      "asse_maggiore": [
+        2,
+        0
+      ],
+      "rapporto": 0.5,
+      "parametro_iniziale": 0,
+      "parametro_finale": 0
+    }
+  },
+  "atteso": {
+    "lunghezza": {
+      "valore": 9.688448220547675,
+      "tolleranza": 8.813368681828869e-12
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Oracolo indipendente (mai solid-space), mpmath a 60 cifre. Con A = asse_maggiore e B = rapporto*(-A.y, A.x) presi esatti dai double, a = |A|, b = rapporto*a, m = 1 - rapporto^2: la velocita' e' |P'(t)| = a*sqrt(1 - m*cos(t)^2), quindi la lunghezza da u a v e' a*(E(v - pi/2 | m) - E(u - pi/2 | m)) con E l'integrale ellittico incompleto di seconda specie (mpmath.ellipe); l'ellisse intera e' 4*a*E(m), controllata con mpmath.quad sulla velocita'. Lunghezza esatta 9.688448220547676198428503. Tolleranza kRelativeLengthError*max(M, L) = 2^-40*max(2.0, L), piu' un ulp per l'arrotondamento del valore, per eccesso."
+  }
+}

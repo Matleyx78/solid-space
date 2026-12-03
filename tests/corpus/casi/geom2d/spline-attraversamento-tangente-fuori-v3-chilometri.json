@@ -1,0 +1,60 @@
+{
+  "versione": 1,
+  "id": "spline-attraversamento-tangente-fuori-v3-chilometri",
+  "componente": "geom2d",
+  "descrizione": "Come spline-attraversamento-tangente-fuori-v3, con V3 traslata di (1e5, 1e5) (scala dei chilometri, ADR 0009): lato basso a circa 4 delta sopra il punto più alto della curva.",
+  "ingresso": {
+    "operazione": "splineMeetsRectangle",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        2,
+        2,
+        2
+      ],
+      "punti_di_controllo": [
+        [
+          100011.9,
+          100053.6
+        ],
+        [
+          100024.3,
+          100072.4
+        ],
+        [
+          100039.1,
+          100057.2
+        ],
+        [
+          100053.6,
+          100075.8
+        ],
+        [
+          100068.2,
+          100052.9
+        ]
+      ]
+    },
+    "angolo": [
+      100049,
+      100068.23038848415
+    ],
+    "angolo_opposto": [
+      100051,
+      100069.5
+    ]
+  },
+  "atteso": {
+    "incontra": false
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Valori dalla definizione di spline.hpp (Spline): curva C(u) = sum N_(i,p)(u) w_i P_i / sum N_(i,p)(u) w_i sull'intervallo utile [u_p, u_n], con i double dei dati letti come razionali esatti (fractions di Python). Su ogni arco [u_j, u_(j+1)] le funzioni di base sono polinomi ricavati con la ricorrenza di Cox e de Boor in aritmetica esatta; x(u) = X(u)/W(u) e y(u) = Y(u)/W(u). Estremi di una coordinata: i valori agli estremi di ogni arco (estremi della spline, nodi, spigoli) e alle radici di X'W - XW' (o Y'W - YW') dentro l'arco, isolate con le successioni di Sturm su razionali e strette per bisezione fino a un intervallo largo 2^-200; il valore della coordinata lì si calcola in aritmetica esatta. Fascia: N = 100075.8 (grandezza della spline e degli angoli), delta = 2^-44 * N = 5.688651e-09. Spline del caso spline-ingombro-v3-chilometri. Y massimo esatto 100068.230388461392189811245815279569 in x = 100049.83757511188791036065. Lato basso y = 100068.23038848415, a 4.001 delta sopra il massimo. Risposta esatta falsa: nessun punto della curva entro delta."
+  }
+}

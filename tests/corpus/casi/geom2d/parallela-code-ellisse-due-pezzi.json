@@ -1,0 +1,184 @@
+{
+  "versione": 1,
+  "id": "parallela-code-ellisse-due-pezzi",
+  "componente": "geom2d",
+  "descrizione": "Parallela di un'ellisse intera (semiassi 4 e 2) verso l'interno a 1.5, oltre il raggio di curvatura minimo 1 e sotto il semiasse minore (#328, ADR 0022, punto 3; free_offset.hpp, regola 2): le code agli estremi dell'asse maggiore si tolgono e restano due pezzi aperti, prima quello sopra e poi quello sotto, che finiscono dove la parallela grezza si incrocia.",
+  "ingresso": {
+    "operazione": "freeOffsetCurve",
+    "ellisse": {
+      "centro": [
+        0,
+        0
+      ],
+      "asse_maggiore": [
+        4,
+        0
+      ],
+      "rapporto": 0.5,
+      "parametro_iniziale": 0,
+      "parametro_finale": 0
+    },
+    "distanza": 1.5
+  },
+  "atteso": {
+    "esito": "done",
+    "pezzi": [
+      {
+        "chiuso": false,
+        "inizio": [
+          {
+            "valore": 2.29128784747792,
+            "tolleranza": 1e-12
+          },
+          {
+            "valore": 0.0,
+            "tolleranza": 1e-12
+          }
+        ],
+        "fine": [
+          {
+            "valore": -2.29128784747792,
+            "tolleranza": 1e-12
+          },
+          {
+            "valore": 0.0,
+            "tolleranza": 1e-12
+          }
+        ],
+        "al_piu_punti_di_controllo": "4096",
+        "campioni": [
+          [
+            {
+              "valore": 1.7237159898246484,
+              "tolleranza": 1e-12
+            },
+            {
+              "valore": 0.24792583238418592,
+              "tolleranza": 1e-12
+            }
+          ],
+          [
+            {
+              "valore": 0.9215593975553198,
+              "tolleranza": 1e-12
+            },
+            {
+              "valore": 0.4330437246812432,
+              "tolleranza": 1e-12
+            }
+          ],
+          [
+            {
+              "valore": 7.044104734304151e-51,
+              "tolleranza": 1e-12
+            },
+            {
+              "valore": 0.5,
+              "tolleranza": 1e-12
+            }
+          ],
+          [
+            {
+              "valore": -0.9215593975553198,
+              "tolleranza": 1e-12
+            },
+            {
+              "valore": 0.4330437246812432,
+              "tolleranza": 1e-12
+            }
+          ],
+          [
+            {
+              "valore": -1.7237159898246484,
+              "tolleranza": 1e-12
+            },
+            {
+              "valore": 0.24792583238418592,
+              "tolleranza": 1e-12
+            }
+          ]
+        ]
+      },
+      {
+        "chiuso": false,
+        "inizio": [
+          {
+            "valore": -2.29128784747792,
+            "tolleranza": 1e-12
+          },
+          {
+            "valore": 0.0,
+            "tolleranza": 1e-12
+          }
+        ],
+        "fine": [
+          {
+            "valore": 2.29128784747792,
+            "tolleranza": 1e-12
+          },
+          {
+            "valore": 0.0,
+            "tolleranza": 1e-12
+          }
+        ],
+        "al_piu_punti_di_controllo": "4096",
+        "campioni": [
+          [
+            {
+              "valore": -1.7237159898246484,
+              "tolleranza": 1e-12
+            },
+            {
+              "valore": -0.24792583238418592,
+              "tolleranza": 1e-12
+            }
+          ],
+          [
+            {
+              "valore": -0.9215593975553198,
+              "tolleranza": 1e-12
+            },
+            {
+              "valore": -0.4330437246812432,
+              "tolleranza": 1e-12
+            }
+          ],
+          [
+            {
+              "valore": 1.361362702828609e-50,
+              "tolleranza": 1e-12
+            },
+            {
+              "valore": -0.5,
+              "tolleranza": 1e-12
+            }
+          ],
+          [
+            {
+              "valore": 0.9215593975553198,
+              "tolleranza": 1e-12
+            },
+            {
+              "valore": -0.4330437246812432,
+              "tolleranza": 1e-12
+            }
+          ],
+          [
+            {
+              "valore": 1.7237159898246484,
+              "tolleranza": 1e-12
+            },
+            {
+              "valore": -0.24792583238418592,
+              "tolleranza": 1e-12
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Ellisse C(t) = (4 cos t, 2 sin t), antioraria; la normale a sinistra e' (-2 cos t, -4 sin t)/w con w = sqrt(4 cos^2 t + 16 sin^2 t), quindi la parallela grezza e' P(t) = C(t) + 1.5 (-2 cos t, -4 sin t)/w. Raggio di curvatura minimo b^2/a = 1 < 1.5 < 2 = b: code agli estremi dell'asse maggiore. Per simmetria la parallela grezza si incrocia sull'asse x: P_y = sin t (2 - 6/w) = 0 con sin t != 0 da' w = 3, cioe' 4 + 12 sin^2 t = 9, sin^2 t = 5/12, cos^2 t = 7/12; li' P_x = cos t (4 - 3/w) = 3 cos t = +-sqrt(21)/2 (2.2912878474779199...). Il punto (sqrt(21)/2, 0) dista 1.5 dall'ellisse (il suo piede e' C(t_c), con t_c = asin(sqrt(5/12)) = 0.7017...), quindi resta. Pezzi: t in [t_c, pi - t_c] (sopra, da (sqrt(21)/2, 0) a (-sqrt(21)/2, 0)) e t in [pi + t_c, 2 pi - t_c] (sotto); l'inizio della curva (t = 0) cade nella coda tolta, quindi nessun pezzo passa per l'inizio e l'ordine e' quello del parametro. Controllo indipendente in double: 4000 punti della parallela grezza, distanza dall'ellisse campionata con 200001 punti: tenuti (distanza 1.5) esattamente quelli con t in [0.7021, 2.4394] e [3.8437, 5.5810] alla risoluzione del campionamento. Campioni: P(t) a 5 parametri equidistanti dentro ciascun intervallo, con mpmath a 50 cifre. Tolleranza 1e-12 (estremi e campioni): l'errore degli estremi kRelativeNearestError * max(N, |p|) = 2^-44 * 4 piu' la fascia della regola 2 attorno all'incrocio (circa delta = 2^-44 * 4 lungo ciascun ramo, che si incrociano con un angolo non piccolo), cioe' al piu' 2^-42 * 4 = 9.1e-13, arrotondato per eccesso: la fascia non e' imposta. Punti di controllo: il solo tetto del contratto, 4096."
+  }
+}

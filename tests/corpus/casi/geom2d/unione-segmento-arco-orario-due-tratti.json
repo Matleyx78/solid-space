@@ -1,0 +1,212 @@
+{
+  "versione": 1,
+  "id": "unione-segmento-arco-orario-due-tratti",
+  "componente": "geom2d",
+  "descrizione": "joinToSpline (ADR 0023, punto 6; #361) di un segmento e di un arco orario di 100° tangente alla sua fine: l'arco in 2 tratti uguali di 50°, ognuno lungo 50° in parametro.",
+  "ingresso": {
+    "operazione": "joinToSpline",
+    "pezzi": [
+      {
+        "segmento": {
+          "inizio": [
+            0,
+            0
+          ],
+          "fine": [
+            10,
+            0
+          ]
+        }
+      },
+      {
+        "arco": {
+          "centro": [
+            10,
+            -5
+          ],
+          "raggio": 5,
+          "angolo_iniziale": 1.5707963267948966,
+          "ampiezza": -1.7453292519943295
+        }
+      }
+    ]
+  },
+  "atteso": {
+    "spline": {
+      "grado": "3",
+      "nodi": [
+        "0",
+        "0",
+        "0",
+        "0",
+        "1",
+        "1",
+        "1",
+        {
+          "valore": 1.8726646259971647,
+          "tolleranza": 1.6e-13
+        },
+        {
+          "valore": 1.8726646259971647,
+          "tolleranza": 1.6e-13
+        },
+        {
+          "valore": 1.8726646259971647,
+          "tolleranza": 1.6e-13
+        },
+        {
+          "valore": 2.7453292519943293,
+          "tolleranza": 1.6e-13
+        },
+        {
+          "valore": 2.7453292519943293,
+          "tolleranza": 1.6e-13
+        },
+        {
+          "valore": 2.7453292519943293,
+          "tolleranza": 1.6e-13
+        },
+        {
+          "valore": 2.7453292519943293,
+          "tolleranza": 1.6e-13
+        }
+      ],
+      "punti_di_controllo": [
+        [
+          "0",
+          "0"
+        ],
+        [
+          {
+            "valore": 3.3333333333333335,
+            "tolleranza": 5.7e-13
+          },
+          {
+            "valore": 0.0,
+            "tolleranza": 5.7e-13
+          }
+        ],
+        [
+          {
+            "valore": 6.666666666666667,
+            "tolleranza": 5.7e-13
+          },
+          {
+            "valore": 0.0,
+            "tolleranza": 5.7e-13
+          }
+        ],
+        [
+          "10",
+          "0"
+        ],
+        [
+          {
+            "valore": 11.5025809628461,
+            "tolleranza": 5.7e-13
+          },
+          {
+            "valore": -9.200654833046121e-17,
+            "tolleranza": 5.7e-13
+          }
+        ],
+        [
+          {
+            "valore": 12.864381790126547,
+            "tolleranza": 5.7e-13
+          },
+          {
+            "valore": -0.6350181546426853,
+            "tolleranza": 5.7e-13
+          }
+        ],
+        [
+          {
+            "valore": 13.83022221559489,
+            "tolleranza": 5.7e-13
+          },
+          {
+            "valore": -1.7860619515673035,
+            "tolleranza": 5.7e-13
+          }
+        ],
+        [
+          {
+            "valore": 14.796062641063234,
+            "tolleranza": 5.7e-13
+          },
+          {
+            "valore": -2.9371057484919216,
+            "tolleranza": 5.7e-13
+          }
+        ],
+        [
+          {
+            "valore": 15.184959211056286,
+            "tolleranza": 5.7e-13
+          },
+          {
+            "valore": -4.388487506595264,
+            "tolleranza": 5.7e-13
+          }
+        ],
+        [
+          {
+            "valore": 14.92403876506104,
+            "tolleranza": 5.7e-13
+          },
+          {
+            "valore": -5.868240888334652,
+            "tolleranza": 5.7e-13
+          }
+        ]
+      ],
+      "pesi": [
+        {
+          "valore": 1.0,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 1.0,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 1.0,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 1.0,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 0.9375385246911,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 0.9375385246911,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 1.0,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 0.9375385246911,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 0.9375385246911,
+          "tolleranza": 5.7e-14
+        },
+        {
+          "valore": 1.0,
+          "tolleranza": 5.7e-14
+        }
+      ]
+    }
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Segmento (0, 0)–(10, 0): un intervallo lungo 1, punti a un terzo e due terzi, nodi 0 e 1 esatti. Arco di centro (10, −5), raggio 5, angolo iniziale fl(π/2), ampiezza -1.7453292519943295 (−100°): orario, ampiezza esatta 100° (entro 2 ulp), fra 1 e 2 quarti di giro: 2 tratti di d = 50° ciascuno, c = cos 25°, pesi (1 + 2c)/3 = 0.937542...; nodi 1 + 50° e 1 + 100° in radianti. Il primo punto dell'arco è la fine del segmento (10, 0), esatta. Modello indipendente del contratto (spline_fit.hpp, joinToSpline), in aritmetica decimale a 60 cifre e frazioni sui double dei dati: linea = un intervallo lungo 1 con i punti di controllo equidistanti; arco o arco d'ellisse = n tratti uguali (n il minimo con ampiezza ≤ n quarti di giro), ciascuno l'arco razionale quadratico (P0, Q, P2; pesi 1, c, 1 con c = cos(d/2), Q l'intersezione delle tangenti) alzato al terzo grado: P0, (P0 + 2cQ)/(1 + 2c), (P2 + 2cQ)/(1 + 2c), P2 con i pesi 1, (1 + 2c)/3, (1 + 2c)/3, 1, intervallo lungo |d|; spline con i nodi spostati (specchiati t → a + b − t e punti rovesciati se invertita); giunzioni con il nodo ripetuto grado volte e il punto comune. Tolleranze della scheda PS12 («Casi di verifica»): punti di controllo kRelativeFitError · M = 2^-44 · M, con M la grandezza dei pezzi (magnitude() di curves.hpp, ellipse.hpp e spline.hpp), 5.7e-13; nodi 2^-44 volte il nodo più grande (2.74533), 1.6e-13; pesi 2^-44, 5.7e-14; tutte arrotondate per eccesso. Esatti gli estremi dei segmenti (endpoints(), bit per bit) e i nodi delle linee quando i nodi prima sono fissati."
+  }
+}

@@ -1,0 +1,209 @@
+{
+  "versione": 1,
+  "id": "parallela-libera-autocad2-o2-spline-razionale-sopra",
+  "componente": "geom2d",
+  "descrizione": "freeOffsetCurve (#405, ADR 0022): O2 di autocad-curve-modifica-2, la spline razionale B7 (pesi 1; 2,2; 1; 0,7; 1, da sinistra a destra) a 1,9 sopra, a sinistra: distanza positiva. Un pezzo aperto, con i campioni della parallela esatta; AutoCAD (spline F4, 60 punti di controllo) ne dista circa 5.5e-04, non garantito.",
+  "ingresso": {
+    "operazione": "freeOffsetCurve",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        2.0,
+        2.0,
+        2.0,
+        2.0
+      ],
+      "punti_di_controllo": [
+        [
+          72.4,
+          206.3
+        ],
+        [
+          86.09999999999997,
+          234.8
+        ],
+        [
+          101.7,
+          207.9
+        ],
+        [
+          117.2,
+          236.4
+        ],
+        [
+          131.6,
+          209.1
+        ]
+      ],
+      "pesi": [
+        1.0,
+        2.2,
+        1.0,
+        0.7,
+        1.0
+      ]
+    },
+    "distanza": 1.9
+  },
+  "atteso": {
+    "esito": "done",
+    "pezzi": [
+      {
+        "chiuso": false,
+        "inizio": [
+          {
+            "valore": 70.68757527350643,
+            "tolleranza": 1.4e-11
+          },
+          {
+            "valore": 207.12316557027938,
+            "tolleranza": 1.4e-11
+          }
+        ],
+        "fine": [
+          {
+            "valore": 133.28054274023236,
+            "tolleranza": 1.5e-11
+          },
+          {
+            "valore": 209.98644012671596,
+            "tolleranza": 1.5e-11
+          }
+        ],
+        "al_piu_punti_di_controllo": "90",
+        "campioni": [
+          [
+            {
+              "valore": 79.05022079938625,
+              "tolleranza": 1e-09
+            },
+            {
+              "valore": 223.14995963248225,
+              "tolleranza": 1e-09
+            }
+          ],
+          [
+            {
+              "valore": 83.21936139242695,
+              "tolleranza": 1e-09
+            },
+            {
+              "valore": 228.64926721485728,
+              "tolleranza": 1e-09
+            }
+          ],
+          [
+            {
+              "valore": 86.87813168800027,
+              "tolleranza": 1e-09
+            },
+            {
+              "valore": 230.61125105233103,
+              "tolleranza": 1e-09
+            }
+          ],
+          [
+            {
+              "valore": 90.31776837636279,
+              "tolleranza": 1e-09
+            },
+            {
+              "valore": 230.11615116581132,
+              "tolleranza": 1e-09
+            }
+          ],
+          [
+            {
+              "valore": 93.21441599344811,
+              "tolleranza": 1e-09
+            },
+            {
+              "valore": 228.4504820047808,
+              "tolleranza": 1e-09
+            }
+          ],
+          [
+            {
+              "valore": 96.13363453310298,
+              "tolleranza": 1e-09
+            },
+            {
+              "valore": 226.54495972840616,
+              "tolleranza": 1e-09
+            }
+          ],
+          [
+            {
+              "valore": 99.1067762035661,
+              "tolleranza": 1e-09
+            },
+            {
+              "valore": 225.38982725765607,
+              "tolleranza": 1e-09
+            }
+          ],
+          [
+            {
+              "valore": 102.80356983044892,
+              "tolleranza": 1e-09
+            },
+            {
+              "valore": 225.28815531572437,
+              "tolleranza": 1e-09
+            }
+          ],
+          [
+            {
+              "valore": 107.79776924422808,
+              "tolleranza": 1e-09
+            },
+            {
+              "valore": 225.79959490202816,
+              "tolleranza": 1e-09
+            }
+          ],
+          [
+            {
+              "valore": 114.0782411590786,
+              "tolleranza": 1e-09
+            },
+            {
+              "valore": 225.75197139549456,
+              "tolleranza": 1e-09
+            }
+          ],
+          [
+            {
+              "valore": 121.09628401576575,
+              "tolleranza": 1e-09
+            },
+            {
+              "valore": 223.50426114052286,
+              "tolleranza": 1e-09
+            }
+          ],
+          [
+            {
+              "valore": 127.7672046977764,
+              "tolleranza": 1e-09
+            },
+            {
+              "valore": 218.1168670369102,
+              "tolleranza": 1e-09
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-curve-modifica-2",
+    "procedimento": "O2 di autocad-curve-modifica-2 (ricetta autocad-curve-modifica-2-ricetta, OFFSET): la spline razionale B7 (pesi 1; 2,2; 1; 0,7; 1, da sinistra a destra) a 1,9 sopra, a sinistra: distanza positiva. Ingresso: l'entità B7 del DXF, con i valori dei codici di gruppo così come sono scritti. La parallela esatta è C(t) + d · n(t), n la normale unitaria a sinistra, valutata con mpmath a 40 cifre dai double dell'ingresso; per la spline con la formula di Cox e de Boor e la derivata (razionale: regola del quoziente). Un pezzo solo e aperto: la parallela grezza è regolare (1 - d·κ ≥ 0.8 su 401 parametri) e i suoi punti stanno a |d| dalla curva (scarto minimo -3.1e-19 sui campioni e sugli estremi, distanza dalla curva per griglia e sezione aurea), quindi la regola 2 non toglie niente. Inizio e fine: la parallela agli estremi del parametro, con tolleranza 2^-44 · max(N, |d|, |p|) + 1e-13 (kRelativeNearestError, N = 236.4 la grandezza della curva, il margine per l'arrotondamento a double e per robust::sinCos), arrotondata per eccesso. Campioni: 12 punti della parallela esatta a parametri equidistanti nell'intervallo utile (esclusi gli estremi), con tolleranza 1e-9, molto sotto T = 2^-16 · S = 9.03e-04 (S = 59.2, il maggiore fra |d| e il lato più lungo dell'ingombro). al_piu_punti_di_controllo: 1,5 volte i 60 punti di controllo della spline F4 che AutoCAD scrive (scheda PS15, RS15c). La spline F4 di AutoCAD dista dalla parallela esatta al più 5.5e-04 (|distanza dalla curva - |d|| su 41 suoi parametri), non garantito; serve solo da controllo del verso."
+  }
+}

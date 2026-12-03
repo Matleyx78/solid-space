@@ -1,0 +1,71 @@
+{
+  "versione": 1,
+  "id": "spline-ingombro-v3-punti-di-controllo-fuori",
+  "componente": "geom2d",
+  "descrizione": "bounds (ADR 0019, #325) di V3 di autocad-spline-vertici: i punti di controllo (24.3, 72.4) e (53.6, 75.8) stanno fuori dall'ingombro della curva, il cui y massimo cade dentro il secondo arco.",
+  "ingresso": {
+    "operazione": "splineBounds",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        2,
+        2,
+        2
+      ],
+      "punti_di_controllo": [
+        [
+          11.9,
+          53.6
+        ],
+        [
+          24.3,
+          72.4
+        ],
+        [
+          39.1,
+          57.2
+        ],
+        [
+          53.6,
+          75.8
+        ],
+        [
+          68.2,
+          52.9
+        ]
+      ]
+    }
+  },
+  "atteso": {
+    "minimo": [
+      {
+        "valore": 11.9,
+        "tolleranza": 2.710720536924782e-13
+      },
+      {
+        "valore": 52.9,
+        "tolleranza": 2.7640112421067896e-13
+      }
+    ],
+    "massimo": [
+      {
+        "valore": 68.2,
+        "tolleranza": 2.8350655156827996e-13
+      },
+      {
+        "valore": 68.2303884613921,
+        "tolleranza": 2.8350655156827996e-13
+      }
+    ]
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Valori dalla definizione di spline.hpp (Spline): curva C(u) = sum N_(i,p)(u) w_i P_i / sum N_(i,p)(u) w_i sull'intervallo utile [u_p, u_n], con i double dei dati letti come razionali esatti (fractions di Python). Su ogni arco [u_j, u_(j+1)] le funzioni di base sono polinomi ricavati con la ricorrenza di Cox e de Boor in aritmetica esatta; x(u) = X(u)/W(u) e y(u) = Y(u)/W(u). Estremi di una coordinata: i valori agli estremi di ogni arco (estremi della spline, nodi, spigoli) e alle radici di X'W - XW' (o Y'W - YW') dentro l'arco, isolate con le successioni di Sturm su razionali e strette per bisezione fino a un intervallo largo 2^-200; il valore della coordinata lì si calcola in aritmetica esatta. Estremi esatti: x minimo 11.900000000000000355271367880050 (u = 0), x massimo 68.200000000000002842170943040400 (u = 2), y minimo 52.899999999999998578914528479799 (u = 2), y massimo 68.230388461392100900542273223723 (u = 1.461093346022). V3 di autocad-spline-vertici.dxf (entità C5; sorgente autocad-spline-vertici in sorgenti.json), i dati della prova a secco della scheda PS6. Il y massimo della curva (circa 68.23) è sotto i punti di controllo 72.4 e 75.8; x minimo e massimo e y minimo sono agli estremi della spline (agganciata: il primo e l'ultimo punto di controllo). Valore: il double più vicino all'estremo esatto. Tolleranza: kRelativePointError * M = 2^-48 * 75.8 (M grandezza della spline, la più grande coordinata assoluta dei punti di controllo) più un ulp del valore, arrotondata per eccesso."
+  }
+}

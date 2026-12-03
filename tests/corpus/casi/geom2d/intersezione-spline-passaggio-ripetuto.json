@@ -1,0 +1,118 @@
+{
+  "versione": 1,
+  "id": "intersezione-spline-passaggio-ripetuto",
+  "componente": "geom2d",
+  "descrizione": "#324 — La spline incontra il segmento nello stesso punto con due parametri distinti (#344).",
+  "ingresso": {
+    "operazione": "anyIntersect",
+    "prima": {
+      "spline": {
+        "grado": 1,
+        "nodi": [
+          0,
+          0,
+          1,
+          2,
+          3,
+          3
+        ],
+        "punti_di_controllo": [
+          [
+            -2,
+            -1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            -2,
+            1
+          ],
+          [
+            2,
+            -1
+          ]
+        ]
+      }
+    },
+    "prolunga_prima": "none",
+    "seconda": {
+      "segmento": {
+        "inizio": [
+          -4,
+          0
+        ],
+        "fine": [
+          4,
+          0
+        ]
+      }
+    },
+    "prolunga_seconda": "none"
+  },
+  "atteso": {
+    "punti": [
+      {
+        "punto": [
+          {
+            "valore": 0.0,
+            "tolleranza": 1.1368683772161605e-12
+          },
+          {
+            "valore": 0.0,
+            "tolleranza": 2.273736754432321e-13
+          }
+        ],
+        "contatto": "crossing",
+        "sulla_prima": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 0.5,
+            "tolleranza": 3.4106051316484814e-13
+          }
+        },
+        "sulla_seconda": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 4.0,
+            "tolleranza": 1.3642420526593926e-12
+          }
+        }
+      },
+      {
+        "punto": [
+          {
+            "valore": 0.0,
+            "tolleranza": 1.1368683772161605e-12
+          },
+          {
+            "valore": 0.0,
+            "tolleranza": 2.273736754432321e-13
+          }
+        ],
+        "contatto": "crossing",
+        "sulla_prima": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 2.5,
+            "tolleranza": 3.4106051316484814e-13
+          }
+        },
+        "sulla_seconda": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 4.0,
+            "tolleranza": 1.3642420526593926e-12
+          }
+        }
+      }
+    ],
+    "sovrapposizioni": [],
+    "omessi_fuori_dominio": "0"
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "La prima e la terza campata hanno ordinata zero ai propri punti medi: entrambe per x=0, una per u=1/2 e l’altra per u=5/2. La campata centrale è y=1, perciò non c’è un terzo punto. La stazione sul segmento è 4 per entrambi, ma le due entrate vanno tenute. E=4·2^-44. La pendenza di modulo 1/2 e la vicinanza all’asse x danno |Δx|≤5E e |Δy|≤E. La velocità in x è 4, quindi (5E+E)/4 per u e 6E per la stazione."
+  }
+}

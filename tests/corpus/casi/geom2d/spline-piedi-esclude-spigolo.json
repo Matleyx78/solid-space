@@ -1,0 +1,50 @@
+{
+  "versione": 1,
+  "id": "spline-piedi-esclude-spigolo",
+  "componente": "geom2d",
+  "descrizione": "Con gli stessi dati del caso Vicino, lo spigolo non è un piede (#363).",
+  "ingresso": {
+    "operazione": "splinePerpendicularFeet",
+    "spline": {
+      "grado": 1,
+      "nodi": [
+        0,
+        0,
+        1,
+        1,
+        2,
+        2
+      ],
+      "punti_di_controllo": [
+        [
+          -2,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          2
+        ]
+      ]
+    },
+    "punto": [
+      9.313225746154785e-10,
+      -9.313225746154785e-10
+    ]
+  },
+  "atteso": {
+    "punti": [],
+    "tratti": []
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "I due tratti sono (−2+2u,0) per u≤1 e (0,2(u−1)) per u≥1. Le proiezioni sono fuori dai tratti. Al vertice le componenti del vettore verso p sono 2^-30 e −2^-30: nessuna è nulla o nella fascia E. Nemmeno gli estremi sono piedi. Tolleranze assolute: E = 2^-44 × 2."
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "versione": 1,
+  "id": "spline-ingombro-v3-chilometri",
+  "componente": "geom2d",
+  "descrizione": "bounds di V3 traslata di (1e5, 1e5), alla scala dei chilometri dell'ADR 0009 (coordinate di 1e5): stesso disegno del caso spline-ingombro-v3-punti-di-controllo-fuori.",
+  "ingresso": {
+    "operazione": "splineBounds",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        2,
+        2,
+        2
+      ],
+      "punti_di_controllo": [
+        [
+          100011.9,
+          100053.6
+        ],
+        [
+          100024.3,
+          100072.4
+        ],
+        [
+          100039.1,
+          100057.2
+        ],
+        [
+          100053.6,
+          100075.8
+        ],
+        [
+          100068.2,
+          100052.9
+        ]
+      ]
+    }
+  },
+  "atteso": {
+    "minimo": [
+      {
+        "valore": 100011.9,
+        "tolleranza": 3.7009257880527003e-10
+      },
+      {
+        "valore": 100052.9,
+        "tolleranza": 3.7009257880527003e-10
+      }
+    ],
+    "massimo": [
+      {
+        "valore": 100068.2,
+        "tolleranza": 3.7009257880527003e-10
+      },
+      {
+        "valore": 100068.2303884614,
+        "tolleranza": 3.7009257880527003e-10
+      }
+    ]
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Valori dalla definizione di spline.hpp (Spline): curva C(u) = sum N_(i,p)(u) w_i P_i / sum N_(i,p)(u) w_i sull'intervallo utile [u_p, u_n], con i double dei dati letti come razionali esatti (fractions di Python). Su ogni arco [u_j, u_(j+1)] le funzioni di base sono polinomi ricavati con la ricorrenza di Cox e de Boor in aritmetica esatta; x(u) = X(u)/W(u) e y(u) = Y(u)/W(u). Estremi di una coordinata: i valori agli estremi di ogni arco (estremi della spline, nodi, spigoli) e alle radici di X'W - XW' (o Y'W - YW') dentro l'arco, isolate con le successioni di Sturm su razionali e strette per bisezione fino a un intervallo largo 2^-200; il valore della coordinata lì si calcola in aritmetica esatta. Estremi esatti: x minimo 100011.899999999994179233908653259277 (u = 0), x massimo 100068.199999999997089616954326629638 (u = 2), y minimo 100052.899999999994179233908653259277 (u = 2), y massimo 100068.230388461392189811245815279569 (u = 1.461093346022). Punti di controllo: i double più vicini a 100000 + le coordinate di V3 (100011.9, 100053.6, ...), letti esatti; gli estremi si ricalcolano sui double, non si traslano quelli di V3. Valore: il double più vicino all'estremo esatto. Tolleranza: kRelativePointError * M = 2^-48 * 100075.8 (M grandezza della spline, la più grande coordinata assoluta dei punti di controllo) più un ulp del valore, arrotondata per eccesso."
+  }
+}

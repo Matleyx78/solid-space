@@ -1,0 +1,32 @@
+{
+  "versione": 1,
+  "id": "lunghezza-ellisse-rapporto-0-4",
+  "componente": "geom2d",
+  "descrizione": "#327, ADR 0020: ellisse intera di semiasse 5 e rapporto 0,4.",
+  "ingresso": {
+    "operazione": "ellipseLength",
+    "ellisse": {
+      "centro": [
+        -2,
+        7
+      ],
+      "asse_maggiore": [
+        5,
+        0
+      ],
+      "rapporto": 0.4,
+      "parametro_iniziale": 0,
+      "parametro_finale": 0
+    }
+  },
+  "atteso": {
+    "lunghezza": {
+      "valore": 23.013112595664843,
+      "tolleranza": 2.093385669073982e-11
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Oracolo indipendente (mai solid-space), mpmath a 60 cifre. Con A = asse_maggiore e B = rapporto*(-A.y, A.x) presi esatti dai double, a = |A|, b = rapporto*a, m = 1 - rapporto^2: la velocita' e' |P'(t)| = a*sqrt(1 - m*cos(t)^2), quindi la lunghezza da u a v e' a*(E(v - pi/2 | m) - E(u - pi/2 | m)) con E l'integrale ellittico incompleto di seconda specie (mpmath.ellipe); l'ellisse intera e' 4*a*E(m), controllata con mpmath.quad sulla velocita'. Lunghezza esatta 23.01311259566484310410887. Tolleranza kRelativeLengthError*max(M, L) = 2^-40*max(7.0, L), piu' un ulp per l'arrotondamento del valore, per eccesso."
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "versione": 1,
+  "id": "spline-tangenti-parabola-due-traslata",
+  "componente": "geom2d",
+  "descrizione": "Da un punto esterno partono due tangenti, in ordine lungo la spline. Coordinate chilometriche dell'ordine di 10^6 (ADR 0009).",
+  "ingresso": {
+    "operazione": "splineTangentsFrom",
+    "spline": {
+      "grado": 2,
+      "nodi": [
+        -1,
+        -1,
+        -1,
+        1,
+        1,
+        1
+      ],
+      "punti_di_controllo": [
+        [
+          999999,
+          1000001
+        ],
+        [
+          1000000,
+          999999
+        ],
+        [
+          1000001,
+          1000001
+        ]
+      ]
+    },
+    "punto": [
+      1000000,
+      999999.5
+    ]
+  },
+  "atteso": {
+    "punti": [
+      {
+        "punto": [
+          {
+            "valore": 999999.2928932188,
+            "tolleranza": 5.6843475704226876e-08
+          },
+          {
+            "valore": 1000000.5,
+            "tolleranza": 5.6843475704226876e-08
+          }
+        ],
+        "posizione": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": -0.7071067811865476,
+            "tolleranza": 5.6843475704226876e-08
+          }
+        }
+      },
+      {
+        "punto": [
+          {
+            "valore": 1000000.7071067812,
+            "tolleranza": 5.6843475704226876e-08
+          },
+          {
+            "valore": 1000000.5,
+            "tolleranza": 5.6843475704226876e-08
+          }
+        ],
+        "posizione": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 0.7071067811865476,
+            "tolleranza": 5.6843475704226876e-08
+          }
+        }
+      }
+    ],
+    "tratti": []
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "La Bézier quadratica espansa nel parametro u è (T+u,T+u²), con T = 1000000. Il determinante (C−p)×C′ è u²−1/2. Le due radici semplici −√(1/2), √(1/2) sono entrambe interne. Radice quadrata con Decimal a 100 cifre. Tolleranze assolute: E = 2^-44 × 1000001."
+  }
+}

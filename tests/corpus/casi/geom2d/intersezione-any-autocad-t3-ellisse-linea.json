@@ -1,0 +1,103 @@
+{
+  "versione": 1,
+  "id": "intersezione-any-autocad-t3-ellisse-linea",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #324, T3 di autocad-curve-modifica.dxf: i due tagli ordinati lungo l’ellisse.",
+  "ingresso": {
+    "operazione": "anyIntersect",
+    "prima": {
+      "ellisse": {
+        "centro": [
+          240.0,
+          40.0
+        ],
+        "asse_maggiore": [
+          25.0,
+          0.0
+        ],
+        "rapporto": 0.4,
+        "parametro_iniziale": 0.0,
+        "parametro_finale": 0.0
+      }
+    },
+    "prolunga_prima": "none",
+    "seconda": {
+      "segmento": {
+        "inizio": [
+          250,
+          20
+        ],
+        "fine": [
+          250,
+          60
+        ]
+      }
+    },
+    "prolunga_seconda": "none"
+  },
+  "atteso": {
+    "punti": [
+      {
+        "punto": [
+          {
+            "valore": 250,
+            "tolleranza": 8.881784197001253e-13
+          },
+          {
+            "valore": 49.16515138991168,
+            "tolleranza": 8.881784197001253e-13
+          }
+        ],
+        "contatto": "crossing",
+        "sulla_prima": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 1.1592794807274085,
+            "tolleranza": 1e-12
+          }
+        },
+        "sulla_seconda": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 29.165151389911678,
+            "tolleranza": 3.552713678800501e-12
+          }
+        }
+      },
+      {
+        "punto": [
+          {
+            "valore": 250,
+            "tolleranza": 8.881784197001253e-13
+          },
+          {
+            "valore": 30.834848610088322,
+            "tolleranza": 8.881784197001253e-13
+          }
+        ],
+        "contatto": "crossing",
+        "sulla_prima": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 5.1239058264521775,
+            "tolleranza": 1e-12
+          }
+        },
+        "sulla_seconda": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 10.834848610088322,
+            "tolleranza": 3.552713678800501e-12
+          }
+        }
+      }
+    ],
+    "sovrapposizioni": [],
+    "omessi_fuori_dominio": "0"
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-curve-modifica",
+    "procedimento": "Ricetta autocad-curve-modifica-ricetta, T3: ellisse intera con centro (240,40), semiassi 25 e 25·double(0,4); LINE 91 verticale in x=250. Sostituendo x si ottiene cos t=2/5, y=40±25·double(0,4)·sqrt(1−(2/5)²), t=acos(2/5) o 2π−acos(2/5), stazione y−20. I codici 41 e 42 dell’ELLIPSE 90 confermano i parametri entro 3e-13. Tolleranze: 2^-48·250 sui punti (arrotondata per eccesso), 2^-46·250 sulle stazioni e 1e-12 sul parametro ellittico (velocità locale maggiore di 23, errore di posizione al più 2^-44·250)."
+  }
+}

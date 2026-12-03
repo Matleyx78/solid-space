@@ -1,0 +1,34 @@
+{
+  "versione": 1,
+  "id": "ellisse-distanza-diagnosi-oltre-max",
+  "componente": "geom2d",
+  "descrizione": "pointAtDistance (#327, ADR 0020) sull'arco L3 di autocad-break-lengthen, dalla fine, con la distanza -0x1.0000000000001p+50: outOfDomain sul dato 1.",
+  "ingresso": {
+    "operazione": "ellipsePointAtDistance",
+    "ellisse": {
+      "centro": [
+        88.3,
+        85.4
+      ],
+      "asse_maggiore": [
+        19.29999999999999,
+        0
+      ],
+      "rapporto": 0.4093264248704664,
+      "parametro_iniziale": 0,
+      "parametro_finale": 2.187519862270923
+    },
+    "da": "end",
+    "distanza": "-0x1.0000000000001p+50"
+  },
+  "atteso": {
+    "diagnosi": {
+      "codice": "outOfDomain",
+      "dato": "1"
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "L'arco L3 dell'entità 9D di autocad-break-lengthen, valido (dato 0). arc_length.hpp, pointAtDistance: la distanza si controlla dopo l'ellisse, come dato 1; la distanza è -(2^50 + 2^-2), il double appena oltre -robust::kMaxCoordinate (2^50, robust/point.hpp): outOfDomain sul dato 1 («outOfDomain for one of magnitude beyond robust::kMaxCoordinate»)."
+  }
+}

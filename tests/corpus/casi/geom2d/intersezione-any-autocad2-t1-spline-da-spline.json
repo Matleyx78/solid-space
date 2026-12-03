@@ -1,0 +1,109 @@
+{
+  "versione": 1,
+  "id": "intersezione-any-autocad2-t1-spline-da-spline",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #324, T1 in autocad-curve-modifica-2.dxf: il punto in cui TRIM ha tagliato l’entità 8D.",
+  "ingresso": {
+    "operazione": "anyIntersect",
+    "prima": {
+      "spline": {
+        "grado": 3,
+        "nodi": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          16.81071087134628,
+          39.69695127906725,
+          57.80772155534207,
+          57.80772155534207,
+          57.80772155534207,
+          57.80772155534207
+        ],
+        "punti_di_controllo": [
+          [
+            8.6,
+            18.3
+          ],
+          [
+            13.17760788366926,
+            23.30682407994254
+          ],
+          [
+            23.98720888884912,
+            35.12997975048096
+          ],
+          [
+            40.27391848982236,
+            8.33142660273806
+          ],
+          [
+            52.08316651502754,
+            19.75398837969815
+          ],
+          [
+            57.3,
+            24.8
+          ]
+        ]
+      }
+    },
+    "prolunga_prima": "none",
+    "seconda": {
+      "spline": {
+        "grado": 3,
+        "nodi": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          19.27200041511,
+          38.82526101276992,
+          38.82526101276992,
+          38.82526101276992,
+          38.82526101276992
+        ],
+        "punti_di_controllo": [
+          [
+            31.4,
+            4.2
+          ],
+          [
+            33.94843673839199,
+            10.33160408685629
+          ],
+          [
+            39.08250271034088,
+            22.68429835685606
+          ],
+          [
+            35.10377521209107,
+            35.46390652879863
+          ],
+          [
+            33.1,
+            41.9
+          ]
+        ]
+      }
+    },
+    "prolunga_seconda": "none"
+  },
+  "atteso": {
+    "contiene": [
+      {
+        "valore": 36.24752700293419,
+        "tolleranza": 1e-09
+      },
+      {
+        "valore": 18.33964314583963,
+        "tolleranza": 1e-09
+      }
+    ]
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-curve-modifica-2",
+    "procedimento": "SPLINE 8D, ultimo punto di controllo del tratto bloccato al taglio. Spline B originale dai quattro punti della ricetta autocad-curve-modifica-2-ricetta: cubica interpolante con nodi a corda e derivata seconda nulla ai due estremi, ricostruzione documentata in tagli-autocad2-t1-spline-da-spline. Tagliente 8C immutato nel DXF. Tolleranza assoluta 1e-9 per lo scarto fra l’estremo salvato da AutoCAD e l’intersezione delle curve di partenza."
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "versione": 1,
+  "id": "lunghezza-spline-cubica-scala-1e5",
+  "componente": "geom2d",
+  "descrizione": "Lunghezza analitica di una Bézier cubica a una scala dell’ADR 0009.",
+  "ingresso": {
+    "operazione": "splineLength",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1
+      ],
+      "punti_di_controllo": [
+        [
+          100000,
+          -100000
+        ],
+        [
+          100001,
+          -100000
+        ],
+        [
+          100002,
+          -99999
+        ],
+        [
+          100002,
+          -99997
+        ]
+      ]
+    }
+  },
+  "atteso": {
+    "lunghezza": {
+      "valore": 4,
+      "tolleranza": 9.095128916669637e-08
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "La Bézier cubica di base ha C(t) = (3t − t³, 3t²), perché i suoi punti di controllo sono (0,0), (1,0), (2,1), (2,3). C′ = (3 − 3t², 6t), quindi |C′| = 3(1 + t²) e la lunghezza parziale è 3t + t³. Si applica la scala 1 e si trasla di (100000, -100000); lunghezza a t = 1: 4 × 1. Tolleranza 2^-40 × max(M, L), con M = 100002."
+  }
+}

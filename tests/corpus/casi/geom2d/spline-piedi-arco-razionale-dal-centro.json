@@ -1,0 +1,93 @@
+{
+  "versione": 1,
+  "id": "spline-piedi-arco-razionale-dal-centro",
+  "componente": "geom2d",
+  "descrizione": "Tutto il quarto di cerchio razionale è un tratto di piedi, non l'intera spline chiusa.",
+  "ingresso": {
+    "operazione": "splinePerpendicularFeet",
+    "spline": {
+      "grado": 2,
+      "nodi": [
+        0,
+        0,
+        0,
+        1,
+        1,
+        1
+      ],
+      "punti_di_controllo": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "pesi": [
+        1,
+        1,
+        2
+      ]
+    },
+    "punto": [
+      0,
+      0
+    ]
+  },
+  "atteso": {
+    "punti": [],
+    "tratti": [
+      {
+        "intera": false,
+        "da": {
+          "punto": [
+            {
+              "valore": 1.0,
+              "tolleranza": 5.684341886080802e-14
+            },
+            {
+              "valore": 0.0,
+              "tolleranza": 5.684341886080802e-14
+            }
+          ],
+          "posizione": {
+            "posizione": "atStart",
+            "parametro": {
+              "valore": 0.0,
+              "tolleranza": 5.684341886080802e-14
+            }
+          }
+        },
+        "a": {
+          "punto": [
+            {
+              "valore": 0.0,
+              "tolleranza": 5.684341886080802e-14
+            },
+            {
+              "valore": 1.0,
+              "tolleranza": 5.684341886080802e-14
+            }
+          ],
+          "posizione": {
+            "posizione": "atEnd",
+            "parametro": {
+              "valore": 1.0,
+              "tolleranza": 5.684341886080802e-14
+            }
+          }
+        }
+      }
+    ]
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "La Bézier omogenea ha numeratori (1−u², 2u) e denominatore 1+u². Vale (1−u²)²+(2u)²=(1+u²)², quindi C·C′=0 su [0,1]. I due estremi sono (1,0) e (0,1), distinti: intera è falso. Tolleranze assolute: E = 2^-44 × 1."
+  }
+}

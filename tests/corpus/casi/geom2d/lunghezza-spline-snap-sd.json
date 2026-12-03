@@ -1,0 +1,86 @@
+{
+  "versione": 1,
+  "id": "lunghezza-spline-snap-sd",
+  "componente": "geom2d",
+  "descrizione": "_mid SD: spline chiusa per vertici.",
+  "ingresso": {
+    "operazione": "splinePointAtDistance",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        2.0,
+        3.0,
+        4.0,
+        5.0,
+        5.0,
+        5.0,
+        5.0
+      ],
+      "punti_di_controllo": [
+        [
+          374.9166666666667,
+          21.98333333333334
+        ],
+        [
+          384.3333333333334,
+          25.83333333333334
+        ],
+        [
+          398.2,
+          44.9
+        ],
+        [
+          368.6,
+          66.2
+        ],
+        [
+          336.9,
+          52.4
+        ],
+        [
+          341.7,
+          21.8
+        ],
+        [
+          365.5,
+          18.13333333333333
+        ],
+        [
+          374.9166666666667,
+          21.98333333333334
+        ]
+      ]
+    },
+    "da": "start",
+    "distanza": 70.84979540011375
+  },
+  "atteso": {
+    "punto": [
+      {
+        "valore": 354.7915939384368,
+        "tolleranza": 0.0005
+      },
+      {
+        "valore": 58.74697544846254,
+        "tolleranza": 0.0005
+      }
+    ],
+    "posizione": {
+      "posizione": "inside",
+      "parametro": {
+        "valore": 2.4514254946475766,
+        "tolleranza": 1.2366734998104192e-11
+      }
+    }
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-spline-snap",
+    "procedimento": "SPLINE D6 del DXF autocad-spline-snap; la sezione SD di autocad-spline-snap-ricetta identifica la LINE 159 come risposta a _mid. Sui nodi distinti del tratto utile, integrare |C′(u)| con Gauss–Kronrod adattiva in SciPy e ricontrollare con de Boor in coordinate omogenee e quadratura mpmath a 55 cifre. Per invertire la lunghezza, risolvere l’integrale parziale uguale a d nello stesso intervallo di nodi e valutare C(u). I due calcoli concordano entro 1e-12 sulle lunghezze e sulle coordinate. L = 141.6995908002275011; d = L/2 misurata dall’inizio, anche se la spline è chiusa. Per il punto fa fede l’estremo della LINE salvato nel DXF; il parametro viene dall’inversione indipendente. M = 398.2; per il parametro si divide 2^-40 × max(M, d) + 2^-48 × M per il limite inferiore locale |C′| > 29.4; si arrotonda la tolleranza per eccesso includendo mezzo ulp del valore scritto. Scarto ammesso di 5e-4 per coordinata rispetto alla LINE."
+  }
+}

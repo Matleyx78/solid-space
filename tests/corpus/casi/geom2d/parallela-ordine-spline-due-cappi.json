@@ -1,0 +1,282 @@
+{
+  "versione": 1,
+  "id": "parallela-ordine-spline-due-cappi",
+  "componente": "geom2d",
+  "descrizione": "Parallela di una spline aperta di grado 2 a due archi di parabola uniti da una valle (#328, free_offset.hpp, SplineOffset e regola 2), verso l'interno degli archi a 2.5: la parallela grezza fa due cappi, che si tolgono, e restano tre pezzi aperti, in ordine lungo la sorgente. L'ordine e' confrontato, senza come_insieme.",
+  "ingresso": {
+    "operazione": "freeOffsetCurve",
+    "spline": {
+      "grado": 2,
+      "nodi": [
+        0,
+        0,
+        0,
+        4,
+        5,
+        9,
+        9,
+        9
+      ],
+      "punti_di_controllo": [
+        [
+          -4,
+          0
+        ],
+        [
+          0,
+          8
+        ],
+        [
+          5,
+          -2
+        ],
+        [
+          10,
+          8
+        ],
+        [
+          14,
+          0
+        ]
+      ]
+    },
+    "distanza": -2.5
+  },
+  "atteso": {
+    "esito": "done",
+    "pezzi": [
+      {
+        "chiuso": false,
+        "inizio": [
+          {
+            "valore": -1.7639320225002102,
+            "tolleranza": 4e-12
+          },
+          {
+            "valore": -1.118033988749895,
+            "tolleranza": 4e-12
+          }
+        ],
+        "fine": [
+          {
+            "valore": 0.0,
+            "tolleranza": 4e-12
+          },
+          {
+            "valore": 1.4375,
+            "tolleranza": 4e-12
+          }
+        ],
+        "al_piu_punti_di_controllo": "4096",
+        "campioni": [
+          [
+            {
+              "valore": -1.329392144688852,
+              "tolleranza": 4e-12
+            },
+            {
+              "valore": -0.30284734589208456,
+              "tolleranza": 4e-12
+            }
+          ],
+          [
+            {
+              "valore": -0.9198742641553908,
+              "tolleranza": 4e-12
+            },
+            {
+              "valore": 0.3632495094369272,
+              "tolleranza": 4e-12
+            }
+          ],
+          [
+            {
+              "valore": -0.5478279763924242,
+              "tolleranza": 4e-12
+            },
+            {
+              "valore": 0.8757623811139393,
+              "tolleranza": 4e-12
+            }
+          ],
+          [
+            {
+              "valore": -0.23223304703363118,
+              "tolleranza": 4e-12
+            },
+            {
+              "valore": 1.2322330470336311,
+              "tolleranza": 4e-12
+            }
+          ]
+        ]
+      },
+      {
+        "chiuso": false,
+        "inizio": [
+          {
+            "valore": 0.0,
+            "tolleranza": 4e-12
+          },
+          {
+            "valore": 1.4375,
+            "tolleranza": 4e-12
+          }
+        ],
+        "fine": [
+          {
+            "valore": 10.0,
+            "tolleranza": 4e-12
+          },
+          {
+            "valore": 1.4375,
+            "tolleranza": 4e-12
+          }
+        ],
+        "al_piu_punti_di_controllo": "4096",
+        "campioni": [
+          [
+            {
+              "valore": 0.23223304703363118,
+              "tolleranza": 4e-12
+            },
+            {
+              "valore": 1.2322330470336311,
+              "tolleranza": 4e-12
+            }
+          ],
+          [
+            {
+              "valore": 0.9198742641553908,
+              "tolleranza": 4e-12
+            },
+            {
+              "valore": 0.3632495094369272,
+              "tolleranza": 4e-12
+            }
+          ],
+          [
+            {
+              "valore": 2.732233047033631,
+              "tolleranza": 4e-12
+            },
+            {
+              "valore": -2.517766952966369,
+              "tolleranza": 4e-12
+            }
+          ],
+          [
+            {
+              "valore": 5.0,
+              "tolleranza": 4e-12
+            },
+            {
+              "valore": -3.5,
+              "tolleranza": 4e-12
+            }
+          ],
+          [
+            {
+              "valore": 7.267766952966369,
+              "tolleranza": 4e-12
+            },
+            {
+              "valore": -2.517766952966369,
+              "tolleranza": 4e-12
+            }
+          ],
+          [
+            {
+              "valore": 9.080125735844609,
+              "tolleranza": 4e-12
+            },
+            {
+              "valore": 0.3632495094369272,
+              "tolleranza": 4e-12
+            }
+          ],
+          [
+            {
+              "valore": 9.767766952966369,
+              "tolleranza": 4e-12
+            },
+            {
+              "valore": 1.2322330470336311,
+              "tolleranza": 4e-12
+            }
+          ]
+        ]
+      },
+      {
+        "chiuso": false,
+        "inizio": [
+          {
+            "valore": 10.0,
+            "tolleranza": 4e-12
+          },
+          {
+            "valore": 1.4375,
+            "tolleranza": 4e-12
+          }
+        ],
+        "fine": [
+          {
+            "valore": 11.76393202250021,
+            "tolleranza": 4e-12
+          },
+          {
+            "valore": -1.118033988749895,
+            "tolleranza": 4e-12
+          }
+        ],
+        "al_piu_punti_di_controllo": "4096",
+        "campioni": [
+          [
+            {
+              "valore": 10.232233047033631,
+              "tolleranza": 4e-12
+            },
+            {
+              "valore": 1.2322330470336311,
+              "tolleranza": 4e-12
+            }
+          ],
+          [
+            {
+              "valore": 10.547827976392425,
+              "tolleranza": 4e-12
+            },
+            {
+              "valore": 0.8757623811139393,
+              "tolleranza": 4e-12
+            }
+          ],
+          [
+            {
+              "valore": 10.919874264155391,
+              "tolleranza": 4e-12
+            },
+            {
+              "valore": 0.3632495094369272,
+              "tolleranza": 4e-12
+            }
+          ],
+          [
+            {
+              "valore": 11.329392144688851,
+              "tolleranza": 4e-12
+            },
+            {
+              "valore": -0.30284734589208456,
+              "tolleranza": 4e-12
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "La spline, C1 con nodi semplici, e' fatta di tre archi di Bezier di grado 2: con i nodi 0, 4, 5, 9 il punto al nodo 4 e' (1 * (0, 8) + 4 * (5, -2))/5 = (4, 0) e quello al nodo 5 e' (4 * (5, -2) + 1 * (10, 8))/5 = (6, 0). Quindi: (-4, 0), (0, 8), (4, 0), cioe' y = 4 - x^2/4 su [-4, 4]; (4, 0), (5, -2), (6, 0), cioe' la valle y = (x - 4)(x - 6) su [4, 6]; (6, 0), (10, 8), (14, 0), cioe' y = 4 - (x - 10)^2/4 su [6, 14]; le tangenti si raccordano in (4, 0) (direzione (1, -2)) e in (6, 0) (direzione (1, 2)), senza spigoli. Per ciascun arco vale il calcolo di parallela-code-spline-un-cappio: a destra, verso l'interno dell'arco, oltre il raggio minimo, quindi la parallela grezza fa un cappio con due cuspidi. Con tangente (1, -x/2) e s = sqrt(1 + x^2/4), la normale a destra e' (-x/2, -1)/s e la parallela grezza e' P(x) = (x (1 - 1.25/s), 4 - x^2/4 - 2.5/s). P_x = 0 con x != 0 quando s = 1.25, cioe' x = +-1.5: per simmetria il cappio si chiude in X = P(+-1.5) = (0, 3.4375 - 2) = (0, 23/16), unico autoincrocio. X dista 2.5 dalla curva: la distanza al quadrato da (x, 4 - x^2/4) e' x^2 + (41/16 - x^2/4)^2, con minimo 6.25 per x^2 = 9/4 (agli estremi x = +-4 vale 18.07). Il secondo arco e' il primo traslato di 10: X2 = (10, 23/16). La valle va verso l'esterno della sua curvatura (a destra di una curva convessa verso il basso, raggio minimo 0.5): la sua parallela grezza P(x) = (x + 2.5 y'/s, (x - 4)(x - 6) - 2.5/s), y' = 2x - 10, s = sqrt(1 + y'^2), va senza incroci da (4 - sqrt(5), -sqrt(5)/2) a (6 + sqrt(5), -sqrt(5)/2) passando per (5, -3.5). Controllo indipendente in double: 8001 punti della parallela grezza di tutta la curva, distanza dalla curva campionata con 400001 punti: tenuti esattamente quelli con base x in [-4, -1.5], [1.5, 8.5] e [11.5, 14] (alla risoluzione 0.00225). Tre pezzi in ordine lungo la sorgente: da (-4 + sqrt(5), -sqrt(5)/2) a X1 = (0, 23/16); da X1 a X2 = (10, 23/16); da X2 a (14 - sqrt(5), -sqrt(5)/2). Campioni (mpmath a 50 cifre): sul primo base x = -3.5, -3, -2.5, -2; sul secondo x = 2, 3 (primo arco), 4.5, 5, 5.5 (valle), 7, 8 (secondo arco); sul terzo x = 12, 12.5, 13, 13.5. Tolleranza 4e-12: 2^-44 * max(N, |p|) con N = 14 (la grandezza della spline) piu' la fascia della regola 2 attorno agli incroci, al piu' 2^-42 * 14 = 3.2e-12, arrotondato per eccesso. Punti di controllo: il solo tetto del contratto, 4096."
+  }
+}

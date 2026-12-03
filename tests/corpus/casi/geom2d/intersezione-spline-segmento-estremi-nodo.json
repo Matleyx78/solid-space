@@ -1,0 +1,148 @@
+{
+  "versione": 1,
+  "id": "intersezione-spline-segmento-estremi-nodo",
+  "componente": "geom2d",
+  "descrizione": "#324 — Tre incroci con un segmento, ai due estremi della spline prolungata e a un nodo interno.",
+  "ingresso": {
+    "operazione": "anyIntersect",
+    "prima": {
+      "spline": {
+        "grado": 1,
+        "nodi": [
+          0,
+          0,
+          1,
+          2,
+          3,
+          4,
+          4
+        ],
+        "punti_di_controllo": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            -1
+          ],
+          [
+            4,
+            0
+          ]
+        ]
+      }
+    },
+    "prolunga_prima": "extended",
+    "seconda": {
+      "segmento": {
+        "inizio": [
+          5,
+          0
+        ],
+        "fine": [
+          -1,
+          0
+        ]
+      }
+    },
+    "prolunga_seconda": "none"
+  },
+  "atteso": {
+    "punti": [
+      {
+        "punto": [
+          {
+            "valore": 0.0,
+            "tolleranza": 8.526512829121203e-13
+          },
+          {
+            "valore": 0.0,
+            "tolleranza": 2.842170943040401e-13
+          }
+        ],
+        "contatto": "crossing",
+        "sulla_prima": {
+          "parametro": {
+            "valore": 0.0,
+            "tolleranza": 1.1368683772161605e-12
+          }
+        },
+        "sulla_seconda": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 5.0,
+            "tolleranza": 1.1368683772161605e-12
+          }
+        }
+      },
+      {
+        "punto": [
+          {
+            "valore": 2.0,
+            "tolleranza": 8.526512829121203e-13
+          },
+          {
+            "valore": 0.0,
+            "tolleranza": 2.842170943040401e-13
+          }
+        ],
+        "contatto": "crossing",
+        "sulla_prima": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 2.0,
+            "tolleranza": 1.1368683772161605e-12
+          }
+        },
+        "sulla_seconda": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 3.0,
+            "tolleranza": 1.1368683772161605e-12
+          }
+        }
+      },
+      {
+        "punto": [
+          {
+            "valore": 4.0,
+            "tolleranza": 8.526512829121203e-13
+          },
+          {
+            "valore": 0.0,
+            "tolleranza": 2.842170943040401e-13
+          }
+        ],
+        "contatto": "crossing",
+        "sulla_prima": {
+          "parametro": {
+            "valore": 4.0,
+            "tolleranza": 1.1368683772161605e-12
+          }
+        },
+        "sulla_seconda": {
+          "posizione": "inside",
+          "parametro": {
+            "valore": 1.0,
+            "tolleranza": 1.1368683772161605e-12
+          }
+        }
+      }
+    ],
+    "sovrapposizioni": [],
+    "omessi_fuori_dominio": "0"
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Ogni campata di grado 1 è affine, anche sulle due semirette: x=u, e y cambia segno a u=0, 2, 4. Il segmento cammina da x=5 verso sinistra, quindi s=5−x. Le due campate al nodo u=2 descrivono un solo passaggio. E=5·2^-44; le pendenze di modulo 1 danno |Δx|≤3E e |Δy|≤E dalla vicinanza alle due curve. Per i parametri si somma E in x. Non si impone la Location della spline entro la fascia dei suoi estremi."
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "versione": 1,
+  "id": "spline-distanza-meta-chiusa-non-agganciata",
+  "componente": "geom2d",
+  "descrizione": "#327 (PS9): La metà della lunghezza sulla spline periodica cade dall’altra parte della cucitura.",
+  "ingresso": {
+    "operazione": "splinePointAtDistance",
+    "spline": {
+      "grado": 2,
+      "nodi": [0, 1, 2, 3, 4, 5, 6, 7, 8],
+      "punti_di_controllo": [[ 2, 0 ], [ 0, 2 ], [ -2, 0 ], [ 0, -2 ], [ 2, 0 ], [ 0, 2 ]]
+    },
+    "da": "start",
+    "distanza": 4.591174298785276
+  },
+  "atteso": {
+    "punto": [
+      {
+        "valore": -1.0,
+        "tolleranza": 4.18277043919805e-12
+      },
+      {
+        "valore": -1.0,
+        "tolleranza": 4.18277043919805e-12
+      }
+    ],
+    "posizione": {
+      "posizione": "inside",
+      "parametro": {
+        "valore": 4.0,
+        "tolleranza": 2.091385219599025e-12
+      }
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Il primo arco sul tratto [2,3], per t = u−2, vale C(t) = (1−2t, 1+2t−2t²) dalla base quadratica uniforme. Sugli altri tre intervalli utili la formula ruota di multipli di 90°. C(2) = C(6) = (1,1), quindi la spline è chiusa ma non agganciata. A u = 4 sono percorsi due archi uguali e il punto è (−1,−1). Si dà come distanza il double di 2(√2+asinh(1)). La tolleranza del punto somma 2^-40 × max(2,d), 2^-48 × 2 e l’arrotondamento di d; quella del parametro divide questa somma per la velocità minima 2."
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "versione": 1,
+  "id": "spline-area-aperta-quasi-allineata",
+  "componente": "geom2d",
+  "descrizione": "#327 (PS9): Un controllo quasi allineato con la corda lascia un’area piccola ma non nulla.",
+  "ingresso": {
+    "operazione": "splineArea",
+    "spline": {
+      "grado": 2,
+      "nodi": [0, 0, 0, 1, 1, 1],
+      "punti_di_controllo": [[ 0, 0 ], [ 1, "0x1p-24" ], [ 2, 0 ]]
+    }
+  },
+  "atteso": {
+    "area": {
+      "valore": 3.9736429850260414e-08,
+      "tolleranza": 3.637978807093919e-12
+    }
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Sia h = 2^-24. Le basi di Bernstein danno x = 2t e y = 2ht(1−t). Integrando y dx su [0,1] si ottiene |−2h/3|; la corda a y = 0 non contribuisce. Tolleranza 2^-40 × M², con M = 2."
+  }
+}

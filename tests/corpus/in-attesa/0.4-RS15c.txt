@@ -1,0 +1,14 @@
+# [0.4-RS15c] riferimenti della parallela di ellissi e spline dai file di AutoCAD (#404)
+geom2d/parallela-libera-autocad-o1-ellisse-fuori #405
+geom2d/parallela-libera-autocad-o2-arco-ellisse-dentro #405
+geom2d/parallela-libera-autocad-o3-spline-sopra #405
+geom2d/parallela-libera-autocad2-o1-spline-chiusa-fuori #405
+geom2d/parallela-libera-autocad2-o2-spline-razionale-sopra #405
+geom2d/parallela-libera-autocad2-o3-spline-grado-2-sotto #405
+geom2d/parallela-libera-autocad2-o4-spline-per-un-punto #405
+geom2d/parallela-libera-diagnosi-distanza-infinita #405
+geom2d/parallela-libera-diagnosi-distanza-nan #405
+geom2d/parallela-libera-diagnosi-distanza-negativa-oltre-kmaxcoordinate #405
+geom2d/parallela-libera-diagnosi-distanza-oltre-kmaxcoordinate #405
+geom2d/parallela-libera-diagnosi-ellisse-non-valida #405
+geom2d/parallela-libera-diagnosi-spline-non-valida-prima-della-distanza #405

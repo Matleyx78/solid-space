@@ -1,0 +1,60 @@
+{
+  "versione": 1,
+  "id": "spline-finestra-non-agganciata-inizio-fuori",
+  "componente": "geom2d",
+  "descrizione": "withinRectangle della cubica non agganciata con il lato sinistro circa 4 delta a destra dell'inizio della curva (7/6, 11/6), il suo x minimo: falso.",
+  "ingresso": {
+    "operazione": "splineWithinRectangle",
+    "spline": {
+      "grado": 3,
+      "nodi": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "punti_di_controllo": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          3,
+          -1
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          6,
+          0
+        ]
+      ]
+    },
+    "angolo": [
+      1.1666666666682584,
+      0.14800413513490346
+    ],
+    "angolo_opposto": [
+      4.166666666668259,
+      1.8333333333349249
+    ]
+  },
+  "atteso": {
+    "contiene": false
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Valori dalla definizione di spline.hpp (Spline): curva C(u) = sum N_(i,p)(u) w_i P_i / sum N_(i,p)(u) w_i sull'intervallo utile [u_p, u_n], con i double dei dati letti come razionali esatti (fractions di Python). Su ogni arco [u_j, u_(j+1)] le funzioni di base sono polinomi ricavati con la ricorrenza di Cox e de Boor in aritmetica esatta; x(u) = X(u)/W(u) e y(u) = Y(u)/W(u). Estremi di una coordinata: i valori agli estremi di ogni arco (estremi della spline, nodi, spigoli) e alle radici di X'W - XW' (o Y'W - YW') dentro l'arco, isolate con le successioni di Sturm su razionali e strette per bisezione fino a un intervallo largo 2^-200; il valore della coordinata lì si calcola in aritmetica esatta. Fascia: N = 6.0 (grandezza della spline e degli angoli), delta = 2^-44 * N = 3.410605e-13. Spline del caso spline-ingombro-non-agganciata: x minimo esatto 7/6, all'inizio C(3) = (7/6, 11/6). Lato sinistro x = 1.1666666666682584, 4.667 delta a destra: l'inizio è fuori più in là di delta, risposta esatta falsa. Gli altri lati sono quelli di spline-finestra-non-agganciata-allargata."
+  }
+}
