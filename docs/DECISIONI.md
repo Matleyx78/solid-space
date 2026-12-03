@@ -916,3 +916,14 @@ i rimandi ai documenti che cambia.
   Questa decisione autorizza la correzione del commento di `joinToSpline` in
   `spline_fit.hpp` e la riga **Corretto:** dell'ADR 0023; la correzione si
   rivede con la lista di [CONTRATTI.md](CONTRATTI.md) prima del merge.
+
+- **2026-12-03 — I raccordi di AutoCAD che non seguono `fillet`.** Per la
+  [issue #431](https://github.com/Matleyx78/solid-space/issues/431) il
+  responsabile sceglie la strada (a): il contratto di `any_tangency.hpp` non
+  cambia. Nei cinque raccordi F2 e F4 di `autocad-curve-modifica` e F2, F4 e
+  F5 di `autocad-curve-modifica-2` i riferimenti scrivono il risultato del
+  contratto e citano nella provenienza il diverso cerchio di AutoCAD; solo per
+  F1 del primo file e F1, F3 e F6 del secondo l'arco e le curve tagliate del
+  file sono la verità. L'[ADR 0022](adr/0022-tangenti-parallele-e-raccordi-con-ellissi-e-spline.md),
+  «Valutazione», registra i cinque centri e corregge la precedente valutazione
+  di F4: la regola del lato locale non dà l'arco `CE` di AutoCAD.

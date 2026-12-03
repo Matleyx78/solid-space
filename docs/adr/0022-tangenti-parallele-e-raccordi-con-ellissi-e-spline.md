@@ -88,15 +88,31 @@ blocca PT13, PT19 e PT20 della 0.8.2 di Tecnigrafo.
     dai due lati (F4: parametri da 1,5589 a 2,5227; F5: da 0,6189 a 1,2301);
     raggio 0 fra spline e linea (F6: tutte e due fino a (339,2221;
     311,9259));
+  - in cinque raccordi `FILLET` AutoCAD sceglie un cerchio diverso da quello
+    del contratto. In `autocad-curve-modifica`: F2, contratto
+    (147,4675899102; 317,3336270030), AutoCAD `CD`
+    (158,7345156096; 333,1599089983); F4, contratto
+    (358,9; 348,2976375701), AutoCAD `CE` (358,9; 339,1708235193). In
+    `autocad-curve-modifica-2`: F2, contratto
+    (84,3230921976; 314,0547953920), AutoCAD `FA`
+    (87,0917390004; 308,6681451449); F4, contratto
+    (192,6; 310,1005219717), AutoCAD `FC` (192,6; 328,6993923922); F5,
+    contratto (258; 310,5174581208), AutoCAD `FD` (258; 328,2087212143).
+    I riferimenti fissano il risultato del contratto e registrano il cerchio di
+    AutoCAD nella provenienza; F1 del primo file e F1, F3 e F6 del secondo
+    coincidono invece con il contratto;
   - **snap** (`autocad-spline-snap`): `_tan` e `_per` da un punto dato su SA–SE
     (aperte e chiuse, per passaggi, per vertici, razionale); con più tangenti
     possibili (SB, SD) AutoCAD prende quella vicina al punto di scelta.
 - **Non verificato:** nessun prototipo, quindi i costi sono un obiettivo
-  (Decisione, punto 10). La regola del lato locale della spline in `FILLET`
-  (scelta 11, strada a) torna con F4 di `autocad-curve-modifica`, ma gli altri
-  raccordi con una spline non sono stati calcolati: li controlla il pacchetto
-  di riferimenti, e se AutoCAD sceglie un altro cerchio si apre una issue
-  `contratto`. Non è provato che cosa faccia AutoCAD con la parallela di una
+  (Decisione, punto 10). Il controllo indipendente dei riferimenti mostra che
+  la regola del lato locale della spline in `FILLET` (scelta 11, strada a)
+  **non** dà `CE` in F4 di `autocad-curve-modifica`: dà il centro
+  (358,9; 348,2976375701), la parte della spline dall'inizio e l'arco corto,
+  mentre AutoCAD dà `CE`, centro (358,9; 339,1708235193), la parte opposta e
+  l'arco lungo. La scelta del responsabile nella issue #431 mantiene il
+  contratto; le altre quattro differenze sono elencate sopra. Non è provato
+  che cosa faccia AutoCAD con la parallela di una
   spline che si incrocia da sola o con uno spigolo (*Kink*).
 
 ### I casi della richiesta
