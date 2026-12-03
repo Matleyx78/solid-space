@@ -44,9 +44,11 @@ std::optional<Diagnosis> readEllipseData(const Ellipse& ellipse, EllipseData& re
     const bool whole = arc.span == detail::ArcSpan::whole;
     double sweep = kFullTurn;
     if (!whole) {
-        const double end =
-            robust::atan2(arc.endDirection.y.toDouble(), arc.endDirection.x.toDouble());
-        sweep = end - start;
+        const double startX = arc.startDirection.x.toDouble();
+        const double startY = arc.startDirection.y.toDouble();
+        const double endX = arc.endDirection.x.toDouble();
+        const double endY = arc.endDirection.y.toDouble();
+        sweep = robust::atan2(startX * endY - startY * endX, startX * endX + startY * endY);
         if (sweep <= 0.0) {
             sweep += kFullTurn;
         }
@@ -66,26 +68,21 @@ double simpson(const EllipseData& data, double from, double to) {
     return (to - from) * (speed(data, from) + 4.0 * speed(data, middle) + speed(data, to)) / 6.0;
 }
 
-double integrate(const EllipseData& data, double from, double to) {
+double integrateInterval(const EllipseData& data, double from, double to, double tolerance) {
     if (from == to) {
         return 0.0;
     }
-    // Adaptive Simpson's correction bounds the integration error by the
-    // accumulated local estimates. 2^-44*a leaves more than eight times the
-    // allowance required by kRelativeLengthError, even for one turn.
-    const double tolerance = 0x1p-44 * data.semiMajor;
 
     struct Interval {
         double from;
         double to;
         double estimate;
         double tolerance;
-        int depth;
     };
 
     std::vector<Interval> pending;
     pending.reserve(64);
-    pending.push_back({from, to, simpson(data, from, to), tolerance, 14});
+    pending.push_back({from, to, simpson(data, from, to), tolerance});
     double result = 0.0;
     while (!pending.empty()) {
         const Interval interval = pending.back();
@@ -95,13 +92,45 @@ double integrate(const EllipseData& data, double from, double to) {
         const double right = simpson(data, middle, interval.to);
         const double refined = left + right;
         const double correction = (refined - interval.estimate) / 15.0;
-        if (std::fabs(correction) <= interval.tolerance || interval.depth == 0) {
+        if (std::fabs(correction) <= interval.tolerance || middle == interval.from ||
+            middle == interval.to) {
             result += refined + correction;
         } else {
             const double childTolerance = interval.tolerance * 0.5;
-            pending.push_back({middle, interval.to, right, childTolerance, interval.depth - 1});
-            pending.push_back({interval.from, middle, left, childTolerance, interval.depth - 1});
+            pending.push_back({middle, interval.to, right, childTolerance});
+            pending.push_back({interval.from, middle, left, childTolerance});
         }
+    }
+    return result;
+}
+
+double integrate(const EllipseData& data, double from, double to) {
+    if (from == to) {
+        return 0.0;
+    }
+    // Split at every vertex: on each resulting interval the speed is smooth
+    // in its interior, including for arbitrarily small positive ratios. The
+    // accumulated Simpson corrections are limited to 2^-46*a, sixteen times
+    // below the public length allowance for one integration.
+    constexpr double kToleranceFactor = 0x1p-46;
+    std::vector<double> cuts{from};
+    const int firstVertexIndex = static_cast<int>(std::floor(from / kQuarterTurn));
+    for (int index = firstVertexIndex; index <= firstVertexIndex + 5; ++index) {
+        const double vertex = static_cast<double>(index) * kQuarterTurn;
+        if (vertex > from) {
+            if (vertex >= to) {
+                break;
+            }
+            cuts.push_back(vertex);
+        }
+    }
+    cuts.push_back(to);
+
+    const double tolerance = kToleranceFactor * data.semiMajor;
+    double result = 0.0;
+    for (std::size_t index = 1; index < cuts.size(); ++index) {
+        result += integrateInterval(data, cuts[index - 1], cuts[index],
+                                    tolerance * (cuts[index] - cuts[index - 1]) / (to - from));
     }
     return result;
 }
