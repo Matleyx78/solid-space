@@ -1,0 +1,62 @@
+{
+  "versione": 1,
+  "id": "spline-lunghezza-cerchio-razionale-chiuso",
+  "componente": "geom2d",
+  "descrizione": "#327 (PS9): La spline agganciata chiusa che descrive un cerchio razionale si misura una sola volta.",
+  "ingresso": {
+    "operazione": "splineLength",
+    "spline": {
+      "grado": 2,
+      "nodi": [0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 4],
+      "punti_di_controllo": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          -1,
+          1
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          -1
+        ],
+        [
+          0,
+          -1
+        ],
+        [
+          1,
+          -1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "pesi": [1, 1, 2, 1, 1, 1, 2, 1, 1]
+    }
+  },
+  "atteso": {
+    "lunghezza": {
+      "valore": 6.283185307179586,
+      "tolleranza": 5.714768676497172e-12
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "I nodi doppi separano quattro Bézier razionali. Il primo arco è C(t) = ((1−t²)/(1+t²), 2t/(1+t²)). Gli altri sono riflessi o ruotati di multipli di un quarto di giro, con eventuale inversione del parametro; la direzione lungo il cerchio resta antioraria. Il secondo e il quarto hanno i pesi del primo in ordine inverso. Le giunzioni hanno tangente comune. Ogni arco misura π/2: in totale 2π. Tolleranza 2^-40 × max(M,L), con M = 1."
+  }
+}

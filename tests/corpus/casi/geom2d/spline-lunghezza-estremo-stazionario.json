@@ -1,0 +1,53 @@
+{
+  "versione": 1,
+  "id": "spline-lunghezza-estremo-stazionario",
+  "componente": "geom2d",
+  "descrizione": "#327 (PS9): Un intero primo tratto è fermo e anche la derivata nel punto in cui la curva riparte è nulla.",
+  "ingresso": {
+    "operazione": "splineLength",
+    "spline": {
+      "grado": 3,
+      "nodi": [0, 0, 0, 0, 1, 1, 1, 2, 2, 2, 2],
+      "punti_di_controllo": [
+        [
+          0.125,
+          -0.375
+        ],
+        [
+          0.125,
+          -0.375
+        ],
+        [
+          0.125,
+          -0.375
+        ],
+        [
+          0.125,
+          -0.375
+        ],
+        [
+          0.125,
+          -0.375
+        ],
+        [
+          1.125,
+          -0.375
+        ],
+        [
+          4.125,
+          -0.375
+        ]
+      ]
+    }
+  },
+  "atteso": {
+    "lunghezza": {
+      "valore": 4.0,
+      "tolleranza": 3.751665644813329e-12
+    }
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Il primo arco è costante. Con t = u−1 nel secondo, x = 1/8 + 3t² + t³, y = −3/8: l’integrale di 6t + 3t² su [0,1] è 4. Tolleranza 2^-40 × max(M,L), con M = 4.125."
+  }
+}

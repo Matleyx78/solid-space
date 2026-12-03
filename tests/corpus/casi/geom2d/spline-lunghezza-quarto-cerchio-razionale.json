@@ -1,0 +1,25 @@
+{
+  "versione": 1,
+  "id": "spline-lunghezza-quarto-cerchio-razionale",
+  "componente": "geom2d",
+  "descrizione": "#327 (PS9): Un arco razionale è esattamente un quarto del cerchio unitario, anche con pesi binari.",
+  "ingresso": {
+    "operazione": "splineLength",
+    "spline": {
+      "grado": 2,
+      "nodi": [0, 0, 0, 1, 1, 1],
+      "punti_di_controllo": [[ 1, 0 ], [ 1, 1 ], [ 0, 1 ]],
+      "pesi": [1, 1, 2]
+    }
+  },
+  "atteso": {
+    "lunghezza": {
+      "valore": 1.5707963267948966,
+      "tolleranza": 1.428692169124293e-12
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Le basi di Bernstein pesate danno C(t) = ((1−t²)/(1+t²), 2t/(1+t²)). Il modulo della velocità è 2/(1+t²), la cui primitiva 2 atan(t) dà π/2 tra 0 e 1. Tolleranza 2^-40 × max(M,L), con M = 1."
+  }
+}
