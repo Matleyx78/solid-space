@@ -13,58 +13,123 @@
 #include <cstdint>
 #include <limits>
 #include <stdexcept>
+#include <utility>
 #include <vector>
 
 namespace solid_space::corpus {
 namespace {
 
 // A trial evaluation in double, independent of geom2d, for entro_tolleranza
-// (the PS5 card): de Boor on a fine grid of each span, then a ternary search
-// around the nearest sample. Its error is far below the margin of 1e-9 times
-// the tolerance, and far above the rounding of the construction.
+// (the PS5 card): de Boor on a fine grid of each span, then a few Newton steps
+// on the parameter from the nearest sample. Newton seeks a zero of
+// f(u) = (C(u) - q) . C'(u), the derivative of half the squared distance,
+// with f'(u) = |C'(u)|^2 + (C(u) - q) . C''(u); the derivatives come from de
+// Boor on the derivative control points of the span, and the quotient rule for
+// a rational spline. The distance kept is the smallest among the evaluated
+// points, so a step that does not converge cannot make it smaller than the
+// true one. Its error is far below the margin of 1e-9 times the tolerance, and
+// far above the rounding of the construction.
 
 /// Samples per knot span of the grid.
 constexpr int kSamplesPerSpan = 256;
-/// Steps of the ternary search around the nearest sample.
-constexpr int kSearchSteps = 200;
+/// Newton steps from the nearest sample.
+constexpr int kNewtonSteps = 8;
 /// The margin on the tolerance, relative to it (the PS5 card).
 constexpr double kToleranceMargin = 1e-9;
 
-robust::Point2 splinePoint(const geom2d::Spline& spline, double u) {
-    const int p = spline.degree;
+/// A point in homogeneous coordinates: (w x, w y, w).
+struct Homogeneous {
+    double x = 0.0;
+    double y = 0.0;
+    double w = 0.0;
+};
+
+/// A point of the spline and its first two derivatives at a parameter.
+struct Derivatives {
+    robust::Point2 point;
+    robust::Point2 first;
+    robust::Point2 second;
+};
+
+/// The index s of the knot span [u_s, u_{s+1}) that holds u, within p..n-1.
+std::size_t findSpan(const geom2d::Spline& spline, double u) {
     const auto& knots = spline.knots;
     const std::size_t n = spline.controlPoints.size();
-    auto span = static_cast<std::size_t>(p);
+    auto span = static_cast<std::size_t>(spline.degree);
     while (span + 1 < n && knots[span + 1] <= u) {
         ++span;
     }
-    std::vector<robust::Point2> points(static_cast<std::size_t>(p) + 1);
-    std::vector<double> weights(static_cast<std::size_t>(p) + 1);
-    for (int j = 0; j <= p; ++j) {
-        const auto index = span - static_cast<std::size_t>(p) + static_cast<std::size_t>(j);
-        const double weight = spline.weights.empty() ? 1.0 : spline.weights[index];
-        weights[static_cast<std::size_t>(j)] = weight;
-        points[static_cast<std::size_t>(j)] = {spline.controlPoints[index].x * weight,
-                                               spline.controlPoints[index].y * weight};
-    }
-    for (int r = 1; r <= p; ++r) {
-        for (int j = p; j >= r; --j) {
-            const auto index = span - static_cast<std::size_t>(p) + static_cast<std::size_t>(j);
-            const double left = knots[index];
-            const double right = knots[index + static_cast<std::size_t>(p - r) + 1];
+    return span;
+}
+
+/// de Boor on the points of one span. The point local[j] has index
+/// first + j, and knot i of the curve is knots[i + shift]: shift is m for the
+/// m-th derivative curve, whose knot vector drops m knots at each end.
+Homogeneous deBoor(std::vector<Homogeneous> local, const std::vector<double>& knots,
+                   std::size_t first, std::size_t shift, int degree, double u) {
+    for (int r = 1; r <= degree; ++r) {
+        for (int j = degree; j >= r; --j) {
+            const std::size_t index = first + static_cast<std::size_t>(j);
+            const double left = knots[index + shift];
+            const double right = knots[index + shift + static_cast<std::size_t>(degree - r) + 1];
             const double alpha = (u - left) / (right - left);
             const auto at = static_cast<std::size_t>(j);
-            points[at] = {(1.0 - alpha) * points[at - 1].x + alpha * points[at].x,
-                          (1.0 - alpha) * points[at - 1].y + alpha * points[at].y};
-            weights[at] = (1.0 - alpha) * weights[at - 1] + alpha * weights[at];
+            local[at] = {(1.0 - alpha) * local[at - 1].x + alpha * local[at].x,
+                         (1.0 - alpha) * local[at - 1].y + alpha * local[at].y,
+                         (1.0 - alpha) * local[at - 1].w + alpha * local[at].w};
         }
     }
-    const auto top = static_cast<std::size_t>(p);
-    return {points[top].x / weights[top], points[top].y / weights[top]};
+    return local[static_cast<std::size_t>(degree)];
+}
+
+Derivatives evaluate(const geom2d::Spline& spline, double u) {
+    const int p = spline.degree;
+    const auto& knots = spline.knots;
+    const std::size_t span = findSpan(spline, u);
+    const std::size_t first = span - static_cast<std::size_t>(p);
+    // Level m holds the control points of the m-th derivative curve that act
+    // on the span: indices first..span-m, degree p-m. A level beyond the
+    // degree is zero.
+    std::vector<Homogeneous> level(static_cast<std::size_t>(p) + 1);
+    for (std::size_t j = 0; j < level.size(); ++j) {
+        const double weight = spline.weights.empty() ? 1.0 : spline.weights[first + j];
+        const auto& point = spline.controlPoints[first + j];
+        level[j] = {point.x * weight, point.y * weight, weight};
+    }
+    std::vector<Homogeneous> values(3);
+    for (int m = 0; m <= std::min(p, 2); ++m) {
+        const auto mIndex = static_cast<std::size_t>(m);
+        values[mIndex] = deBoor(level, knots, first, mIndex, p - m, u);
+        if (m == std::min(p, 2)) {
+            break;
+        }
+        // D^{m+1}_i = (p - m) (D^m_{i+1} - D^m_i) / (u_{i+p+1} - u_{i+m+1}):
+        // the denominator spans [u_s, u_{s+1}], which is not empty.
+        std::vector<Homogeneous> next(level.size() - 1);
+        for (std::size_t j = 0; j < next.size(); ++j) {
+            const std::size_t i = first + j;
+            const double factor =
+                static_cast<double>(p - m) /
+                (knots[i + static_cast<std::size_t>(p) + 1] - knots[i + mIndex + 1]);
+            next[j] = {factor * (level[j + 1].x - level[j].x),
+                       factor * (level[j + 1].y - level[j].y),
+                       factor * (level[j + 1].w - level[j].w)};
+        }
+        level = std::move(next);
+    }
+    // The quotient rule for C = A / w.
+    const auto& a = values[0];
+    const auto& a1 = values[1];
+    const auto& a2 = values[2];
+    const robust::Point2 point{a.x / a.w, a.y / a.w};
+    const robust::Point2 tangent{(a1.x - a1.w * point.x) / a.w, (a1.y - a1.w * point.y) / a.w};
+    const robust::Point2 second{(a2.x - 2.0 * a1.w * tangent.x - a2.w * point.x) / a.w,
+                                (a2.y - 2.0 * a1.w * tangent.y - a2.w * point.y) / a.w};
+    return {point, tangent, second};
 }
 
 double distanceFrom(const geom2d::Spline& spline, robust::Point2 q, double u) {
-    const auto point = splinePoint(spline, u);
+    const auto point = evaluate(spline, u).point;
     return std::hypot(point.x - q.x, point.y - q.y);
 }
 
@@ -74,7 +139,6 @@ double distanceToCurve(const geom2d::Spline& spline, robust::Point2 q) {
     const std::size_t n = spline.controlPoints.size();
     double best = std::numeric_limits<double>::infinity();
     double bestParameter = knots[p];
-    double step = 0.0;
     for (std::size_t span = p; span < n; ++span) {
         const double start = knots[span];
         const double end = knots[span + 1];
@@ -87,22 +151,26 @@ double distanceToCurve(const geom2d::Spline& spline, robust::Point2 q) {
             if (distance < best) {
                 best = distance;
                 bestParameter = u;
-                step = (end - start) / kSamplesPerSpan;
             }
         }
     }
-    double low = std::max(knots[p], bestParameter - step);
-    double high = std::min(knots[n], bestParameter + step);
-    for (int i = 0; i < kSearchSteps; ++i) {
-        const double first = low + (high - low) / 3.0;
-        const double second = high - (high - low) / 3.0;
-        if (distanceFrom(spline, q, first) < distanceFrom(spline, q, second)) {
-            high = second;
-        } else {
-            low = first;
+    const double low = knots[p];
+    const double high = knots[n];
+    double u = bestParameter;
+    for (int step = 0; step < kNewtonSteps; ++step) {
+        const auto d = evaluate(spline, u);
+        const double dx = d.point.x - q.x;
+        const double dy = d.point.y - q.y;
+        const double f = dx * d.first.x + dy * d.first.y;
+        const double slope =
+            d.first.x * d.first.x + d.first.y * d.first.y + dx * d.second.x + dy * d.second.y;
+        if (!(slope > 0.0)) {
+            break;
         }
+        u = std::clamp(u - f / slope, low, high);
+        best = std::min(best, distanceFrom(spline, q, u));
     }
-    return std::min(best, distanceFrom(spline, q, 0.5 * (low + high)));
+    return best;
 }
 
 /// Whether every inner fit point lies within the tolerance of the curve.
