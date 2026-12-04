@@ -25,6 +25,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <cstdint>
 #include <functional>
 #include <limits>
 #include <numbers>
@@ -38,7 +39,6 @@ namespace detail = solid_space::geom2d::detail;
 using detail::ApproximatedCurve;
 using detail::CubicApproximation;
 using detail::CubicApproximationOutcome;
-using detail::CurveEnvelope;
 using detail::CurveJet;
 using detail::IntervalPoint;
 using detail::ParameterSide;
@@ -179,8 +179,13 @@ TestCurve corner() {
     return curve;
 }
 
-/// The input of approximateWithCubics() for a test curve.
-ApproximatedCurve approximated(const TestCurve& curve) {
+/// Whether the input gives the optional derivative envelope.
+enum class Derivatives : std::uint8_t { given, missing };
+
+/// The input of approximateWithCubics() for a test curve: the point envelope
+/// always, the derivative envelope when `derivatives` says so.
+ApproximatedCurve approximated(const TestCurve& curve,
+                               Derivatives derivatives = Derivatives::given) {
     ApproximatedCurve input;
     input.first = curve.first;
     input.last = curve.last;
@@ -201,12 +206,20 @@ ApproximatedCurve approximated(const TestCurve& curve) {
         const Values v = values(intervalOf(u), branchOf(u, side));
         return CurveJet{v.point, v.derivative};
     };
-    input.envelope = [values, branchOf](double from, double to) {
+    // The values over [from, to]: the formulas on an interval around it.
+    const auto over = [values, branchOf](double from, double to) {
         const double middle = from + ((to - from) / 2);
         const double radius = std::max(middle - from, to - middle) * (1 + 0x1p-40);
-        const Values v = values(around(middle, radius), branchOf(middle, ParameterSide::after));
-        return CurveEnvelope{v.point, v.derivative};
+        return values(around(middle, radius), branchOf(middle, ParameterSide::after));
     };
+    input.envelope = [over](double from, double to) {
+        return over(from, to).point;
+    };
+    if (derivatives == Derivatives::given) {
+        input.derivativeEnvelope = [over](double from, double to) {
+            return over(from, to).derivative;
+        };
+    }
     const auto start = values(intervalOf(curve.first), breaks.empty() ? 1 : -1).point;
     const auto end = values(intervalOf(curve.last), 1).point;
     input.start = Point2{start.x.centre, start.y.centre};
@@ -350,15 +363,16 @@ std::size_t controlPointsOf(const TestCurve& curve, double tolerance) {
     return result.spline.controlPoints.size();
 }
 
-/// The approximation within kTolerance * S, with its checks; returns the
-/// number of control points (0 when it did not succeed).
-std::size_t approximateAndCheck(const TestCurve& curve, double tolerance) {
+/// The approximation within `tolerance`, with at most `cap` control points,
+/// with its checks; returns the spline (empty when it did not succeed).
+Spline approximatedSpline(const TestCurve& curve, double tolerance,
+                          Derivatives derivatives = Derivatives::given, std::size_t cap = 4096) {
     SCOPED_TRACE(curve.name);
-    const ApproximatedCurve input = approximated(curve);
-    const CubicApproximation result = detail::approximateWithCubics(input, tolerance, 4096);
+    const ApproximatedCurve input = approximated(curve, derivatives);
+    const CubicApproximation result = detail::approximateWithCubics(input, tolerance, cap);
     EXPECT_EQ(result.outcome, CubicApproximationOutcome::done);
     if (result.outcome != CubicApproximationOutcome::done) {
-        return 0;
+        return {};
     }
     expectShape(curve, input, result.spline);
     const auto [fromCurve, fromSpline] = twoDistances(curve, result.spline);
@@ -376,7 +390,7 @@ std::size_t approximateAndCheck(const TestCurve& curve, double tolerance) {
     const auto prepared = detail::checkedSpline(result.spline, 0);
     EXPECT_TRUE(prepared.hasValue());
     if (!prepared.hasValue()) {
-        return 0;
+        return {};
     }
     constexpr int kGrid = 1024;
     for (int k = 0; k <= kGrid; ++k) {
@@ -384,7 +398,49 @@ std::size_t approximateAndCheck(const TestCurve& curve, double tolerance) {
         const Point2 point = detail::roundedPointAt(prepared.value(), u);
         EXPECT_LE(distance(point, curvePoint(curve, u)), tolerance + slack) << u;
     }
-    return result.spline.controlPoints.size();
+    return result.spline;
+}
+
+/// The approximation within `tolerance`, with its checks; returns the number
+/// of control points (0 when it did not succeed).
+std::size_t approximateAndCheck(const TestCurve& curve, double tolerance) {
+    return approximatedSpline(curve, tolerance).controlPoints.size();
+}
+
+/// Whether two splines are the same, bit for bit.
+void expectSameSpline(const Spline& one, const Spline& two) {
+    EXPECT_EQ(one.degree, two.degree);
+    EXPECT_EQ(one.knots, two.knots);
+    EXPECT_TRUE(one.weights.empty() && two.weights.empty());
+    ASSERT_EQ(one.controlPoints.size(), two.controlPoints.size());
+    for (std::size_t k = 0; k < one.controlPoints.size(); ++k) {
+        EXPECT_EQ(one.controlPoints[k].x, two.controlPoints[k].x) << k;
+        EXPECT_EQ(one.controlPoints[k].y, two.controlPoints[k].y) << k;
+    }
+}
+
+/// The parallel curves of the files of AutoCAD, with the number of control
+/// points that the PS14 card allows.
+struct AutoCadCase {
+    TestCurve curve;
+    double size;
+    std::size_t most;
+};
+
+std::vector<AutoCadCase> autoCadCases() {
+    // O1 of autocad-curve-modifica: the whole ellipse with semi-axes 25 and
+    // 10, outside at 3.7 (AutoCAD 64 control points; at most 96). O2: the arc
+    // from 0.9649 to 2.4033, inside at 2.9 (12; at most 18). O5 of
+    // autocad-curve-modifica-2: the ellipse with semi-axes 22.2 and 6.1,
+    // inside at 3.8, the piece above between the crossings of its raw
+    // parallel curve (16; at most 24). S as free_offset.hpp says: the longer
+    // side of the box of the ellipse.
+    return {
+        {ellipse("O1", {40, 200}, 25, 10, -3.7, 0, 2 * kPi, true), 50, 96},
+        {ellipse("O2", {140, 200}, 25, 10, 2.9, 0.96490520795565, 2.403320788414085, false), 50,
+         18},
+        {ellipse("O5", {320.4, 220.7}, 22.2, 6.1, 3.8, 0.6205, 2.5211, false), 44.4, 24},
+    };
 }
 
 std::vector<TestCurve> testCurves() {
@@ -428,29 +484,43 @@ TEST(CubicApproximation, CornerIsATripleKnotAtTheCurvePoint) {
 }
 
 TEST(CubicApproximation, ParallelCurvesOfTheFilesOfAutoCad) {
-    // O1 of autocad-curve-modifica: the whole ellipse with semi-axes 25 and
-    // 10, outside at 3.7 (AutoCAD 64 control points; at most 96). O2: the arc
-    // from 0.9649 to 2.4033, inside at 2.9 (12; at most 18). O5 of
-    // autocad-curve-modifica-2: the ellipse with semi-axes 22.2 and 6.1,
-    // inside at 3.8, the piece above between the crossings of its raw
-    // parallel curve (16; at most 24). S as free_offset.hpp says: the longer
-    // side of the box of the ellipse.
-    struct Case {
-        TestCurve curve;
-        double size;
-        std::size_t most;
-    };
-
-    const std::vector<Case> cases{
-        {ellipse("O1", {40, 200}, 25, 10, -3.7, 0, 2 * kPi, true), 50, 96},
-        {ellipse("O2", {140, 200}, 25, 10, 2.9, 0.96490520795565, 2.403320788414085, false), 50,
-         18},
-        {ellipse("O5", {320.4, 220.7}, 22.2, 6.1, 3.8, 0.6205, 2.5211, false), 44.4, 24},
-    };
-    for (const Case& c : cases) {
+    for (const AutoCadCase& c : autoCadCases()) {
         const std::size_t points = approximateAndCheck(c.curve, kTolerance * c.size);
         EXPECT_GT(points, 0U) << c.curve.name;
         EXPECT_LE(points, c.most) << c.curve.name;
+    }
+}
+
+// The inputs of the PS14 card only: the jets and the point envelope, without
+// the optional derivative envelope. The guarantee in the two directions, with
+// the cap of the card on O2 and O5, and the same spline as with the derivative
+// envelope (the spans are chosen on the jets). The work is some hundred times
+// larger (cubic_approximation.hpp, "The work"), so only O2, O5 and the corner
+// are here, the cheapest curves (half a second in a release build).
+
+TEST(CubicApproximation, ThePointEnvelopeAloneIsEnough) {
+    struct Case {
+        TestCurve curve;
+        double tolerance;
+        std::size_t most;
+    };
+
+    std::vector<Case> cases;
+    for (const AutoCadCase& c : autoCadCases()) {
+        if (c.curve.name != "O1") {
+            cases.push_back({c.curve, kTolerance * c.size, c.most});
+        }
+    }
+    // A break: the one-sided jets and envelopes on the two sides.
+    const TestCurve withCorner = corner();
+    cases.push_back({withCorner, kTolerance * withCorner.size, 4096});
+    for (const Case& c : cases) {
+        SCOPED_TRACE(c.curve.name);
+        const Spline alone = approximatedSpline(c.curve, c.tolerance, Derivatives::missing, c.most);
+        ASSERT_FALSE(alone.controlPoints.empty());
+        EXPECT_LE(alone.controlPoints.size(), c.most);
+        const Spline helped = approximatedSpline(c.curve, c.tolerance, Derivatives::given, c.most);
+        expectSameSpline(alone, helped);
     }
 }
 
@@ -512,12 +582,17 @@ TEST(CubicApproximation, TheSameResultTwice) {
 TEST(CubicApproximation, EnvelopesThatSayNothingEndWithoutASpline) {
     const TestCurve curve = ellipse("circle", {3, -2}, 5, 5, 0, 0, 2 * kPi, true);
     ApproximatedCurve input = approximated(curve);
-    input.envelope = [](double, double) {
-        const IntervalPoint nothing{unknownInterval(), unknownInterval()};
-        return CurveEnvelope{nothing, nothing};
+    const auto saysNothing = [](double, double) {
+        return IntervalPoint{unknownInterval(), unknownInterval()};
     };
+    input.envelope = saysNothing;
+    input.derivativeEnvelope = saysNothing;
     const auto result = detail::approximateWithCubics(input, kTolerance * curve.size, 4096);
     EXPECT_EQ(result.outcome, CubicApproximationOutcome::tooManyControlPoints);
+    // The point envelope that says nothing, and no derivative envelope.
+    input.derivativeEnvelope = nullptr;
+    const auto alone = detail::approximateWithCubics(input, kTolerance * curve.size, 4096);
+    EXPECT_EQ(alone.outcome, CubicApproximationOutcome::tooManyControlPoints);
 
     ApproximatedCurve blind = approximated(curve);
     blind.jet = [](double, ParameterSide) {

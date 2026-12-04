@@ -219,6 +219,7 @@ public:
 
         std::vector<std::pair<double, double>> pieces{{a, b}};
         std::size_t used = 0;
+        std::size_t blind = 0;
         while (!pieces.empty()) {
             const auto [v, w] = pieces.back();
             pieces.pop_back();
@@ -240,16 +241,30 @@ public:
             if (!(((dx * dx) + (dy * dy)) < centreLimit * centreLimit)) {
                 return false;
             }
-            const CurveEnvelope envelope = m_curve.envelope(v, w);
+            const IntervalPoint envelope = m_curve.envelope(v, w);
+            // Without the optional derivative envelope only the point bound.
+            const IntervalPoint derivatives =
+                m_curve.derivativeEnvelope ? m_curve.derivativeEnvelope(v, w)
+                                           : IntervalPoint{unknownInterval(), unknownInterval()};
             const IntervalPoint slope{quotient(cubicDerivative.x, h),
                                       quotient(cubicDerivative.y, h)};
-            const PieceTerms terms{difference, envelope.derivative - slope, envelope.point - cubic,
-                                   slope, curvature};
+            const PieceTerms terms{difference, derivatives - slope, envelope - cubic, slope,
+                                   curvature};
             const bool settled =
                 settles(terms, magnitudeBound(intervalOf(m) - intervalOf(v)), limit) &&
                 settles(terms, magnitudeBound(intervalOf(w) - intervalOf(m)), limit);
             if (settled) {
                 continue;
+            }
+            // Envelopes that say nothing for a coordinate: halving may help a
+            // few times (a wide interval may lose what a narrow one keeps).
+            const bool saysNothing = (!isKnown(envelope.x) && !isKnown(derivatives.x)) ||
+                                     (!isKnown(envelope.y) && !isKnown(derivatives.y));
+            if (saysNothing) {
+                ++blind;
+                if (blind > kMaxBlindPieces) {
+                    return false;
+                }
             }
             if (m <= v || m >= w) {
                 return false;
@@ -282,7 +297,7 @@ private:
     /// What a piece of the cover needs for the two bounds of the header.
     struct PieceTerms {
         IntervalPoint difference;  // D(m)
-        IntervalPoint slopeGap;    // E' - H'(s_m) / h
+        IntervalPoint slopeGap;    // E' - H'(s_m) / h (nothing without E')
         IntervalPoint pointGap;    // E - H(s_m)
         IntervalPoint slope;       // H'(s_m) / h
         IntervalPoint curvature;   // bound of |H''| / h^2

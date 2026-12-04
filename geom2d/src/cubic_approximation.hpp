@@ -13,12 +13,17 @@
 // The input (ApproximatedCurve): an interval of parameters [first, last]; a
 // function that gives, at a parameter, intervals around the exact point and
 // the exact first derivative (the jet); a function that gives, over an
-// interval of parameters, rectangles that contain every point and every first
-// derivative of the curve there (the envelope); the parameters where the curve
-// may not be smooth (breaks, such as the knots of a spline of degree 2, where
-// the parallel curve has only one-sided derivatives); whether the curve is
-// closed; its two ends, already rounded. Also the tolerance T (absolute) and
-// the cap on the control points.
+// interval of parameters, a rectangle that contains every point of the curve
+// there (the envelope); the parameters where the curve may not be smooth
+// (breaks, such as the knots of a spline of degree 2, where the parallel curve
+// has only one-sided derivatives); whether the curve is closed; its two ends,
+// already rounded. Also the tolerance T (absolute) and the cap on the control
+// points. These are the inputs of the PS14 card, and they are enough for the
+// guarantee and for the number of control points. A caller may also give,
+// optionally, the envelope of the first derivatives over an interval: it never
+// changes the guarantee, and it changes only the work of the certification,
+// not the spline, as long as no cover reaches kMaxCoverPieces (below, "The
+// work").
 //
 // The output (CubicApproximation): a Spline of degree 3, nonrational, with
 // clamped knots, running in the direction of the curve, whose control points
@@ -79,22 +84,27 @@
 // left to right, at most kMaxCoverPieces of them. On a piece, with m a double
 // in [v, w], d the distance from m to an end of the piece (each half [v, m]
 // and [m, w] is bounded on its own, so no maximum is needed) and every u of
-// that half:
-// - from the derivative envelope E' of C over [v, w], and the derivative of
-//   the cubic, H'(s) / h, whose own derivative H''(s) / h^2 lies between
-//   Q0 / h^2 and Q1 / h^2, Q0 = 6 (B2 - 2 B1 + B0) and Q1 = 6 (B3 - 2 B2 + B1)
-//   (H'' is linear in s): by the mean value theorem, componentwise,
+// that half, the derivative of the cubic, H'(s) / h, has its own derivative
+// H''(s) / h^2 between Q0 / h^2 and Q1 / h^2, Q0 = 6 (B2 - 2 B1 + B0) and
+// Q1 = 6 (B3 - 2 B2 + B1) (H'' is linear in s), so componentwise:
+// - from the point envelope E of C over [v, w] (always given):
+//       |D(u)| <= |E - H(s_m)| + d (|H'(s_m) / h| + d (|Q0| + |Q1|) / h^2),
+//   since C(u) lies in E and, by the mean value theorem, H(s) within
+//   d (|H'(s_m) / h| + d (|Q0| + |Q1|) / h^2) of H(s_m);
+// - and, when the caller gives the derivative envelope E' of C over [v, w],
+//   also, by the mean value theorem applied to D,
 //       |D(u)| <= |D(m)| + d (|E' - H'(s_m) / h| + d (|Q0| + |Q1|) / h^2),
 //   with D(m) = C(m) - H(s_m) from the jet at m;
-// - or from the point envelope E of C over [v, w]:
-//       |D(u)| <= |E - H(s_m)| + d (|H'(s_m) / h| + d (|Q0| + |Q1|) / h^2);
 // either bound holds, so each coordinate takes the one with the smaller
-// centre. Every quantity is an interval of exact::Interval (interval.hpp) that
-// contains it; |X| of an interval (centre c, radius r) is bounded by the real
-// |c| + r, itself kept in an interval, so the bounds are real numbers B_x and
+// centre (the point bound alone without E'). Every quantity is an interval
+// of exact::Interval (interval.hpp) that contains it; |X| of an interval (centre c, radius r) is
+// bounded by the real |c| + r, itself kept in an interval, so the bounds are real numbers B_x and
 // B_y with |D_x(u)| <= B_x, |D_y(u)| <= B_y, and the half is settled when
 // certainSign(T'^2 - (B_x^2 + B_y^2)) is positive: then |D(u)| < T'. A piece
-// whose jet gives |D(m)| >= T' (on the centres) fails the span at once.
+// whose jet gives |D(m)| >= T' (on the centres) fails the span at once, and
+// so does a cover with more than kMaxBlindPieces pieces whose envelopes say
+// nothing (no bound at all for a coordinate): halving such pieces has not
+// helped, and the span is halved instead.
 // The actual spline differs from the ideal spans only at the double knots,
 // where its point is J instead of A: on a span, S(u) - H(s) = (J_a - A_a)
 // B_(0,3)(s) + (J_b - A_b) B_(3,3)(s), of length at most max |J - A| since the
@@ -109,11 +119,29 @@
 // the curve), and the knots are parameters of the curve: the result passes
 // checkSplineData().
 //
+// The work. The point bound is of the first order in the length of the piece:
+// E is about C(m) +- |C'| d, so a piece settles when 2 |C'| d (more, as much as
+// E is wider than the curve needs) is below T' - |D(m)|, and the cover of a
+// span of arc length l has a number of pieces proportional to l / T. On the
+// curves of cubic_approximation_test.cpp, with T = 2^-16 S, it is 7 to 10 l / T
+// for a whole curve (the pieces that settle, the halved ones above them and the
+// spans refused): 0.3 to 1.7 million evaluations of the envelope per curve,
+// 0.08 to 0.8 s in a release build. The derivative bound is of the second
+// order: with E', |E' - H'(s_m) / h| is about |C''| d, and a few pieces per
+// span are enough (0.8 to 5 thousand evaluations per curve, 0.2 to 3 ms):
+// PS15 may give E' to be faster, never to be right. Both give the same spline
+// as long as no cover reaches kMaxCoverPieces, since the spans are chosen by
+// the estimate on the jets and the certification only accepts or refuses
+// them; a span whose cover would be longer is halved, which keeps the
+// guarantee and adds control points (the cubic of the tests, one span with
+// E', gives two without, after 2.4 million evaluations).
+// cubic_approximation_test.cpp checks the same spline with and without E'.
+//
 // Determinism (ADR 0022, point 9; ADR 0008, point 5): all the computation is
 // in cubic_approximation.cpp, with sums, products and quotients of doubles and
 // the operations of interval.hpp, no trigonometry; the order of the divisions
-// is fixed. The result depends only on the doubles that the two functions of
-// the curve return. The functions may allocate, so they are not noexcept.
+// is fixed. The result depends only on the doubles that the functions of the
+// curve return. The functions may allocate, so they are not noexcept.
 
 #include "exact/interval.hpp"
 #include "solid_space/geom2d/curves.hpp"
@@ -143,17 +171,6 @@ struct CurveJet {
     IntervalPoint derivative;
 };
 
-/// The envelope of a stretch [v, w] of the curve: a rectangle that contains
-/// every point C(u), and one that contains every first derivative C'(u), for u
-/// in [v, w], the one-sided derivatives at v and w from inside [v, w]
-/// included. Tighter rectangles give fewer evaluations, not a different
-/// guarantee; a rectangle that says nothing (exact::unknownInterval()) is
-/// allowed and only makes the certification fail.
-struct CurveEnvelope {
-    IntervalPoint point;
-    IntervalPoint derivative;
-};
-
 /// The curve to approximate.
 struct ApproximatedCurve {
     /// The interval of parameters [first, last]: finite, first < last, both
@@ -171,8 +188,18 @@ struct ApproximatedCurve {
     /// then refused.
     std::function<CurveJet(double, ParameterSide)> jet;
     /// The envelope of [v, w], first <= v < w <= last, with no break strictly
-    /// inside.
-    std::function<CurveEnvelope(double, double)> envelope;
+    /// inside: a rectangle that contains every point C(u) for u in [v, w].
+    /// Tighter rectangles give fewer evaluations, not a different guarantee; a
+    /// rectangle that says nothing (exact::unknownInterval()) is allowed and
+    /// only makes the certification fail.
+    std::function<IntervalPoint(double, double)> envelope;
+    /// Optional (may be empty): a rectangle that contains every first
+    /// derivative C'(u) for u in [v, w], with the same v and w as envelope, the
+    /// one-sided derivatives at v and w from inside [v, w] included. It only
+    /// makes the certification cheaper (the top of this file, "The work"): the
+    /// guarantee is the same without it, and so is the spline unless a cover
+    /// reaches kMaxCoverPieces.
+    std::function<IntervalPoint(double, double)> derivativeEnvelope;
     /// Whether C(first) = C(last) and the spline is to be closed: then its
     /// last control point is start, bit for bit, and end is not read.
     bool closed = false;
@@ -215,8 +242,16 @@ inline constexpr int kMaxHalvings = 64;
 inline constexpr int kRefinements = 8;
 
 /// The largest number of pieces of the cover of one span in the
-/// certification: beyond, the span is refused (and halved).
-inline constexpr std::size_t kMaxCoverPieces = 4096;
+/// certification: beyond, the span is refused (and halved). With the point
+/// envelope alone a span of arc length l needs up to about 10 l / T pieces on
+/// the curves of the tests (the top of this file, "The work"): 2^20 covers
+/// spans of arc length up to about 2^16 T, that is S with T = 2^-16 S.
+inline constexpr std::size_t kMaxCoverPieces = std::size_t{1} << 20U;
+
+/// The largest number of pieces of the cover of one span whose envelopes say
+/// nothing for a coordinate: beyond, the span is refused (and halved) without
+/// covering it further, so envelopes that never say anything end quickly.
+inline constexpr std::size_t kMaxBlindPieces = 64;
 
 /// The largest cap used: a larger maxControlPoints counts as this one, so the
 /// number of spans, and the work, stay bounded. Far above the 4096 of
@@ -226,7 +261,7 @@ inline constexpr std::size_t kMaxApproximationControlPoints = 65536;
 /// The spline of degree 3 within `tolerance` of the curve in the two
 /// directions, with at most `maxControlPoints` control points (see the top of
 /// this file). Preconditions (asserted): the curve as ApproximatedCurve says,
-/// with both functions set; tolerance finite and positive. Never throws but
+/// with jet and envelope set; tolerance finite and positive. Never throws but
 /// std::bad_alloc, never loops forever.
 [[nodiscard]] CubicApproximation approximateWithCubics(const ApproximatedCurve& curve,
                                                        double tolerance,
