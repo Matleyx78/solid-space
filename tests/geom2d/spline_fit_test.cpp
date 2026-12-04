@@ -42,7 +42,7 @@ public:
 
     int integer(int low, int high) {
         m_state = m_state * 6364136223846793005ULL + 1442695040888963407ULL;
-        const auto range = static_cast<std::uint64_t>(high - low + 1);
+        const auto range = static_cast<std::uint64_t>(static_cast<std::int64_t>(high) - low + 1);
         return low + static_cast<int>((m_state >> 33U) % range);
     }
 
@@ -104,11 +104,14 @@ double magnitudeOf(const std::vector<Point2>& points) {
     return result;
 }
 
+bool samePoint(Point2 a, Point2 b) {
+    return a.x == b.x && a.y == b.y;
+}
+
 /// The fit points Q_0 ... Q_m, with the closing point of a closed fit.
 std::vector<Point2> loopPoints(const FitData& fit) {
     auto points = fit.points;
-    if (fit.closed &&
-        !(points.back().x == points.front().x && points.back().y == points.front().y)) {
+    if (fit.closed && !samePoint(points.back(), points.front())) {
         points.push_back(points.front());
     }
     return points;
@@ -123,6 +126,19 @@ std::vector<double> parametersOf(const Spline& spline) {
         }
     }
     return result;
+}
+
+/// The step of the parameter for a distance d between two fit points.
+double stepOf(KnotParameterization knots, double d) {
+    switch (knots) {
+        case KnotParameterization::chord:
+            return d;
+        case KnotParameterization::squareRoot:
+            return std::sqrt(d);
+        case KnotParameterization::uniform:
+            return 1.0;
+    }
+    return 1.0;
 }
 
 Point2 centre(const detail::IntervalPoint& point) {
@@ -181,8 +197,7 @@ bool sameBits(const Spline& a, const Spline& b) {
         return false;
     }
     for (std::size_t i = 0; i < a.controlPoints.size(); ++i) {
-        if (!(a.controlPoints[i].x == b.controlPoints[i].x &&
-              a.controlPoints[i].y == b.controlPoints[i].y)) {
+        if (!samePoint(a.controlPoints[i], b.controlPoints[i])) {
             return false;
         }
     }
@@ -241,9 +256,7 @@ TEST(SplineFit, ParametersFollowTheParameterization) {
         double expected = 0.0;
         for (std::size_t k = 0; k + 1 < points.size(); ++k) {
             const double d = distance(points[k + 1], points[k]);
-            expected += fit.knots == KnotParameterization::chord        ? d
-                        : fit.knots == KnotParameterization::squareRoot ? std::sqrt(d)
-                                                                        : 1.0;
+            expected += stepOf(fit.knots, d);
             EXPECT_NEAR(parameters[k + 1], expected, 1e-12 * expected);
         }
     }
