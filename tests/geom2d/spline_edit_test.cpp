@@ -27,8 +27,8 @@ TEST(SplineEdit, RejectsJoinedSeamWeightsBeyondDomain) {
 }
 
 TEST(SplineEdit, JoinsClosedRationalSplineWithWeightsInsideDomain) {
-    const auto result = part(closedRational({1.0, 2.0, 1.0, 1.0, 2.0}),
-                             {Location::inside, 3.0}, {Location::inside, 1.0});
+    const auto result = part(closedRational({1.0, 2.0, 1.0, 1.0, 2.0}), {Location::inside, 3.0},
+                             {Location::inside, 1.0});
     ASSERT_TRUE(result.hasValue());
     EXPECT_EQ(result.value().knots, (std::vector<double>{3.0, 3.0, 4.0, 5.0, 5.0}));
     EXPECT_EQ(result.value().controlPoints.size(), 3U);

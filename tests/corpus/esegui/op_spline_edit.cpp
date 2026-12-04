@@ -3,9 +3,8 @@
 
 #include "operations.hpp"
 #include "plane_data.hpp"
-#include "spline_data.hpp"
-
 #include "solid_space/geom2d/spline.hpp"
+#include "spline_data.hpp"
 
 #include <string_view>
 #include <utility>
@@ -67,11 +66,10 @@ Value writeSplineResult(const geom2d::Result<geom2d::Spline>& result, const Valu
 }
 
 Value partOperation(const Value& input) {
-    return writeSplineResult(
-        geom2d::part(readSpline(field(input, "spline")),
-                     readSplinePosition(field(input, "prima"), "prima"),
-                     readSplinePosition(field(input, "seconda"), "seconda")),
-        input);
+    return writeSplineResult(geom2d::part(readSpline(field(input, "spline")),
+                                          readSplinePosition(field(input, "prima"), "prima"),
+                                          readSplinePosition(field(input, "seconda"), "seconda")),
+                             input);
 }
 
 Value insertOperation(const Value& input) {
