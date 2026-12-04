@@ -34,7 +34,7 @@ robust::Point2 splinePoint(const geom2d::Spline& spline, double u) {
     const int p = spline.degree;
     const auto& knots = spline.knots;
     const std::size_t n = spline.controlPoints.size();
-    std::size_t span = static_cast<std::size_t>(p);
+    auto span = static_cast<std::size_t>(p);
     while (span + 1 < n && knots[span + 1] <= u) {
         ++span;
     }

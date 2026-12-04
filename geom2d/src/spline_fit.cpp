@@ -391,10 +391,10 @@ Wide2 tangentDerivative(Point2 tangent, const Wide& scale) noexcept {
     return {(vector.x / norm) * scale, (vector.y / norm) * scale};
 }
 
-/// The parameters and the end conditions, or outOfDomain for a construction
-/// beyond the domain (#356, #357). Precondition: checkFitData() gives nothing.
-Result<Construction> prepare(const FitData& fit) {
-    Construction result;
+/// Fills the parameters and the end conditions; outOfDomain for a
+/// construction beyond the domain (#356, #357), nothing otherwise.
+/// Precondition: checkFitData() gives nothing.
+std::optional<Diagnosis> prepare(const FitData& fit, Construction& result) {
     result.closed = fit.closed;
     const std::size_t count = distinctPointCount(fit);
     result.points.assign(fit.points.begin(),
@@ -445,7 +445,7 @@ Result<Construction> prepare(const FitData& fit) {
     } else if (fit.endTangent) {
         result.endDerivative = tangentDerivative(*fit.endTangent, scale);
     }
-    return result;
+    return std::nullopt;
 }
 
 // ---------------------------------------------------------------------------
@@ -721,8 +721,7 @@ std::vector<Point2> smoothedTargets(const Construction& construction, double tol
 /// interpolation of the smoothed targets when it is a valid spline.
 Result<Spline> fitConstruction(const FitData& data, const Construction& construction) {
     const auto& points = construction.points;
-    const auto exact =
-        roundedSpline(construction, points, slopes(construction, points), std::nullopt);
+    auto exact = roundedSpline(construction, points, slopes(construction, points), std::nullopt);
     if (!exact.hasValue() || data.tolerance == 0.0) {
         return exact;
     }
@@ -741,26 +740,25 @@ Result<Spline> fitSpline(const FitData& fit) {
     if (auto diagnosis = checkFitData(fit)) {
         return *diagnosis;
     }
-    const auto construction = prepare(fit);
-    if (!construction.hasValue()) {
-        return construction.diagnosis();
+    Construction construction;
+    if (auto diagnosis = prepare(fit, construction)) {
+        return *diagnosis;
     }
-    return fitConstruction(fit, construction.value());
+    return fitConstruction(fit, construction);
 }
 
 Result<Spline> kinkSpline(const FitData& fit, std::size_t index) {
     if (auto diagnosis = checkFitData(fit)) {
         return *diagnosis;
     }
-    const auto prepared = prepare(fit);
-    if (!prepared.hasValue()) {
-        return prepared.diagnosis();
+    Construction construction;
+    if (auto diagnosis = prepare(fit, construction)) {
+        return *diagnosis;
     }
-    const auto& construction = prepared.value();
     const auto& points = construction.points;
     const std::size_t m = points.size() - 1;
     const auto s = slopes(construction, points);
-    const auto whole = roundedSpline(construction, points, s, std::nullopt);
+    auto whole = roundedSpline(construction, points, s, std::nullopt);
     if (!whole.hasValue()) {
         return whole;
     }
