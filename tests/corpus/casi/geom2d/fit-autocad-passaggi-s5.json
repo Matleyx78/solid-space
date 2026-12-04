@@ -28,6 +28,7 @@
           13.1
         ]
       ],
+      "nodi": "chord",
       "tolleranza": 0.85
     }
   },
@@ -35,47 +36,47 @@
     "nodi": [
       {
         "valore": 0.0,
-        "tolleranza": 2e-07
+        "tolleranza": 5.5e-12
       },
       {
         "valore": 0.0,
-        "tolleranza": 2e-07
+        "tolleranza": 5.5e-12
       },
       {
         "valore": 0.0,
-        "tolleranza": 2e-07
+        "tolleranza": 5.5e-12
       },
       {
         "valore": 0.0,
-        "tolleranza": 2e-07
+        "tolleranza": 5.5e-12
       },
       {
-        "valore": 24.75279522798464,
-        "tolleranza": 2e-07
+        "valore": 24.12488341940744,
+        "tolleranza": 5.5e-12
       },
       {
-        "valore": 46.58171172812276,
-        "tolleranza": 2e-07
+        "valore": 45.98123261134706,
+        "tolleranza": 5.5e-12
       },
       {
-        "valore": 70.82357830861056,
-        "tolleranza": 2e-07
+        "valore": 70.31598142862481,
+        "tolleranza": 5.5e-12
       },
       {
-        "valore": 97.36615348299367,
-        "tolleranza": 2e-07
+        "valore": 96.10163635534713,
+        "tolleranza": 5.5e-12
       },
       {
-        "valore": 97.36615348299367,
-        "tolleranza": 2e-07
+        "valore": 96.10163635534713,
+        "tolleranza": 5.5e-12
       },
       {
-        "valore": 97.36615348299367,
-        "tolleranza": 2e-07
+        "valore": 96.10163635534713,
+        "tolleranza": 5.5e-12
       },
       {
-        "valore": 97.36615348299367,
-        "tolleranza": 2e-07
+        "valore": 96.10163635534713,
+        "tolleranza": 5.5e-12
       }
     ],
     "numero_punti_di_controllo": "7",
@@ -104,6 +105,6 @@
   "provenienza": {
     "tipo": "file-pubblico",
     "sorgente": "autocad-spline-passaggi",
-    "procedimento": "Ingresso e risultato dalla SPLINE 90 del DXF registrato: gruppi 11/21, 12/22, 13/23 e 44 per i dati di passaggio; gruppi 71, 40, 10/20 per il risultato. Tolleranze 1e-9·M arrotondate per eccesso."
+    "procedimento": "Ingresso e risultato dalla SPLINE 90 del DXF registrato: gruppi 11/21, 12/22, 13/23 e 44 per i dati di passaggio; gruppi 71, 40, 10/20 per il risultato. Tolleranze 1e-9·M arrotondate per eccesso. I nodi attesi sono calcolati dai parametri Chord dei punti (D3), non presi dal file; la tolleranza del nodo massimo è kRelativeFitError."
   }
 }
