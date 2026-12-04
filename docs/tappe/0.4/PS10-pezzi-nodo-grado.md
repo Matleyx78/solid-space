@@ -53,7 +53,12 @@ Realizzare, senza cambiarle, queste dichiarazioni di `spline.hpp`:
   del punto d'estremo e il parametro che continua; all'estremo stazionario
   (#336) con la direzione e la velocità della `Spline`. Estremi del pezzo uguali
   a `pointAt` delle posizioni, bit per bit (lo stesso punto arrotondato di PS2);
-  nodi oltre il dominio come dice l'intestazione (#338).
+  nodi oltre il dominio come dice l'intestazione (#338). Su una chiusa
+  razionale, il tratto che passa dall'inizio dà `outOfDomain` sulla seconda
+  posizione (dato 2) se i pesi dei due tratti agganciati, scalati per
+  condividere un solo peso all'inizio, hanno il più grande oltre
+  `kMaxSplineWeightRatio` volte il più piccolo (#444); l'inizio resta un nodo
+  ripetuto grado volte, mai un punto di controllo doppio con due pesi.
 - **`insertKnot`**: algoritmo di Boehm, un nodo una volta, la stessa curva entro
   `kRelativePointError` · M.
 - **`elevateDegree`**: l'elevazione classica sugli archi di Bézier e la
@@ -100,6 +105,9 @@ almeno:
 - `elevateDegree` di una non agganciata (#339), a grado uguale, fino a 10,
   verso un grado più basso (`invalidValue`).
 
+I pesi oltre il dominio attraverso l'inizio di una chiusa razionale (#444) non
+sono in RS10a, chiusa prima della decisione: li prova un test richiesto (sotto).
+
 **RS10b** (fascia leggera) copre almeno, dai file di AutoCAD (RS0):
 
 - `BREAK` della spline a y 500 di `autocad-curve-modifica`, B11 di
@@ -131,6 +139,13 @@ almeno:
   curva entro l'errore su una griglia di parametri; `part` delle due
   semirette continua con la prima derivata (con l'estremo stazionario, con la
   direzione); su dati generati in modo deterministico.
+- `spline_edit_test.cpp`: l'esempio di #444 (grado 1, nodi
+  `[0,0,1,2,3,4,4]`, controlli `[(0,0),(1,0),(1,1),(0,1),(0,0)]`, pesi
+  `[1,2048,1,1,2048]`, da `{inside, 3}` a `{inside, 1}`; pesi agganciati
+  proporzionali a `[1,2048,4194304]`, rapporto `2^22`) dà `outOfDomain` con
+  `input` 2; la stessa spline con pesi `[1,2,1,1,2]` (rapporto agganciato 4,
+  lontano dal limite) dà il pezzo, con nodi `[3,3,4,5,5]` e tre punti di
+  controllo.
 - I casi di RS10a e RS10b passano.
 
 ## Fatto quando
@@ -169,6 +184,7 @@ Negli altri casi: `splineElevateDegree` della stessa a grado 5 (V3: entità
 - **Fonte:** `spline.hpp` e ADR 0019 (B11, *Elevate order*, *Add control
   point*).
 - **Regole già scritte:** la cucitura (#354), l'estremo stazionario (#336), i
-  nodi di `part` oltre il dominio (#338), i nodi di `elevateDegree` (#339).
+  nodi di `part` oltre il dominio (#338), i pesi di `part` attraverso la
+  cucitura di una chiusa razionale (#444), i nodi di `elevateDegree` (#339).
 - **Risposte condivise:** nessuna. Funzioni nuove; RT16, RT18, RT20 e RT22 di
   Tecnigrafo nascono dopo, con il sottomodulo a questo pacchetto o dopo.

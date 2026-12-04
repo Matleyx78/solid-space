@@ -327,7 +327,14 @@ struct SplineNearest {
 /// outOfDomain when a knot of the result would have magnitude beyond
 /// robust::kMaxCoordinate (#338, an input outside any real use): about the
 /// position whose parameter gives that knot (input 1 or 2); for the knots
-/// shifted beyond u_n of a closed spline, about second (input 2).
+/// shifted beyond u_n of a closed spline, about second (input 2). Also
+/// outOfDomain about second (input 2) when the stretch of a rational closed
+/// spline passes through the start and its weights break the domain (#444):
+/// the stretch before the start and the stretch after it, each taken clamped
+/// with its own weights and then scaled so that both share one weight at the
+/// start, have a largest weight more than kMaxSplineWeightRatio times the
+/// smallest. The start keeps multiplicity degree; it is never split into two
+/// control points with independent weights.
 [[nodiscard]] Result<Spline> part(const Spline& spline, SplinePosition first,
                                   SplinePosition second);
 
