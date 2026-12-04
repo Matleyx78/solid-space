@@ -100,13 +100,19 @@ molte cifre) copre almeno:
 **RS16b** (fascia leggera) copre almeno, dai file di AutoCAD (RS0), con le
 curve di partenza dalle ricette:
 
-- F1 di `autocad-curve-modifica` e F1, F3 e F6 di
+- F1 di `autocad-curve-modifica` e F3 e F6 di
   `autocad-curve-modifica-2` (F6 con il raggio zero): l'arco e le curve
   tagliate del file sono la verità;
 - F2 e F4 di `autocad-curve-modifica` e F2, F4 e F5 di
   `autocad-curve-modifica-2`: il caso scrive il risultato del contratto; nella
   `provenienza` registra anche il cerchio diverso scelto da AutoCAD (ADR 0022,
-  «Valutazione»);
+  «Valutazione»). Per F2 di `autocad-curve-modifica` il centro del contratto è
+  (158,7210119293; 339,9922970861), il candidato scelto da
+  `tangentCircleNear()`;
+- F1 di `autocad-curve-modifica-2`: il caso scrive il cerchio di AutoCAD con
+  l'arco corto del contratto (154,55°, da 209,39° a 3,95°); nella `provenienza`
+  registra che AutoCAD tiene la spline dall'inizio e usa l'arco lungo di
+  205,45°;
 - le diagnosi: curve non valide (dato 0 e 1), raggio negativo e NaN (dato 2),
   punti indicati NaN (dato 3 e 4).
 

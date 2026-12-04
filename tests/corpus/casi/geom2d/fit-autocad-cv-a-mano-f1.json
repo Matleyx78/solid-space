@@ -28,6 +28,7 @@
           137.8
         ]
       ],
+      "nodi": "chord",
       "tolleranza": 0.7
     }
   },
@@ -35,47 +36,47 @@
     "nodi": [
       {
         "valore": 0.0,
-        "tolleranza": 2e-07
+        "tolleranza": 7.9e-12
       },
       {
         "valore": 0.0,
-        "tolleranza": 2e-07
+        "tolleranza": 7.9e-12
       },
       {
         "valore": 0.0,
-        "tolleranza": 2e-07
+        "tolleranza": 7.9e-12
       },
       {
         "valore": 0.0,
-        "tolleranza": 2e-07
+        "tolleranza": 7.9e-12
       },
       {
-        "valore": 33.00821774865536,
-        "tolleranza": 2e-07
+        "valore": 32.44225639501667,
+        "tolleranza": 7.9e-12
       },
       {
-        "valore": 69.12393983364444,
-        "tolleranza": 2e-07
+        "valore": 68.53283688355967,
+        "tolleranza": 7.9e-12
       },
       {
-        "valore": 105.9764067077143,
-        "tolleranza": 2e-07
+        "valore": 105.3513105075436,
+        "tolleranza": 7.9e-12
       },
       {
-        "valore": 139.7939253336193,
-        "tolleranza": 2e-07
+        "valore": 138.66692246350203,
+        "tolleranza": 7.9e-12
       },
       {
-        "valore": 139.7939253336193,
-        "tolleranza": 2e-07
+        "valore": 138.66692246350203,
+        "tolleranza": 7.9e-12
       },
       {
-        "valore": 139.7939253336193,
-        "tolleranza": 2e-07
+        "valore": 138.66692246350203,
+        "tolleranza": 7.9e-12
       },
       {
-        "valore": 139.7939253336193,
-        "tolleranza": 2e-07
+        "valore": 138.66692246350203,
+        "tolleranza": 7.9e-12
       }
     ],
     "numero_punti_di_controllo": "7",
@@ -104,6 +105,6 @@
   "provenienza": {
     "tipo": "file-pubblico",
     "sorgente": "autocad-spline-cv-a-mano-ricetta",
-    "procedimento": "Ingresso dalla chiave autocad-spline-cv-a-mano-ricetta (F1); risultato dalla SPLINE A0 del DXF registrato come autocad-spline-cv-a-mano, gruppi 71, 40 e 10/20. Tolleranze 1e-9·M arrotondate per eccesso."
+    "procedimento": "Ingresso dalla chiave autocad-spline-cv-a-mano-ricetta (F1); risultato dalla SPLINE A0 del DXF registrato come autocad-spline-cv-a-mano, gruppi 71, 40 e 10/20. Tolleranze 1e-9·M arrotondate per eccesso. I nodi attesi sono calcolati dai parametri Chord dei punti (D3), non presi dal file; la tolleranza del nodo massimo è kRelativeFitError."
   }
 }
