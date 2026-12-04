@@ -98,12 +98,15 @@ molte cifre) copre almeno:
   già obbligatorio di `fillet` della 0.2.
 
 **RS16b** (fascia leggera) copre almeno, dai file di AutoCAD (RS0), con le
-curve di partenza dalle ricette e l'arco e le curve tagliate del file come
-verità:
+curve di partenza dalle ricette:
 
-- F1, F2 e F4 di `autocad-curve-modifica` (F4: la spline tenuta dall'altra parte
-  del punto scelto, ADR 0022, «Dai file»);
-- F1–F6 di `autocad-curve-modifica-2` (F6 con il raggio zero);
+- F1 di `autocad-curve-modifica` e F1, F3 e F6 di
+  `autocad-curve-modifica-2` (F6 con il raggio zero): l'arco e le curve
+  tagliate del file sono la verità;
+- F2 e F4 di `autocad-curve-modifica` e F2, F4 e F5 di
+  `autocad-curve-modifica-2`: il caso scrive il risultato del contratto; nella
+  `provenienza` registra anche il cerchio diverso scelto da AutoCAD (ADR 0022,
+  «Valutazione»);
 - le diagnosi: curve non valide (dato 0 e 1), raggio negativo e NaN (dato 2),
   punti indicati NaN (dato 3 e 4).
 
@@ -142,7 +145,10 @@ F4 di `autocad-curve-modifica.dxf`, raggio 3,1: la spline per i punti di
 passaggio della ricetta (310, 315), (325, 340), (340, 320), (355, 345),
 (370, 318), scelta in (310, 315), e la linea (362, 300)–(362, 360), scelta in
 (362, 358). Nel file la spline tenuta va da (361,64; 340,62) a (370; 318)
-(entità `A5`) e l'arco è `CE`:
+(entità `A5`) e l'arco è `CE`. Non è il risultato del contratto: il lato locale
+è la sinistra della spline, il centro è (358,9; 348,2976375701), la spline è
+tenuta dall'inizio fino al parametro 88,768 e l'arco è quello corto; il caso
+registra questi valori e cita `CE` nella `provenienza`:
 
 ```json
 { "versione": 1, "id": "raccordo-f4-spline-linea", "componente": "geom2d",
