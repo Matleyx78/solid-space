@@ -82,10 +82,11 @@ Spline insertUnchecked(const Spline& spline, double parameter) {
 
 Spline clampedPart(Spline spline, double first, double second) {
     const int p = spline.degree;
-    while (multiplicity(spline.knots, first) < static_cast<std::size_t>(p + 1)) {
+    const auto degree = static_cast<std::size_t>(p);
+    while (multiplicity(spline.knots, first) < degree + 1) {
         spline = insertUnchecked(spline, first);
     }
-    while (multiplicity(spline.knots, second) < static_cast<std::size_t>(p + 1)) {
+    while (multiplicity(spline.knots, second) < degree + 1) {
         spline = insertUnchecked(spline, second);
     }
     const auto firstKnot = std::lower_bound(spline.knots.begin(), spline.knots.end(), first);
@@ -135,7 +136,7 @@ Result<Spline> joinClosedParts(Spline before, Spline after, double period) {
                              "joined seam weights exceed the domain");
         }
     }
-    const std::size_t p = static_cast<std::size_t>(before.degree);
+    const auto p = static_cast<std::size_t>(before.degree);
     before.knots.resize(before.knots.size() - (p + 1));
     before.knots.insert(before.knots.end(), after.knots.begin() + 1, after.knots.end());
     before.controlPoints.insert(before.controlPoints.end(), after.controlPoints.begin() + 1,
@@ -148,23 +149,29 @@ Result<Spline> joinClosedParts(Spline before, Spline after, double period) {
 
 double basis(std::size_t i, int degree, double u, const std::vector<double>& knots,
              std::size_t controlCount) {
-    if (degree == 0) {
-        return ((knots[i] <= u && u < knots[i + 1]) ||
-                (u == knots[controlCount] && i + 1 == controlCount))
-                   ? 1.0
-                   : 0.0;
+    const auto p = static_cast<std::size_t>(degree);
+    std::vector<double> values(knots.size() - 1, 0.0);
+    for (std::size_t j = 0; j + 1 < knots.size(); ++j) {
+        if ((knots[j] <= u && u < knots[j + 1]) ||
+            (u == knots[controlCount] && j + 1 == controlCount)) {
+            values[j] = 1.0;
+        }
     }
-    double value = 0.0;
-    const double left = knots[i + static_cast<std::size_t>(degree)] - knots[i];
-    const double right = knots[i + static_cast<std::size_t>(degree) + 1] - knots[i + 1];
-    if (left != 0.0) {
-        value += (u - knots[i]) / left * basis(i, degree - 1, u, knots, controlCount);
+    for (std::size_t level = 1; level <= p; ++level) {
+        for (std::size_t j = 0; j + level + 1 < knots.size(); ++j) {
+            double value = 0.0;
+            const double left = knots[j + level] - knots[j];
+            const double right = knots[j + level + 1] - knots[j + 1];
+            if (left != 0.0) {
+                value += (u - knots[j]) / left * values[j];
+            }
+            if (right != 0.0) {
+                value += (knots[j + level + 1] - u) / right * values[j + 1];
+            }
+            values[j] = value;
+        }
     }
-    if (right != 0.0) {
-        value += (knots[i + static_cast<std::size_t>(degree) + 1] - u) / right *
-                 basis(i + 1, degree - 1, u, knots, controlCount);
-    }
-    return value;
+    return values[i];
 }
 
 Homogeneous evaluate(const Spline& spline, double u) {
@@ -327,7 +334,8 @@ Result<Spline> part(const Spline& spline, SplinePosition first, SplinePosition s
             result.weights.insert(result.weights.begin(), static_cast<std::size_t>(p), weight);
         }
         result.knots.erase(result.knots.begin(), result.knots.begin() + p + 1);
-        result.knots.insert(result.knots.begin(), static_cast<std::size_t>(p + 1), a);
+        const auto degree = static_cast<std::size_t>(p);
+        result.knots.insert(result.knots.begin(), degree + 1, a);
         result.knots.insert(result.knots.begin() + p + 1, static_cast<std::size_t>(p),
                             meaning.first);
     }
@@ -343,9 +351,10 @@ Result<Spline> part(const Spline& spline, SplinePosition first, SplinePosition s
                 result.weights.push_back(weight);
             }
         }
-        result.knots.resize(result.knots.size() - static_cast<std::size_t>(p + 1));
+        const auto degree = static_cast<std::size_t>(p);
+        result.knots.resize(result.knots.size() - (degree + 1));
         result.knots.insert(result.knots.end(), static_cast<std::size_t>(p), meaning.last);
-        result.knots.insert(result.knots.end(), static_cast<std::size_t>(p + 1), b);
+        result.knots.insert(result.knots.end(), degree + 1, b);
     }
     return result;
 }
@@ -364,8 +373,8 @@ Result<Spline> elevateDegree(const Spline& spline, int newDegree) {
     const auto firstCopies =
         multiplicity(spline.knots, spline.knots[static_cast<std::size_t>(spline.degree)]);
     const auto lastCopies = multiplicity(spline.knots, spline.knots[spline.controlPoints.size()]);
-    const bool clamped = firstCopies >= static_cast<std::size_t>(spline.degree + 1) &&
-                         lastCopies >= static_cast<std::size_t>(spline.degree + 1);
+    const auto oldDegree = static_cast<std::size_t>(spline.degree);
+    const bool clamped = firstCopies >= oldDegree + 1 && lastCopies >= oldDegree + 1;
     const int increase = newDegree - spline.degree;
     const double first = spline.knots[static_cast<std::size_t>(spline.degree)];
     const double last = spline.knots[spline.controlPoints.size()];
