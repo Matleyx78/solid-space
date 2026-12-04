@@ -16,6 +16,9 @@
 - **Corretto:** 2026-12-03 — raccordi di AutoCAD diversi dal contratto (#431):
   `fillet` non cambia; F2 e F4 di `autocad-curve-modifica` e F2, F4 e F5 di
   `autocad-curve-modifica-2` hanno nei riferimenti il risultato del contratto.
+- **Corretto:** 2026-12-04 — centro di F2 di `autocad-curve-modifica` e arco
+  di F1 di `autocad-curve-modifica-2` (#450): `fillet` non cambia; il primo è
+  il candidato scelto da `tangentCircleNear()`, il secondo è l'arco corto.
 - **Richiesta:** #328 — da Tecnigrafo: tappa 0.8.2, Matleyx78/tecnigrafo#1079
 - **Esito:** 3 pezzo nostro
 - **Tappa:** 0.4, per Tecnigrafo 0.8.2 (scheda da scrivere all'apertura)
@@ -93,7 +96,8 @@ blocca PT13, PT19 e PT20 della 0.8.2 di Tecnigrafo.
     311,9259));
   - in cinque raccordi `FILLET` AutoCAD sceglie un cerchio diverso da quello
     del contratto. In `autocad-curve-modifica`: F2, contratto
-    (147,4675899102; 317,3336270030), AutoCAD `CD`
+    (158,7210119293; 339,9922970861), candidato scelto da
+    `tangentCircleNear()`, AutoCAD `CD`
     (158,7345156096; 333,1599089983); F4, contratto
     (358,9; 348,2976375701), AutoCAD `CE` (358,9; 339,1708235193). In
     `autocad-curve-modifica-2`: F2, contratto
@@ -102,8 +106,11 @@ blocca PT13, PT19 e PT20 della 0.8.2 di Tecnigrafo.
     (192,6; 310,1005219717), AutoCAD `FC` (192,6; 328,6993923922); F5,
     contratto (258; 310,5174581208), AutoCAD `FD` (258; 328,2087212143).
     I riferimenti fissano il risultato del contratto e registrano il cerchio di
-    AutoCAD nella provenienza; F1 del primo file e F1, F3 e F6 del secondo
-    coincidono invece con il contratto;
+    AutoCAD nella provenienza. In più, F1 di `autocad-curve-modifica-2` ha lo
+    stesso cerchio di AutoCAD, ma il contratto dà l’arco corto di 154,55°, da
+    209,39° a 3,95°, e non tiene la spline dall’inizio; AutoCAD tiene la spline
+    dall’inizio e dà l’arco lungo di 205,45°. F1 del primo file e F3 e F6 del
+    secondo coincidono invece con il contratto;
   - **snap** (`autocad-spline-snap`): `_tan` e `_per` da un punto dato su SA–SE
     (aperte e chiuse, per passaggi, per vertici, razionale); con più tangenti
     possibili (SB, SD) AutoCAD prende quella vicina al punto di scelta.
@@ -297,7 +304,8 @@ accettate.
   Tecnigrafo li darebbe:
   - i casi della richiesta (tabella sopra), con i valori di AutoCAD come
     verità entro la tolleranza dichiarata, salvo i raccordi F2 e F4 di
-    `autocad-curve-modifica` e F2, F4 e F5 di `autocad-curve-modifica-2`, per i
+    `autocad-curve-modifica` e F1, F2, F4 e F5 di
+    `autocad-curve-modifica-2`, per i
     quali vale il risultato del contratto elencato sopra
     ([ADR 0013](0013-esatto-dove-serve.md), punto 5): per la parallela la
     distanza dalla parallela esatta e quella dalla spline di AutoCAD, e un
@@ -335,6 +343,7 @@ accettate.
   - [ ] il responsabile verifica dal lato di Tecnigrafo che `OFFSET` di
     ellissi e spline sta entro la tolleranza dichiarata, che `FILLET` dà i
     raccordi di AutoCAD dei file di prova, salvo i cinque della #431, dove dà
-    quello del contratto, e che gli snap *Tangente* e *Perpendicolare* della
+    un altro cerchio, e F1 di `autocad-curve-modifica-2`, dove dà un altro
+    arco, e che gli snap *Tangente* e *Perpendicolare* della
     spline danno i punti di AutoCAD, con lo stesso risultato su Linux, Windows
     e macOS (PT13, PT19 e PT20).
