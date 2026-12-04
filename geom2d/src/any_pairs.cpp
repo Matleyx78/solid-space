@@ -36,10 +36,23 @@
 // within a few roundings of the exact one: the nearest point moves by at most
 // the move of the rounded point, whatever the ratio of the ellipse.
 //
-// The order along the curve, with the ellipse second: two exact points are
-// compared exactly along the curve (compareAlong(), positions.hpp); a root of
-// the trace of a circle by its station, which orders two distinct points
-// correctly unless they are closer than the error of the station.
+// The order along the curve, with the ellipse second, is exact. Two exact
+// points are compared along the curve with compareAlong() (positions.hpp). A
+// root s of the trace of a circle (ellipse_conic.hpp) is compared as
+// compareOnCircle() of positions.cpp compares two points: by the sector of its
+// direction from the start D0 of the arc, and, within the same open quarter,
+// by the sign of the cross product of the two directions. The direction of
+// P(s) from the centre is (directionX(s), directionY(s)) of the trace, up to a
+// positive factor, so the signs of its cross and dot products with D0, and
+// with the direction of P(infinity) = center - major (the coefficients of s^2
+// of the trace, the only exact point among the forms of a conic), are the
+// signs of polynomials of degree two at the root (exact::signAt()). The cross
+// product of the directions of two different roots is decided by narrowing
+// their isolating intervals (exact::narrowed()) until its range, computed
+// exactly on the two intervals, lies on one side of zero: two different roots
+// are two different points of the circle, and in the same open quarter they
+// are less than half a turn apart, so the product is not zero and the
+// narrowing ends.
 
 #include "any_pairs.hpp"
 
@@ -280,6 +293,141 @@ double stationOf(const CurveMeaning& curve, const ExactCommonPoint& form, Point2
     return station(curve, pointInDirection(circle, direction));
 }
 
+// --- The order along a circle of the forms of a conic ---------------------------
+
+// An exact range [lower, upper] of dyadic numbers.
+struct DyadicRange {
+    Dyadic lower;
+    Dyadic upper;
+};
+
+const Dyadic& smaller(const Dyadic& a, const Dyadic& b) {
+    return compare(a, b) == Sign::positive ? b : a;
+}
+
+const Dyadic& larger(const Dyadic& a, const Dyadic& b) {
+    return compare(a, b) == Sign::negative ? b : a;
+}
+
+DyadicRange operator+(const DyadicRange& a, const DyadicRange& b) {
+    return {a.lower + b.lower, a.upper + b.upper};
+}
+
+DyadicRange operator-(const DyadicRange& a, const DyadicRange& b) {
+    return {a.lower - b.upper, a.upper - b.lower};
+}
+
+DyadicRange operator*(const DyadicRange& a, const DyadicRange& b) {
+    const std::array<Dyadic, 4> products{a.lower * b.lower, a.lower * b.upper, a.upper * b.lower,
+                                         a.upper * b.upper};
+    DyadicRange range{products[0], products[0]};
+    for (const auto& product : products) {
+        range.lower = smaller(range.lower, product);
+        range.upper = larger(range.upper, product);
+    }
+    return range;
+}
+
+// A range of the values of p on [x.lower, x.upper] (Horner's scheme on the
+// ranges: it contains every value, and shrinks to the value with the range of
+// x).
+DyadicRange rangeOf(const exact::Polynomial& p, const DyadicRange& x) {
+    const auto coefficients = p.coefficients();
+    DyadicRange value{Dyadic(), Dyadic()};
+    for (std::size_t i = coefficients.size(); i > 0; --i) {
+        const auto& coefficient = coefficients[i - 1];
+        value = (value * x) + DyadicRange{coefficient, coefficient};
+    }
+    return value;
+}
+
+// The direction of P(infinity) = center - major from the centre of the circle,
+// up to a positive factor: the coefficients of s^2 of the trace.
+ExactVector infinityDirection(const ConicTrace& trace) {
+    return {trace.directionX.coefficient(2), trace.directionY.coefficient(2)};
+}
+
+// The sign of the cross product of the directions of two roots of the trace
+// (see the top of this file). Precondition: if the roots differ, their points
+// are less than half a turn apart.
+Sign crossOfRoots(const ConicTrace& trace, const exact::RealRoot& a, const exact::RealRoot& b) {
+    if (exact::compare(a, b) == Sign::zero) {
+        return Sign::zero;
+    }
+    auto first = a;
+    auto second = b;
+    for (;;) {
+        const DyadicRange s{first.lower(), first.upper()};
+        const DyadicRange t{second.lower(), second.upper()};
+        const auto cross = (rangeOf(trace.directionX, s) * rangeOf(trace.directionY, t)) -
+                           (rangeOf(trace.directionY, s) * rangeOf(trace.directionX, t));
+        if (cross.lower.sign() == Sign::positive) {
+            return Sign::positive;
+        }
+        if (cross.upper.sign() == Sign::negative) {
+            return Sign::negative;
+        }
+        if (first.isExact() && second.isExact()) {
+            // Two dyadic roots: the range is the exact value.
+            return cross.lower.sign();
+        }
+        const Dyadic width = larger(first.upper() - first.lower(), second.upper() - second.lower())
+                                 .timesPowerOfTwo(-1);
+        first = exact::narrowed(first, width);
+        second = exact::narrowed(second, width);
+    }
+}
+
+// The sector, from the start D0 of the arc, of the direction of a form of the
+// trace: a root, or P(infinity).
+TurnSector sectorOnTrace(const ArcMeaning& arc, const ConicTrace& trace,
+                         const ExactCommonPoint& form) {
+    const auto* root = std::get_if<EllipseRoot>(&form);
+    if (root == nullptr) {
+        return sectorFromStart(arc, infinityDirection(trace));
+    }
+    const auto& d0 = arc.startDirection;
+    const auto cross = (trace.directionY * d0.x) - (trace.directionX * d0.y);
+    const auto dot = (trace.directionX * d0.x) + (trace.directionY * d0.y);
+    return sectorOf(oriented(arc.turn, exact::signAt(cross, root->parameter)),
+                    exact::signAt(dot, root->parameter));
+}
+
+// The sign of the cross product of the directions of two forms of the trace.
+Sign crossOnTrace(const ConicTrace& trace, const ExactCommonPoint& a, const ExactCommonPoint& b) {
+    const auto* rootA = std::get_if<EllipseRoot>(&a);
+    const auto* rootB = std::get_if<EllipseRoot>(&b);
+    const auto v = infinityDirection(trace);
+    if (rootA != nullptr && rootB != nullptr) {
+        return crossOfRoots(trace, rootA->parameter, rootB->parameter);
+    }
+    if (rootA != nullptr) {
+        return exact::signAt((trace.directionX * v.y) - (trace.directionY * v.x), rootA->parameter);
+    }
+    if (rootB != nullptr) {
+        return exact::signAt((trace.directionY * v.x) - (trace.directionX * v.y), rootB->parameter);
+    }
+    return Sign::zero;
+}
+
+bool isOpenQuarter(TurnSector sector) {
+    return sector == TurnSector::first || sector == TurnSector::second ||
+           sector == TurnSector::third || sector == TurnSector::fourth;
+}
+
+// The order along the arc of two forms of the trace of its circle, exact:
+// compareOnCircle() of positions.cpp on the directions of the forms.
+Sign compareOnTrace(const ArcMeaning& arc, const ConicTrace& trace, const ExactCommonPoint& a,
+                    const ExactCommonPoint& b) {
+    const auto sectorA = sectorOnTrace(arc, trace, a);
+    const auto sectorB = sectorOnTrace(arc, trace, b);
+    Sign orientedCross = Sign::zero;
+    if (sectorA == sectorB && isOpenQuarter(sectorA)) {
+        orientedCross = oriented(arc.turn, crossOnTrace(trace, a, b));
+    }
+    return compareTurns(sectorA, sectorB, orientedCross);
+}
+
 double ellipseParameter(const Ellipse& ellipse, Location location, Point2 point) {
     if (location == Location::atStart) {
         return reducedParameter(ellipse.startParameter);
@@ -303,6 +451,8 @@ PairIntersection ellipseCurvePair(const Ellipse& ellipse, Extension ellipseExten
     const auto e = checkedEllipse(ellipse, 0).value();
     const auto c = checkedMeaning(curve, 1).value();
     EllipseForms forms;
+    // The trace of the circle of the curve, when the forms are its roots.
+    std::optional<ConicTrace> conic;
     if (const auto* line = std::get_if<LineMeaning>(&c.support)) {
         std::vector<ExactPoint> met;
         const auto meeting = meetEllipseLine(e, *line);
@@ -314,9 +464,10 @@ PairIntersection ellipseCurvePair(const Ellipse& ellipse, Extension ellipseExten
         }
     } else {
         const auto& arc = std::get<ArcMeaning>(c.support);
-        const auto trace = traceOfCircle(rationalForm(e.support), arc.circle);
+        auto trace = traceOfCircle(rationalForm(e.support), arc.circle);
         if (!trace.equation.isZero()) {
             conicForms(e, ellipse, ellipseExtension, trace, arc, curveExtension, result, forms);
+            conic = std::move(trace);
         } else {
             auto ends = endsOf(e);
             append(ends, endsOf(c));
@@ -364,7 +515,9 @@ PairIntersection ellipseCurvePair(const Ellipse& ellipse, Extension ellipseExten
         if (a != nullptr && b != nullptr) {
             return compareAlong(c, *a, *b) == Sign::negative;
         }
-        return points[i].onSecond.parameter < points[j].onSecond.parameter;
+        // A root of the trace of the circle of the curve (conicForms()).
+        return compareOnTrace(std::get<ArcMeaning>(c.support), *conic, forms.points[i],
+                              forms.points[j]) == Sign::negative;
     });
     for (const auto i : order) {
         auto point = points[i];

@@ -293,6 +293,89 @@ TEST(AnyIntersect, TwoEllipsesGiveEllipseIntersectBitForBit) {
     }
 }
 
+// The x coordinates of the points, in the order of the result.
+std::vector<double> xsOf(const AnyIntersections& result) {
+    std::vector<double> xs;
+    xs.reserve(result.points.size());
+    for (const auto& point : result.points) {
+        xs.push_back(point.point.x);
+    }
+    return xs;
+}
+
+TEST(AnyIntersect, CloseRootsOfACircleAreInExactOrderAlongTheCurve) {
+    // The ellipse of semi-axes 2 and 1 with centre (0, 2^-600) and the
+    // circle of centre (0, -7) and radius 8 cross at (+-x0, ~1), with
+    // x0 = 4 * 2^-300 to first order: two roots of the trace of the circle
+    // whose stations are the same double (the listed points are rounded
+    // within the error of a point, and differ). The order along the ellipse
+    // (counterclockwise from (2, 2^-600)) is exact (ellipse.hpp); both curves
+    // are convex, so a counterclockwise arc over the top meets the points in
+    // the same order, a clockwise one in the opposite order.
+    const Ellipse ellipse{{0.0, std::ldexp(1.0, -600)}, {2.0, 0.0}, 0.5, 0.0, kFullTurn};
+    const PolylineSegment clockwise{{-8.0, -7.0}, {8.0, -7.0}, -1.0};
+    const PolylineSegment counterclockwise{{8.0, -7.0}, {-8.0, -7.0}, 1.0};
+    const auto first =
+        geom2d::intersect(AnyCurve{ellipse}, Extension::none, AnyCurve{clockwise}, Extension::none);
+    ASSERT_TRUE(first.hasValue());
+    const auto alongEllipse = xsOf(first.value());
+    ASSERT_EQ(alongEllipse.size(), 2U);
+    ASSERT_NE(alongEllipse[0], alongEllipse[1]);
+    ASSERT_TRUE(sameBits(first.value().points[0].onSecond.parameter,
+                         first.value().points[1].onSecond.parameter));
+
+    const auto cw =
+        geom2d::intersect(AnyCurve{clockwise}, Extension::none, AnyCurve{ellipse}, Extension::none);
+    ASSERT_TRUE(cw.hasValue());
+    EXPECT_EQ(xsOf(cw.value()), (std::vector<double>{alongEllipse[1], alongEllipse[0]}));
+    const auto ccw = geom2d::intersect(AnyCurve{counterclockwise}, Extension::none,
+                                       AnyCurve{ellipse}, Extension::none);
+    ASSERT_TRUE(ccw.hasValue());
+    EXPECT_EQ(xsOf(ccw.value()), alongEllipse);
+    const auto circle = geom2d::intersect(AnyCurve{Circle{{0.0, -7.0}, 8.0}}, Extension::none,
+                                          AnyCurve{ellipse}, Extension::none);
+    ASSERT_TRUE(circle.hasValue());
+    EXPECT_EQ(xsOf(circle.value()), alongEllipse);
+    expectSymmetric(AnyCurve{ellipse}, Extension::none, AnyCurve{clockwise}, Extension::none);
+}
+
+TEST(AnyIntersect, RootAndPointAtInfinityAreInExactOrderAlongTheCurve) {
+    // The ellipse of centre (0, 0), major axis (0, -2) and ratio 1/2 misses
+    // in its rational form the point centre - major = (0, 2). The circle of
+    // centre (tau, 1) through it (tau = 2^-300) crosses it there, at
+    // (-2 tau, ~2) to first order, and at (+-0.94..., 2/3). The clockwise
+    // half from (0, 0) to (2 tau, 2) runs over the left side up to the top:
+    // (-0.94..., 2/3), then (-2 tau, ~2), then (0, 2), the opposite of the
+    // order along the ellipse (counterclockwise from (0, -2)). The listed
+    // point near (-2 tau, 2) is rounded within the error of a point.
+    const double tau = std::ldexp(1.0, -300);
+    const Ellipse ellipse{{0.0, 0.0}, {0.0, -2.0}, 0.5, 0.0, kFullTurn};
+    const PolylineSegment half{{0.0, 0.0}, {2.0 * tau, 2.0}, -1.0};
+    const auto first =
+        geom2d::intersect(AnyCurve{ellipse}, Extension::none, AnyCurve{half}, Extension::none);
+    ASSERT_TRUE(first.hasValue());
+    const auto alongEllipse = xsOf(first.value());
+    ASSERT_EQ(alongEllipse.size(), 3U);
+    EXPECT_EQ(alongEllipse[0], 0.0);
+    ASSERT_NE(alongEllipse[1], 0.0);
+    EXPECT_LT(alongEllipse[2], -0.9);
+
+    const auto second =
+        geom2d::intersect(AnyCurve{half}, Extension::none, AnyCurve{ellipse}, Extension::none);
+    ASSERT_TRUE(second.hasValue());
+    EXPECT_EQ(xsOf(second.value()),
+              (std::vector<double>{alongEllipse[2], alongEllipse[1], alongEllipse[0]}));
+    const auto pair =
+        detail::intersectPair(AnyCurve{half}, Extension::none, AnyCurve{ellipse}, Extension::none)
+            .value();
+    ASSERT_EQ(pair.exactPoints.size(), 3U);
+    EXPECT_TRUE(std::holds_alternative<detail::EllipseRoot>(pair.exactPoints[0]));
+    EXPECT_TRUE(std::holds_alternative<detail::EllipseRoot>(pair.exactPoints[1]));
+    EXPECT_TRUE(std::holds_alternative<detail::ExactPoint>(pair.exactPoints[2]));
+    EXPECT_EQ(std::get<detail::EllipseRoot>(pair.exactPoints[0]).input, 1U);
+    expectSymmetric(AnyCurve{ellipse}, Extension::none, AnyCurve{half}, Extension::none);
+}
+
 TEST(AnyIntersect, SplinePairsAreSymmetricAndNearBothCurves) {
     Generator random(53);
     for (int i = 0; i < 15; ++i) {
