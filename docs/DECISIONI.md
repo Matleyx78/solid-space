@@ -928,6 +928,15 @@ i rimandi ai documenti che cambia.
   «Valutazione», registra i cinque centri e corregge la precedente valutazione
   di F4: la regola del lato locale non dà l'arco `CE` di AutoCAD.
 
+- **2026-12-04 — Centro e arco dei raccordi del contratto.** Per la
+  [issue #450](https://github.com/Matleyx78/solid-space/issues/450) il
+  responsabile sceglie la strada (a): il contratto di `any_tangency.hpp` non
+  cambia. Il centro del contratto per F2 di `autocad-curve-modifica` è
+  (158,7210119293; 339,9922970861), il candidato scelto da
+  `tangentCircleNear()`. F1 di `autocad-curve-modifica-2` scrive il cerchio di
+  AutoCAD con l'arco corto del contratto di 154,55°, da 209,39° a 3,95°; solo
+  AutoCAD tiene la spline dall'inizio e usa l'arco lungo di 205,45°.
+
 - **2026-12-04 — `part` di una chiusa razionale attraverso la cucitura.** Per
   la [issue #444](https://github.com/Matleyx78/solid-space/issues/444) il
   responsabile sceglie la strada consigliata: quando il tratto di una spline
