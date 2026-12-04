@@ -940,6 +940,9 @@ i rimandi ai documenti che cambia.
   rapporto `2^22`. Scartata: raddoppiare il controllo di cucitura con pesi
   indipendenti (nodo di molteplicità grado + 1), che cambierebbe nodi e numero
   dei controlli. La decisione autorizza la correzione del commento di `part` in
-  `spline.hpp` e la riga **Corretto:** e il punto 7 dell'[ADR
-  0019](adr/0019-spline-nel-piano.md); la correzione si rivede con la lista di
-  [CONTRATTI.md](CONTRATTI.md) prima del merge.
+  `spline.hpp`, la riga **Corretto:** e il punto 7 dell'[ADR
+  0019](adr/0019-spline-nel-piano.md), la scheda di
+  [PS10](tappe/0.4/PS10-pezzi-nodo-grado.md) (la diagnosi e un test richiesto
+  con l'esempio, perché RS10a è chiusa) e una riga in «Modifiche al piano» della
+  [tappa 0.4](tappe/0.4-spline-e-curve-libere.md); la correzione si rivede con
+  la lista di [CONTRATTI.md](CONTRATTI.md) prima del merge.
