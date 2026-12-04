@@ -8,7 +8,9 @@
   (#336); parametri che i `double` non sanno tenere (#337) e nodi di `part`
   oltre il dominio (#338), ingressi fuori dall'uso reale; nodi esterni di
   `elevateDegree` (#339); una sola posizione per la cucitura di una chiusa
-  (#354). Dove il testo sotto dice altro vale `spline.hpp`.
+  (#354). 2026-12-04 — pesi di `part` attraverso la cucitura di una chiusa
+  razionale oltre il rapporto di dominio (#444). Dove il testo sotto dice
+  altro vale `spline.hpp`.
 - **Richiesta:** #325 — da Tecnigrafo: tappa 0.8.2, Matleyx78/tecnigrafo#1079
 - **Esito:** 3 pezzo nostro
 - **Tappa:** 0.4, per Tecnigrafo 0.8.2 (scheda da scrivere all'apertura)
@@ -197,7 +199,10 @@ Le risposte con i valori le scrive il pacchetto di riferimenti (Verifica).
    con i nodi presi dalla spline, il grado della spline e i pesi solo se li ha.
    Una posizione su una semiretta aggiunge il tratto dritto di AutoCAD (punto
    3); su una spline chiusa il tratto che passa dall'inizio ha i nodi oltre la
-   fine e un nodo ripetuto `grado` volte nel punto iniziale, come B11. Gli
+   fine e un nodo ripetuto `grado` volte nel punto iniziale, come B11; se i
+   pesi dei due tratti agganciati, scalati per condividere un solo peso nel
+   punto iniziale, superano `kMaxSplineWeightRatio`, `part` dà `outOfDomain`
+   sulla seconda posizione (#444). Gli
    estremi del pezzo sono i punti di `pointAt`, bit per bit; il resto sta entro
    `kRelativePointError` · N della curva esatta allo stesso parametro.
 8. **Nodo ed elevazione:** `insertKnot` inserisce un nodo una volta, senza

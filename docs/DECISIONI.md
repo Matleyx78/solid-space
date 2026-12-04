@@ -927,3 +927,19 @@ i rimandi ai documenti che cambia.
   file sono la verità. L'[ADR 0022](adr/0022-tangenti-parallele-e-raccordi-con-ellissi-e-spline.md),
   «Valutazione», registra i cinque centri e corregge la precedente valutazione
   di F4: la regola del lato locale non dà l'arco `CE` di AutoCAD.
+
+- **2026-12-04 — `part` di una chiusa razionale attraverso la cucitura.** Per
+  la [issue #444](https://github.com/Matleyx78/solid-space/issues/444) il
+  responsabile sceglie la strada consigliata: quando il tratto di una spline
+  chiusa razionale passa dall'inizio, `part` dà `outOfDomain` sulla seconda
+  posizione (ingresso 2) se i pesi dei due tratti agganciati, scalati per
+  condividere un solo peso alla cucitura, superano `kMaxSplineWeightRatio`; la
+  cucitura resta un nodo di molteplicità pari al grado. Esempio: grado 1, nodi
+  `[0,0,1,2,3,4,4]`, pesi `[1,2048,1,1,2048]`, da `{inside, 3}` a
+  `{inside, 1}`: i pesi esatti sono proporzionali a `[1,2048,4194304]`, con
+  rapporto `2^22`. Scartata: raddoppiare il controllo di cucitura con pesi
+  indipendenti (nodo di molteplicità grado + 1), che cambierebbe nodi e numero
+  dei controlli. La decisione autorizza la correzione del commento di `part` in
+  `spline.hpp` e la riga **Corretto:** e il punto 7 dell'[ADR
+  0019](adr/0019-spline-nel-piano.md); la correzione si rivede con la lista di
+  [CONTRATTI.md](CONTRATTI.md) prima del merge.
