@@ -3,6 +3,9 @@
 
 #include "any_pairs.hpp"
 #include "carriers.hpp"
+#include "curve_meaning.hpp"
+#include "ellipse_conic.hpp"
+#include "ellipse_meaning.hpp"
 #include "solid_space/geom2d/any_curve.hpp"
 
 #include <algorithm>
@@ -10,6 +13,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <type_traits>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -22,7 +26,53 @@ struct PendingCut {
     detail::ExactCommonPoint exact;
     double band = 0.0;
     double order = 0.0;
+    const AnyCurve* cutter = nullptr;
 };
+
+bool isPlainCurve(const AnyCurve& curve) {
+    return !std::holds_alternative<Ellipse>(curve) && !std::holds_alternative<Spline>(curve);
+}
+
+Curve asCurve(const AnyCurve& curve) {
+    return std::visit(
+        [](const auto& value) -> Curve {
+            using T = std::decay_t<decltype(value)>;
+            if constexpr (std::is_same_v<T, Ellipse> || std::is_same_v<T, Spline>) {
+                return Segment{};
+            } else {
+                return value;
+            }
+        },
+        curve);
+}
+
+AnyPosition asAnyPosition(const CurvePosition& position) {
+    return {position.location, position.station};
+}
+
+AnyHostIntersections asAnyResult(const HostIntersections& plain) {
+    AnyHostIntersections result;
+    result.omittedBeyondDomain = plain.omittedBeyondDomain;
+    result.skipped = plain.skipped;
+    for (const auto& cut : plain.cuts) {
+        AnyCut converted{cut.point, asAnyPosition(cut.onHost), {}};
+        for (const auto& contact : cut.cutters) {
+            converted.cutters.push_back(
+                {contact.cutter, contact.contact, asAnyPosition(contact.onCutter)});
+        }
+        result.cuts.push_back(std::move(converted));
+    }
+    for (const auto& item : plain.overlaps) {
+        const auto convertEnd = [](const OverlapEnd& end) {
+            return AnyOverlapEnd{end.point, asAnyPosition(end.onFirst),
+                                 asAnyPosition(end.onSecond)};
+        };
+        result.overlaps.push_back(
+            {item.cutter,
+             {item.overlap.whole, convertEnd(item.overlap.from), convertEnd(item.overlap.to)}});
+    }
+    return result;
+}
 
 double orderOnHost(const AnyCurve& host, const AnyPosition& position) {
     if (const auto* ellipse = std::get_if<Ellipse>(&host)) {
@@ -50,6 +100,23 @@ bool sameExact(const PendingCut& first, const PendingCut& second, const AnyCurve
     if (std::holds_alternative<Ellipse>(host) && rootA != nullptr && rootB != nullptr &&
         rootA->input == 0 && rootB->input == 0) {
         return exact::compare(rootA->parameter, rootB->parameter) == robust::Sign::zero;
+    }
+    const auto exactOnCutter = [](const detail::ExactPoint& point, const AnyCurve& cutter) {
+        if (const auto* ellipse = std::get_if<Ellipse>(&cutter)) {
+            const auto meaning = detail::checkedEllipse(*ellipse, 0).value();
+            return detail::ellipseSign(meaning.support, point) == robust::Sign::zero;
+        }
+        if (isPlainCurve(cutter)) {
+            const auto meaning = detail::checkedMeaning(asCurve(cutter), 0).value();
+            return detail::onCarrier(detail::carrierOf(meaning), point);
+        }
+        return false;
+    };
+    if (a != nullptr && second.cutter != nullptr) {
+        return exactOnCutter(*a, *second.cutter);
+    }
+    if (b != nullptr && first.cutter != nullptr) {
+        return exactOnCutter(*b, *first.cutter);
     }
     return sameDouble(first.cut.point.x, second.cut.point.x) &&
            sameDouble(first.cut.point.y, second.cut.point.y);
@@ -98,6 +165,19 @@ AnyCurve toAnyCurve(const Curve& curve) {
 Result<AnyHostIntersections> intersectAlong(const AnyCurve& host, Extension hostExtension,
                                             std::span<const AnyCurve> cutters,
                                             Extension cutterExtension) {
+    if (isPlainCurve(host) && std::all_of(cutters.begin(), cutters.end(), isPlainCurve)) {
+        std::vector<Curve> plainCutters;
+        plainCutters.reserve(cutters.size());
+        for (const auto& cutter : cutters) {
+            plainCutters.push_back(asCurve(cutter));
+        }
+        const auto plain =
+            intersectAlong(asCurve(host), hostExtension, plainCutters, cutterExtension);
+        if (!plain.hasValue()) {
+            return plain.diagnosis();
+        }
+        return asAnyResult(plain.value());
+    }
     if (const auto diagnosis = detail::checkAnyCurve(host, 0)) {
         return *diagnosis;
     }
@@ -126,6 +206,7 @@ Result<AnyHostIntersections> intersectAlong(const AnyCurve& host, Extension host
             }
             item.band = value.band;
             item.order = orderOnHost(host, found.onFirst);
+            item.cutter = &cutters[cutter];
             pending.push_back(std::move(item));
         }
         for (const auto& overlap : value.intersections.overlaps) {
@@ -155,6 +236,10 @@ Result<AnyHostIntersections> intersectAlong(const AnyCurve& host, Extension host
         } else {
             result.cuts[match].cutters.push_back(item.cut.cutters.front());
         }
+    }
+    for (auto& cut : result.cuts) {
+        std::stable_sort(cut.cutters.begin(), cut.cutters.end(),
+                         [](const auto& a, const auto& b) { return a.cutter < b.cutter; });
     }
     std::stable_sort(result.overlaps.begin(), result.overlaps.end(),
                      [&host](const auto& a, const auto& b) { return before(a, b, host); });

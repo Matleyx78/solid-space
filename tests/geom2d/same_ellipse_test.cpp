@@ -6,6 +6,7 @@
 #include <gtest/gtest.h>
 
 #include <array>
+#include <cmath>
 
 namespace solid_space::geom2d {
 namespace {
@@ -40,6 +41,32 @@ TEST(OnSameEllipse, ReportsDegenerateInputsInOrder) {
     ASSERT_FALSE(result.hasValue());
     EXPECT_EQ(result.diagnosis().input, 0U);
     EXPECT_EQ(result.diagnosis().code, DiagnosisCode::degenerateCurve);
+}
+
+TEST(OnSameEllipse, IncludesExactEpsilonAndExcludesTheNextDouble) {
+    const auto tolerance = robust::TolerancePolicy::forUnit(0.001).value();
+    const Ellipse original{{0.0, 0.0}, {4.0, 0.0}, 0.5, 0.0, 0.0};
+    const double epsilon = tolerance.epsilon(4.0);
+    const double beyond = std::nextafter(epsilon, 1.0);
+    const std::array atBoundary{Ellipse{{epsilon, 0.0}, {4.0, 0.0}, 0.5, 1.0, 2.0},
+                                Ellipse{{0.0, 0.0}, {4.0, epsilon}, 0.5, 2.0, 3.0},
+                                Ellipse{{0.0, 0.0}, {-4.0, epsilon}, 0.5, 3.0, 4.0}};
+    const std::array outside{Ellipse{{beyond, 0.0}, {4.0, 0.0}, 0.5, 1.0, 2.0},
+                             Ellipse{{0.0, 0.0}, {4.0, beyond}, 0.5, 2.0, 3.0},
+                             Ellipse{{0.0, 0.0}, {-4.0, beyond}, 0.5, 3.0, 4.0}};
+    const auto* outsideIt = outside.begin();
+    for (const auto& boundary : atBoundary) {
+        const auto accepted = onSameEllipse(original, boundary, tolerance);
+        const auto acceptedReverse = onSameEllipse(boundary, original, tolerance);
+        const auto rejected = onSameEllipse(original, *outsideIt, tolerance);
+        ASSERT_TRUE(accepted.hasValue());
+        ASSERT_TRUE(acceptedReverse.hasValue());
+        ASSERT_TRUE(rejected.hasValue());
+        EXPECT_TRUE(accepted.value());
+        EXPECT_EQ(accepted.value(), acceptedReverse.value());
+        EXPECT_FALSE(rejected.value());
+        ++outsideIt;
+    }
 }
 
 }  // namespace
