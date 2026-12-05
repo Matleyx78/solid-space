@@ -80,6 +80,18 @@ TEST(SplineEdit, PartRejectsAnExactlyConstantStretch) {
     EXPECT_EQ(result.diagnosis().input, 2U);
 }
 
+TEST(SplineEdit, PartRejectsNonDyadicConstantStretchesExactly) {
+    const std::vector<Spline> splines{
+        {1, {0, 0, 1, 2, 2}, {{0.1, 0.7}, {0.1, 0.7}, {1, 0}}, {}},
+        {1, {0, 0, 1, 2, 2}, {{0.1, 0.7}, {0.1, 0.7}, {1, 0}}, {0.3, 1.7, 0.8}}};
+    for (const auto& spline : splines) {
+        const auto result = part(spline, {Location::inside, 0.3}, {Location::inside, 0.6});
+        ASSERT_FALSE(result.hasValue());
+        EXPECT_EQ(result.diagnosis().code, DiagnosisCode::degenerateCurve);
+        EXPECT_EQ(result.diagnosis().input, 2U);
+    }
+}
+
 TEST(SplineEdit, WholeClosedPartIsClamped) {
     const Spline spline{
         2, {0, 1, 2, 3, 4, 5, 6, 7, 8}, {{0, 0}, {2, 0}, {2, 2}, {0, 2}, {0, 0}, {2, 0}}, {}};
@@ -126,6 +138,37 @@ TEST(SplineEdit, ElevationHandlesBreaksUnusedControlsAndNonuniformKnots) {
             EXPECT_TRUE(std::isfinite(point.y));
         }
         EXPECT_TRUE(magnitude(result.value()).hasValue());
+        for (int step = 0; step <= 40; ++step) {
+            const double first = splines[i].knots[static_cast<std::size_t>(splines[i].degree)];
+            const double last = splines[i].knots[splines[i].controlPoints.size()];
+            const double parameter = first + (last - first) * static_cast<double>(step) / 40.0;
+            const auto expected = pointAt(splines[i], parameter);
+            const auto actual = pointAt(result.value(), parameter);
+            ASSERT_TRUE(expected.hasValue());
+            ASSERT_TRUE(actual.hasValue());
+            // Both pointAt evaluations have their own rounding allowance; the
+            // narrow nonuniform spans amplify their difference at an endpoint.
+            EXPECT_NEAR(actual.value().x, expected.value().x, kRelativePointError * 128.0);
+            EXPECT_NEAR(actual.value().y, expected.value().y, kRelativePointError * 128.0);
+        }
+    }
+}
+
+TEST(SplineEdit, ElevationPreservesUniformUnclampedSplineThroughSeveralDegrees) {
+    const Spline spline{
+        3, {0, 1, 2, 3, 4, 5, 6, 7, 8, 9}, {{0, 0}, {1, 2}, {2, -1}, {3, 1}, {4, -2}, {5, 1}}, {}};
+    for (const int degree : {4, 5, 6}) {
+        const auto result = elevateDegree(spline, degree);
+        ASSERT_TRUE(result.hasValue());
+        for (int step = 0; step <= 40; ++step) {
+            const double parameter = 3.0 + 3.0 * static_cast<double>(step) / 40.0;
+            const auto expected = pointAt(spline, parameter);
+            const auto actual = pointAt(result.value(), parameter);
+            ASSERT_TRUE(expected.hasValue());
+            ASSERT_TRUE(actual.hasValue());
+            EXPECT_NEAR(actual.value().x, expected.value().x, kRelativePointError * 5.0);
+            EXPECT_NEAR(actual.value().y, expected.value().y, kRelativePointError * 5.0);
+        }
     }
 }
 

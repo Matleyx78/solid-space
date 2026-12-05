@@ -156,52 +156,25 @@ Result<Spline> finishPart(Spline result, const detail::SplineMeaning& meaning, d
                           double second) {
     result.controlPoints.front() = detail::roundedPointAt(meaning, first);
     result.controlPoints.back() = detail::roundedPointAt(meaning, second);
-    const Point2 start = result.controlPoints.front();
-    if (std::all_of(result.controlPoints.begin() + 1, result.controlPoints.end(),
-                    [&](Point2 point) { return point.x == start.x && point.y == start.y; })) {
-        return diagnosis(DiagnosisCode::degenerateCurve, 2, "the exact stretch is a single point");
-    }
     return result;
 }
 
-double basis(std::size_t i, int degree, double u, const std::vector<double>& knots,
-             std::size_t controlCount) {
-    const auto p = static_cast<std::size_t>(degree);
-    std::vector<double> values(knots.size() - 1, 0.0);
-    for (std::size_t j = 0; j + 1 < knots.size(); ++j) {
-        if ((knots[j] <= u && u < knots[j + 1]) ||
-            (u == knots[controlCount] && j + 1 == controlCount)) {
-            values[j] = 1.0;
-        }
-    }
-    for (std::size_t level = 1; level <= p; ++level) {
-        for (std::size_t j = 0; j + level + 1 < knots.size(); ++j) {
-            double value = 0.0;
-            const double left = knots[j + level] - knots[j];
-            const double right = knots[j + level + 1] - knots[j + 1];
-            if (left != 0.0) {
-                value += (u - knots[j]) / left * values[j];
-            }
-            if (right != 0.0) {
-                value += (knots[j + level + 1] - u) / right * values[j + 1];
-            }
-            values[j] = value;
-        }
-    }
-    return values[i];
-}
-
-Homogeneous evaluate(const Spline& spline, double u) {
-    Homogeneous result{0.0, 0.0, 0.0};
+bool constantOnInterval(const Spline& spline, double first, double last) {
+    const std::size_t width = static_cast<std::size_t>(spline.degree) + 1;
+    std::optional<Point2> point;
     for (std::size_t i = 0; i < spline.controlPoints.size(); ++i) {
-        const double coefficient =
-            basis(i, spline.degree, u, spline.knots, spline.controlPoints.size());
-        const auto point = homogeneous(spline, i);
-        result.x += coefficient * point.x;
-        result.y += coefficient * point.y;
-        result.w += coefficient * point.w;
+        // A basis function is positive somewhere in the open interval exactly
+        // when the interior of its support intersects that interval.
+        if (spline.knots[i] >= last || spline.knots[i + width] <= first) {
+            continue;
+        }
+        if (!point) {
+            point = spline.controlPoints[i];
+        } else if (spline.controlPoints[i].x != point->x || spline.controlPoints[i].y != point->y) {
+            return false;
+        }
     }
-    return result;
+    return point.has_value();
 }
 
 // A portable double-double used only by the small interpolation system below.
@@ -275,25 +248,54 @@ Precise& operator/=(Precise& left, Precise right) {
     return left;
 }
 
-std::vector<Homogeneous> solve(std::vector<std::vector<double>> matrix,
-                               std::vector<Homogeneous> values) {
-    const std::size_t n = values.size();
-    std::vector<std::vector<Precise>> precise(n, std::vector<Precise>(n));
-
-    struct PrecisePoint {
-        Precise x;
-        Precise y;
-        Precise w;
-    };
-
-    std::vector<PrecisePoint> right;
-    right.reserve(n);
-    for (std::size_t i = 0; i < n; ++i) {
-        for (std::size_t j = 0; j < n; ++j) {
-            precise[i][j] = Precise(matrix[i][j]);
+std::vector<Precise> preciseBasis(int degree, double u, const std::vector<double>& knots,
+                                  std::size_t controlCount) {
+    std::vector<Precise> values(knots.size() - 1);
+    for (std::size_t j = 0; j + 1 < knots.size(); ++j) {
+        if ((knots[j] <= u && u < knots[j + 1]) ||
+            (u == knots[controlCount] && j + 1 == controlCount)) {
+            values[j] = Precise(1.0);
         }
-        right.push_back({Precise(values[i].x), Precise(values[i].y), Precise(values[i].w)});
     }
+    for (std::size_t level = 1; level <= static_cast<std::size_t>(degree); ++level) {
+        for (std::size_t j = 0; j + level + 1 < knots.size(); ++j) {
+            Precise value;
+            const double left = knots[j + level] - knots[j];
+            const double right = knots[j + level + 1] - knots[j + 1];
+            if (left != 0.0) {
+                value = value + Precise(u - knots[j]) / Precise(left) * values[j];
+            }
+            if (right != 0.0) {
+                value = value + Precise(knots[j + level + 1] - u) / Precise(right) * values[j + 1];
+            }
+            values[j] = value;
+        }
+    }
+    return values;
+}
+
+struct PrecisePoint {
+    Precise x;
+    Precise y;
+    Precise w;
+};
+
+PrecisePoint preciseEvaluate(const Spline& spline, double u) {
+    PrecisePoint result;
+    const auto coefficients =
+        preciseBasis(spline.degree, u, spline.knots, spline.controlPoints.size());
+    for (std::size_t i = 0; i < spline.controlPoints.size(); ++i) {
+        const auto point = homogeneous(spline, i);
+        result.x = result.x + coefficients[i] * Precise(point.x);
+        result.y = result.y + coefficients[i] * Precise(point.y);
+        result.w = result.w + coefficients[i] * Precise(point.w);
+    }
+    return result;
+}
+
+std::vector<Homogeneous> solve(std::vector<std::vector<Precise>> precise,
+                               std::vector<PrecisePoint> right) {
+    const std::size_t n = right.size();
     for (std::size_t column = 0; column < n; ++column) {
         std::size_t pivot = column;
         for (std::size_t row = column + 1; row < n; ++row) {
@@ -323,9 +325,11 @@ std::vector<Homogeneous> solve(std::vector<std::vector<double>> matrix,
                           right[row].w - factor * right[column].w};
         }
     }
-    for (std::size_t i = 0; i < n; ++i) {
-        values[i] = {static_cast<double>(right[i].x), static_cast<double>(right[i].y),
-                     static_cast<double>(right[i].w)};
+    std::vector<Homogeneous> values;
+    values.reserve(n);
+    for (const auto& point : right) {
+        values.push_back({static_cast<double>(point.x), static_cast<double>(point.y),
+                          static_cast<double>(point.w)});
     }
     return values;
 }
@@ -379,6 +383,10 @@ Result<Spline> part(const Spline& spline, SplinePosition first, SplinePosition s
     }
     if (!meaning.closed && a == b) {
         return diagnosis(DiagnosisCode::degenerateCurve, 2, "the stretch has zero length");
+    }
+    if (!meaning.closed && a >= meaning.first && b <= meaning.last &&
+        constantOnInterval(spline, a, b)) {
+        return diagnosis(DiagnosisCode::degenerateCurve, 2, "the exact stretch is a single point");
     }
     if (meaning.closed) {
         if (a == meaning.last) {
@@ -520,24 +528,35 @@ Result<Spline> elevateDegree(const Spline& spline, int newDegree) {
         }
         previous = parameters[i];
     }
-    std::vector<std::vector<double>> matrix(count, std::vector<double>(count));
-    std::vector<Homogeneous> values;
-    values.reserve(count);
-    for (std::size_t row = 0; row < count; ++row) {
-        if (!active[row]) {
-            matrix[row][row] = 1.0;
-            values.push_back(homogeneous(
-                spline, std::min(row, spline.controlPoints.size() - static_cast<std::size_t>(1))));
-            continue;
+    std::vector<std::size_t> activeIndices;
+    for (std::size_t i = 0; i < count; ++i) {
+        if (active[i]) {
+            activeIndices.push_back(i);
         }
-        for (std::size_t column = 0; column < count; ++column) {
-            matrix[row][column] = basis(column, newDegree, parameters[row], knots, count);
-        }
-        values.push_back(evaluate(spline, parameters[row]));
     }
-    Spline result =
-        fromHomogeneous(newDegree, std::move(knots), solve(std::move(matrix), std::move(values)),
-                        !spline.weights.empty());
+    std::vector<std::vector<Precise>> matrix(activeIndices.size(),
+                                             std::vector<Precise>(activeIndices.size()));
+    std::vector<PrecisePoint> values;
+    values.reserve(activeIndices.size());
+    for (std::size_t row = 0; row < activeIndices.size(); ++row) {
+        const auto coefficients =
+            preciseBasis(newDegree, parameters[activeIndices[row]], knots, count);
+        for (std::size_t column = 0; column < activeIndices.size(); ++column) {
+            matrix[row][column] = coefficients[activeIndices[column]];
+        }
+        values.push_back(preciseEvaluate(spline, parameters[activeIndices[row]]));
+    }
+    const auto solved = solve(std::move(matrix), std::move(values));
+    std::vector<Homogeneous> points;
+    points.reserve(count);
+    for (std::size_t i = 0; i < count; ++i) {
+        points.push_back(homogeneous(
+            spline, std::min(i, spline.controlPoints.size() - static_cast<std::size_t>(1))));
+    }
+    for (std::size_t i = 0; i < activeIndices.size(); ++i) {
+        points[activeIndices[i]] = solved[i];
+    }
+    Spline result = fromHomogeneous(newDegree, std::move(knots), points, !spline.weights.empty());
     const auto degree = static_cast<std::size_t>(newDegree);
     for (std::size_t i = degree + 1; i + degree + 1 < result.knots.size();) {
         const auto end = std::upper_bound(result.knots.begin() + static_cast<std::ptrdiff_t>(i),
