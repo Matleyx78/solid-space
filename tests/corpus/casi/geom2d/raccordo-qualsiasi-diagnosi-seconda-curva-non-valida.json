@@ -1,0 +1,81 @@
+{
+  "versione": 1,
+  "id": "raccordo-qualsiasi-diagnosi-seconda-curva-non-valida",
+  "componente": "geom2d",
+  "descrizione": "anyFillet con la seconda curva non valida: la spline di F1 di autocad-curve-modifica-2 con un punto di controllo NaN; diagnosi invalidValue sul dato 1 (#328).",
+  "ingresso": {
+    "operazione": "anyFillet",
+    "prima": {
+      "ellisse": {
+        "centro": [
+          22.8,
+          322.6
+        ],
+        "asse_maggiore": [
+          15.3,
+          0
+        ],
+        "rapporto": 0.5490196078431373,
+        "parametro_iniziale": 0.0,
+        "parametro_finale": 6.283185307179585
+      }
+    },
+    "punto_prima": [
+      22.8,
+      331.0
+    ],
+    "seconda": {
+      "spline": {
+        "grado": 3,
+        "nodi": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          16.397560794215696,
+          40.7641362614413,
+          40.7641362614413,
+          40.7641362614413,
+          40.7641362614413
+        ],
+        "punti_di_controllo": [
+          [
+            33.4,
+            302.7
+          ],
+          [
+            36.764290801781314,
+            307.2890071609594
+          ],
+          [
+            "nan",
+            318.6972230268257
+          ],
+          [
+            41.793254900853995,
+            332.7813047518463
+          ],
+          [
+            39.8,
+            341.2
+          ]
+        ]
+      }
+    },
+    "punto_seconda": [
+      39.8,
+      341.2
+    ],
+    "raggio": 2.7
+  },
+  "atteso": {
+    "diagnosi": {
+      "codice": "invalidValue",
+      "dato": "1"
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Calcolo a mano dall'intestazione any_tangency.hpp, fillet(), paragrafo Diagnosis, e dall'ordine dei controlli in testa all'intestazione (Diagnosis::input crescente: prima curva 0, seconda curva 1, raggio 2, pickFirst 3, pickSecond 4). I dati sono quelli di F1 di autocad-curve-modifica-2 (ellisse e spline, raggio 2.7), con le curve rifatte dalla ricetta (voce autocad-curve-modifica-2-ricetta di sorgenti.json) come nel caso del raccordo, e un solo dato sbagliato: la x del terzo punto di controllo della spline, la seconda curva, e' NaN (spline.hpp: invalidValue per un valore NaN o infinito). Ogni altro dato e' valido, quindi la diagnosi e' invalidValue con dato 1. Nessun valore e' stato ottenuto eseguendo solid-space."
+  }
+}
