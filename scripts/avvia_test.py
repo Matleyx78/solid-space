@@ -3,8 +3,9 @@
 #
 # Tests of scripts/avvia.sh, without network: gh is replaced by a fake that
 # answers with the issues given by each test. They check the agent of the
-# label (agente:claude-2 is Claude), model and effort read from the
-# "**Modello e impegno:**" line of the solid-space issues, and the waiting on
+# label (agente:claude-2 is Claude), the effort read from the
+# "**Modello e impegno:**" line of the solid-space issues with the model always
+# opus (docs/DECISIONI.md, 2026-12-05), and the waiting on
 # the "**Dipende da:**" and "**Riferimenti:**" lines. DRY_RUN=1 only prints.
 #
 #     python3 -m unittest discover -s scripts -p '*_test.py'
@@ -81,11 +82,24 @@ class Avvia(unittest.TestCase):
     def test_claude_2_is_claude(self):
         issues = self.closed("247", "252", "253")
         issues["250"] = issue(["agente:claude-2"],
-                              PS7.replace("medio (Opus 5.5 medio); impegno alto",
-                                          "leggero (Haiku 5.5 alto); impegno molto alto"))
+                              PS7.replace("impegno alto", "impegno molto alto"))
         done = self.run_script(issues)
         self.assertEqual(done.returncode, 0, done.stderr)
-        self.assertIn("[modello: haiku] [impegno: molto alto]", done.stdout)
+        self.assertIn("[modello: opus] [impegno: molto alto]", done.stdout)
+
+    def test_always_opus(self):
+        # An old line that names another model still starts Opus, with the
+        # effort of the line.
+        issues = self.closed("247", "252", "253")
+        for other in ("Haiku 5.5 alto", "Sonnet 5.5 medio"):
+            issues["250"] = issue(["agente:claude"],
+                                  PS7.replace("medio (Opus 5.5 medio); impegno alto",
+                                              f"leggero ({other}); impegno basso"))
+            done = self.run_script(issues)
+            self.assertEqual(done.returncode, 0, done.stderr)
+            self.assertIn("[modello: opus] [impegno: basso]", done.stdout)
+            self.assertNotIn("haiku", done.stdout.lower())
+            self.assertNotIn("sonnet", done.stdout.lower())
 
     def test_defaults_without_line(self):
         issues = {"250": issue(["agente:claude"])}
