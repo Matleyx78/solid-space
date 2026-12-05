@@ -23,9 +23,13 @@ using detail::IntervalPoint;
 using detail::ParameterSide;
 using exact::Interval;
 
-Interval constant(double value) { return exact::intervalOf(value); }
+Interval constant(double value) {
+    return exact::intervalOf(value);
+}
 
-Interval around(double centre, double radius) { return {centre, radius}; }
+Interval around(double centre, double radius) {
+    return {centre, radius};
+}
 
 std::pair<Interval, Interval> cosSin(const Interval& angle) {
     const auto value = robust::sinCos(angle.centre);
@@ -51,8 +55,9 @@ Values ellipseOffsetValues(const Ellipse& ellipse, double distance, const Interv
     const Interval speed = exact::squareRoot((dx * dx) + (dy * dy));
     const Interval nx = exact::quotient(-dy, speed);
     const Interval ny = exact::quotient(dx, speed);
-    const Interval determinant = constant(ellipse.ratio * ((ellipse.majorAxis.x * ellipse.majorAxis.x) +
-                                                           (ellipse.majorAxis.y * ellipse.majorAxis.y)));
+    const Interval determinant =
+        constant(ellipse.ratio * ((ellipse.majorAxis.x * ellipse.majorAxis.x) +
+                                  (ellipse.majorAxis.y * ellipse.majorAxis.y)));
     const Interval curvature = exact::quotient(determinant, speed * speed * speed);
     const Interval stretch = constant(1.0) - (constant(distance) * curvature);
     return {{x + (constant(distance) * nx), y + (constant(distance) * ny)},
@@ -89,7 +94,7 @@ ApproximatedCurve ellipseCurve(const Ellipse& ellipse, double distance, bool who
 }
 
 Values splineOffsetValues(const detail::SplineMeaning& spline, double distance, double u,
-                         detail::SpanSide side) {
+                          detail::SpanSide side) {
     const auto derivatives = detail::derivativesAt(spline, u, 2, side);
     const auto& point = derivatives[0];
     const auto& first = derivatives[1];
@@ -109,11 +114,13 @@ ApproximatedCurve splineCurve(const detail::SplineMeaning& spline, double distan
     curve.last = spline.last;
     curve.closed = spline.closed;
     for (const auto& span : spline.spans) {
-        if (span.end < spline.last) curve.breaks.push_back(span.end);
+        if (span.end < spline.last) {
+            curve.breaks.push_back(span.end);
+        }
     }
     curve.jet = [&spline, distance](double u, ParameterSide side) {
-        const auto spanSide = side == ParameterSide::before ? detail::SpanSide::before
-                                                            : detail::SpanSide::after;
+        const auto spanSide =
+            side == ParameterSide::before ? detail::SpanSide::before : detail::SpanSide::after;
         const auto value = splineOffsetValues(spline, distance, u, spanSide);
         return CurveJet{value.point, value.derivative};
     };
@@ -141,7 +148,9 @@ Result<SplineOffset> approximate(const ApproximatedCurve& curve, double toleranc
 }
 
 std::optional<Diagnosis> checkDistance(double distance) {
-    if (!std::isfinite(distance)) return Diagnosis{DiagnosisCode::invalidValue, 1, {}};
+    if (!std::isfinite(distance)) {
+        return Diagnosis{DiagnosisCode::invalidValue, 1, {}};
+    }
     if (std::fabs(distance) > robust::kMaxCoordinate) {
         return Diagnosis{DiagnosisCode::outOfDomain, 1, {}};
     }
@@ -152,13 +161,21 @@ std::optional<Diagnosis> checkDistance(double distance) {
 
 Result<SplineOffset> offsetCurve(const Ellipse& ellipse, double distance) {
     const auto meaning = detail::checkedEllipse(ellipse, 0);
-    if (!meaning.hasValue()) return meaning.diagnosis();
-    if (const auto diagnosis = checkDistance(distance)) return *diagnosis;
-    if (distance == 0.0) return SplineOffset{OffsetOutcome::failed, {}};
+    if (!meaning.hasValue()) {
+        return meaning.diagnosis();
+    }
+    if (const auto diagnosis = checkDistance(distance)) {
+        return *diagnosis;
+    }
+    if (distance == 0.0) {
+        return SplineOffset{OffsetOutcome::failed, {}};
+    }
     const bool whole = meaning.value().unitArc.span == detail::ArcSpan::whole;
     const double major = std::hypot(ellipse.majorAxis.x, ellipse.majorAxis.y);
     const double minor = major * ellipse.ratio;
-    if (whole && distance >= minor) return SplineOffset{OffsetOutcome::vanished, {}};
+    if (whole && distance >= minor) {
+        return SplineOffset{OffsetOutcome::vanished, {}};
+    }
     const double size = std::max(std::fabs(distance), 2.0 * major);
     return approximate(ellipseCurve(ellipse, distance, whole),
                        kRelativeOffsetSplineTolerance * size);
@@ -166,13 +183,22 @@ Result<SplineOffset> offsetCurve(const Ellipse& ellipse, double distance) {
 
 Result<SplineOffset> offsetCurve(const Spline& spline, double distance) {
     const auto meaning = detail::checkedSpline(spline, 0);
-    if (!meaning.hasValue()) return meaning.diagnosis();
-    if (const auto diagnosis = checkDistance(distance)) return *diagnosis;
-    if (distance == 0.0) return SplineOffset{OffsetOutcome::failed, {}};
+    if (!meaning.hasValue()) {
+        return meaning.diagnosis();
+    }
+    if (const auto diagnosis = checkDistance(distance)) {
+        return *diagnosis;
+    }
+    if (distance == 0.0) {
+        return SplineOffset{OffsetOutcome::failed, {}};
+    }
     const auto boundsResult = bounds(spline);
-    if (!boundsResult.hasValue()) return boundsResult.diagnosis();
+    if (!boundsResult.hasValue()) {
+        return boundsResult.diagnosis();
+    }
     const auto& box = boundsResult.value();
-    const double size = std::max({std::fabs(distance), box.max.x - box.min.x, box.max.y - box.min.y});
+    const double size =
+        std::max({std::fabs(distance), box.max.x - box.min.x, box.max.y - box.min.y});
     return approximate(splineCurve(meaning.value(), distance),
                        kRelativeOffsetSplineTolerance * size);
 }

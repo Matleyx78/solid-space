@@ -16,23 +16,30 @@ namespace {
 
 const Value* expected(const Value& input) {
     for (const auto& testCase : cases()) {
-        if (&testCase.input == &input) return &testCase.expected;
+        if (&testCase.input == &input) {
+            return &testCase.expected;
+        }
     }
     return nullptr;
 }
 
 Value outcomeName(geom2d::OffsetOutcome outcome) {
     switch (outcome) {
-        case geom2d::OffsetOutcome::done: return Value::name("done");
-        case geom2d::OffsetOutcome::vanished: return Value::name("vanished");
-        case geom2d::OffsetOutcome::failed: return Value::name("failed");
+        case geom2d::OffsetOutcome::done:
+            return Value::name("done");
+        case geom2d::OffsetOutcome::vanished:
+            return Value::name("vanished");
+        case geom2d::OffsetOutcome::failed:
+            return Value::name("failed");
     }
     throw std::runtime_error("unknown offset outcome");
 }
 
 Value writePiece(const geom2d::Spline& spline, const Value* wanted) {
     const auto ends = geom2d::endpoints(spline);
-    if (!ends.hasValue()) throw std::runtime_error("invalid returned offset spline");
+    if (!ends.hasValue()) {
+        throw std::runtime_error("invalid returned offset spline");
+    }
     Value::Group result{{"chiuso", Value::boolean(geom2d::isClosed(spline).value())},
                         {"inizio", writePoint(ends.value().start)},
                         {"fine", writePoint(ends.value().end)},
@@ -61,11 +68,16 @@ Value freeOffsetOperation(const Value& input) {
         }
         return geom2d::offsetCurve(readSpline(field(input, "spline")), distance);
     }();
-    if (!offset.hasValue()) return writeDiagnosis(offset.diagnosis());
+    if (!offset.hasValue()) {
+        return writeDiagnosis(offset.diagnosis());
+    }
     Value::Group output{{"esito", outcomeName(offset.value().outcome)}};
-    if (offset.value().outcome != geom2d::OffsetOutcome::done) return Value::group(std::move(output));
+    if (offset.value().outcome != geom2d::OffsetOutcome::done) {
+        return Value::group(std::move(output));
+    }
     const Value* expectedResult = expected(input);
-    const Value* expectedPieces = expectedResult == nullptr ? nullptr : expectedResult->find("pezzi");
+    const Value* expectedPieces =
+        expectedResult == nullptr ? nullptr : expectedResult->find("pezzi");
     Value::List pieces;
     for (std::size_t i = 0; i < offset.value().pieces.size(); ++i) {
         const Value* wanted = nullptr;
