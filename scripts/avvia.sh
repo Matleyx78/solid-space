@@ -7,11 +7,11 @@
 # Start (or resume) the work on an issue of the chain, writing the mention as
 # the owner (docs/agenti/catena.md, "Dopo il merge"; docs/adr/0018). The agent
 # is the one of the issue's "agente:" label (agente:claude-2 is Claude too).
-# For Claude, model and effort come from the "**Modello e impegno:**" line of
-# the issue (docs/LAVORO-IN-PARALLELO.md, "Modello e impegno"), for example
-# "medio (Opus 5.5 medio); impegno alto": the model is the Claude model named
-# in it (opus when none), the effort the word after "impegno" (medio when
-# missing).
+# Claude works only with Opus (docs/DECISIONI.md, 2026-12-05): the model is
+# always opus, whatever the issue says; the effort is the word after "impegno"
+# in the "**Modello e impegno:**" line of the issue
+# (docs/LAVORO-IN-PARALLELO.md, "Modello e impegno"), for example
+# "medio (Opus 5.5 medio); impegno alto" (medio when missing).
 #
 #     scripts/avvia.sh <issue> [reason]
 #
@@ -70,10 +70,9 @@ fi
 case "$agent" in
   claude)
     line="$(grep -m1 -E '\*\*Modello e impegno:\*\*' <<<"$body" | sed -E 's/.*\*\*Modello e impegno:\*\*//' || true)"
-    model="$(grep -oiE '\b(opus|sonnet|haiku)\b' <<<"$line" | head -n1 | tr '[:upper:]' '[:lower:]' || true)"
     effort="$(grep -oE '\bimpegno[[:space:]]+(basso|medio|alto|molto alto|massimo)\b' <<<"$line" \
       | tail -n1 | sed -E 's/^impegno[[:space:]]+//' || true)"
-    prefix="@claude [modello: ${model:-opus}] [impegno: ${effort:-medio}]" ;;
+    prefix="@claude [modello: opus] [impegno: ${effort:-medio}]" ;;
   codex)
     prefix="@codex Prima di tutto esegui git fetch origin." ;;
   *)

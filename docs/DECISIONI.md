@@ -955,6 +955,21 @@ i rimandi ai documenti che cambia.
   con l'esempio, perché RS10a è chiusa) e una riga in «Modifiche al piano» della
   [tappa 0.4](tappe/0.4-spline-e-curve-libere.md); la correzione si rivede con
   la lista di [CONTRATTI.md](CONTRATTI.md) prima del merge.
+
+- **2026-12-05 — Claude lavora solo con Opus.** Eccezione a tappa aperta,
+  dichiarata dal responsabile dopo l'arresto di RS16b
+  ([#407](https://github.com/Matleyx78/solid-space/issues/407)): avviato due
+  volte da `scripts/avvia.sh` con Haiku, perché la fascia leggera del piano lo
+  indicava, si è fermato senza scrivere i riferimenti. In solid-space e in
+  Tecnigrafo Claude lavora solo con Opus 5.5, in ogni fascia; la fascia e il
+  piano scelgono solo l'impegno. Nella tabella di
+  [LAVORO-IN-PARALLELO.md](LAVORO-IN-PARALLELO.md), «Modello e impegno»,
+  leggero diventa Opus 5.5 basso per Claude; `scripts/avvia.sh` scrive sempre
+  `[modello: opus]` e `.github/workflows/claude.yml` usa sempre Opus, qualunque
+  modello citi il commento. Codex non cambia. Nel piano della
+  [tappa 0.4](tappe/0.4-spline-e-curve-libere.md) cambiano «Fasce e modelli» e
+  la riga di RS16b, che passa a forte e impegno alto. La stessa decisione è
+  nel `DECISIONI.md` di Tecnigrafo.
 - **2026-12-05 — `AAA-UNISCI` anche in solid-space (Catena 6).** Il comando
   di merge del responsabile di Tecnigrafo arriva anche qui, come **eccezione a
   tappa aperta** ([#461](https://github.com/Matleyx78/solid-space/issues/461);
