@@ -15,6 +15,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <type_traits>
 #include <utility>
 #include <variant>
@@ -253,6 +254,49 @@ bool sameExact(const PendingCut& first, const PendingCut& second, const AnyCurve
            sameDouble(first.cut.point.y, second.cut.point.y);
 }
 
+std::optional<robust::Sign> compareExactlyOnEllipse(const PendingCut& first,
+                                                    const PendingCut& second,
+                                                    const Ellipse& ellipse) {
+    const auto* rootA = std::get_if<detail::EllipseRoot>(&first.exact);
+    const auto* rootB = std::get_if<detail::EllipseRoot>(&second.exact);
+    const auto* pointA = std::get_if<detail::ExactPoint>(&first.exact);
+    const auto* pointB = std::get_if<detail::ExactPoint>(&second.exact);
+    if (pointA != nullptr && pointB != nullptr) {
+        const auto meaning = detail::checkedEllipse(ellipse, 0).value();
+        auto unitMeaning = detail::checkedMeaning(Circle{{0.0, 0.0}, 1.0}, 0).value();
+        std::get<detail::ArcMeaning>(unitMeaning.support) = meaning.unitArc;
+        return detail::compareAlong(unitMeaning, pointDirection(*pointA, ellipse),
+                                    pointDirection(*pointB, ellipse));
+    }
+    if (rootA != nullptr && pointB != nullptr) {
+        return compareMixedOnEllipse(rootDirection(first, *rootA, ellipse), *pointB, ellipse, true);
+    }
+    if (pointA != nullptr && rootB != nullptr) {
+        return compareMixedOnEllipse(rootDirection(second, *rootB, ellipse), *pointA, ellipse,
+                                     false);
+    }
+    if (rootA == nullptr || rootB == nullptr || rootA->input != 0 || rootB->input != 0) {
+        return std::nullopt;
+    }
+    const auto meaning = detail::checkedEllipse(ellipse, 0).value();
+    const auto form = detail::rationalForm(meaning.support);
+    const auto dx = form.x - (form.weight * meaning.support.center.x);
+    const auto dy = form.y - (form.weight * meaning.support.center.y);
+    const auto& start = meaning.unitArc.startDirection;
+    const auto cross = (dy * start.x) - (dx * start.y);
+    const auto dot = (dx * start.x) + (dy * start.y);
+    const auto sector = [&](const detail::EllipseRoot& root) {
+        return detail::sectorOf(exact::signAt(cross, root.parameter),
+                                exact::signAt(dot, root.parameter));
+    };
+    const auto sectorA = sector(*rootA);
+    const auto sectorB = sector(*rootB);
+    if (sectorA != sectorB) {
+        return detail::compareTurns(sectorA, sectorB, robust::Sign::zero);
+    }
+    return exact::compare(rootA->parameter, rootB->parameter);
+}
+
 bool sameSplinePassage(const PendingCut& first, const PendingCut& second) {
     const double coordinate =
         std::max({std::fabs(first.cut.point.x), std::fabs(first.cut.point.y),
@@ -273,62 +317,11 @@ bool before(const PendingCut& first, const PendingCut& second, const AnyCurve& h
     if (first.cut.onHost.location != second.cut.onHost.location) {
         return first.cut.onHost.location < second.cut.onHost.location;
     }
-    const auto* rootA = std::get_if<detail::EllipseRoot>(&first.exact);
-    const auto* rootB = std::get_if<detail::EllipseRoot>(&second.exact);
     const auto* ellipse = std::get_if<Ellipse>(&host);
-    const auto* pointA = std::get_if<detail::ExactPoint>(&first.exact);
-    const auto* pointB = std::get_if<detail::ExactPoint>(&second.exact);
-    if (ellipse != nullptr && pointA != nullptr && pointB != nullptr) {
-        const auto meaning = detail::checkedEllipse(*ellipse, 0).value();
-        const auto onUnitCircle = [&meaning](const detail::ExactPoint& point) {
-            const auto transform = [&meaning](const detail::ExactVector& vector) {
-                return detail::ExactVector{
-                    (vector.x * meaning.support.minor.y) - (vector.y * meaning.support.minor.x),
-                    (meaning.support.major.x * vector.y) - (meaning.support.major.y * vector.x)};
-            };
-            detail::ExactPoint unit;
-            const detail::ExactVector fromCenter{
-                point.rational.x - meaning.support.center.x * point.weight,
-                point.rational.y - meaning.support.center.y * point.weight};
-            unit.rational = transform(fromCenter);
-            unit.radical = transform(point.radical);
-            unit.radicand = point.radicand;
-            unit.weight = point.weight;
-            return unit;
-        };
-        auto unitMeaning = detail::checkedMeaning(Circle{{0.0, 0.0}, 1.0}, 0).value();
-        std::get<detail::ArcMeaning>(unitMeaning.support) = meaning.unitArc;
-        return detail::compareAlong(unitMeaning, onUnitCircle(*pointA), onUnitCircle(*pointB)) ==
-               robust::Sign::negative;
-    }
-    if (ellipse != nullptr && rootA != nullptr && pointB != nullptr) {
-        return compareMixedOnEllipse(rootDirection(first, *rootA, *ellipse), *pointB, *ellipse,
-                                     true) == robust::Sign::negative;
-    }
-    if (ellipse != nullptr && pointA != nullptr && rootB != nullptr) {
-        return compareMixedOnEllipse(rootDirection(second, *rootB, *ellipse), *pointA, *ellipse,
-                                     false) == robust::Sign::negative;
-    }
-    if (ellipse != nullptr && rootA != nullptr && rootB != nullptr && rootA->input == 0 &&
-        rootB->input == 0) {
-        const auto meaning = detail::checkedEllipse(*ellipse, 0).value();
-        const auto form = detail::rationalForm(meaning.support);
-        const auto dx = form.x - (form.weight * meaning.support.center.x);
-        const auto dy = form.y - (form.weight * meaning.support.center.y);
-        const auto& start = meaning.unitArc.startDirection;
-        const auto cross = (dy * start.x) - (dx * start.y);
-        const auto dot = (dx * start.x) + (dy * start.y);
-        const auto sector = [&](const detail::EllipseRoot& root) {
-            return detail::sectorOf(exact::signAt(cross, root.parameter),
-                                    exact::signAt(dot, root.parameter));
-        };
-        const auto sectorA = sector(*rootA);
-        const auto sectorB = sector(*rootB);
-        if (sectorA != sectorB) {
-            return detail::compareTurns(sectorA, sectorB, robust::Sign::zero) ==
-                   robust::Sign::negative;
+    if (ellipse != nullptr) {
+        if (const auto comparison = compareExactlyOnEllipse(first, second, *ellipse)) {
+            return *comparison == robust::Sign::negative;
         }
-        return exact::compare(rootA->parameter, rootB->parameter) == robust::Sign::negative;
     }
     return first.order < second.order;
 }
@@ -407,6 +400,7 @@ Result<AnyHostIntersections> intersectAlong(const AnyCurve& host, Extension host
         pending.begin(), pending.end(),
         [&host](const PendingCut& a, const PendingCut& b) { return before(a, b, host); });
     std::vector<PendingCut> representatives;
+    std::vector<std::vector<PendingCut>> mergedPoints;
     for (auto& item : pending) {
         std::size_t match = representatives.size();
         for (std::size_t i = 0; i < representatives.size(); ++i) {
@@ -414,7 +408,15 @@ Result<AnyHostIntersections> intersectAlong(const AnyCurve& host, Extension host
                 continue;
             }
             const bool banded = splineHost || representatives[i].band != 0.0 || item.band != 0.0;
-            if ((!banded && sameExact(representatives[i], item, host)) ||
+            const auto* ellipse = std::get_if<Ellipse>(&host);
+            const bool sameOnEllipse = ellipse != nullptr && !banded &&
+                                       std::ranges::any_of(mergedPoints[i], [&](const auto& point) {
+                                           const auto comparison =
+                                               compareExactlyOnEllipse(point, item, *ellipse);
+                                           return comparison && *comparison == robust::Sign::zero;
+                                       });
+            if (sameOnEllipse ||
+                (!banded && ellipse == nullptr && sameExact(representatives[i], item, host)) ||
                 (banded && sameSplinePassage(representatives[i], item))) {
                 match = i;
                 break;
@@ -422,8 +424,10 @@ Result<AnyHostIntersections> intersectAlong(const AnyCurve& host, Extension host
         }
         if (match == representatives.size()) {
             representatives.push_back(item);
+            mergedPoints.push_back({item});
             result.cuts.push_back(std::move(item.cut));
         } else {
+            mergedPoints[match].push_back(item);
             result.cuts[match].cutters.push_back(item.cut.cutters.front());
         }
     }

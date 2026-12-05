@@ -206,5 +206,100 @@ TEST(AnyIntersectAlong, OrdersMixedExactFormsIndependentlyOfCutterOrder) {
     }
 }
 
+TEST(AnyIntersectAlong, MergesEachSharedPointOfTwoCircles) {
+    const AnyCurve host = Ellipse{{0.0, 0.0}, {4.0, 0.0}, 0.5};
+    const AnyCurve first = Circle{{-4.0, 5.0}, 5.0};
+    const AnyCurve second = Circle{{-1.5, 0.0}, 2.5};
+    const std::array<std::array<AnyCurve, 2>, 2> orders{std::array<AnyCurve, 2>{first, second},
+                                                        std::array<AnyCurve, 2>{second, first}};
+    for (std::size_t order = 0; order < orders.size(); ++order) {
+        const auto& cutters = orders.at(order);
+        const auto along = intersectAlong(host, Extension::none, cutters, Extension::none).value();
+        ASSERT_EQ(along.cuts.size(), 3U);
+        const std::array<Point2, 3> points{{{0.0, 2.0}, {-4.0, 0.0}, {0.0, -2.0}}};
+        const std::array<std::size_t, 3> contacts{2U, 2U, 1U};
+        for (std::size_t i = 0; i < points.size(); ++i) {
+            EXPECT_DOUBLE_EQ(along.cuts[i].point.x, points.at(i).x);
+            EXPECT_DOUBLE_EQ(along.cuts[i].point.y, points.at(i).y);
+            ASSERT_EQ(along.cuts[i].cutters.size(), contacts.at(i));
+            if (contacts.at(i) == 2U) {
+                EXPECT_EQ(along.cuts[i].cutters[0].cutter, 0U);
+                EXPECT_EQ(along.cuts[i].cutters[1].cutter, 1U);
+            } else {
+                EXPECT_EQ(along.cuts[i].cutters[0].cutter, 1U - order);
+            }
+        }
+    }
+}
+
+TEST(AnyIntersectAlong, MergesSharedEllipseRootsFromSegmentAndCircle) {
+    const AnyCurve host = Ellipse{{0.0, 0.0}, {4.0, 0.0}, 0.5};
+    const AnyCurve segment = Segment{{-5.0, 1.0}, {5.0, 1.0}};
+    const AnyCurve circle = Circle{{0.0, -1.0}, 4.0};
+    for (const auto& cutters :
+         {std::array<AnyCurve, 2>{segment, circle}, std::array<AnyCurve, 2>{circle, segment}}) {
+        const auto along = intersectAlong(host, Extension::none, cutters, Extension::none).value();
+        ASSERT_EQ(along.cuts.size(), 4U);
+        const double sharedX = std::sqrt(12.0);
+        const double circleX = std::sqrt(140.0) / 3.0;
+        const std::array<Point2, 4> points{
+            {{sharedX, 1.0}, {-sharedX, 1.0}, {-circleX, -1.0 / 3.0}, {circleX, -1.0 / 3.0}}};
+        for (std::size_t i = 0; i < points.size(); ++i) {
+            EXPECT_DOUBLE_EQ(along.cuts[i].point.x, points.at(i).x);
+            EXPECT_DOUBLE_EQ(along.cuts[i].point.y, points.at(i).y);
+            ASSERT_EQ(along.cuts[i].cutters.size(), i < 2U ? 2U : 1U);
+            if (i < 2U) {
+                EXPECT_EQ(along.cuts[i].cutters[0].cutter, 0U);
+                EXPECT_EQ(along.cuts[i].cutters[1].cutter, 1U);
+            }
+        }
+    }
+}
+
+TEST(AnyIntersectAlong, MergesSharedPointFromSegmentAndEllipse) {
+    const AnyCurve host = Ellipse{{0.0, 0.0}, {4.0, 0.0}, 0.5};
+    const AnyCurve segment = Segment{{4.5, -2.0}, {-4.5, -2.0}};
+    const AnyCurve ellipse = Ellipse{{0.5, -3.0}, {2.0, 1.0}, 0.5};
+    for (const auto& cutters :
+         {std::array<AnyCurve, 2>{segment, ellipse}, std::array<AnyCurve, 2>{ellipse, segment}}) {
+        const auto along = intersectAlong(host, Extension::none, cutters, Extension::none).value();
+        const auto shared = std::ranges::find_if(
+            along.cuts, [](const auto& cut) { return cut.point.x == 0.0 && cut.point.y == -2.0; });
+        ASSERT_NE(shared, along.cuts.end());
+        ASSERT_EQ(shared->cutters.size(), 2U);
+        EXPECT_EQ(shared->cutters[0].cutter, 0U);
+        EXPECT_EQ(shared->cutters[1].cutter, 1U);
+        EXPECT_EQ(std::ranges::count_if(
+                      along.cuts,
+                      [](const auto& cut) { return cut.point.x == 0.0 && cut.point.y == -2.0; }),
+                  1);
+    }
+}
+
+TEST(AnyIntersectAlong, DeterministicallyPreservesEveryCurvedCutterPoint) {
+    const AnyCurve host = Ellipse{{0.0, 0.0}, {4.0, 0.0}, 0.5};
+    for (int seed = -4; seed <= 4; ++seed) {
+        const double offset = static_cast<double>(seed) * 0.5;
+        const std::array<AnyCurve, 2> cutters{Circle{{offset, -1.0}, 4.0},
+                                              Ellipse{{offset, -3.0}, {2.0, 1.0}, 0.5}};
+        const auto along = intersectAlong(host, Extension::none, cutters, Extension::none).value();
+        for (std::size_t cutter = 0; cutter < cutters.size(); ++cutter) {
+            const auto pair = intersect(host, Extension::none, cutters.at(cutter), Extension::none);
+            ASSERT_TRUE(pair.hasValue());
+            std::size_t occurrences = 0;
+            for (const auto& cut : along.cuts) {
+                const auto count = std::ranges::count_if(
+                    cut.cutters,
+                    [cutter](const auto& contact) { return contact.cutter == cutter; });
+                EXPECT_LE(count, 1);
+                if (count == 1) {
+                    ++occurrences;
+                }
+            }
+            EXPECT_EQ(occurrences, pair.value().points.size());
+        }
+    }
+}
+
 }  // namespace
 }  // namespace solid_space::geom2d
