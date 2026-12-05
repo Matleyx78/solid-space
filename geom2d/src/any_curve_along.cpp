@@ -6,6 +6,7 @@
 #include "curve_meaning.hpp"
 #include "ellipse_conic.hpp"
 #include "ellipse_meaning.hpp"
+#include "positions.hpp"
 #include "solid_space/geom2d/any_curve.hpp"
 
 #include <algorithm>
@@ -27,6 +28,7 @@ struct PendingCut {
     double band = 0.0;
     double order = 0.0;
     const AnyCurve* cutter = nullptr;
+    std::size_t cutterIndex = 0;
 };
 
 bool isPlainCurve(const AnyCurve& curve) {
@@ -90,6 +92,11 @@ bool sameDouble(double first, double second) {
 }
 
 bool sameExact(const PendingCut& first, const PendingCut& second, const AnyCurve& host) {
+    // One cutter keeps every one of its intersections with the host, even
+    // when two of them also lie on the same carrier.
+    if (first.cutterIndex == second.cutterIndex) {
+        return false;
+    }
     const auto* a = std::get_if<detail::ExactPoint>(&first.exact);
     const auto* b = std::get_if<detail::ExactPoint>(&second.exact);
     if (a != nullptr && b != nullptr) {
@@ -118,6 +125,40 @@ bool sameExact(const PendingCut& first, const PendingCut& second, const AnyCurve
     if (b != nullptr && first.cutter != nullptr) {
         return exactOnCutter(*b, *first.cutter);
     }
+    const auto rootOnCutter = [&host](const detail::EllipseRoot& root, const AnyCurve& rootCutter,
+                                      const AnyCurve& otherCutter) {
+        const AnyCurve& source = root.input == 0 ? host : rootCutter;
+        const auto* ellipse = std::get_if<Ellipse>(&source);
+        if (ellipse == nullptr) {
+            return false;
+        }
+        const auto sourceMeaning = detail::checkedEllipse(*ellipse, 0).value();
+        const auto form = detail::rationalForm(sourceMeaning.support);
+        if (const auto* otherEllipse = std::get_if<Ellipse>(&otherCutter)) {
+            const auto otherMeaning = detail::checkedEllipse(*otherEllipse, 0).value();
+            const auto trace = detail::traceOfEllipse(form, otherMeaning.support);
+            return exact::signAt(trace.equation, root.parameter) == robust::Sign::zero;
+        }
+        if (isPlainCurve(otherCutter)) {
+            const auto otherMeaning = detail::checkedMeaning(asCurve(otherCutter), 0).value();
+            if (const auto* arc = std::get_if<detail::ArcMeaning>(&otherMeaning.support)) {
+                const auto trace = detail::traceOfCircle(form, arc->circle);
+                return exact::signAt(trace.equation, root.parameter) == robust::Sign::zero;
+            }
+        }
+        return false;
+    };
+    if (rootA != nullptr && first.cutter != nullptr && second.cutter != nullptr &&
+        rootOnCutter(*rootA, *first.cutter, *second.cutter)) {
+        return true;
+    }
+    if (rootB != nullptr && first.cutter != nullptr && second.cutter != nullptr &&
+        rootOnCutter(*rootB, *second.cutter, *first.cutter)) {
+        return true;
+    }
+    if (a != nullptr || b != nullptr || rootA != nullptr || rootB != nullptr) {
+        return false;
+    }
     return sameDouble(first.cut.point.x, second.cut.point.x) &&
            sameDouble(first.cut.point.y, second.cut.point.y);
 }
@@ -138,9 +179,58 @@ bool sameSplinePassage(const PendingCut& first, const PendingCut& second) {
            2.0 * kRelativeNearestError * parameterScale;
 }
 
-bool before(const PendingCut& first, const PendingCut& second) {
+bool before(const PendingCut& first, const PendingCut& second, const AnyCurve& host) {
     if (first.cut.onHost.location != second.cut.onHost.location) {
         return first.cut.onHost.location < second.cut.onHost.location;
+    }
+    const auto* rootA = std::get_if<detail::EllipseRoot>(&first.exact);
+    const auto* rootB = std::get_if<detail::EllipseRoot>(&second.exact);
+    const auto* ellipse = std::get_if<Ellipse>(&host);
+    const auto* pointA = std::get_if<detail::ExactPoint>(&first.exact);
+    const auto* pointB = std::get_if<detail::ExactPoint>(&second.exact);
+    if (ellipse != nullptr && pointA != nullptr && pointB != nullptr) {
+        const auto meaning = detail::checkedEllipse(*ellipse, 0).value();
+        const auto onUnitCircle = [&meaning](const detail::ExactPoint& point) {
+            const auto transform = [&meaning](const detail::ExactVector& vector) {
+                return detail::ExactVector{
+                    (vector.x * meaning.support.minor.y) - (vector.y * meaning.support.minor.x),
+                    (meaning.support.major.x * vector.y) - (meaning.support.major.y * vector.x)};
+            };
+            detail::ExactPoint unit;
+            const detail::ExactVector fromCenter{
+                point.rational.x - meaning.support.center.x * point.weight,
+                point.rational.y - meaning.support.center.y * point.weight};
+            unit.rational = transform(fromCenter);
+            unit.radical = transform(point.radical);
+            unit.radicand = point.radicand;
+            unit.weight = point.weight;
+            return unit;
+        };
+        auto unitMeaning = detail::checkedMeaning(Circle{{0.0, 0.0}, 1.0}, 0).value();
+        std::get<detail::ArcMeaning>(unitMeaning.support) = meaning.unitArc;
+        return detail::compareAlong(unitMeaning, onUnitCircle(*pointA), onUnitCircle(*pointB)) ==
+               robust::Sign::negative;
+    }
+    if (ellipse != nullptr && rootA != nullptr && rootB != nullptr && rootA->input == 0 &&
+        rootB->input == 0) {
+        const auto meaning = detail::checkedEllipse(*ellipse, 0).value();
+        const auto form = detail::rationalForm(meaning.support);
+        const auto dx = form.x - (form.weight * meaning.support.center.x);
+        const auto dy = form.y - (form.weight * meaning.support.center.y);
+        const auto& start = meaning.unitArc.startDirection;
+        const auto cross = (dy * start.x) - (dx * start.y);
+        const auto dot = (dx * start.x) + (dy * start.y);
+        const auto sector = [&](const detail::EllipseRoot& root) {
+            return detail::sectorOf(exact::signAt(cross, root.parameter),
+                                    exact::signAt(dot, root.parameter));
+        };
+        const auto sectorA = sector(*rootA);
+        const auto sectorB = sector(*rootB);
+        if (sectorA != sectorB) {
+            return detail::compareTurns(sectorA, sectorB, robust::Sign::zero) ==
+                   robust::Sign::negative;
+        }
+        return exact::compare(rootA->parameter, rootB->parameter) == robust::Sign::negative;
     }
     return first.order < second.order;
 }
@@ -207,6 +297,7 @@ Result<AnyHostIntersections> intersectAlong(const AnyCurve& host, Extension host
             item.band = value.band;
             item.order = orderOnHost(host, found.onFirst);
             item.cutter = &cutters[cutter];
+            item.cutterIndex = cutter;
             pending.push_back(std::move(item));
         }
         for (const auto& overlap : value.intersections.overlaps) {
@@ -214,8 +305,9 @@ Result<AnyHostIntersections> intersectAlong(const AnyCurve& host, Extension host
         }
     }
 
-    std::stable_sort(pending.begin(), pending.end(),
-                     [](const PendingCut& a, const PendingCut& b) { return before(a, b); });
+    std::stable_sort(
+        pending.begin(), pending.end(),
+        [&host](const PendingCut& a, const PendingCut& b) { return before(a, b, host); });
     std::vector<PendingCut> representatives;
     for (auto& item : pending) {
         std::size_t match = representatives.size();
