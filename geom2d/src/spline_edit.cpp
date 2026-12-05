@@ -8,6 +8,7 @@
 #include <cmath>
 #include <cstddef>
 #include <limits>
+#include <optional>
 #include <utility>
 #include <vector>
 
@@ -89,8 +90,12 @@ Spline clampedPart(Spline spline, double first, double second) {
     while (multiplicity(spline.knots, second) < degree + 1) {
         spline = insertUnchecked(spline, second);
     }
-    const auto firstKnot = std::lower_bound(spline.knots.begin(), spline.knots.end(), first);
-    const auto lastKnot = std::upper_bound(spline.knots.begin(), spline.knots.end(), second);
+    // Keep exactly p + 1 copies at either end.  A valid spline may contain
+    // additional equal end knots and therefore unused control points (#335).
+    const auto firstKnot =
+        std::upper_bound(spline.knots.begin(), spline.knots.end(), first) - (p + 1);
+    const auto lastKnot =
+        std::lower_bound(spline.knots.begin(), spline.knots.end(), second) + (p + 1);
     const std::size_t knotBegin = static_cast<std::size_t>(firstKnot - spline.knots.begin());
     const std::size_t pointBegin = knotBegin;
     std::vector<double> knots(firstKnot, lastKnot);
@@ -115,7 +120,7 @@ void scaleWeights(Spline& spline, double factor) {
     }
 }
 
-Result<Spline> joinClosedParts(Spline before, Spline after, double period) {
+std::optional<Diagnosis> joinClosedParts(Spline& before, Spline after, double period) {
     for (double& knot : after.knots) {
         knot += period;
     }
@@ -144,7 +149,19 @@ Result<Spline> joinClosedParts(Spline before, Spline after, double period) {
     if (!before.weights.empty()) {
         before.weights.insert(before.weights.end(), after.weights.begin() + 1, after.weights.end());
     }
-    return before;
+    return std::nullopt;
+}
+
+Result<Spline> finishPart(Spline result, const detail::SplineMeaning& meaning, double first,
+                          double second) {
+    result.controlPoints.front() = detail::roundedPointAt(meaning, first);
+    result.controlPoints.back() = detail::roundedPointAt(meaning, second);
+    const Point2 start = result.controlPoints.front();
+    if (std::all_of(result.controlPoints.begin() + 1, result.controlPoints.end(),
+                    [&](Point2 point) { return point.x == start.x && point.y == start.y; })) {
+        return diagnosis(DiagnosisCode::degenerateCurve, 2, "the exact stretch is a single point");
+    }
+    return result;
 }
 
 double basis(std::size_t i, int degree, double u, const std::vector<double>& knots,
@@ -349,6 +366,14 @@ Result<Spline> part(const Spline& spline, SplinePosition first, SplinePosition s
     }
     double a = first.parameter;
     double b = second.parameter;
+    // These diagnoses refer to the position that supplied the knot, so they
+    // precede the ordering of the ends of an open stretch (#338).
+    if (std::fabs(a) > robust::kMaxCoordinate) {
+        return diagnosis(DiagnosisCode::outOfDomain, 1, "a result knot exceeds the domain");
+    }
+    if (std::fabs(b) > robust::kMaxCoordinate) {
+        return diagnosis(DiagnosisCode::outOfDomain, 2, "a result knot exceeds the domain");
+    }
     if (!meaning.closed && a > b) {
         std::swap(a, b);
     }
@@ -363,10 +388,10 @@ Result<Spline> part(const Spline& spline, SplinePosition first, SplinePosition s
             b = meaning.first;
         }
         if (a == meaning.first && b == meaning.first) {
-            return spline;
+            return finishPart(clampedPart(spline, meaning.first, meaning.last), meaning, a, b);
         }
         if (b > a) {
-            return clampedPart(spline, a, b);
+            return finishPart(clampedPart(spline, a, b), meaning, a, b);
         }
         const double shiftedEnd = b + (meaning.last - meaning.first);
         if (std::fabs(shiftedEnd) > robust::kMaxCoordinate) {
@@ -375,20 +400,18 @@ Result<Spline> part(const Spline& spline, SplinePosition first, SplinePosition s
         }
         auto before = clampedPart(spline, a, meaning.last);
         if (b == meaning.first) {
-            return before;
+            return finishPart(std::move(before), meaning, a, b);
         }
         auto after = clampedPart(spline, meaning.first, b);
-        return joinClosedParts(std::move(before), std::move(after), meaning.last - meaning.first);
+        if (const auto failure =
+                joinClosedParts(before, std::move(after), meaning.last - meaning.first)) {
+            return *failure;
+        }
+        return finishPart(std::move(before), meaning, a, b);
     }
 
     const double innerA = std::max(a, meaning.first);
     const double innerB = std::min(b, meaning.last);
-    if (std::fabs(a) > robust::kMaxCoordinate) {
-        return diagnosis(DiagnosisCode::outOfDomain, 1, "a result knot exceeds the domain");
-    }
-    if (std::fabs(b) > robust::kMaxCoordinate) {
-        return diagnosis(DiagnosisCode::outOfDomain, 2, "a result knot exceeds the domain");
-    }
     Spline result = clampedPart(spline, innerA, innerB);
     const int p = spline.degree;
     if (a < meaning.first) {
@@ -428,7 +451,7 @@ Result<Spline> part(const Spline& spline, SplinePosition first, SplinePosition s
         result.knots.insert(result.knots.end(), static_cast<std::size_t>(p), meaning.last);
         result.knots.insert(result.knots.end(), degree + 1, b);
     }
-    return result;
+    return finishPart(std::move(result), meaning, a, b);
 }
 
 Result<Spline> elevateDegree(const Spline& spline, int newDegree) {
@@ -442,11 +465,10 @@ Result<Spline> elevateDegree(const Spline& spline, int newDegree) {
     if (newDegree == spline.degree) {
         return spline;
     }
-    const auto firstCopies =
-        multiplicity(spline.knots, spline.knots[static_cast<std::size_t>(spline.degree)]);
-    const auto lastCopies = multiplicity(spline.knots, spline.knots[spline.controlPoints.size()]);
     const auto oldDegree = static_cast<std::size_t>(spline.degree);
-    const bool clamped = firstCopies >= oldDegree + 1 && lastCopies >= oldDegree + 1;
+    const bool clamped =
+        multiplicity(spline.knots, spline.knots[oldDegree]) >= oldDegree + 1 &&
+        multiplicity(spline.knots, spline.knots[spline.controlPoints.size()]) >= oldDegree + 1;
     const int increase = newDegree - spline.degree;
     const double first = spline.knots[static_cast<std::size_t>(spline.degree)];
     const double last = spline.knots[spline.controlPoints.size()];
@@ -465,29 +487,70 @@ Result<Spline> elevateDegree(const Spline& spline, int newDegree) {
     }
     const std::size_t count = knots.size() - static_cast<std::size_t>(newDegree) - 1;
     std::vector<double> parameters(count);
+    std::vector<bool> active(count, true);
+    double previous = -std::numeric_limits<double>::infinity();
     for (std::size_t i = 0; i < count; ++i) {
+        const double supportFirst = std::max(first, knots[i]);
+        const double supportLast =
+            std::min(last, knots[i + static_cast<std::size_t>(newDegree) + 1]);
+        if (supportFirst >= supportLast) {
+            // Extra copies of an end knot can leave a control point unused
+            // (#335).  It is not determined by the curve on its useful
+            // interval and must not make the interpolation system singular.
+            active[i] = false;
+            continue;
+        }
         if (clamped) {
             double sum = 0.0;
             for (int j = 1; j <= newDegree; ++j) {
                 sum += knots[i + static_cast<std::size_t>(j)];
             }
-            parameters[i] = sum / static_cast<double>(newDegree);
-        } else {
             parameters[i] =
-                first + (last - first) * static_cast<double>(i) / static_cast<double>(count - 1);
+                std::clamp(sum / static_cast<double>(newDegree), supportFirst, supportLast);
+        } else {
+            const double lower = std::max(supportFirst, previous);
+            parameters[i] = lower + (supportLast - lower) * 0.5;
         }
+        if (parameters[i] <= previous) {
+            parameters[i] = previous + (supportLast - previous) * 0.5;
+        } else if (parameters[i] == supportLast) {
+            parameters[i] = std::nextafter(supportLast, supportFirst);
+        } else if (parameters[i] == supportFirst) {
+            parameters[i] = std::nextafter(supportFirst, supportLast);
+        }
+        previous = parameters[i];
     }
     std::vector<std::vector<double>> matrix(count, std::vector<double>(count));
     std::vector<Homogeneous> values;
     values.reserve(count);
     for (std::size_t row = 0; row < count; ++row) {
+        if (!active[row]) {
+            matrix[row][row] = 1.0;
+            values.push_back(homogeneous(
+                spline, std::min(row, spline.controlPoints.size() - static_cast<std::size_t>(1))));
+            continue;
+        }
         for (std::size_t column = 0; column < count; ++column) {
             matrix[row][column] = basis(column, newDegree, parameters[row], knots, count);
         }
         values.push_back(evaluate(spline, parameters[row]));
     }
-    return fromHomogeneous(newDegree, std::move(knots), solve(std::move(matrix), std::move(values)),
-                           !spline.weights.empty());
+    Spline result =
+        fromHomogeneous(newDegree, std::move(knots), solve(std::move(matrix), std::move(values)),
+                        !spline.weights.empty());
+    const auto degree = static_cast<std::size_t>(newDegree);
+    for (std::size_t i = degree + 1; i + degree + 1 < result.knots.size();) {
+        const auto end = std::upper_bound(result.knots.begin() + static_cast<std::ptrdiff_t>(i),
+                                          result.knots.end(), result.knots[i]);
+        const std::size_t copies =
+            static_cast<std::size_t>(end - (result.knots.begin() + static_cast<std::ptrdiff_t>(i)));
+        if (copies == degree + 1) {
+            const std::size_t right = i;
+            result.controlPoints[right] = result.controlPoints[right - 1];
+        }
+        i += copies;
+    }
+    return result;
 }
 
 }  // namespace solid_space::geom2d

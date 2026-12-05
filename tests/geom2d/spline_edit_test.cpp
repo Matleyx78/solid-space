@@ -6,6 +6,7 @@
 #include <gtest/gtest.h>
 
 #include <cmath>
+#include <limits>
 #include <vector>
 
 namespace solid_space::geom2d {
@@ -55,6 +56,116 @@ TEST(SplineEdit, InsertionAndElevationPreserveSampledCurve) {
         EXPECT_NEAR(afterInsert.value().y, expected.value().y, 1.0e-12);
         EXPECT_NEAR(afterElevation.value().x, expected.value().x, 1.0e-12);
         EXPECT_NEAR(afterElevation.value().y, expected.value().y, 1.0e-12);
+    }
+}
+
+TEST(SplineEdit, PartUsesTheCommonRoundedEndpoints) {
+    const Spline spline{3,
+                        {0, 0, 0, 0, 1, 2, 2, 2, 2},
+                        {{0.1, 0.2}, {1.3, 3.1}, {2.7, 2.9}, {3.9, -1.3}, {5.2, 2.2}},
+                        {1, 0.7, 1.3, 0.9, 1}};
+    const auto result = part(spline, {Location::inside, 1.5}, {Location::inside, 1.95});
+    ASSERT_TRUE(result.hasValue());
+    EXPECT_EQ(result.value().controlPoints.front().x, pointAt(spline, 1.5).value().x);
+    EXPECT_EQ(result.value().controlPoints.front().y, pointAt(spline, 1.5).value().y);
+    EXPECT_EQ(result.value().controlPoints.back().x, pointAt(spline, 1.95).value().x);
+    EXPECT_EQ(result.value().controlPoints.back().y, pointAt(spline, 1.95).value().y);
+}
+
+TEST(SplineEdit, PartRejectsAnExactlyConstantStretch) {
+    const Spline spline{2, {0, 0, 0, 1, 2, 2, 2}, {{1, 1}, {1, 1}, {1, 1}, {3, 0}}, {}};
+    const auto result = part(spline, {Location::inside, 0.2}, {Location::inside, 0.8});
+    ASSERT_FALSE(result.hasValue());
+    EXPECT_EQ(result.diagnosis().code, DiagnosisCode::degenerateCurve);
+    EXPECT_EQ(result.diagnosis().input, 2U);
+}
+
+TEST(SplineEdit, WholeClosedPartIsClamped) {
+    const Spline spline{
+        2, {0, 1, 2, 3, 4, 5, 6, 7, 8}, {{0, 0}, {2, 0}, {2, 2}, {0, 2}, {0, 0}, {2, 0}}, {}};
+    const auto result = part(spline, {Location::atStart, 2}, {Location::atStart, 2});
+    ASSERT_TRUE(result.hasValue());
+    EXPECT_EQ(result.value().knots.front(), 2);
+    EXPECT_EQ(result.value().knots[2], 2);
+    EXPECT_EQ(result.value().knots[result.value().knots.size() - 3], 6);
+    EXPECT_EQ(result.value().knots.back(), 6);
+}
+
+TEST(SplineEdit, PartDiscardsUnusedEndControls) {
+    const Spline spline{2, {0, 0, 0, 0, 1, 2, 2, 2}, {{9, 9}, {0, 0}, {1, 2}, {3, -1}, {4, 0}}, {}};
+    const auto result = part(spline, {Location::beforeStart, -1}, {Location::inside, 1.5});
+    ASSERT_TRUE(result.hasValue());
+    EXPECT_TRUE(magnitude(result.value()).hasValue());
+}
+
+TEST(SplineEdit, PartReportsTheOriginalPositionForAnOversizedKnot) {
+    const double large = std::ldexp(1.0, 50);
+    const Spline spline{1, {0, 0, large, large}, {{0, 0}, {1, 0}}, {}};
+    const auto result =
+        part(spline, {Location::afterEnd, 2 * large}, {Location::inside, large / 2});
+    ASSERT_FALSE(result.hasValue());
+    EXPECT_EQ(result.diagnosis().code, DiagnosisCode::outOfDomain);
+    EXPECT_EQ(result.diagnosis().input, 1U);
+}
+
+TEST(SplineEdit, ElevationHandlesBreaksUnusedControlsAndNonuniformKnots) {
+    const std::vector<Spline> splines{
+        {2, {0, 0, 0, 1, 1, 1, 2, 2, 2}, {{0, 0}, {1, 1}, {2, 0}, {2, 0}, {3, 1}, {4, 0}}, {}},
+        {2, {0, 0, 0, 0, 1, 2, 2, 2}, {{9, 9}, {0, 0}, {1, 2}, {3, -1}, {4, 0}}, {}},
+        {3,
+         {0, 1, 2, 3, 3.001, 3.002, 3.003, 4, 5, 6, 7, 8},
+         {{0, 0}, {1, 2}, {2, -1}, {3, 1}, {4, -2}, {5, 1}, {6, 0}, {7, 2}},
+         {}}};
+    const std::vector<int> degrees{3, 3, 5};
+    for (std::size_t i = 0; i < splines.size(); ++i) {
+        SCOPED_TRACE(i);
+        const auto result = elevateDegree(splines[i], degrees[i]);
+        ASSERT_TRUE(result.hasValue());
+        for (const Point2 point : result.value().controlPoints) {
+            EXPECT_TRUE(std::isfinite(point.x));
+            EXPECT_TRUE(std::isfinite(point.y));
+        }
+        EXPECT_TRUE(magnitude(result.value()).hasValue());
+    }
+}
+
+TEST(SplineEdit, ConsecutivePartsRecomposeDeterministicCurves) {
+    const Spline spline{3,
+                        {0, 0, 0, 0, 1, 2, 3, 3, 3, 3},
+                        {{0, 0}, {1, 2}, {2, -1}, {4, 3}, {5, 0}, {7, 1}},
+                        {1, 0.75, 1.25, 0.8, 1.1, 1}};
+    const auto first = part(spline, {Location::inside, 0.25}, {Location::inside, 1.5});
+    const auto second = part(spline, {Location::inside, 1.5}, {Location::inside, 2.75});
+    ASSERT_TRUE(first.hasValue());
+    ASSERT_TRUE(second.hasValue());
+    for (int step = 0; step <= 20; ++step) {
+        const double parameter = 0.25 + 2.5 * static_cast<double>(step) / 20.0;
+        const auto& piece = parameter <= 1.5 ? first.value() : second.value();
+        ASSERT_TRUE(pointAt(piece, parameter).hasValue());
+        ASSERT_TRUE(pointAt(spline, parameter).hasValue());
+        EXPECT_NEAR(pointAt(piece, parameter).value().x, pointAt(spline, parameter).value().x,
+                    kRelativePointError * 7.0);
+        EXPECT_NEAR(pointAt(piece, parameter).value().y, pointAt(spline, parameter).value().y,
+                    kRelativePointError * 7.0);
+    }
+}
+
+TEST(SplineEdit, RayPartsContinueTheSplineIncludingAtAStationaryEnd) {
+    const std::vector<Spline> splines{
+        {2, {0, 0, 0, 1, 2, 2, 2}, {{0, 0}, {1, 2}, {3, 1}, {4, 0}}, {}},
+        {3, {0, 0, 0, 0, 1, 2, 2, 2, 2}, {{0, 0}, {0, 0}, {1, 0}, {2, 1}, {3, 1}}, {}}};
+    for (const auto& spline : splines) {
+        const auto bothRays =
+            part(spline, {Location::beforeStart, -0.5}, {Location::afterEnd, 2.5});
+        ASSERT_TRUE(bothRays.hasValue());
+        for (const double parameter : {-0.5, -0.25, 0.0, 2.0, 2.25, 2.5}) {
+            const auto expected = pointAt(spline, parameter);
+            const auto actual = pointAt(bothRays.value(), parameter);
+            ASSERT_TRUE(expected.hasValue());
+            ASSERT_TRUE(actual.hasValue());
+            EXPECT_NEAR(actual.value().x, expected.value().x, kRelativePointError * 4.0);
+            EXPECT_NEAR(actual.value().y, expected.value().y, kRelativePointError * 4.0);
+        }
     }
 }
 
