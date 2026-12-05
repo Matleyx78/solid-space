@@ -11,6 +11,7 @@
 #include <cmath>
 #include <cstdint>
 #include <limits>
+#include <vector>
 
 namespace solid_space::geom2d {
 namespace {
@@ -102,11 +103,34 @@ TEST(AnyIntersectAlong, MergesOnlyTheSharedPointOfTwoCutters) {
                                           Circle{{-4.0, 5.0}, 5.0}};
     const auto along = intersectAlong(host, Extension::none, cutters, Extension::none).value();
     ASSERT_EQ(along.cuts.size(), 3U);
-    const auto shared = std::find_if(along.cuts.begin(), along.cuts.end(),
-                                     [](const auto& cut) { return cut.cutters.size() == 2U; });
-    ASSERT_NE(shared, along.cuts.end());
-    EXPECT_EQ(shared->cutters[0].cutter, 0U);
-    EXPECT_EQ(shared->cutters[1].cutter, 1U);
+    const std::array<Point2, 3> points{{{4.0, 0.0}, {0.0, 2.0}, {-4.0, 0.0}}};
+    const std::array<std::vector<std::size_t>, 3> cutterIndices{{{0U}, {1U}, {0U, 1U}}};
+    for (std::size_t i = 0; i < along.cuts.size(); ++i) {
+        EXPECT_DOUBLE_EQ(along.cuts[i].point.x, points.at(i).x);
+        EXPECT_DOUBLE_EQ(along.cuts[i].point.y, points.at(i).y);
+        ASSERT_EQ(along.cuts[i].cutters.size(), cutterIndices.at(i).size());
+        for (std::size_t j = 0; j < cutterIndices.at(i).size(); ++j) {
+            EXPECT_EQ(along.cuts[i].cutters[j].cutter, cutterIndices.at(i).at(j));
+        }
+    }
+}
+
+TEST(AnyIntersectAlong, MergesOnlyTheCommonRootOfTwoEllipses) {
+    const AnyCurve host = Circle{{0.0, 0.0}, 5.0};
+    const std::array<AnyCurve, 2> cutters{Ellipse{{0.0, -4.0}, {0.0, 10.0}, 0.5},
+                                          Ellipse{{-3.0, 0.0}, {10.0, 0.0}, 0.5}};
+    const auto along = intersectAlong(host, Extension::none, cutters, Extension::none).value();
+    ASSERT_EQ(along.cuts.size(), 7U);
+    const std::array<std::vector<std::size_t>, 7> expected{
+        {{0U, 1U}, {1U}, {0U}, {0U}, {1U}, {1U}, {0U}}};
+    for (std::size_t i = 0; i < expected.size(); ++i) {
+        ASSERT_EQ(along.cuts[i].cutters.size(), expected.at(i).size());
+        for (std::size_t j = 0; j < expected.at(i).size(); ++j) {
+            EXPECT_EQ(along.cuts[i].cutters[j].cutter, expected.at(i).at(j));
+        }
+    }
+    EXPECT_DOUBLE_EQ(along.cuts[0].point.x, 3.0);
+    EXPECT_DOUBLE_EQ(along.cuts[0].point.y, 4.0);
 }
 
 TEST(AnyIntersectAlong, DoesNotMergeRoundedEllipseRoots) {
@@ -144,6 +168,40 @@ TEST(AnyIntersectAlong, DeterministicallyOrdersAndPreservesEllipsePairs) {
             ASSERT_NE(found, along.cuts.end());
             EXPECT_DOUBLE_EQ(found->point.x, pair.points[0].point.x);
             EXPECT_DOUBLE_EQ(found->point.y, pair.points[0].point.y);
+        }
+    }
+}
+
+TEST(AnyIntersectAlong, OrdersMixedExactFormsIndependentlyOfCutterOrder) {
+    const AnyCurve host = Ellipse{{0.0, 0.0}, {4.0, 0.0}, 0.5};
+    for (int i = 1; i < 2000; ++i) {
+        SCOPED_TRACE(i);
+        if (i == 1000) {
+            continue;
+        }
+        const double d = -3.5 + (7.0 * static_cast<double>(i) / 2000.0);
+        const double y = 2.0 * std::sqrt(1.0 - ((d * d) / 16.0));
+        const AnyCurve segment = Segment{{d, 0.5}, {d, 3.0}};
+        const AnyCurve circle = Circle{{d - 10.0, y}, 10.0};
+        const std::array<AnyCurve, 2> forward{segment, circle};
+        const std::array<AnyCurve, 2> reverse{circle, segment};
+        const auto a = intersectAlong(host, Extension::none, forward, Extension::none).value();
+        const auto b = intersectAlong(host, Extension::none, reverse, Extension::none).value();
+        ASSERT_EQ(a.cuts.size(), b.cuts.size());
+        for (std::size_t cut = 0; cut < a.cuts.size(); ++cut) {
+            EXPECT_EQ(std::bit_cast<std::uint64_t>(a.cuts[cut].point.x),
+                      std::bit_cast<std::uint64_t>(b.cuts[cut].point.x));
+            EXPECT_EQ(std::bit_cast<std::uint64_t>(a.cuts[cut].point.y),
+                      std::bit_cast<std::uint64_t>(b.cuts[cut].point.y));
+            ASSERT_EQ(a.cuts[cut].cutters.size(), b.cuts[cut].cutters.size());
+            std::vector<std::size_t> mapped;
+            for (const auto& contact : b.cuts[cut].cutters) {
+                mapped.push_back(1U - contact.cutter);
+            }
+            std::ranges::sort(mapped);
+            for (std::size_t contact = 0; contact < mapped.size(); ++contact) {
+                EXPECT_EQ(a.cuts[cut].cutters[contact].cutter, mapped[contact]);
+            }
         }
     }
 }

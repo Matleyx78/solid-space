@@ -6,6 +6,7 @@
 #include "curve_meaning.hpp"
 #include "ellipse_conic.hpp"
 #include "ellipse_meaning.hpp"
+#include "exact/quadratic.hpp"
 #include "positions.hpp"
 #include "solid_space/geom2d/any_curve.hpp"
 
@@ -91,6 +92,94 @@ bool sameDouble(double first, double second) {
     return std::bit_cast<std::uint64_t>(first) == std::bit_cast<std::uint64_t>(second);
 }
 
+robust::Sign negate(robust::Sign sign) {
+    return static_cast<robust::Sign>(-static_cast<int>(sign));
+}
+
+struct RootDirection {
+    exact::Polynomial x;
+    exact::Polynomial y;
+    exact::RealRoot parameter;
+};
+
+RootDirection rootDirection(const PendingCut& cut, const detail::EllipseRoot& root,
+                            const Ellipse& host) {
+    const AnyCurve& source = root.input == 0 ? AnyCurve{host} : *cut.cutter;
+    const auto sourceMeaning = detail::checkedEllipse(std::get<Ellipse>(source), 0).value();
+    const auto hostMeaning = detail::checkedEllipse(host, 0).value();
+    const auto form = detail::rationalForm(sourceMeaning.support);
+    const auto fromCenterX = form.x - (form.weight * hostMeaning.support.center.x);
+    const auto fromCenterY = form.y - (form.weight * hostMeaning.support.center.y);
+    return {
+        (fromCenterX * hostMeaning.support.minor.y) - (fromCenterY * hostMeaning.support.minor.x),
+        (fromCenterY * hostMeaning.support.major.x) - (fromCenterX * hostMeaning.support.major.y),
+        root.parameter};
+}
+
+detail::ExactPoint pointDirection(const detail::ExactPoint& point, const Ellipse& host) {
+    const auto meaning = detail::checkedEllipse(host, 0).value();
+    const auto transform = [&meaning](const detail::ExactVector& vector) {
+        return detail::ExactVector{
+            (vector.x * meaning.support.minor.y) - (vector.y * meaning.support.minor.x),
+            (meaning.support.major.x * vector.y) - (meaning.support.major.y * vector.x)};
+    };
+    detail::ExactPoint result;
+    const detail::ExactVector fromCenter{
+        point.rational.x - meaning.support.center.x * point.weight,
+        point.rational.y - meaning.support.center.y * point.weight};
+    result.rational = transform(fromCenter);
+    result.radical = transform(point.radical);
+    result.radicand = point.radicand;
+    result.weight = point.weight;
+    return result;
+}
+
+robust::Sign signAtQuadratic(const exact::Polynomial& rational, const exact::Polynomial& radical,
+                             const exact::Dyadic& radicand, const exact::RealRoot& root) {
+    const auto a = exact::signAt(rational, root);
+    const auto b = exact::signAt(radical, root);
+    if (b == robust::Sign::zero || radicand.isZero()) {
+        return a;
+    }
+    if (a == robust::Sign::zero || a == b) {
+        return b;
+    }
+    const auto squared = (rational * rational) - (radical * radical * radicand);
+    const auto magnitude = exact::signAt(squared, root);
+    return a == robust::Sign::positive ? magnitude : negate(magnitude);
+}
+
+robust::Sign compareMixedOnEllipse(const RootDirection& root, const detail::ExactPoint& point,
+                                   const Ellipse& host, bool rootFirst) {
+    const auto direction = pointDirection(point, host);
+    const auto crossRational = (root.x * direction.rational.y) - (root.y * direction.rational.x);
+    const auto crossRadical = (root.x * direction.radical.y) - (root.y * direction.radical.x);
+    auto cross = signAtQuadratic(crossRational, crossRadical, direction.radicand, root.parameter);
+    if (!rootFirst) {
+        cross = negate(cross);
+    }
+    const auto meaning = detail::checkedEllipse(host, 0).value();
+    const auto sectorOfRoot = [&] {
+        const auto& start = meaning.unitArc.startDirection;
+        return detail::sectorOf(
+            exact::signAt((root.y * start.x) - (root.x * start.y), root.parameter),
+            exact::signAt((root.x * start.x) + (root.y * start.y), root.parameter));
+    };
+    const auto sectorOfPoint = [&] {
+        const auto& start = meaning.unitArc.startDirection;
+        return detail::sectorOf(
+            exact::signOf((direction.rational.y * start.x) - (direction.rational.x * start.y),
+                          (direction.radical.y * start.x) - (direction.radical.x * start.y),
+                          direction.radicand),
+            exact::signOf((direction.rational.x * start.x) + (direction.rational.y * start.y),
+                          (direction.radical.x * start.x) + (direction.radical.y * start.y),
+                          direction.radicand));
+    };
+    const auto firstSector = rootFirst ? sectorOfRoot() : sectorOfPoint();
+    const auto secondSector = rootFirst ? sectorOfPoint() : sectorOfRoot();
+    return detail::compareTurns(firstSector, secondSector, cross);
+}
+
 bool sameExact(const PendingCut& first, const PendingCut& second, const AnyCurve& host) {
     // One cutter keeps every one of its intersections with the host, even
     // when two of them also lie on the same carrier.
@@ -119,12 +208,6 @@ bool sameExact(const PendingCut& first, const PendingCut& second, const AnyCurve
         }
         return false;
     };
-    if (a != nullptr && second.cutter != nullptr) {
-        return exactOnCutter(*a, *second.cutter);
-    }
-    if (b != nullptr && first.cutter != nullptr) {
-        return exactOnCutter(*b, *first.cutter);
-    }
     const auto rootOnCutter = [&host](const detail::EllipseRoot& root, const AnyCurve& rootCutter,
                                       const AnyCurve& otherCutter) {
         const AnyCurve& source = root.input == 0 ? host : rootCutter;
@@ -148,13 +231,20 @@ bool sameExact(const PendingCut& first, const PendingCut& second, const AnyCurve
         }
         return false;
     };
-    if (rootA != nullptr && first.cutter != nullptr && second.cutter != nullptr &&
-        rootOnCutter(*rootA, *first.cutter, *second.cutter)) {
-        return true;
+    if (a != nullptr && rootB != nullptr && first.cutter != nullptr && second.cutter != nullptr) {
+        return exactOnCutter(*a, *second.cutter) &&
+               rootOnCutter(*rootB, *second.cutter, *first.cutter);
     }
-    if (rootB != nullptr && first.cutter != nullptr && second.cutter != nullptr &&
-        rootOnCutter(*rootB, *second.cutter, *first.cutter)) {
-        return true;
+    if (b != nullptr && rootA != nullptr && first.cutter != nullptr && second.cutter != nullptr) {
+        return exactOnCutter(*b, *first.cutter) &&
+               rootOnCutter(*rootA, *first.cutter, *second.cutter);
+    }
+    if (rootA != nullptr && rootB != nullptr && first.cutter != nullptr &&
+        second.cutter != nullptr) {
+        return rootOnCutter(*rootA, *first.cutter, *second.cutter) &&
+               rootOnCutter(*rootB, *second.cutter, *first.cutter) &&
+               sameDouble(first.cut.point.x, second.cut.point.x) &&
+               sameDouble(first.cut.point.y, second.cut.point.y);
     }
     if (a != nullptr || b != nullptr || rootA != nullptr || rootB != nullptr) {
         return false;
@@ -210,6 +300,14 @@ bool before(const PendingCut& first, const PendingCut& second, const AnyCurve& h
         std::get<detail::ArcMeaning>(unitMeaning.support) = meaning.unitArc;
         return detail::compareAlong(unitMeaning, onUnitCircle(*pointA), onUnitCircle(*pointB)) ==
                robust::Sign::negative;
+    }
+    if (ellipse != nullptr && rootA != nullptr && pointB != nullptr) {
+        return compareMixedOnEllipse(rootDirection(first, *rootA, *ellipse), *pointB, *ellipse,
+                                     true) == robust::Sign::negative;
+    }
+    if (ellipse != nullptr && pointA != nullptr && rootB != nullptr) {
+        return compareMixedOnEllipse(rootDirection(second, *rootB, *ellipse), *pointA, *ellipse,
+                                     false) == robust::Sign::negative;
     }
     if (ellipse != nullptr && rootA != nullptr && rootB != nullptr && rootA->input == 0 &&
         rootB->input == 0) {
