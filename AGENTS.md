@@ -58,6 +58,9 @@ gh api -X DELETE "repos/Matleyx78/solid-space/issues/<numero>/labels/AA-Presa%20
 - Mai la chiocciola davanti al nome di un agente, nemmeno in un esempio o fra
   apici: ogni menzione avvia una sessione, e i passaggi si fanno solo con
   `scripts/passa.sh` ([catena.md](docs/agenti/catena.md)).
+- Mai l'etichetta `AAA-UNISCI`, né aggiungerla né toglierla: è il comando di
+  merge del responsabile (guida comune, A3), e l'account con cui scrivi è il
+  suo.
 - Non copiare codice da altri progetti, salvo richiesta esplicita dell'utente con
   fonte, versione e licenza compatibile con la GPLv3.
 

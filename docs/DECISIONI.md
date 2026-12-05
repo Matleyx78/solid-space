@@ -970,3 +970,24 @@ i rimandi ai documenti che cambia.
   [tappa 0.4](tappe/0.4-spline-e-curve-libere.md) cambiano «Fasce e modelli» e
   la riga di RS16b, che passa a forte e impegno alto. La stessa decisione è
   nel `DECISIONI.md` di Tecnigrafo.
+- **2026-12-05 — `AAA-UNISCI` anche in solid-space (Catena 6).** Il comando
+  di merge del responsabile di Tecnigrafo arriva anche qui, come **eccezione a
+  tappa aperta** ([#461](https://github.com/Matleyx78/solid-space/issues/461);
+  parte «Catena 6» della proposta nella
+  [#443](https://github.com/Matleyx78/solid-space/issues/443), dove resta la
+  Catena 7): `.github/workflows/unisci.yml` e `scripts/unisci.py`, adattati
+  da Tecnigrafo, e la regola in [AGENTS.md](../AGENTS.md) che gli agenti non
+  mettono né tolgono mai l'etichetta. Si porta **già corretto**, con le
+  quattro correzioni decise lo stesso giorno in Tecnigrafo
+  ([tecnigrafo#1159](https://github.com/Matleyx78/tecnigrafo/issues/1159)):
+  coda delle etichette (filtro e concorrenza sul job, coda alla fine di ogni
+  esecuzione, un'esecuzione ogni ora), pull request che corregge `main` con
+  «main rosso» aperta (passa se cita la issue, dopo l'aggiornamento con
+  `main`), attesa di tutti i controlli dopo l'aggiornamento, pacchetto
+  riconosciuto anche dalla issue collegata. Qui la correzione del contratto
+  («Revisione del contratto: da fare») chiede il «Verbale della revisione del
+  contratto». La sentinella non conta il job *unisci* fra i controlli di una
+  pull request e guarda solo l'ultima esecuzione di ogni controllo, come in
+  Tecnigrafo. La guida è quella comune di Tecnigrafo (A3). Il responsabile ha
+  permesso, per questo, di scrivere in solid-space dalla chat di Tecnigrafo in
+  cui si è analizzato il problema. Questa pull request si unisce a mano.
