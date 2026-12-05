@@ -28,13 +28,14 @@
           -525.1
         ]
       ],
+      "nodi": "chord",
       "tangente_iniziale": [
-        5.1,
-        13.2
+        -0.3603992792021639,
+        -0.932798134405596
       ],
       "tangente_finale": [
-        7.7,
-        4.3
+        0.8730854600909708,
+        0.4875672049858746
       ]
     }
   },
@@ -165,6 +166,6 @@
   "provenienza": {
     "tipo": "file-pubblico",
     "sorgente": "autocad-splinedit-ricetta",
-    "procedimento": "Ingresso e operazione dalla chiave autocad-splinedit-ricetta (f12); risultato dalla SPLINE B4 del DXF registrato come autocad-splinedit, gruppi 71, 40 e 10/20. Le traslazioni della ricetta sono applicate alle coordinate; tolleranze 1e-9·M arrotondate per eccesso."
+    "procedimento": "Ingresso e operazione dalla chiave autocad-splinedit-ricetta (f12); risultato dalla SPLINE B4 del DXF registrato come autocad-splinedit, gruppi 71, 40 e 10/20. Le traslazioni della ricetta sono applicate alle coordinate; tolleranze 1e-9·M arrotondate per eccesso. Le tangenti vengono dai gruppi 12/22 e 13/23 della SPLINE B4 del DXF, come in S2-S4, e non dai punti della ricetta."
   }
 }

@@ -28,6 +28,7 @@
           -570.1
         ]
       ],
+      "nodi": "chord",
       "tolleranza": 0.65
     }
   },
@@ -35,47 +36,47 @@
     "nodi": [
       {
         "valore": 0.0,
-        "tolleranza": 2e-07
+        "tolleranza": 5.4e-12
       },
       {
         "valore": 0.0,
-        "tolleranza": 2e-07
+        "tolleranza": 5.4e-12
       },
       {
         "valore": 0.0,
-        "tolleranza": 2e-07
+        "tolleranza": 5.4e-12
       },
       {
         "valore": 0.0,
-        "tolleranza": 2e-07
+        "tolleranza": 5.4e-12
       },
       {
-        "valore": 23.8332174119392,
-        "tolleranza": 2e-07
+        "valore": 23.284544230025183,
+        "tolleranza": 5.4e-12
       },
       {
-        "valore": 44.75071839626981,
-        "tolleranza": 2e-07
+        "valore": 44.25905256752863,
+        "tolleranza": 5.4e-12
       },
       {
-        "valore": 68.900025399866,
-        "tolleranza": 2e-07
+        "valore": 68.52528424861173,
+        "tolleranza": 5.4e-12
       },
       {
-        "valore": 95.89225691649284,
-        "tolleranza": 2e-07
+        "valore": 94.90576946022226,
+        "tolleranza": 5.4e-12
       },
       {
-        "valore": 95.89225691649284,
-        "tolleranza": 2e-07
+        "valore": 94.90576946022226,
+        "tolleranza": 5.4e-12
       },
       {
-        "valore": 95.89225691649284,
-        "tolleranza": 2e-07
+        "valore": 94.90576946022226,
+        "tolleranza": 5.4e-12
       },
       {
-        "valore": 95.89225691649284,
-        "tolleranza": 2e-07
+        "valore": 94.90576946022226,
+        "tolleranza": 5.4e-12
       }
     ],
     "numero_punti_di_controllo": "7",
@@ -104,6 +105,6 @@
   "provenienza": {
     "tipo": "file-pubblico",
     "sorgente": "autocad-splinedit-ricetta",
-    "procedimento": "Ingresso e operazione dalla chiave autocad-splinedit-ricetta (f13); risultato dalla SPLINE B5 del DXF registrato come autocad-splinedit, gruppi 71, 40 e 10/20. Le traslazioni della ricetta sono applicate alle coordinate; tolleranze 1e-9·M arrotondate per eccesso."
+    "procedimento": "Ingresso e operazione dalla chiave autocad-splinedit-ricetta (f13); risultato dalla SPLINE B5 del DXF registrato come autocad-splinedit, gruppi 71, 40 e 10/20. Le traslazioni della ricetta sono applicate alle coordinate; tolleranze 1e-9·M arrotondate per eccesso. I nodi attesi sono calcolati dai parametri Chord dei punti (D3), non presi dal file; la tolleranza del nodo massimo è kRelativeFitError."
   }
 }
