@@ -48,24 +48,22 @@ TEST(OnSameEllipse, IncludesExactEpsilonAndExcludesTheNextDouble) {
     const Ellipse original{{0.0, 0.0}, {4.0, 0.0}, 0.5, 0.0, 0.0};
     const double epsilon = tolerance.epsilon(4.0);
     const double beyond = std::nextafter(epsilon, 1.0);
-    const std::array atBoundary{Ellipse{{epsilon, 0.0}, {4.0, 0.0}, 0.5, 1.0, 2.0},
-                                Ellipse{{0.0, 0.0}, {4.0, epsilon}, 0.5, 2.0, 3.0},
-                                Ellipse{{0.0, 0.0}, {-4.0, epsilon}, 0.5, 3.0, 4.0}};
-    const std::array outside{Ellipse{{beyond, 0.0}, {4.0, 0.0}, 0.5, 1.0, 2.0},
-                             Ellipse{{0.0, 0.0}, {4.0, beyond}, 0.5, 2.0, 3.0},
-                             Ellipse{{0.0, 0.0}, {-4.0, beyond}, 0.5, 3.0, 4.0}};
-    const auto* outsideIt = outside.begin();
-    for (const auto& boundary : atBoundary) {
+    const std::array cases{std::pair{Ellipse{{epsilon, 0.0}, {4.0, 0.0}, 0.5, 1.0, 2.0},
+                                     Ellipse{{beyond, 0.0}, {4.0, 0.0}, 0.5, 1.0, 2.0}},
+                           std::pair{Ellipse{{0.0, 0.0}, {4.0, epsilon}, 0.5, 2.0, 3.0},
+                                     Ellipse{{0.0, 0.0}, {4.0, beyond}, 0.5, 2.0, 3.0}},
+                           std::pair{Ellipse{{0.0, 0.0}, {-4.0, epsilon}, 0.5, 3.0, 4.0},
+                                     Ellipse{{0.0, 0.0}, {-4.0, beyond}, 0.5, 3.0, 4.0}}};
+    for (const auto& [boundary, outside] : cases) {
         const auto accepted = onSameEllipse(original, boundary, tolerance);
         const auto acceptedReverse = onSameEllipse(boundary, original, tolerance);
-        const auto rejected = onSameEllipse(original, *outsideIt, tolerance);
+        const auto rejected = onSameEllipse(original, outside, tolerance);
         ASSERT_TRUE(accepted.hasValue());
         ASSERT_TRUE(acceptedReverse.hasValue());
         ASSERT_TRUE(rejected.hasValue());
         EXPECT_TRUE(accepted.value());
         EXPECT_EQ(accepted.value(), acceptedReverse.value());
         EXPECT_FALSE(rejected.value());
-        ++outsideIt;
     }
 }
 
