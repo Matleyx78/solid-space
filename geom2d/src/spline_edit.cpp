@@ -187,35 +187,107 @@ Homogeneous evaluate(const Spline& spline, double u) {
     return result;
 }
 
+// A portable double-double used only by the small interpolation system below.
+// long double has the same precision as double on MSVC and a different precision
+// on the other supported platforms, which made degree elevation platform-dependent.
+struct Precise {
+    double high;
+    double low;
+
+    Precise() : high(0.0), low(0.0) {}
+
+    explicit Precise(double value) : high(value), low(0.0) {}
+
+    Precise(double highPart, double lowPart) : high(highPart), low(lowPart) {}
+
+    [[nodiscard]] explicit operator double() const { return high + low; }
+};
+
+Precise add(Precise left, Precise right) {
+    const double sum = left.high + right.high;
+    const double virtualRight = sum - left.high;
+    const double error =
+        (left.high - (sum - virtualRight)) + (right.high - virtualRight) + left.low + right.low;
+    const double high = sum + error;
+    return {high, error - (high - sum)};
+}
+
+Precise operator-(Precise value) {
+    return {-value.high, -value.low};
+}
+
+Precise operator+(Precise left, Precise right) {
+    return add(left, right);
+}
+
+Precise operator-(Precise left, Precise right) {
+    return add(left, -right);
+}
+
+Precise operator*(Precise left, Precise right) {
+    constexpr double kSplitter = 134217729.0;  // 2^27 + 1.
+    const double product = left.high * right.high;
+    const double leftSplit = kSplitter * left.high;
+    const double leftHigh = leftSplit - (leftSplit - left.high);
+    const double leftLow = left.high - leftHigh;
+    const double rightSplit = kSplitter * right.high;
+    const double rightHigh = rightSplit - (rightSplit - right.high);
+    const double rightLow = right.high - rightHigh;
+    const double error =
+        ((leftHigh * rightHigh - product) + leftHigh * rightLow + leftLow * rightHigh) +
+        leftLow * rightLow + left.high * right.low + left.low * right.high;
+    const double high = product + error;
+    return {high, error - (high - product)};
+}
+
+Precise operator/(Precise numerator, Precise denominator) {
+    const double first = numerator.high / denominator.high;
+    const Precise remainder = numerator - denominator * Precise(first);
+    const double second = remainder.high / denominator.high;
+    const Precise remainder2 = remainder - denominator * Precise(second);
+    return Precise(first) + Precise(second) + Precise(remainder2.high / denominator.high);
+}
+
+Precise& operator-=(Precise& left, Precise right) {
+    left = left - right;
+    return left;
+}
+
+Precise& operator/=(Precise& left, Precise right) {
+    left = left / right;
+    return left;
+}
+
 std::vector<Homogeneous> solve(std::vector<std::vector<double>> matrix,
                                std::vector<Homogeneous> values) {
     const std::size_t n = values.size();
-    std::vector<std::vector<long double>> precise(n, std::vector<long double>(n));
+    std::vector<std::vector<Precise>> precise(n, std::vector<Precise>(n));
 
     struct PrecisePoint {
-        long double x;
-        long double y;
-        long double w;
+        Precise x;
+        Precise y;
+        Precise w;
     };
 
     std::vector<PrecisePoint> right;
     right.reserve(n);
     for (std::size_t i = 0; i < n; ++i) {
         for (std::size_t j = 0; j < n; ++j) {
-            precise[i][j] = matrix[i][j];
+            precise[i][j] = Precise(matrix[i][j]);
         }
-        right.push_back({values[i].x, values[i].y, values[i].w});
+        right.push_back({Precise(values[i].x), Precise(values[i].y), Precise(values[i].w)});
     }
     for (std::size_t column = 0; column < n; ++column) {
         std::size_t pivot = column;
         for (std::size_t row = column + 1; row < n; ++row) {
-            if (std::fabs(precise[row][column]) > std::fabs(precise[pivot][column])) {
+            if (std::fabs(static_cast<double>(precise[row][column])) >
+                std::fabs(static_cast<double>(precise[pivot][column]))) {
                 pivot = row;
             }
         }
         std::swap(precise[column], precise[pivot]);
         std::swap(right[column], right[pivot]);
-        const long double divisor = precise[column][column];
+        const Precise divisor = precise[column][column];
         for (std::size_t j = column; j < n; ++j) {
             precise[column][j] /= divisor;
         }
@@ -225,7 +297,7 @@ std::vector<Homogeneous> solve(std::vector<std::vector<double>> matrix,
             if (row == column) {
                 continue;
             }
-            const long double factor = precise[row][column];
+            const Precise factor = precise[row][column];
             for (std::size_t j = column; j < n; ++j) {
                 precise[row][j] -= factor * precise[column][j];
             }
