@@ -308,9 +308,13 @@ def unisci(gh: GitHub, number: int, dry_run: bool) -> int:
 
 
 def tratta(gh: GitHub, number: int, dry_run: bool) -> int:
-    """One pull request, then the label away, merged or not."""
+    """One pull request, then the label away, merged or not. An error of the
+    API stops only this pull request, not the queue."""
     try:
         return unisci(gh, number, dry_run)
+    except (urllib.error.URLError, KeyError, ValueError) as error:
+        print(f"#{number}: {error!r}", file=sys.stderr)
+        return 1
     finally:
         if not dry_run:
             try:
