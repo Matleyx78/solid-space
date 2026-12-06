@@ -93,6 +93,13 @@ ApproximatedCurve ellipseCurve(const Ellipse& ellipse, double distance, bool who
     return curve;
 }
 
+ApproximatedCurve ellipseCurve(const Ellipse& ellipse, double distance, double first, double last) {
+    Ellipse piece = ellipse;
+    piece.startParameter = first;
+    piece.endParameter = last;
+    return ellipseCurve(piece, distance, false);
+}
+
 Values splineOffsetValues(const detail::SplineMeaning& spline, double distance, double u,
                           detail::SpanSide side) {
     const auto derivatives = detail::derivativesAt(spline, u, 2, side);
@@ -128,9 +135,12 @@ ApproximatedCurve splineCurve(const detail::SplineMeaning& spline, double distan
     // The certified approximator subdivides until this conservative enclosure settles.
     curve.envelope = [&spline, distance](double from, double to) {
         const auto base = detail::envelope(spline, from, to);
-        const double d = std::fabs(distance);
-        return IntervalPoint{{base.point.x.centre, base.point.x.radius + d},
-                             {base.point.y.centre, base.point.y.radius + d}};
+        const Interval speed = exact::squareRoot((base.derivative.x * base.derivative.x) +
+                                                 (base.derivative.y * base.derivative.y));
+        const Interval nx = exact::quotient(-base.derivative.y, speed);
+        const Interval ny = exact::quotient(base.derivative.x, speed);
+        return IntervalPoint{base.point.x + (constant(distance) * nx),
+                             base.point.y + (constant(distance) * ny)};
     };
     const auto start = splineOffsetValues(spline, distance, spline.first, detail::SpanSide::after);
     const auto end = splineOffsetValues(spline, distance, spline.last, detail::SpanSide::before);
@@ -177,8 +187,52 @@ Result<SplineOffset> offsetCurve(const Ellipse& ellipse, double distance) {
         return SplineOffset{OffsetOutcome::vanished, {}};
     }
     const double size = std::max(std::fabs(distance), 2.0 * major);
-    return approximate(ellipseCurve(ellipse, distance, whole),
-                       kRelativeOffsetSplineTolerance * size);
+    const double tolerance = kRelativeOffsetSplineTolerance * size;
+    const auto start = ellipseOffsetValues(ellipse, distance, constant(ellipse.startParameter));
+    if (std::fabs(start.point.x.centre) > robust::kMaxCoordinate + tolerance ||
+        std::fabs(start.point.y.centre) > robust::kMaxCoordinate + tolerance) {
+        return Diagnosis{DiagnosisCode::outOfDomain, 1, {}};
+    }
+
+    const double minimumRadius = (minor * minor) / major;
+    if (whole && distance > minimumRadius && distance < minor) {
+        const double speed = distance * major / minor;
+        const double sineSquared =
+            ((speed * speed) - (minor * minor)) / ((major * major) - (minor * minor));
+        const double alpha = std::asin(std::sqrt(std::clamp(sineSquared, 0.0, 1.0)));
+
+        struct Stretch {
+            double first;
+            double last;
+            bool containsStart;
+        };
+
+        std::vector<Stretch> stretches{{alpha, (0.5 * kFullTurn) - alpha, false},
+                                       {(0.5 * kFullTurn) + alpha, kFullTurn - alpha, false}};
+        const double normalizedStart =
+            ellipse.startParameter - (std::floor(ellipse.startParameter / kFullTurn) * kFullTurn);
+        for (auto& stretch : stretches) {
+            stretch.containsStart =
+                stretch.first <= normalizedStart && normalizedStart <= stretch.last;
+        }
+        std::stable_sort(
+            stretches.begin(), stretches.end(),
+            [](const Stretch& a, const Stretch& b) { return a.containsStart < b.containsStart; });
+        SplineOffset result{OffsetOutcome::done, {}};
+        for (const auto& stretch : stretches) {
+            if (stretch.last <= stretch.first) {
+                continue;
+            }
+            auto piece = approximate(ellipseCurve(ellipse, distance, stretch.first, stretch.last),
+                                     tolerance);
+            if (!piece.hasValue() || piece.value().outcome != OffsetOutcome::done) {
+                return SplineOffset{OffsetOutcome::failed, {}};
+            }
+            result.pieces.push_back(std::move(piece.value().pieces.front()));
+        }
+        return result;
+    }
+    return approximate(ellipseCurve(ellipse, distance, whole), tolerance);
 }
 
 Result<SplineOffset> offsetCurve(const Spline& spline, double distance) {
