@@ -2,7 +2,7 @@
   "versione": 1,
   "id": "parallela-spline-cuspide-calotta",
   "componente": "geom2d",
-  "descrizione": "#328, ADR 0022, regola 1, #348: cubica con una cuspide dentro l'arco (punta (1/2, 3/4)) a 1/4 dal lato della calotta: un pezzo aperto, che passa sopra la punta lungo il semicerchio di raggio 1/4 attorno ad essa.",
+  "descrizione": "#328, ADR 0022, regola 1, #348: cubica con una cuspide dentro l'arco (punta (1/2, 3/4)) a 1/4 dal lato della calotta: tre pezzi aperti, la parallela del primo ramo fino al taglio A, la calotta (semicerchio di raggio 1/4 attorno alla punta) da A a B sopra la punta, la parallela del secondo ramo da B; la coda dei rami e gli estremi della calotta si tolgono.",
   "ingresso": {
     "operazione": "freeOffsetCurve",
     "spline": {
@@ -22,8 +22,8 @@
           {"valore": 0.1767766952966369, "tolleranza": 5.7e-14}
         ],
         "fine": [
-          {"valore": 1.176776695296637, "tolleranza": 6.8e-14},
-          {"valore": 0.1767766952966369, "tolleranza": 6.8e-14}
+          {"valore": 0.25065252227858603, "tolleranza": 5.2e-13},
+          {"valore": 0.7680509100593009, "tolleranza": 5.2e-13}
         ],
         "al_piu_punti_di_controllo": "4096",
         "campioni": [
@@ -90,7 +90,21 @@
           [
             {"valore": 0.2501956337480067, "tolleranza": 1.6e-05},
             {"valore": 0.7660074679549143, "tolleranza": 1.6e-05}
-          ],
+          ]
+        ]
+      },
+      {
+        "chiuso": false,
+        "inizio": [
+          {"valore": 0.25065252227858603, "tolleranza": 5.2e-13},
+          {"valore": 0.7680509100593009, "tolleranza": 5.2e-13}
+        ],
+        "fine": [
+          {"valore": 0.749347477721414, "tolleranza": 5.2e-13},
+          {"valore": 0.7680509100593009, "tolleranza": 5.2e-13}
+        ],
+        "al_piu_punti_di_controllo": "4096",
+        "campioni": [
           [
             {"valore": 0.25415306255053566, "tolleranza": 1.6e-05},
             {"valore": 0.7953793273057145, "tolleranza": 1.6e-05}
@@ -154,7 +168,21 @@
           [
             {"valore": 0.7458469374494644, "tolleranza": 1.6e-05},
             {"valore": 0.7953793273057145, "tolleranza": 1.6e-05}
-          ],
+          ]
+        ]
+      },
+      {
+        "chiuso": false,
+        "inizio": [
+          {"valore": 0.749347477721414, "tolleranza": 5.2e-13},
+          {"valore": 0.7680509100593009, "tolleranza": 5.2e-13}
+        ],
+        "fine": [
+          {"valore": 1.176776695296637, "tolleranza": 6.8e-14},
+          {"valore": 0.1767766952966369, "tolleranza": 6.8e-14}
+        ],
+        "al_piu_punti_di_controllo": "4096",
+        "campioni": [
           [
             {"valore": 0.7498043662519933, "tolleranza": 1.6e-05},
             {"valore": 0.7660074679549143, "tolleranza": 1.6e-05}
@@ -225,6 +253,6 @@
   },
   "provenienza": {
     "tipo": "aritmetica-esatta",
-    "procedimento": "Parallela esatta calcolata con mpmath a 50 cifre dai double dei dati letti come razionali (C(t) + d n(t), n normale unitaria a sinistra; per la spline la formula di Cox-de Boor con l'algoritmo di de Boor, derivata numerica a 50 cifre). Cubica di Bezier con la cuspide dentro l'arco (#348): C'(t) = 3((1-2t)^2, 1-2t) si annulla per t = 1/2 nella punta (1/2, 3/4), dove la curva arriva in direzione (0,1) e riparte in direzione (0,-1). Regola 1: parallela grezza = parallela a sinistra (d = 1/4) del primo ramo, calotta (semicerchio di centro la punta e raggio 1/4 da (1/4, 3/4) per (1/2, 1) a (3/4, 3/4)), parallela del secondo ramo. Regola 2: vicino alla punta il raggio di curvatura va a zero, la parallela dei rami ha una coda che dista dalla curva meno di 1/4 e si toglie, e così le parti della calotta vicine ai suoi estremi. Il primo ramo spostato incontra la calotta per t1 = 0.39347665569677934369 (radice di |C(t) + d n(t) - punta| = d, unica in (0, 1/2) su una griglia di passo 1/2000), nel punto 0.25065252227858605, 0.76805091005930095; per simmetria (x -> 1 - x, t -> 1 - t) il secondo ramo la incontra per 1 - t1. Resta un pezzo connesso: parallela del primo ramo su [0, t1], la calotta fra gli angoli pi - phi e phi (phi = 3.0693261283817391), parallela del secondo ramo su [1 - t1, 1]. Controllato su 200 punti per parte che quelle parti distano almeno 1/4 dalla curva e su 41 punti che la coda e gli estremi della calotta distano meno di 1/4. I due tagli sono incroci trasversali della parallela grezza, fuori dalla fascia salvo entro delta dai tagli; i campioni ne stanno lontani. S = max(|d|, lato maggiore del riquadro esatto della curva) = 1.0, T = 2^-16 S = 1.52588e-5, scritto per eccesso 1.6e-05: tolleranza di ogni coordinata dei campioni. 48 campioni per pezzo, equidistanti in lunghezza d'arco (a metà dei 48 tratti); spaziatura massima fra campioni consecutivi, estremi compresi: 0.09084. Ogni campione è stato controllato: la sua distanza dalla curva (minimo con sezione aurea e Newton a 50 cifre) differisce da |d| per meno di 1e-25. Estremi dei pezzi con tolleranza 2^-44 max(N, |p|) (kRelativeNearestError), N il maggiore fra la grandezza della curva, |d| e le coordinate di p, arrotondata per eccesso. al_piu_punti_di_controllo è il tetto del contratto, kMaxOffsetControlPoints = 4096: per questi casi non c'è un file di AutoCAD con cui confrontare."
+    "procedimento": "Parallela esatta calcolata con mpmath a 50 cifre dai double dei dati letti come razionali (C(t) + d n(t), n normale unitaria a sinistra; per la spline la formula di Cox-de Boor con l'algoritmo di de Boor, derivata numerica a 50 cifre). Cubica di Bezier con la cuspide dentro l'arco (#348): C'(t) = 3((1-2t)^2, 1-2t) si annulla per t = 1/2 nella punta (1/2, 3/4), dove la curva arriva in direzione (0,1) e riparte in direzione (0,-1). Regola 1: parallela grezza = parallela a sinistra (d = 1/4) del primo ramo, calotta (semicerchio di centro la punta e raggio 1/4 da (1/4, 3/4) per (1/2, 1) a (3/4, 3/4)), parallela del secondo ramo. Regola 2: vicino alla punta il raggio di curvatura va a zero, la parallela dei rami ha una coda che dista dalla curva meno di 1/4 e si toglie, e così le parti della calotta vicine ai suoi estremi. Il primo ramo spostato incontra la calotta per t1 = 0.39347665569677934369 (radice di |C(t) + d n(t) - punta| = d, unica in (0, 1/2) su una griglia di passo 1/2000), nel punto A = (0.25065252227858604678192539204520995, 0.76805091005930095106006945697083548), all'angolo phi = 3.0693261283817391 della calotta; per simmetria (x -> 1 - x, t -> 1 - t) il secondo ramo la incontra per 1 - t1 in B = (0.74934747772141395321807460795479005, 0.76805091005930095106006945697083548), all'angolo pi - phi. A e B dati dalla decisione del responsabile nella issue #402 (2026-12-06), coincidenti con il calcolo a 50 cifre entro 1e-35. Le parti tenute sono tre parti connesse della parallela grezza, separate dalla coda e dagli estremi tolti della calotta, quindi tre pezzi aperti in ordine lungo la curva (decisione del responsabile, #402): P0 -> A (parallela del primo ramo su [0, t1]), A -> B (la calotta fra gli angoli phi e pi - phi, passando per (1/2, 1)), B -> P1 (parallela del secondo ramo su [1 - t1, 1]), con P0 = (-0.17677669529663688110021109052621226, 0.17677669529663688110021109052621226) e P1 = (1.17677669529663688110021109052621226, 0.17677669529663688110021109052621226). Controllato su 200 punti per parte che quelle parti distano almeno 1/4 dalla curva e su 41 punti che la coda e gli estremi della calotta distano meno di 1/4. S = max(|d|, lato maggiore del riquadro esatto della curva) = 1.0, T = 2^-16 S = 1.52588e-5, scritto per eccesso 1.6e-05: tolleranza di ogni coordinata dei campioni. I 48 campioni, equidistanti in lunghezza d'arco lungo le tre parti tenute (a metà dei 48 tratti), sono ripartiti fra i pezzi: 1-16 sul primo ramo, 17-32 sulla calotta, 33-48 sul secondo ramo; spaziatura massima fra campioni consecutivi dello stesso pezzo, estremi compresi: 0.09084 (primo e terzo pezzo), 0.04621 (calotta). Ogni campione è stato controllato: la sua distanza dalla curva (minimo con sezione aurea e Newton a 50 cifre) differisce da |d| per meno di 1e-25, e sta sulla parte del suo pezzo (parametro in [0, t1] o [1 - t1, 1], o angolo della calotta fra pi - phi e phi). Estremi P0 e P1 (estremi della curva, fuori dalla fascia) con tolleranza 2^-44 max(N, |p|) (kRelativeNearestError), N il maggiore fra la grandezza della curva (1), |d| e le coordinate di p, arrotondata per eccesso: 5.7e-14 e 6.8e-14. A e B sono tagli dove la parallela grezza incrocia se stessa, trasversalmente, con un angolo di 0.13764188 rad fra il ramo tenuto e la parte tolta (seno 0.1372): la fascia (delta = 2^-44 N = 5.684e-14, N = 1) lascia libero di tenere o togliere ogni punto entro delta da un punto tolto o che dista dalla curva meno di |d| per al più delta, cioè fino a delta / 0.1372 < 8 delta = 4.55e-13 dal taglio lungo ciascun pezzo. Tolleranza di A e B, all'inizio e alla fine dei pezzi che vi si toccano: errore dell'estremo (2^-44 max(N, |p|): 5.684e-14 in A, 6.100e-14 in B) più 8 delta, cioè 5.12e-13 e 5.16e-13, scritte per eccesso 5.2e-13. I campioni 16, 17, 32 e 33, i più vicini ai tagli, ne distano circa 0.002, ben fuori dalla fascia. al_piu_punti_di_controllo è il tetto del contratto, kMaxOffsetControlPoints = 4096, per ciascun pezzo: per questi casi non c'è un file di AutoCAD con cui confrontare."
   }
 }
