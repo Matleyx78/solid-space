@@ -366,11 +366,40 @@ struct SplineNearest {
 /// useful interval. So the useful interval does not change, and the result is
 /// clamped at an end exactly when the spline is. The control points (and the
 /// weights, if any) are those of this curve on these knots: t more for each
-/// span of positive length of the useful interval.
+/// span of positive length of the useful interval. They come from the
+/// classical elevation (#464): up to one common positive factor, which does
+/// not change the curve, the weights of the result are the exact weights of
+/// the elevation, the coefficients on the basis functions of degree newDegree
+/// on these knots of the denominator sum_i N_(i,p)(u) w_i of the given curve
+/// on the useful interval, and the products of the control points and the
+/// weights of the result are the coefficients of its numerator.
 ///
 /// Diagnosis invalidValue, outOfDomain or degenerateCurve about the spline
 /// (input 0); invalidValue for a newDegree lower than the degree or higher
-/// than kMaxSplineDegree (input 1).
+/// than kMaxSplineDegree (input 1). Also outOfDomain about newDegree (input 1)
+/// when the result cannot be written within the domain (#464), so that a
+/// returned spline always passes the checks of Spline:
+/// - the exact weights of the elevation (above) are not all greater than
+///   zero, or the largest is more than kMaxSplineWeightRatio times the
+///   smallest. On the knots of an unclamped spline kept outside the useful
+///   interval (#339), valid weights may give a weight not greater than zero:
+///   degree 3, knots 0, 1, ..., 9, control points (0,0), (1,2), (2,-1), (3,1),
+///   (4,-2), (5,1), weights 1, 1, 32, 32, 1, 1, elevated to 4, give the exact
+///   weights -7/24, 43/12, 33/2, 353/12, 32, 353/12, 33/2, 43/12, -7/24. A
+///   nonrational spline never has this diagnosis: its exact weights are all
+///   1, and the result has none. Band: with w_max and w_min the largest and
+///   the smallest exact weight, the answer is fixed unless
+///   |w_max - kMaxSplineWeightRatio * w_min| <= kRelativeSplineBand * w_max,
+///   and free there; a weight not greater than zero is always outside the
+///   band;
+/// - otherwise, an exact control point of the elevation (a coefficient of the
+///   numerator divided by the exact weight) has a coordinate of magnitude
+///   beyond robust::kMaxCoordinate (an input outside any real use: ADR 0013,
+///   point 3, and docs/CONTRATTI.md, "Buchi visibili e no"). Band: the answer
+///   is fixed unless the largest magnitude of a coordinate of an exact
+///   control point is within kRelativeSplineBand * robust::kMaxCoordinate of
+///   robust::kMaxCoordinate, and free there.
+/// A newDegree equal to the degree never has these diagnoses.
 [[nodiscard]] Result<Spline> elevateDegree(const Spline& spline, int newDegree);
 
 }  // namespace solid_space::geom2d

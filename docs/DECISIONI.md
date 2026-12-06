@@ -991,3 +991,30 @@ i rimandi ai documenti che cambia.
   Tecnigrafo. La guida è quella comune di Tecnigrafo (A3). Il responsabile ha
   permesso, per questo, di scrivere in solid-space dalla chat di Tecnigrafo in
   cui si è analizzato il problema. Questa pull request si unisce a mano.
+
+- **2026-12-06 — `elevateDegree` con pesi fuori dal dominio.** Per la
+  [issue #464](https://github.com/Matleyx78/solid-space/issues/464) il
+  responsabile sceglie la strada 1: i nodi del risultato restano quelli della
+  [#339](https://github.com/Matleyx78/solid-space/issues/339), e
+  `elevateDegree` dà `outOfDomain` sul grado nuovo (ingresso 1) quando i pesi
+  esatti dell'elevazione classica su quei nodi (i coefficienti dello stesso
+  denominatore sulle funzioni di base del grado nuovo) non sono tutti maggiori
+  di zero, o il più grande supera `kMaxSplineWeightRatio` volte il più
+  piccolo. Esempio: grado 3, nodi `[0,1,2,3,4,5,6,7,8,9]`, controlli
+  `[(0,0),(1,2),(2,-1),(3,1),(4,-2),(5,1)]`, pesi `[1,1,32,32,1,1]`, al grado 4:
+  pesi esatti `[-7/24, 43/12, 33/2, 353/12, 32, 353/12, 33/2, 43/12, -7/24]`.
+  Scartate: restituire la spline agganciata per questi ingressi (cambierebbe
+  nodi, controlli e scrittura del DXF) e cercare un'altra rappresentazione
+  razionale del grado nuovo (manca il criterio, e non è la sola elevazione
+  classica). La correzione aggiunge, come scelta più semplice per un ingresso
+  fuori dall'uso reale ([CONTRATTI.md](CONTRATTI.md), «Buchi visibili e no»),
+  la stessa diagnosi per un punto di controllo del risultato oltre
+  `kMaxCoordinate`, e la fascia delle due decisioni (ADR 0019, punto 4).
+  La decisione autorizza la correzione del commento di `elevateDegree` in
+  `spline.hpp`, la riga **Corretto:** e il punto 8 dell'[ADR
+  0019](adr/0019-spline-nel-piano.md), la scheda di
+  [PS10](tappe/0.4/PS10-pezzi-nodo-grado.md) (la diagnosi e i test richiesti
+  con gli esempi, perché RS10a è chiusa), il punto 2 della lista di
+  [CONTRATTI.md](CONTRATTI.md) e una riga in «Modifiche al piano» della
+  [tappa 0.4](tappe/0.4-spline-e-curve-libere.md); la correzione si rivede con
+  la lista di [CONTRATTI.md](CONTRATTI.md) prima del merge.

@@ -64,7 +64,13 @@ Realizzare, senza cambiarle, queste dichiarazioni di `spline.hpp`:
 - **`elevateDegree`**: l'elevazione classica sugli archi di Bézier e la
   ricomposizione, con i nodi di #339 (ogni valore distinto dell'intervallo utile
   ripetuto t volte in più, i nodi fuori dall'intervallo di una non agganciata
-  invariati); grado uguale: la spline com'è.
+  invariati); grado uguale: la spline com'è. I pesi sono quelli
+  dell'elevazione classica, i coefficienti dello stesso denominatore, a meno
+  di un fattore comune positivo (#464): se quelli esatti non sono tutti maggiori di zero, o il più grande
+  supera `kMaxSplineWeightRatio` volte il più piccolo, `outOfDomain` sul grado
+  nuovo (dato 1); dopo, lo stesso per un punto di controllo esatto del
+  risultato oltre `kMaxCoordinate`. Le due fasce sono quelle
+  dell'intestazione; una spline restituita passa sempre i controlli dei dati.
 
 ### Casi di verifica (per RS10a e RS10b)
 
@@ -107,6 +113,8 @@ almeno:
 
 I pesi oltre il dominio attraverso l'inizio di una chiusa razionale (#444) non
 sono in RS10a, chiusa prima della decisione: li prova un test richiesto (sotto).
+Lo stesso per i pesi e i punti di controllo di `elevateDegree` fuori dal
+dominio (#464).
 
 **RS10b** (fascia leggera) copre almeno, dai file di AutoCAD (RS0):
 
@@ -146,6 +154,22 @@ sono in RS10a, chiusa prima della decisione: li prova un test richiesto (sotto).
   `input` 2; la stessa spline con pesi `[1,2,1,1,2]` (rapporto agganciato 4,
   lontano dal limite) dà il pezzo, con nodi `[3,3,4,5,5]` e tre punti di
   controllo.
+- `spline_edit_test.cpp`: gli esempi di #464, tutti di grado 3 con nodi
+  `[0,1,2,3,4,5,6,7,8,9]`, elevati al grado 4 (nodi del risultato
+  `[0,1,2,3,3,4,4,5,5,6,6,7,8,9]`, nove punti di controllo):
+  - controlli `[(0,0),(1,2),(2,-1),(3,1),(4,-2),(5,1)]`, pesi
+    `[1,1,32,32,1,1]` (pesi esatti `[-7/24, 43/12, 33/2, 353/12, 32, 353/12,
+    33/2, 43/12, -7/24]`): `outOfDomain` con `input` 1;
+  - gli stessi controlli con pesi `[1,1,a,a,1,1]`, a = 25 − 2^-12 (pesi
+    esatti tutti positivi, il primo e l'ultimo 1/98304, il più grande
+    102399/4096; rapporto 2457576, oltre 2^20): `outOfDomain` con `input` 1;
+  - gli stessi controlli con pesi `[1,1,2,2,1,1]` (pesi esatti
+    `[23/24, 13/12, 3/2, 23/12, 2, 23/12, 3/2, 13/12, 23/24]`, rapporto 48/23):
+    la spline elevata, con pesi proporzionali a quelli entro una tolleranza
+    relativa dichiarata nel test e la curva entro l'errore su una griglia di parametri;
+  - senza pesi, controlli `[(2^50,0),(2^50,0),(-2^50,0),(0,0),(0,0),(0,1)]`
+    (il primo punto di controllo esatto del risultato ha x = 13/12 · 2^50):
+    `outOfDomain` con `input` 1.
 - I casi di RS10a e RS10b passano.
 
 ## Fatto quando
@@ -185,6 +209,7 @@ Negli altri casi: `splineElevateDegree` della stessa a grado 5 (V3: entità
   point*).
 - **Regole già scritte:** la cucitura (#354), l'estremo stazionario (#336), i
   nodi di `part` oltre il dominio (#338), i pesi di `part` attraverso la
-  cucitura di una chiusa razionale (#444), i nodi di `elevateDegree` (#339).
+  cucitura di una chiusa razionale (#444), i nodi di `elevateDegree` (#339),
+  i pesi e i punti di controllo di `elevateDegree` fuori dal dominio (#464).
 - **Risposte condivise:** nessuna. Funzioni nuove; RT16, RT18, RT20 e RT22 di
   Tecnigrafo nascono dopo, con il sottomodulo a questo pacchetto o dopo.
