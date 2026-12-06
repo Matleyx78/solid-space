@@ -557,6 +557,9 @@ Result<Spline> elevateDegree(const Spline& spline, int newDegree) {
     const auto solved = solve(std::move(matrix), std::move(values));
     std::vector<PrecisePoint> exactPoints(count);
     for (std::size_t i = 0; i < count; ++i) {
+        if (active[i]) {
+            continue;
+        }
         const std::size_t source =
             i < activeIndices.front() ? i : spline.controlPoints.size() - (count - i);
         exactPoints[i] = preciseHomogeneous(spline, source);
