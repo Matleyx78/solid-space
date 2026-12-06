@@ -111,6 +111,9 @@ Per ogni funzione, e per ogni tipo che restituisce:
    uscire da `kMaxCoordinate`, o dai `double`? Che cosa succede: si omette e si
    conta, si dà una diagnosi (quale, su quale `input`), si restituisce
    comunque. «Non si toglie niente in silenzio» deve avere una risposta scritta.
+   Un risultato che è un dato di un altro tipo (una spline restituita) passa i
+   controlli dei dati di quel tipo, pesi compresi, o ha la sua diagnosi
+   (#444, #464)?
 3. **Casi degeneri e limite.** Zero (raggio, distanza, lunghezza, ampiezza),
    curve coincidenti o sullo stesso sostegno, punti coincidenti, le uguaglianze
    esatte che separano due risposte (tangenza, distanza uguale a 2r) e un ulp

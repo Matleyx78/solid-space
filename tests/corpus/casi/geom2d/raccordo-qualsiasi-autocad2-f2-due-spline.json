@@ -1,0 +1,181 @@
+{
+  "versione": 1,
+  "id": "raccordo-qualsiasi-autocad2-f2-due-spline",
+  "componente": "geom2d",
+  "descrizione": "anyFillet F2 di autocad-curve-modifica-2.dxf: due spline per punti di passaggio, raggio 2.7; il caso scrive il risultato del contratto, il centro (84.3230921976; 314.0547953920), non il cerchio FA scelto da AutoCAD (#328, #431, ADR 0022).",
+  "ingresso": {
+    "operazione": "anyFillet",
+    "prima": {
+      "spline": {
+        "grado": 3,
+        "nodi": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          17.029386365926392,
+          31.666667534230847,
+          47.93012350152144,
+          47.93012350152144,
+          47.93012350152144,
+          47.93012350152144
+        ],
+        "punti_di_controllo": [
+          [
+            62.4,
+            304.1
+          ],
+          [
+            64.94859594044343,
+            311.4189113598096
+          ],
+          [
+            69.68778845101997,
+            325.0286520611733
+          ],
+          [
+            86.04205544351068,
+            305.03132032133004
+          ],
+          [
+            92.63175581613191,
+            316.60737389851306
+          ],
+          [
+            96.1,
+            322.7
+          ]
+        ]
+      }
+    },
+    "punto_prima": [
+      62.4,
+      304.1
+    ],
+    "seconda": {
+      "spline": {
+        "grado": 3,
+        "nodi": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          17.224401295836103,
+          39.95147765862414,
+          39.95147765862414,
+          39.95147765862414,
+          39.95147765862414
+        ],
+        "punti_di_controllo": [
+          [
+            78.3,
+            343.2
+          ],
+          [
+            79.31692208756441,
+            337.5146595338899
+          ],
+          [
+            81.67564210134583,
+            324.32768434025127
+          ],
+          [
+            88.06519458676725,
+            312.51808888065085
+          ],
+          [
+            91.7,
+            305.8
+          ]
+        ]
+      }
+    },
+    "punto_seconda": [
+      78.3,
+      343.2
+    ],
+    "raggio": 2.7
+  },
+  "atteso": {
+    "esito": "found",
+    "centro": [
+      {
+        "valore": 84.32309219759264,
+        "tolleranza": 2e-11
+      },
+      {
+        "valore": 314.05479539195534,
+        "tolleranza": 2e-11
+      }
+    ],
+    "raggio": "3039929748475085/1125899906842624",
+    "sulla_prima": {
+      "punto": [
+        {
+          "valore": 83.38804276043822,
+          "tolleranza": 2e-11
+        },
+        {
+          "valore": 311.5218756241622,
+          "tolleranza": 2e-11
+        }
+      ],
+      "sulla_curva": {
+        "posizione": "inside",
+        "parametro": {
+          "valore": 30.254058571453186,
+          "tolleranza": 4.2e-11
+        }
+      }
+    },
+    "sulla_seconda": {
+      "punto": [
+        {
+          "valore": 86.74603217355155,
+          "tolleranza": 2e-11
+        },
+        {
+          "valore": 315.2461651384657,
+          "tolleranza": 2e-11
+        }
+      ],
+      "sulla_curva": {
+        "posizione": "inside",
+        "parametro": {
+          "valore": 29.350465332645303,
+          "tolleranza": 3.9e-11
+        }
+      }
+    },
+    "parte_prima": "fromStart",
+    "parte_seconda": "fromStart",
+    "semicerchio": false,
+    "arco": {
+      "arco": {
+        "centro": [
+          {
+            "valore": 84.32309219759264,
+            "tolleranza": 2e-11
+          },
+          {
+            "valore": 314.05479539195534,
+            "tolleranza": 2e-11
+          }
+        ],
+        "raggio": "3039929748475085/1125899906842624",
+        "angolo_iniziale": {
+          "valore": -1.9244360724569751,
+          "tolleranza": 1.5e-11
+        },
+        "ampiezza": {
+          "valore": 2.381425038728971,
+          "tolleranza": 2.9e-11
+        }
+      }
+    }
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Valori attesi indipendenti da solid-space: le regole di fillet() di tangency.hpp con i cambiamenti di any_tangency.hpp, calcolate con mpmath a 60 cifre sui double dei dati (i dati sono i double scritti, presi esatti). Regola 3: il lato di ciascuna curva e' quello che mostra il punto indicato sull'altra (ellisse: sinistra dentro l'ellisse intera; spline: lato locale rispetto alla tangente nel punto della spline data piu' vicino al punto indicato, trovato su una griglia di 4000 punti e raffinato con Newton; curve di curves.hpp: side()). Candidati: i centri c = P1(s) + s1 r n1(s) = P2(t) + s2 r n2(t), n la normale sinistra unitaria, s1 e s2 i lati, sulle curve prolungate (l'ellisse intera, le semirette della spline con la velocita' dell'estremo, la retta, il cerchio): incroci delle due parallele campionate con 3000 punti ciascuna (semirette lunghe 150) e raffinati con Newton, residuo < 1e-40. Punteggio di tangentCircleNear(): somma dei quadrati delle distanze fra punti di tangenza e punti indicati. Regola 4: l'arco piu' corto, dal primo punto di tangenza al secondo, con verso dal segno di cross(T1 - c, T2 - c). Regola 5: t la direzione della curva nel punto di tangenza (antioraria per l'ellisse, crescente in u per la spline), a la direzione in cui l'arco lascia quel punto verso l'altro: toEnd se dot(t, a) < 0, fromStart se > 0. Prima curva: la spline per (62.4, 304.1), (71.8, 318.3), (84.6, 311.2), (96.1, 322.7) della ricetta; punto indicato [62.4, 304.1], il suo inizio. Seconda curva: la spline per (78.3, 343.2), (82.1, 326.4), (91.7, 305.8); punto indicato [78.3, 343.2], il suo inizio. Raggio 2.7. Ogni spline e' quella per i punti di passaggio della ricetta con l'interpolazione di AutoCAD (ADR 0023: grado 3, nodi Chord, agganciata, derivata seconda nulla agli estremi), calcolata con mpmath e scritta in double; i pezzi delle stesse spline salvati da AutoCAD nel file (DD e DE) stanno su quelle scritte qui entro 1.5e-13, con gli stessi parametri. Lati dai punti indicati: prima curva sinistra, seconda curva destra. Candidati su quei lati: centro (84.3230921976, 314.0547953920) punteggio 1348.334520 (inside, inside). Scelto il primo. AutoCAD sceglie un altro cerchio (ADR 0022, Valutazione; decisione del responsabile in #431): l'arco FA di centro (87.09173900037978, 308.6681451449196), da 27.98651060672268 a 103.9770951200081 gradi, a destra della prima spline e a destra della seconda (punteggio 1861.03); la prima spline DD e' tenuta dall'inizio al parametro 33.9236864819401 e la seconda DE dal parametro 35.29277295912494 alla fine. Il punto della prima spline piu' vicino a [78.3, 343.2] e' al parametro 17.744 (a sinistra, a 25.69 dalla tangente); quello della seconda piu' vicino a [62.4, 304.1] al parametro 28.737 (a destra, a 26.77). Tolleranze (any_tangency.hpp): e = 2^-44 * max(N, |p|) (kRelativeNearestError), con N il massimo fra le grandezze delle curve (ellipse.hpp, spline.hpp, curves.hpp), le coordinate dei punti indicati e il raggio, e |p| la coordinata piu' grande del punto esatto; centro e punti di tangenza entro e; parametro dell'ellisse o della spline entro 2e/|C'| (AnyPosition: il punto al parametro entro e); angolo iniziale dell'arco entro 2e/r e ampiezza entro 4e/r, con la e piu' grande dei tre punti; a ogni tolleranza e' aggiunto lo scarto fra il valore esatto e il double scritto, e il totale e' arrotondato per eccesso a due cifre. Raggio esatto (quello chiesto, come in Fillet). Come nei casi di RS16a non si scrivono la stazione sulle curve di curves.hpp ne' il bulge: si confronta cio' che e' scritto. Le decisioni stanno lontano dalla fascia delta = 2^-44 * N = 2.0e-11: i punti indicati distano dalle rette tangenti usate (o dal confine dell'ellisse) molto piu' di delta, i punti di tangenza non sono vicini fra loro ne' agli estremi di un diametro (ampiezza 136.45 gradi) e non cadono entro delta da un estremo delle curve. Nessun valore e' stato ottenuto eseguendo solid-space. Dati: autocad-curve-modifica-2.dxf (voce autocad-curve-modifica-2 di sorgenti.json) e ricetta autocad-curve-modifica-2.scr (voce autocad-curve-modifica-2-ricetta: curve di partenza, punti di FILLET e raggio)."
+  }
+}

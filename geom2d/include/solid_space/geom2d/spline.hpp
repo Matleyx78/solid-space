@@ -368,9 +368,56 @@ struct SplineNearest {
 /// weights, if any) are those of this curve on these knots: t more for each
 /// span of positive length of the useful interval.
 ///
+/// Exact and rounded (#464). The diagnoses below are decided on the exact
+/// homogeneous coefficients of the classical elevation on these knots
+/// (insertion of u_p and u_n, elevation of each Bezier arc, recomposition,
+/// removal of the inserted knots), computed without rounding on the pairs
+/// (w_i P_i, w_i) of the spline, w_i = 1 for a nonrational one, and with no
+/// common factor. For each control point that the result uses (see Spline)
+/// they are the unique coefficients, on the basis functions of degree
+/// newDegree on these knots, of the numerator sum_i N_(i,p)(u) w_i P_i and
+/// of the denominator sum_i N_(i,p)(u) w_i of the given curve. The control
+/// points that the result does not use, at an end whose knot is repeated
+/// more than degree + 1 times (#335), are as many as in the spline, the
+/// first (or the last) ones as there, and no step of the elevation touches
+/// them: their pairs are those of the spline, so their weights count in the
+/// diagnoses below. The exact weight of a control point of the result is
+/// its coefficient of the denominator; its exact control point, when that
+/// weight is not zero, is its coefficient of the numerator divided by the
+/// exact weight. The fields of the returned spline are not these exact
+/// values: like the other constructions they are rounded from them, and its
+/// weights may all be scaled by one common positive factor, which does not
+/// change the curve. For them the result promises only the error on its
+/// points above and the checks of Spline (below), with one exception: the
+/// control points that the result does not use are those of the spline, bit
+/// for bit (their weights are rounded and scaled like the others).
+///
 /// Diagnosis invalidValue, outOfDomain or degenerateCurve about the spline
 /// (input 0); invalidValue for a newDegree lower than the degree or higher
-/// than kMaxSplineDegree (input 1).
+/// than kMaxSplineDegree (input 1). Also outOfDomain about newDegree (input 1)
+/// when the result cannot be written within the domain (#464), so that a
+/// returned spline always passes the checks of Spline:
+/// - the exact weights of the elevation (above) are not all greater than
+///   zero, or the largest is more than kMaxSplineWeightRatio times the
+///   smallest. On the knots of an unclamped spline kept outside the useful
+///   interval (#339), valid weights may give a weight not greater than zero:
+///   degree 3, knots 0, 1, ..., 9, control points (0,0), (1,2), (2,-1), (3,1),
+///   (4,-2), (5,1), weights 1, 1, 32, 32, 1, 1, elevated to 4, give the exact
+///   weights -7/24, 43/12, 33/2, 353/12, 32, 353/12, 33/2, 43/12, -7/24. A
+///   nonrational spline never has this diagnosis: its exact weights are all
+///   1, and the result has none. Band: with w_max and w_min the largest and
+///   the smallest exact weight, the answer is fixed unless
+///   |w_max - kMaxSplineWeightRatio * w_min| <= kRelativeSplineBand * w_max,
+///   and free there; a weight not greater than zero is always outside the
+///   band;
+/// - otherwise, an exact control point of the elevation (above) has a
+///   coordinate of magnitude beyond robust::kMaxCoordinate (an input outside
+///   any real use: ADR 0013, point 3, and docs/CONTRATTI.md, "Buchi visibili
+///   e no"). Band: the answer
+///   is fixed unless the largest magnitude of a coordinate of an exact
+///   control point is within kRelativeSplineBand * robust::kMaxCoordinate of
+///   robust::kMaxCoordinate, and free there.
+/// A newDegree equal to the degree never has these diagnoses.
 [[nodiscard]] Result<Spline> elevateDegree(const Spline& spline, int newDegree);
 
 }  // namespace solid_space::geom2d

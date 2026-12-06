@@ -955,3 +955,74 @@ i rimandi ai documenti che cambia.
   con l'esempio, perché RS10a è chiusa) e una riga in «Modifiche al piano» della
   [tappa 0.4](tappe/0.4-spline-e-curve-libere.md); la correzione si rivede con
   la lista di [CONTRATTI.md](CONTRATTI.md) prima del merge.
+
+- **2026-12-05 — Claude lavora solo con Opus.** Eccezione a tappa aperta,
+  dichiarata dal responsabile dopo l'arresto di RS16b
+  ([#407](https://github.com/Matleyx78/solid-space/issues/407)): avviato due
+  volte da `scripts/avvia.sh` con Haiku, perché la fascia leggera del piano lo
+  indicava, si è fermato senza scrivere i riferimenti. In solid-space e in
+  Tecnigrafo Claude lavora solo con Opus 5.5, in ogni fascia; la fascia e il
+  piano scelgono solo l'impegno. Nella tabella di
+  [LAVORO-IN-PARALLELO.md](LAVORO-IN-PARALLELO.md), «Modello e impegno»,
+  leggero diventa Opus 5.5 basso per Claude; `scripts/avvia.sh` scrive sempre
+  `[modello: opus]` e `.github/workflows/claude.yml` usa sempre Opus, qualunque
+  modello citi il commento. Codex non cambia. Nel piano della
+  [tappa 0.4](tappe/0.4-spline-e-curve-libere.md) cambiano «Fasce e modelli» e
+  la riga di RS16b, che passa a forte e impegno alto. La stessa decisione è
+  nel `DECISIONI.md` di Tecnigrafo.
+- **2026-12-05 — `AAA-UNISCI` anche in solid-space (Catena 6).** Il comando
+  di merge del responsabile di Tecnigrafo arriva anche qui, come **eccezione a
+  tappa aperta** ([#461](https://github.com/Matleyx78/solid-space/issues/461);
+  parte «Catena 6» della proposta nella
+  [#443](https://github.com/Matleyx78/solid-space/issues/443), dove resta la
+  Catena 7): `.github/workflows/unisci.yml` e `scripts/unisci.py`, adattati
+  da Tecnigrafo, e la regola in [AGENTS.md](../AGENTS.md) che gli agenti non
+  mettono né tolgono mai l'etichetta. Si porta **già corretto**, con le
+  quattro correzioni decise lo stesso giorno in Tecnigrafo
+  ([tecnigrafo#1159](https://github.com/Matleyx78/tecnigrafo/issues/1159)):
+  coda delle etichette (filtro e concorrenza sul job, coda alla fine di ogni
+  esecuzione, un'esecuzione ogni ora), pull request che corregge `main` con
+  «main rosso» aperta (passa se cita la issue, dopo l'aggiornamento con
+  `main`), attesa di tutti i controlli dopo l'aggiornamento, pacchetto
+  riconosciuto anche dalla issue collegata. Qui la correzione del contratto
+  («Revisione del contratto: da fare») chiede il «Verbale della revisione del
+  contratto». La sentinella non conta il job *unisci* fra i controlli di una
+  pull request e guarda solo l'ultima esecuzione di ogni controllo, come in
+  Tecnigrafo. La guida è quella comune di Tecnigrafo (A3). Il responsabile ha
+  permesso, per questo, di scrivere in solid-space dalla chat di Tecnigrafo in
+  cui si è analizzato il problema. Questa pull request si unisce a mano.
+
+- **2026-12-06 — `elevateDegree` con pesi fuori dal dominio.** Per la
+  [issue #464](https://github.com/Matleyx78/solid-space/issues/464) il
+  responsabile sceglie la strada 1: i nodi del risultato restano quelli della
+  [#339](https://github.com/Matleyx78/solid-space/issues/339), e
+  `elevateDegree` dà `outOfDomain` sul grado nuovo (ingresso 1) quando i pesi
+  esatti della rappresentazione omogenea dell'elevazione classica su quei nodi
+  (calcolata senza arrotondare e senza fattore comune: per i punti di
+  controllo usati i coefficienti del denominatore sulle funzioni di base del
+  grado nuovo, per quelli non usati di un estremo con il nodo ripetuto più di
+  grado + 1 volte i pesi della spline, #335) non sono tutti maggiori di zero,
+  o il più grande supera `kMaxSplineWeightRatio` volte il più piccolo. Questi
+  valori esatti decidono soltanto le diagnosi: i campi della spline
+  restituita restano costruzioni arrotondate, con i pesi a meno di un fattore
+  comune positivo, e promettono l'errore sui punti e i controlli dei dati
+  (giro 1 della revisione); i punti di controllo non usati sono quelli della
+  spline bit per bit, e la scheda di PS10 prova con un test che restano e che
+  il loro peso conta nelle diagnosi (giro 2). Esempio: grado 3, nodi `[0,1,2,3,4,5,6,7,8,9]`, controlli
+  `[(0,0),(1,2),(2,-1),(3,1),(4,-2),(5,1)]`, pesi `[1,1,32,32,1,1]`, al grado 4:
+  pesi esatti `[-7/24, 43/12, 33/2, 353/12, 32, 353/12, 33/2, 43/12, -7/24]`.
+  Scartate: restituire la spline agganciata per questi ingressi (cambierebbe
+  nodi, controlli e scrittura del DXF) e cercare un'altra rappresentazione
+  razionale del grado nuovo (manca il criterio, e non è la sola elevazione
+  classica). La correzione aggiunge, come scelta più semplice per un ingresso
+  fuori dall'uso reale ([CONTRATTI.md](CONTRATTI.md), «Buchi visibili e no»),
+  la stessa diagnosi per un punto di controllo del risultato oltre
+  `kMaxCoordinate`, e la fascia delle due decisioni (ADR 0019, punto 4).
+  La decisione autorizza la correzione del commento di `elevateDegree` in
+  `spline.hpp`, la riga **Corretto:** e il punto 8 dell'[ADR
+  0019](adr/0019-spline-nel-piano.md), la scheda di
+  [PS10](tappe/0.4/PS10-pezzi-nodo-grado.md) (la diagnosi e i test richiesti
+  con gli esempi, perché RS10a è chiusa), il punto 2 della lista di
+  [CONTRATTI.md](CONTRATTI.md) e una riga in «Modifiche al piano» della
+  [tappa 0.4](tappe/0.4-spline-e-curve-libere.md); la correzione si rivede con
+  la lista di [CONTRATTI.md](CONTRATTI.md) prima del merge.
