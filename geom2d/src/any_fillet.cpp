@@ -14,6 +14,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <deque>
 #include <functional>
 #include <limits>
 #include <numbers>
@@ -690,7 +691,22 @@ detail::PathCurve offsetPath(const Piece& piece, double lo, double hi, int side,
         regularBreaks(piece, lo, hi, path.breaks);
     }
     path.enclose = [&piece, side, radius](double a, double b) {
-        return piece.enclose(a, b, side, radius).path;
+        auto result = piece.enclose(a, b, side, radius).path;
+        // x/w loses the correlation of numerator and weight after a large
+        // translation. The mean-value enclosure retains it through C', and
+        // prevents a small curve far from the origin from spanning the scene.
+        const double middle = std::midpoint(a, b);
+        const auto anchor = piece.enclose(middle, middle, side, radius).path;
+        const auto distance = enclosing(a - middle, b - middle);
+        const auto x = anchor.x + (distance * result.dx);
+        const auto y = anchor.y + (distance * result.dy);
+        if (x.radius < result.x.radius) {
+            result.x = x;
+        }
+        if (y.radius < result.y.radius) {
+            result.y = y;
+        }
+        return result;
     };
     path.evaluate = [&piece, side, radius](double u) {
         return piece.enclose(u, u, side, radius).path;
@@ -703,11 +719,199 @@ struct Candidates {
     bool infinitelyMany = false;
 };
 
+double upperMagnitude(Interval value) {
+    return std::fabs(value.centre) + value.radius;
+}
+
+// Compare the loci as graphs over a common Cartesian coordinate, not at
+// matching fractions of their parameters. Newton only proposes an anchor;
+// the interval test below proves that a nonempty stretch stays within delta.
+// In particular this works for partial overlaps and rational reparametrizations.
+std::optional<std::pair<double, double>> nearbyOffsetGraphs(const detail::PathCurve& first,
+                                                            const detail::PathCurve& second,
+                                                            const detail::PathBox& box,
+                                                            double delta) {
+    const double u = std::midpoint(box.firstLower, box.firstUpper);
+    const auto a = first.evaluate(u);
+    const bool useX = std::fabs(a.dx.centre) >= std::fabs(a.dy.centre);
+    const auto along = [useX](const detail::PathEnclosure& p) {
+        return useX ? p.x : p.y;
+    };
+    const auto across = [useX](const detail::PathEnclosure& p) {
+        return useX ? p.y : p.x;
+    };
+    const auto velocity = [useX](const detail::PathEnclosure& p) {
+        return useX ? p.dx : p.dy;
+    };
+    const auto slope = [useX](const detail::PathEnclosure& p) {
+        return exact::quotient(useX ? p.dy : p.dx, useX ? p.dx : p.dy);
+    };
+    double v = std::midpoint(box.secondLower, box.secondUpper);
+    for (int iteration = 0; iteration < 12; ++iteration) {
+        const auto b = second.evaluate(v);
+        const double next = std::clamp(v + (along(a).centre - along(b).centre) / velocity(b).centre,
+                                       box.secondLower, box.secondUpper);
+        if (!std::isfinite(next) || next == v) {
+            break;
+        }
+        v = next;
+    }
+    const auto b = second.evaluate(v);
+    if (upperMagnitude(across(a) - across(b)) > delta ||
+        upperMagnitude(along(a) - along(b)) > delta) {
+        return std::nullopt;
+    }
+    // Stay inside both domains. The second graph has twice the projected
+    // width so its endpoints can certify coverage of the first graph.
+    const double initialReach =
+        std::min({(u - box.firstLower) * std::fabs(velocity(a).centre),
+                  (box.firstUpper - u) * std::fabs(velocity(a).centre),
+                  (v - box.secondLower) * std::fabs(velocity(b).centre) / 2.0,
+                  (box.secondUpper - v) * std::fabs(velocity(b).centre) / 2.0});
+    for (int refinement = 0; refinement < 48; ++refinement) {
+        const double reach = std::ldexp(initialReach, -refinement);
+        if (reach <= delta) {
+            break;
+        }
+        const double du = reach / std::fabs(velocity(a).centre);
+        const double dv = 2.0 * reach / std::fabs(velocity(b).centre);
+        if (u - du == u || u + du == u || v - dv == v || v + dv == v) {
+            break;
+        }
+        const auto aa = first.enclose(u - du, u + du);
+        const auto bb = second.enclose(v - dv, v + dv);
+        if (!exact::certainSign(velocity(aa)) || !exact::certainSign(velocity(bb))) {
+            continue;
+        }
+        const auto start = along(second.evaluate(v - dv));
+        const auto end = along(second.evaluate(v + dv));
+        const auto lower = velocity(bb).centre > 0.0 ? start : end;
+        const auto upper = velocity(bb).centre > 0.0 ? end : start;
+        const auto extent = along(aa);
+        if (extent.centre - extent.radius <= lower.centre + lower.radius ||
+            extent.centre + extent.radius >= upper.centre - upper.radius) {
+            continue;
+        }
+        // At equal projected coordinates, integrate the difference of the
+        // slopes from the anchor. All arithmetic here encloses exact values:
+        // neither the envelope errors nor the contract band are enlarged.
+        const auto gap = across(a) - across(b) - (slope(bb) * (along(a) - along(b))) +
+                         ((slope(aa) - slope(bb)) * (extent - along(a)));
+        if (upperMagnitude(gap) <= delta) {
+            return std::pair{u, v};
+        }
+    }
+    return std::nullopt;
+}
+
+// Find a geometrically near stretch before enumerating isolated roots in PS4.
+// Traverse only boxes with overlapping envelopes and almost parallel tangents;
+// ordinary transverse intersections are left to PS4. Subdivision discovers
+// overlaps anywhere in the domains, including a short part of either curve.
+std::optional<std::pair<double, double>> offsetPathsShareBand(const detail::PathCurve& first,
+                                                              const detail::PathCurve& second,
+                                                              double delta, double magnitude) {
+    std::vector<double> firstCuts{first.start};
+    firstCuts.insert(firstCuts.end(), first.breaks.begin(), first.breaks.end());
+    firstCuts.push_back(first.end);
+    std::vector<double> secondCuts{second.start};
+    secondCuts.insert(secondCuts.end(), second.breaks.begin(), second.breaks.end());
+    secondCuts.push_back(second.end);
+    std::deque<detail::PathBox> pending;
+    for (std::size_t i = firstCuts.size() - 1; i > 0; --i) {
+        for (std::size_t j = secondCuts.size() - 1; j > 0; --j) {
+            pending.push_back({firstCuts[i - 1], firstCuts[i], secondCuts[j - 1], secondCuts[j]});
+        }
+    }
+    while (!pending.empty()) {
+        const auto box = pending.front();
+        pending.pop_front();
+        const auto a = first.enclose(box.firstLower, box.firstUpper);
+        const auto b = second.enclose(box.secondLower, box.secondUpper);
+        if (!exact::isKnown(a.x) || !exact::isKnown(a.y) || !exact::isKnown(a.dx) ||
+            !exact::isKnown(a.dy) || !exact::isKnown(b.x) || !exact::isKnown(b.y) ||
+            !exact::isKnown(b.dx) || !exact::isKnown(b.dy)) {
+            // PS4 reports infinite envelopes as unresolved; they are not a band.
+            continue;
+        }
+        const auto x = a.x - b.x;
+        const auto y = a.y - b.y;
+        if (std::fabs(x.centre) - x.radius > delta || std::fabs(y.centre) - y.radius > delta) {
+            continue;
+        }
+        const auto determinant = (a.dx * b.dy) - (a.dy * b.dx);
+        const double speed = std::sqrt(upperMagnitude(a.dx) * upperMagnitude(a.dx) +
+                                       upperMagnitude(a.dy) * upperMagnitude(a.dy)) *
+                             std::sqrt(upperMagnitude(b.dx) * upperMagnitude(b.dx) +
+                                       upperMagnitude(b.dy) * upperMagnitude(b.dy));
+        if (std::fabs(determinant.centre) - determinant.radius >
+            std::sqrt(delta / magnitude) * speed) {
+            continue;
+        }
+        // A grazing contact at the ends has no common projection interval.
+        // If the whole cell fits in delta it is already a certified near
+        // zone; its existence decision is free, just as a PS4 near zone.
+        if (upperMagnitude(x) * upperMagnitude(x) + upperMagnitude(y) * upperMagnitude(y) <=
+            delta * delta) {
+            return std::pair{std::midpoint(box.firstLower, box.firstUpper),
+                             std::midpoint(box.secondLower, box.secondUpper)};
+        }
+        if (const auto near = nearbyOffsetGraphs(first, second, box, delta)) {
+            return near;
+        }
+        const double u = std::midpoint(box.firstLower, box.firstUpper);
+        const double v = std::midpoint(box.secondLower, box.secondUpper);
+        const bool splitFirst = u != box.firstLower && u != box.firstUpper;
+        const bool splitSecond = v != box.secondLower && v != box.secondUpper;
+        if (splitFirst && (!splitSecond || a.x.radius + a.y.radius > b.x.radius + b.y.radius)) {
+            pending.push_back({u, box.firstUpper, box.secondLower, box.secondUpper});
+            pending.push_back({box.firstLower, u, box.secondLower, box.secondUpper});
+        } else if (splitSecond) {
+            pending.push_back({box.firstLower, box.firstUpper, v, box.secondUpper});
+            pending.push_back({box.firstLower, box.firstUpper, box.secondLower, v});
+        }
+    }
+    return std::nullopt;
+}
+
 Candidates findCandidates(const AnyCurve& firstCurve, const AnyCurve& secondCurve, int firstSide,
                           int secondSide, double radius, double delta) {
     const auto firstPieces = piecesOf(firstCurve, firstSide, radius);
     const auto secondPieces = piecesOf(secondCurve, secondSide, radius);
     Candidates result;
+    // Search all branches for a valid continuum before enumerating roots.
+    // The opposite normal of a spline may describe the same geometric locus
+    // but place its tangent circle on the wrong local side.
+    for (const auto& first : firstPieces) {
+        for (const auto& second : secondPieces) {
+            if (first.linear && second.linear) {
+                continue;
+            }
+            const auto [u0, u1] =
+                first.linear ? clipped(first, second, radius) : std::pair{first.lower, first.upper};
+            const auto [v0, v1] = second.linear ? clipped(second, first, radius)
+                                                : std::pair{second.lower, second.upper};
+            if (u0 >= u1 || v0 >= v1) {
+                continue;
+            }
+            const auto a = offsetPath(first, u0, u1, firstSide, radius);
+            const auto b = offsetPath(second, v0, v1, secondSide, radius);
+            const auto near = offsetPathsShareBand(
+                a, b, delta,
+                std::max(detail::anyMagnitude(firstCurve), detail::anyMagnitude(secondCurve)));
+            if (!near) {
+                continue;
+            }
+            const auto [u, v] = *near;
+            if (circleIsOnSide(first.at(u), offsetAt(first, u, firstSide, radius),
+                               first.signedCurvature(u), firstSide, radius, delta) &&
+                circleIsOnSide(second.at(v), offsetAt(second, v, secondSide, radius),
+                               second.signedCurvature(v), secondSide, radius, delta)) {
+                result.infinitelyMany = true;
+                return result;
+            }
+        }
+    }
     for (const auto& first : firstPieces) {
         for (const auto& second : secondPieces) {
             if (first.linear && second.linear) {
@@ -836,60 +1040,6 @@ bool samePoint(Point2 a, Point2 b) {
     return a.x == b.x && a.y == b.y;
 }
 
-struct SampledSplinePoint {
-    Point2 point;
-    Point2 tangent;
-};
-
-SampledSplinePoint sampleAt(const detail::SplineMeaning& spline, double fraction) {
-    const double parameter = spline.first + fraction * (spline.last - spline.first);
-    const auto values = detail::derivativesAt(
-        spline, parameter, 1, fraction == 1.0 ? detail::SpanSide::before : detail::SpanSide::after);
-    return {{values[0].x.centre, values[0].y.centre}, {values[1].x.centre, values[1].y.centre}};
-}
-
-Point2 sampledOffset(const SampledSplinePoint& sample, int side, double radius) {
-    const double speed = length(sample.tangent);
-    return add(sample.point, scale({-sample.tangent.y, sample.tangent.x},
-                                   static_cast<double>(side) * radius / speed));
-}
-
-// Equivalent rational splines have many representations: all weights may be
-// scaled, knots may be inserted, and the parameter may be affinely changed.
-// Do not send coincident (or band-close) offset stretches to PS4: its root
-// subdivision deliberately targets isolated intersections. Uniform samples
-// are only a band decision; exact equality is not inferred from them.
-bool sampledSplineOffsetsShareBand(const Spline& first, const Spline& second, int firstSide,
-                                   int secondSide, double radius, double delta) {
-    const auto a = detail::checkedSpline(first, 0).value();
-    const auto b = detail::checkedSpline(second, 0).value();
-    constexpr int kSampleCount = 33;
-    for (const bool reversed : {false, true}) {
-        bool close = true;
-        for (int i = 0; i < kSampleCount; ++i) {
-            const double fraction = static_cast<double>(i) / (kSampleCount - 1);
-            const auto av = sampleAt(a, fraction);
-            auto bv = sampleAt(b, reversed ? 1.0 - fraction : fraction);
-            if (reversed) {
-                bv.tangent = scale(bv.tangent, -1.0);
-            }
-            const Point2 ao = sampledOffset(av, firstSide, radius);
-            const Point2 bo = sampledOffset(bv, reversed ? -secondSide : secondSide, radius);
-            const double tangentScale = length(av.tangent) * length(bv.tangent);
-            if (length(subtract(ao, bo)) > delta || tangentScale == 0.0 ||
-                dot(av.tangent, bv.tangent) <= 0.0 ||
-                std::fabs(cross(av.tangent, bv.tangent)) > delta * tangentScale) {
-                close = false;
-                break;
-            }
-        }
-        if (close) {
-            return true;
-        }
-    }
-    return false;
-}
-
 std::optional<int> sameSplineImage(const Spline& first, const Spline& second) {
     if (first.degree != second.degree || first.knots.size() != second.knots.size() ||
         first.controlPoints.size() != second.controlPoints.size() ||
@@ -973,8 +1123,7 @@ bool sharedOffsetLocus(const AnyCurve& first, const AnyCurve& second, int firstS
         const auto* b = std::get_if<Spline>(&second);
         if (b != nullptr) {
             const auto orientation = sameSplineImage(*a, *b);
-            return (orientation && firstSide == secondSide * *orientation) ||
-                   sampledSplineOffsetsShareBand(*a, *b, firstSide, secondSide, radius, delta);
+            return orientation && firstSide == secondSide * *orientation;
         }
     }
     return false;

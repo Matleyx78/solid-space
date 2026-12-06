@@ -11,10 +11,16 @@
 #include <algorithm>
 #include <array>
 #include <bit>
+#include <chrono>
 #include <cmath>
+#include <condition_variable>
 #include <cstdint>
+#include <cstdio>
+#include <cstdlib>
 #include <limits>
+#include <mutex>
 #include <numbers>
+#include <thread>
 #include <variant>
 
 namespace {
@@ -24,6 +30,41 @@ using geom2d::AnyCurve;
 using geom2d::AnyFillet;
 using geom2d::Curve;
 using geom2d::Point2;
+
+// A regression must fail even if fillet never returns. An elapsed-time
+// assertion after the call alone would leave the CI blocked until its timeout.
+class FilletDeadline {
+public:
+    FilletDeadline()
+        : m_watchdog([this] {
+              std::unique_lock lock(m_mutex);
+              if (!m_finished.wait_for(lock, std::chrono::seconds(2), [this] { return m_done; })) {
+                  static_cast<void>(
+                      std::fputs("fillet exceeded the two-second liveness deadline\n", stderr));
+                  std::abort();
+              }
+          }) {}
+
+    ~FilletDeadline() {
+        {
+            const std::lock_guard lock(m_mutex);
+            m_done = true;
+        }
+        m_finished.notify_one();
+        m_watchdog.join();
+    }
+
+    FilletDeadline(const FilletDeadline&) = delete;
+    FilletDeadline& operator=(const FilletDeadline&) = delete;
+    FilletDeadline(FilletDeadline&&) = delete;
+    FilletDeadline& operator=(FilletDeadline&&) = delete;
+
+private:
+    std::mutex m_mutex;
+    std::condition_variable m_finished;
+    bool m_done = false;
+    std::thread m_watchdog;
+};
 
 AnyCurve widen(const Curve& curve) {
     return std::visit([](const auto& value) -> AnyCurve { return value; }, curve);
@@ -318,6 +359,7 @@ TEST(AnyFillet, SplineCircleSideFollowsLocalCurvatureRatherThanItsCenter) {
 TEST(AnyFillet, EquivalentCarriersGiveInfinitelyManyCirclesImmediately) {
     const auto infinitelyMany = [](const AnyCurve& first, Point2 pickFirst, const AnyCurve& second,
                                    Point2 pickSecond, double radius) {
+        const FilletDeadline deadline;
         const auto answer = geom2d::fillet(first, pickFirst, second, pickSecond, radius);
         ASSERT_TRUE(answer.hasValue());
         EXPECT_EQ(answer.value().outcome, geom2d::TangencyOutcome::infinitelyMany);
@@ -339,6 +381,7 @@ TEST(AnyFillet, EquivalentCarriersGiveInfinitelyManyCirclesImmediately) {
 TEST(AnyFillet, AlternateAndBandCloseCarriersReturnWithoutSubdivision) {
     const auto infinitelyMany = [](const AnyCurve& first, Point2 pickFirst, const AnyCurve& second,
                                    Point2 pickSecond, double radius) {
+        const FilletDeadline deadline;
         const auto answer = geom2d::fillet(first, pickFirst, second, pickSecond, radius);
         ASSERT_TRUE(answer.hasValue());
         EXPECT_EQ(answer.value().outcome, geom2d::TangencyOutcome::infinitelyMany);
@@ -361,6 +404,78 @@ TEST(AnyFillet, AlternateAndBandCloseCarriersReturnWithoutSubdivision) {
     const geom2d::Spline tenths{
         2, {0, 0, 0, 0.1, 0.3, 0.3, 0.3}, {{0, 0}, {2, 4}, {6, 4}, {8, 0}}, {}};
     infinitelyMany(thirds, {2, 2.5}, tenths, {6, 2.5}, 0.5);
+}
+
+TEST(AnyFillet, ParabolaAndItsExactFirstHalfShareAnOffsetStretch) {
+    const AnyCurve whole = geom2d::Spline{2, {0, 0, 0, 1, 1, 1}, {{0, 0}, {4, 4}, {8, 0}}, {}};
+    const AnyCurve half = geom2d::Spline{2, {0, 0, 0, 1, 1, 1}, {{0, 0}, {2, 2}, {4, 2}}, {}};
+    for (const bool swapped : {false, true}) {
+        const FilletDeadline deadline;
+        const auto answer = swapped ? geom2d::fillet(half, {1, 2}, whole, {6, 3}, 0.5)
+                                    : geom2d::fillet(whole, {3, 3}, half, {1, 2}, 0.5);
+        ASSERT_TRUE(answer.hasValue());
+        EXPECT_EQ(answer.value().outcome, geom2d::TangencyOutcome::infinitelyMany);
+    }
+}
+
+TEST(AnyFillet, RationalReparametrizationSharesAnOffsetStretch) {
+    const AnyCurve first =
+        geom2d::Spline{2, {0, 0, 0, 1, 1, 1}, {{0, 0}, {4, 4}, {8, 0}}, {1, 0.5, 1}};
+    const AnyCurve second =
+        geom2d::Spline{2, {0, 0, 0, 1, 1, 1}, {{0, 0}, {4, 4}, {8, 0}}, {1, 1, 4}};
+    const FilletDeadline deadline;
+    const auto answer = geom2d::fillet(first, {2, 3}, second, {6, 3}, 0.5);
+    ASSERT_TRUE(answer.hasValue());
+    EXPECT_EQ(answer.value().outcome, geom2d::TangencyOutcome::infinitelyMany);
+}
+
+TEST(AnyFillet, InteriorOverlapsSurviveReversalTranslationAndDifferentParameterSpeeds) {
+    for (const double scale : {0.25, 4.0}) {
+        const auto point = [scale](double x, double y) {
+            return Point2{16.0 + scale * x, -8.0 + scale * y};
+        };
+        const AnyCurve whole =
+            geom2d::Spline{2, {0, 0, 0, 1, 1, 1}, {point(0, 0), point(4, 4), point(8, 0)}, {}};
+        // de Casteljau on [1/4,3/4], then the exact rational parameter
+        // change w_i -> w_i*2^i, and reversal. No whole-domain samples match.
+        const AnyCurve interior = geom2d::Spline{
+            2, {0, 0, 0, 1, 1, 1}, {point(6, 1.5), point(4, 2.5), point(2, 1.5)}, {4, 2, 1}};
+        const FilletDeadline deadline;
+        const auto answer = geom2d::fillet(whole, point(3, 3), interior, point(5, 3), 0.5 * scale);
+        ASSERT_TRUE(answer.hasValue());
+        EXPECT_EQ(answer.value().outcome, geom2d::TangencyOutcome::infinitelyMany);
+    }
+}
+
+TEST(AnyFillet, APartialBandCloseStretchDoesNotNeedIdenticalCarriers) {
+    const AnyCurve whole = geom2d::Spline{2, {0, 0, 0, 1, 1, 1}, {{0, 0}, {4, 4}, {8, 0}}, {}};
+    constexpr double kShift = 2.0 * geom2d::kRelativeSplineBand;
+    const AnyCurve close = geom2d::Spline{2,
+                                          {0, 0, 0, 1, 1, 1},
+                                          {{2, 1.5 + kShift}, {4, 2.5 + kShift}, {6, 1.5 + kShift}},
+                                          {1, 2, 4}};
+    const FilletDeadline deadline;
+    const auto answer = geom2d::fillet(whole, {3, 3}, close, {5, 3}, 0.5);
+    ASSERT_TRUE(answer.hasValue());
+}
+
+TEST(AnyFillet, CircleAndRationalQuarterReturnWithinTheBand) {
+    const AnyCurve circle = geom2d::Circle{{0, 0}, 6};
+    const AnyCurve quarter = geom2d::Spline{
+        2, {0, 0, 0, 1, 1, 1}, {{6, 0}, {6, 6}, {0, 6}}, {1, std::numbers::sqrt2 / 2.0, 1}};
+    const FilletDeadline deadline;
+    const auto answer = geom2d::fillet(circle, {4, 4}, quarter, {3.5, 4.5}, 1);
+    // The irrational weight is rounded: the band's outcome is deliberately free.
+    ASSERT_TRUE(answer.hasValue());
+}
+
+TEST(AnyFillet, EllipseAndRationalQuarterReturnWithinTheBand) {
+    const AnyCurve ellipse = geom2d::Ellipse{{0, 0}, {6, 0}, 0.5};
+    const AnyCurve quarter = geom2d::Spline{
+        2, {0, 0, 0, 1, 1, 1}, {{6, 0}, {6, 3}, {0, 3}}, {1, std::numbers::sqrt2 / 2.0, 1}};
+    const FilletDeadline deadline;
+    const auto answer = geom2d::fillet(ellipse, {4, 1.5}, quarter, {3, 2}, 0.5);
+    ASSERT_TRUE(answer.hasValue());
 }
 
 TEST(AnyFillet, AStationaryInitialSpanUsesTheDepartureTangent) {
