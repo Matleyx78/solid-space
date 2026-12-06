@@ -1,0 +1,292 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 The solid-space authors
+
+#include "solid_space/geom2d/any_tangency.hpp"
+#include "solid_space/robust/elementary.hpp"
+#include "spline_meaning.hpp"
+
+#include <gtest/gtest.h>
+
+#include <algorithm>
+#include <array>
+#include <bit>
+#include <cmath>
+#include <cstdint>
+#include <limits>
+#include <numbers>
+#include <variant>
+
+namespace {
+namespace geom2d = solid_space::geom2d;
+namespace robust = solid_space::robust;
+using geom2d::AnyCurve;
+using geom2d::AnyFillet;
+using geom2d::Curve;
+using geom2d::Point2;
+
+AnyCurve widen(const Curve& curve) {
+    return std::visit([](const auto& value) -> AnyCurve { return value; }, curve);
+}
+
+void sameBits(double first, double second) {
+    EXPECT_EQ(std::bit_cast<std::uint64_t>(first), std::bit_cast<std::uint64_t>(second));
+}
+
+void samePointBits(Point2 first, Point2 second) {
+    sameBits(first.x, second.x);
+    sameBits(first.y, second.y);
+}
+
+void nearPoint(Point2 first, Point2 second, double error) {
+    EXPECT_LE(robust::hypot(first.x - second.x, first.y - second.y), error);
+}
+
+TEST(AnyFillet, OrdinaryPairsDelegateEveryMeaningfulFieldBitForBit) {
+    // Deterministic generated translations and scales, and every pair of
+    // alternatives of curves.hpp. The corpus independently fixes the old fillet.
+    for (int sample = 0; sample < 8; ++sample) {
+        const double scale = std::ldexp(1.0, sample - 4);
+        const Point2 origin{13.0 * sample, -7.0 * sample};
+        const auto point = [&](double x, double y) {
+            return Point2{origin.x + scale * x, origin.y + scale * y};
+        };
+        const std::array<Curve, 4> curves{
+            geom2d::Segment{point(0.0, 0.0), point(10.0, 0.0)},
+            geom2d::Arc{point(3.0, 4.0), 2.0 * scale, 0.2, -2.0},
+            geom2d::Circle{point(5.0, 1.0), 1.5 * scale},
+            geom2d::PolylineSegment{point(2.0, -3.0), point(7.0, 2.0), 0.4}};
+        for (const auto& first : curves) {
+            for (const auto& second : curves) {
+                const Point2 pickFirst = point(2.0, -1.0);
+                const Point2 pickSecond = point(6.0, 4.0);
+                const auto old = geom2d::fillet(first, pickFirst, second, pickSecond, scale);
+                const auto any =
+                    geom2d::fillet(widen(first), pickFirst, widen(second), pickSecond, scale);
+                ASSERT_EQ(old.hasValue(), any.hasValue());
+                if (!old.hasValue()) {
+                    EXPECT_EQ(old.diagnosis().code, any.diagnosis().code);
+                    EXPECT_EQ(old.diagnosis().input, any.diagnosis().input);
+                    continue;
+                }
+                const auto& a = old.value();
+                const auto& b = any.value();
+                ASSERT_EQ(a.outcome, b.outcome);
+                if (a.outcome != geom2d::TangencyOutcome::found) {
+                    continue;
+                }
+                samePointBits(a.center, b.center);
+                sameBits(a.radius, b.radius);
+                samePointBits(a.onFirst.point, b.onFirst.point);
+                samePointBits(a.onSecond.point, b.onSecond.point);
+                EXPECT_EQ(a.onFirst.position.location, b.onFirst.position.location);
+                EXPECT_EQ(a.onSecond.position.location, b.onSecond.position.location);
+                sameBits(a.onFirst.position.station, b.onFirst.position.parameter);
+                sameBits(a.onSecond.position.station, b.onSecond.position.parameter);
+                EXPECT_EQ(a.keepFirst, b.keepFirst);
+                EXPECT_EQ(a.keepSecond, b.keepSecond);
+                EXPECT_EQ(a.semicircle, b.semicircle);
+                samePointBits(a.arc.center, b.arc.center);
+                sameBits(a.arc.radius, b.arc.radius);
+                sameBits(a.arc.startAngle, b.arc.startAngle);
+                sameBits(a.arc.sweep, b.arc.sweep);
+                sameBits(a.bulge, b.bulge);
+            }
+        }
+    }
+}
+
+void checkSwap(const AnyCurve& curveA, Point2 nearA, const AnyCurve& curveB, Point2 nearB,
+               double radius, const AnyFillet& forward, double error) {
+    const auto backward = geom2d::fillet(curveB, nearB, curveA, nearA, radius);
+    ASSERT_TRUE(backward.hasValue());
+    const auto& result = backward.value();
+    ASSERT_EQ(result.outcome, geom2d::TangencyOutcome::found);
+    nearPoint(forward.center, result.center, 2.0 * error);
+    nearPoint(forward.onFirst.point, result.onSecond.point, 2.0 * error);
+    nearPoint(forward.onSecond.point, result.onFirst.point, 2.0 * error);
+    EXPECT_EQ(forward.keepFirst, result.keepSecond);
+    EXPECT_EQ(forward.keepSecond, result.keepFirst);
+    EXPECT_EQ(forward.onFirst.position.location, result.onSecond.position.location);
+    EXPECT_EQ(forward.onSecond.position.location, result.onFirst.position.location);
+}
+
+TEST(AnyFillet, GeneratedSplineCirclesAreTangentOnTheShownSidesAndSwap) {
+    for (int sample = 0; sample < 12; ++sample) {
+        const double scale = std::ldexp(1.0, sample - 5);
+        const Point2 origin{3.0 * scale, -7.0 * scale};
+        const auto point = [&](double x, double y) {
+            return Point2{origin.x + scale * x, origin.y + scale * y};
+        };
+        const geom2d::Spline spline{
+            2, {0, 0, 0, 1, 1, 1}, {point(0, 0), point(4, 4), point(8, 0)}, {}};
+        const geom2d::Segment segment{point(5, -4), point(5, 6)};
+        const Point2 pickFirst = point(1, 0.875);
+        const Point2 pickSecond = point(5, 5);
+        const auto answer =
+            geom2d::fillet(AnyCurve{spline}, pickFirst, AnyCurve{segment}, pickSecond, scale);
+        ASSERT_TRUE(answer.hasValue());
+        const auto& result = answer.value();
+        ASSERT_EQ(result.outcome, geom2d::TangencyOutcome::found);
+        const double error = geom2d::kRelativeNearestError * 16.0 * scale;
+        const auto at = geom2d::pointAt(spline, result.onFirst.position.parameter);
+        ASSERT_TRUE(at.hasValue());
+        nearPoint(at.value(), result.onFirst.point, 2.0 * error);
+        const auto meaning = geom2d::detail::checkedSpline(spline, 0).value();
+        const auto values = geom2d::detail::derivativesAt(
+            meaning, result.onFirst.position.parameter, 1, geom2d::detail::SpanSide::after);
+        const Point2 tangent{values[1].x.centre, values[1].y.centre};
+        const Point2 radial{result.center.x - result.onFirst.point.x,
+                            result.center.y - result.onFirst.point.y};
+        EXPECT_LE(std::fabs((tangent.x * radial.x) + (tangent.y * radial.y)),
+                  4.0 * error * robust::hypot(tangent.x, tangent.y));
+        EXPECT_GT((tangent.x * radial.y) - (tangent.y * radial.x), 0.0);
+        EXPECT_LT(result.center.x, segment.start.x);
+        EXPECT_LE(std::fabs(result.onSecond.point.x - segment.start.x), error);
+        EXPECT_LE(std::fabs(robust::hypot(radial.x, radial.y) - scale), 2.0 * error);
+        EXPECT_LE(std::fabs(robust::hypot(result.center.x - result.onSecond.point.x,
+                                          result.center.y - result.onSecond.point.y) -
+                            scale),
+                  2.0 * error);
+        checkSwap(spline, pickFirst, segment, pickSecond, scale, result, error);
+    }
+}
+
+TEST(AnyFillet, GeneratedEllipseCirclesAreTangentAndSwap) {
+    for (int sample = 0; sample < 8; ++sample) {
+        const double scale = std::ldexp(1.0, sample - 4);
+        const geom2d::Ellipse ellipse{{0, 0}, {6.0 * scale, 0}, 0.5, 0, geom2d::kFullTurn};
+        const geom2d::Segment segment{{5.0 * scale, -6.0 * scale}, {5.0 * scale, 6.0 * scale}};
+        const Point2 pickFirst{0, -3.0 * scale};
+        const Point2 pickSecond{5.0 * scale, 6.0 * scale};
+        const auto answer =
+            geom2d::fillet(AnyCurve{ellipse}, pickFirst, AnyCurve{segment}, pickSecond, scale);
+        ASSERT_TRUE(answer.hasValue());
+        const auto& result = answer.value();
+        ASSERT_EQ(result.outcome, geom2d::TangencyOutcome::found);
+        const double error = geom2d::kRelativeNearestError * 6.0 * scale;
+        const auto nearest = geom2d::nearest(ellipse, result.onFirst.point);
+        ASSERT_TRUE(nearest.hasValue());
+        nearPoint(nearest.value().point, result.onFirst.point, 2.0 * error);
+        const Point2 radial{result.center.x - result.onFirst.point.x,
+                            result.center.y - result.onFirst.point.y};
+        const Point2 tangent{-4.0 * result.onFirst.point.y, result.onFirst.point.x};
+        EXPECT_LE(std::fabs((tangent.x * radial.x) + (tangent.y * radial.y)),
+                  4.0 * error * robust::hypot(tangent.x, tangent.y));
+        EXPECT_LT((tangent.x * radial.y) - (tangent.y * radial.x), 0.0);
+        EXPECT_LE(std::fabs(robust::hypot(radial.x, radial.y) - scale), 2.0 * error);
+        checkSwap(ellipse, pickFirst, segment, pickSecond, scale, result, error);
+    }
+}
+
+TEST(AnyFillet, AStartRayHasNoArbitraryParameterCutoff) {
+    const geom2d::Spline spline{2, {0, 0, 0, 1, 1, 1}, {{0, 0}, {4, 4}, {8, 0}}, {}};
+    const geom2d::Segment segment{{-100, -200}, {-100, 100}};
+    const auto result =
+        geom2d::fillet(AnyCurve{spline}, {1, 0.875}, AnyCurve{segment}, {-100, 0}, 1);
+    ASSERT_TRUE(result.hasValue());
+    ASSERT_EQ(result.value().outcome, geom2d::TangencyOutcome::found);
+    EXPECT_EQ(result.value().onFirst.position.location, geom2d::Location::beforeStart);
+    EXPECT_LT(result.value().onFirst.position.parameter, -10.0);
+    EXPECT_EQ(result.value().keepFirst, geom2d::KeptPart::toEnd);
+}
+
+TEST(AnyFillet, InputOrderAndBothPickDomainsAreCheckedBeforeConstruction) {
+    const AnyCurve ellipse = geom2d::Ellipse{{0, 0}, {6, 0}, 0.5};
+    const AnyCurve segment = geom2d::Segment{{5, -6}, {5, 6}};
+    const double outside =
+        std::nextafter(robust::kMaxCoordinate, std::numeric_limits<double>::infinity());
+    const double nan = std::numeric_limits<double>::quiet_NaN();
+    const auto first = geom2d::fillet(ellipse, {outside, 0}, segment, {nan, 0}, 1);
+    ASSERT_FALSE(first.hasValue());
+    EXPECT_EQ(first.diagnosis().code, geom2d::DiagnosisCode::outOfDomain);
+    EXPECT_EQ(first.diagnosis().input, 3U);
+    const auto second = geom2d::fillet(ellipse, {0, -3}, segment, {0, outside}, 1);
+    ASSERT_FALSE(second.hasValue());
+    EXPECT_EQ(second.diagnosis().code, geom2d::DiagnosisCode::outOfDomain);
+    EXPECT_EQ(second.diagnosis().input, 4U);
+}
+
+TEST(AnyFillet, ZeroRadiusDoesNotChooseAPartWhenTheSplinePickIsTheCorner) {
+    const AnyCurve spline = geom2d::Spline{2, {0, 0, 0, 1, 1, 1}, {{0, 0}, {4, 4}, {8, 0}}, {}};
+    const AnyCurve segment = geom2d::Segment{{4, -2}, {4, 4}};
+    const auto result = geom2d::fillet(spline, {4, 2}, segment, {4, 4}, 0);
+    ASSERT_TRUE(result.hasValue());
+    EXPECT_EQ(result.value().outcome, geom2d::TangencyOutcome::ambiguousPick);
+}
+
+TEST(AnyFillet, StationaryStartUsesItsFirstNonzeroDerivative) {
+    const AnyCurve spline =
+        geom2d::Spline{3, {0, 0, 0, 0, 1, 1, 1, 1}, {{0, 0}, {0, 0}, {0, 0}, {8, 0}}, {}};
+    const AnyCurve segment = geom2d::Segment{{4, -2}, {4, 4}};
+    const auto answer = geom2d::fillet(spline, {2, 0}, segment, {4, 2}, 1);
+    ASSERT_TRUE(answer.hasValue());
+    const auto& result = answer.value();
+    ASSERT_EQ(result.outcome, geom2d::TangencyOutcome::found);
+    const double error = 8.0 * geom2d::kRelativeNearestError;
+    nearPoint(result.center, {3, 1}, error);
+    nearPoint(result.onFirst.point, {3, 0}, error);
+    nearPoint(result.onSecond.point, {4, 1}, error);
+}
+
+TEST(AnyFillet, IdenticalExtendedCurvesHaveAContinuumOnTheSameSide) {
+    const AnyCurve ellipse = geom2d::Ellipse{{0, 0}, {6, 0}, 0.5};
+    const auto a = geom2d::fillet(ellipse, {0, 5}, ellipse, {5, 5}, 1);
+    ASSERT_TRUE(a.hasValue());
+    EXPECT_EQ(a.value().outcome, geom2d::TangencyOutcome::infinitelyMany);
+    const AnyCurve spline = geom2d::Spline{2, {0, 0, 0, 1, 1, 1}, {{0, 0}, {4, 4}, {8, 0}}, {}};
+    const auto b = geom2d::fillet(spline, {2, 3}, spline, {6, 3}, 1);
+    ASSERT_TRUE(b.hasValue());
+    EXPECT_EQ(b.value().outcome, geom2d::TangencyOutcome::infinitelyMany);
+}
+
+TEST(AnyFillet, StraightSplinesRetainTheCircularEnclosingCandidates) {
+    const Curve circle = geom2d::Circle{{0, 0}, 1};
+    const Curve line = geom2d::Segment{{2, -10}, {2, 10}};
+    const AnyCurve spline = geom2d::Spline{1, {0, 0, 1, 1}, {{2, -10}, {2, 10}}, {}};
+    for (const double radius : {0.5, 1.0, 3.0}) {
+        for (const double y : {-4.0, 4.0}) {
+            const Point2 nearCircle{0, y};
+            const Point2 nearLine{2, y};
+            const auto old = geom2d::fillet(circle, nearCircle, line, nearLine, radius);
+            const auto any = geom2d::fillet(widen(circle), nearCircle, spline, nearLine, radius);
+            ASSERT_TRUE(old.hasValue());
+            ASSERT_TRUE(any.hasValue());
+            if (radius == 0.5) {
+                // The two loci touch: existence and the diameter tie are in
+                // the band. With a returned candidate its points still have
+                // to meet the declared construction error.
+                ASSERT_TRUE(any.value().outcome == geom2d::TangencyOutcome::none ||
+                            any.value().outcome == geom2d::TangencyOutcome::found);
+                if (any.value().outcome == geom2d::TangencyOutcome::none) {
+                    continue;
+                }
+                nearPoint(any.value().center, {1.5, 0}, 16.0 * geom2d::kRelativeNearestError);
+                continue;
+            }
+            ASSERT_EQ(old.value().outcome, any.value().outcome);
+            if (old.value().outcome == geom2d::TangencyOutcome::found) {
+                nearPoint(old.value().center, any.value().center,
+                          16.0 * geom2d::kRelativeNearestError);
+                nearPoint(old.value().onFirst.point, any.value().onFirst.point,
+                          16.0 * geom2d::kRelativeNearestError);
+                EXPECT_EQ(old.value().keepFirst, any.value().keepFirst);
+                EXPECT_EQ(old.value().keepSecond, any.value().keepSecond);
+            }
+        }
+    }
+}
+
+TEST(AnyFillet, AFilletMayEncloseAnOrdinaryCarryingCircle) {
+    const AnyCurve circle = geom2d::Circle{{0, 0}, 1};
+    const AnyCurve spline = geom2d::Spline{1, {0, 0, 1, 1}, {{2, -10}, {2, 10}}, {}};
+    const auto answer = geom2d::fillet(circle, {0, -1}, spline, {2, 2}, 3);
+    ASSERT_TRUE(answer.hasValue());
+    const auto& result = answer.value();
+    ASSERT_EQ(result.outcome, geom2d::TangencyOutcome::found);
+    const double root = std::numbers::sqrt3;
+    const double error = 10.0 * geom2d::kRelativeNearestError;
+    nearPoint(result.center, {-1, root}, error);
+    nearPoint(result.onFirst.point, {0.5, -0.5 * root}, error);
+    nearPoint(result.onSecond.point, {2, root}, error);
+}
+}  // namespace

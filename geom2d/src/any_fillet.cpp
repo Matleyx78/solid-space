@@ -2,15 +2,24 @@
 // Copyright (C) 2026 The solid-space authors
 
 #include "any_pairs.hpp"
+#include "bernstein.hpp"
+#include "ellipse_meaning.hpp"
+#include "positions.hpp"
 #include "solid_space/geom2d/any_tangency.hpp"
 #include "solid_space/geom2d/side.hpp"
+#include "solid_space/robust/elementary.hpp"
 #include "solid_space/robust/trigonometry.hpp"
+#include "spline_meaning.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
+#include <functional>
 #include <limits>
 #include <numbers>
+#include <numeric>
 #include <optional>
+#include <tuple>
 #include <variant>
 
 namespace solid_space::geom2d {
@@ -86,253 +95,771 @@ double cross(Point2 a, Point2 b) {
 }
 
 double length(Point2 a) {
-    return std::hypot(a.x, a.y);
+    return robust::hypot(a.x, a.y);
 }
 
-std::pair<double, double> domain(const AnyCurve& curve) {
-    return std::visit(
-        [](const auto& value) -> std::pair<double, double> {
-            using T = std::decay_t<decltype(value)>;
-            if constexpr (std::is_same_v<T, Segment>) {
-                return {-8.0, 9.0};
-            } else if constexpr (std::is_same_v<T, Spline>) {
-                const double first = value.knots[static_cast<std::size_t>(value.degree)];
-                const double last = value.knots[value.controlPoints.size()];
-                return {first - (last - first), last + (last - first)};
-            } else {
-                return {0.0, kFullTurn};
+// The two offset loci are searched by PS4 (solvePaths is its neutral bridge
+// in PS8, needed because PS2 and PS4 name their interval points alike).
+// Rational charts avoid trigonometric interval bounds. A circle quadrant is
+// (1-t^2, 2t)/(1+t^2), 0 <= t <= 1; an ellipse is its affine image.
+using detail::BernsteinPolynomial;
+using exact::Interval;
+
+Interval interval(double value) {
+    return exact::intervalOf(value);
+}
+
+Interval enclosing(double lower, double upper) {
+    const double middle = std::midpoint(lower, upper);
+    return {middle, std::nextafter(std::max(middle - lower, upper - middle),
+                                   std::numeric_limits<double>::infinity())};
+}
+
+Interval squared(Interval a) {
+    const double lo = std::max(0.0, std::fabs(a.centre) - a.radius);
+    const double hi = std::fabs(a.centre) + a.radius;
+    return enclosing(std::nextafter(lo * lo, 0.0),
+                     std::nextafter(hi * hi, std::numeric_limits<double>::infinity()));
+}
+
+Interval bound(const BernsteinPolynomial& p, double lo, double hi) {
+    if (lo == hi) {
+        return detail::valueAt(p, lo);
+    }
+    const auto range = detail::rangeOn(p, lo, hi);
+    return enclosing(range.lower, range.upper);
+}
+
+struct OffsetEnclosure {
+    detail::PathEnclosure path;
+    Interval px;
+    Interval py;
+    Interval tx;
+    Interval ty;
+};
+
+// The homogeneous numerator of C' has the same direction as C'. Removing
+// known zeros at span ends keeps the unit normal evaluable at stationary
+// ends. Dividing by t or 1-t uses the Bernstein identities i/n and (n-i)/n;
+// those factors are positive inside the span and do not reverse the tangent.
+BernsteinPolynomial removeEndZeros(BernsteinPolynomial p, int startOrder, int endOrder) {
+    for (int count = 1; count < startOrder; ++count) {
+        std::vector<Interval> coefficients;
+        for (std::size_t i = 1; i <= p.degree(); ++i) {
+            coefficients.push_back(exact::quotient(interval(static_cast<double>(p.degree())),
+                                                   interval(static_cast<double>(i))) *
+                                   p.coefficients()[i]);
+        }
+        p = BernsteinPolynomial(p.lower(), p.upper(), std::move(coefficients));
+    }
+    for (int count = 1; count < endOrder; ++count) {
+        std::vector<Interval> coefficients;
+        for (std::size_t i = 0; i < p.degree(); ++i) {
+            coefficients.push_back(exact::quotient(interval(static_cast<double>(p.degree())),
+                                                   interval(static_cast<double>(p.degree() - i))) *
+                                   p.coefficients()[i]);
+        }
+        p = BernsteinPolynomial(p.lower(), p.upper(), std::move(coefficients));
+    }
+    return p;
+}
+
+struct Piece {
+    BernsteinPolynomial x;
+    BernsteinPolynomial y;
+    BernsteinPolynomial w;
+    BernsteinPolynomial vx;
+    BernsteinPolynomial vy;
+    BernsteinPolynomial hx;
+    BernsteinPolynomial hy;
+    BernsteinPolynomial dhx;
+    BernsteinPolynomial dhy;
+    // Search limits: infinite only for lines, which are handled analytically
+    // against lines and clipped to the other piece's box otherwise.
+    double lower;
+    double upper;
+    bool linear = false;
+    int orientation = 1;
+    int normalMultiplier = 1;
+    std::function<Jet(double, Point2, Point2)> locate;
+
+    Piece(BernsteinPolynomial px, BernsteinPolynomial py, BernsteinPolynomial weight,
+          int startOrder = 1, int endOrder = 1)
+        : x(std::move(px)),
+          y(std::move(py)),
+          w(std::move(weight)),
+          vx((detail::derivative(x) * w) - (x * detail::derivative(w))),
+          vy((detail::derivative(y) * w) - (y * detail::derivative(w))),
+          hx(removeEndZeros(vx, startOrder, endOrder)),
+          hy(removeEndZeros(vy, startOrder, endOrder)),
+          dhx(detail::derivative(hx)),
+          dhy(detail::derivative(hy)),
+          lower(x.lower()),
+          upper(x.upper()) {}
+
+    [[nodiscard]] OffsetEnclosure enclose(double lo, double hi, int side, double radius) const {
+        Interval bx;
+        Interval by;
+        Interval dx;
+        Interval dy;
+        Interval nx;
+        Interval ny;
+        Interval dnx;
+        Interval dny;
+        if (linear) {
+            const Interval t = enclosing(lo, hi);
+            dx = x.coefficients()[1] - x.coefficients()[0];
+            dy = y.coefficients()[1] - y.coefficients()[0];
+            bx = x.coefficients()[0] + (t * dx);
+            by = y.coefficients()[0] + (t * dy);
+            const Interval speed = exact::squareRoot(squared(dx) + squared(dy));
+            nx = -exact::quotient(dy, speed);
+            ny = exact::quotient(dx, speed);
+        } else {
+            const Interval weight = bound(w, lo, hi);
+            bx = exact::quotient(bound(x, lo, hi), weight);
+            by = exact::quotient(bound(y, lo, hi), weight);
+            dx = exact::quotient(bound(vx, lo, hi), squared(weight));
+            dy = exact::quotient(bound(vy, lo, hi), squared(weight));
+            const Interval ax = bound(hx, lo, hi);
+            const Interval ay = bound(hy, lo, hi);
+            const Interval dax = bound(dhx, lo, hi);
+            const Interval day = bound(dhy, lo, hi);
+            const Interval speed = exact::squareRoot(squared(ax) + squared(ay));
+            nx = -exact::quotient(ay, speed);
+            ny = exact::quotient(ax, speed);
+            const Interval along = exact::quotient((ax * dax) + (ay * day), squared(speed));
+            dnx = -exact::quotient(day - (ay * along), speed);
+            dny = exact::quotient(dax - (ax * along), speed);
+        }
+        const Interval distance =
+            interval(static_cast<double>(side * orientation * normalMultiplier) * radius);
+        return {{bx + (distance * nx), by + (distance * ny), dx + (distance * dnx),
+                 dy + (distance * dny)},
+                bx,
+                by,
+                interval(static_cast<double>(orientation)) * dx,
+                interval(static_cast<double>(orientation)) * dy};
+    }
+
+    [[nodiscard]] Jet at(double u) const {
+        const auto value = enclose(u, u, 1, 0.0);
+        Point2 tangent{value.tx.centre, value.ty.centre};
+        if (length(tangent) == 0.0) {
+            tangent = {bound(hx, u, u).centre, bound(hy, u, u).centre};
+        }
+        return locate(u, {value.px.centre, value.py.centre}, tangent);
+    }
+};
+
+BernsteinPolynomial polynomial(double from, double to, const std::vector<Interval>& values) {
+    return {from, to, values};
+}
+
+Piece linePiece(detail::PointIntervals from, detail::PointIntervals velocity) {
+    Piece piece(polynomial(0.0, 1.0, {from.x, from.x + velocity.x}),
+                polynomial(0.0, 1.0, {from.y, from.y + velocity.y}),
+                polynomial(0.0, 1.0, {interval(1.0)}));
+    piece.linear = true;
+    return piece;
+}
+
+detail::PointIntervals intervalsOf(const detail::ExactPoint& point) {
+    const auto denominator = exact::intervalOf(point.weight);
+    // Endpoints and ray velocities of splines are rational (no radical).
+    return {exact::quotient(exact::intervalOf(point.rational.x), denominator),
+            exact::quotient(exact::intervalOf(point.rational.y), denominator)};
+}
+
+Location linearLocation(double u, double first, double last, bool closed) {
+    if (u == first || (closed && u == last)) {
+        return Location::atStart;
+    }
+    if (closed) {
+        return Location::inside;
+    }
+    if (u < first) {
+        return Location::beforeStart;
+    }
+    if (u == last) {
+        return Location::atEnd;
+    }
+    return u > last ? Location::afterEnd : Location::inside;
+}
+
+Point2 chartDirection(double t, int quarter) {
+    Point2 result{1.0 - (t * t), 2.0 * t};
+    for (int i = 0; i < quarter; ++i) {
+        result = {-result.y, result.x};
+    }
+    return result;
+}
+
+std::vector<Piece> piecesOf(const AnyCurve& curve, int requestedSide, double radius) {
+    std::vector<Piece> result;
+    if (const auto* spline = std::get_if<Spline>(&curve)) {
+        const auto meaning = detail::checkedSpline(*spline, 0).value();
+        const auto locate = [first = meaning.first, last = meaning.last, closed = meaning.closed](
+                                double u, Point2 point, Point2 tangent) {
+            const auto location = linearLocation(u, first, last, closed);
+            return Jet{point, tangent, {location, closed && u == last ? first : u}};
+        };
+        for (std::size_t i = 0; i < meaning.spans.size(); ++i) {
+            const auto& span = meaning.spans[i];
+            if (span.constant) {
+                continue;
             }
-        },
-        curve);
-}
-
-Jet jetAt(const AnyCurve& curve, double parameter) {
-    return std::visit(
-        [&](const auto& value) -> Jet {
-            using T = std::decay_t<decltype(value)>;
-            if constexpr (std::is_same_v<T, Segment>) {
-                const Point2 tangent = subtract(value.end, value.start);
-                Location location = Location::inside;
-                if (parameter < 0.0) {
-                    location = Location::beforeStart;
-                }
-                if (parameter == 0.0) {
-                    location = Location::atStart;
-                }
-                if (parameter == 1.0) {
-                    location = Location::atEnd;
-                }
-                if (parameter > 1.0) {
-                    location = Location::afterEnd;
-                }
-                return {add(value.start, scale(tangent, parameter)),
-                        tangent,
-                        {location, parameter * length(tangent)}};
-            } else if constexpr (std::is_same_v<T, Circle>) {
-                const auto direction = robust::sinCos(parameter);
-                return {{value.center.x + (value.radius * direction.cosine),
-                         value.center.y + (value.radius * direction.sine)},
-                        {-value.radius * direction.sine, value.radius * direction.cosine},
-                        {Location::inside, parameter * value.radius}};
-            } else if constexpr (std::is_same_v<T, Arc>) {
-                const double sign = value.sweep < 0.0 ? -1.0 : 1.0;
-                const double angle = value.startAngle + (sign * parameter);
-                const auto direction = robust::sinCos(angle);
-                return {
-                    {value.center.x + (value.radius * direction.cosine),
-                     value.center.y + (value.radius * direction.sine)},
-                    {-sign * value.radius * direction.sine, sign * value.radius * direction.cosine},
-                    {Location::inside, parameter * value.radius}};
-            } else if constexpr (std::is_same_v<T, PolylineSegment>) {
-                if (value.bulge == 0.0) {
-                    const Point2 tangent = subtract(value.end, value.start);
-                    return {add(value.start, scale(tangent, parameter)),
-                            tangent,
-                            {Location::inside, parameter * length(tangent)}};
-                }
-                const Point2 chord = subtract(value.end, value.start);
-                const Point2 middle = scale(add(value.start, value.end), 0.5);
-                const double b = value.bulge;
-                const Point2 center =
-                    add(middle, scale(Point2{chord.y, -chord.x}, (1.0 - (b * b)) / (4.0 * b)));
-                const double radius = length(subtract(value.start, center));
+            std::vector<Interval> x;
+            std::vector<Interval> y;
+            std::vector<Interval> w;
+            for (const auto& coefficient : span.points) {
+                x.push_back(coefficient.x);
+                y.push_back(coefficient.y);
+                w.push_back(coefficient.w);
+            }
+            const auto start = detail::firstDerivative(meaning, i, span.start);
+            const auto end = detail::firstDerivative(meaning, i, span.end);
+            Piece piece(polynomial(span.start, span.end, x), polynomial(span.start, span.end, y),
+                        polynomial(span.start, span.end, w), start ? start->order : 1,
+                        end ? end->order : 1);
+            piece.locate = locate;
+            result.push_back(std::move(piece));
+        }
+        if (!meaning.closed) {
+            for (const bool atStart : {true, false}) {
+                const auto& end = atStart ? meaning.start : meaning.end;
+                Piece piece = linePiece(intervalsOf(end.point), intervalsOf(end.velocity));
+                piece.lower = atStart ? -std::numeric_limits<double>::infinity() : 0.0;
+                piece.upper = atStart ? 0.0 : std::numeric_limits<double>::infinity();
+                piece.locate = [locate, parameter = end.parameter](double u, Point2 point,
+                                                                   Point2 tangent) {
+                    return locate(parameter + u, point, tangent);
+                };
+                result.push_back(std::move(piece));
+            }
+        }
+        return result;
+    }
+    std::optional<detail::CurveMeaning> ordinaryMeaning;
+    std::optional<detail::EllipseMeaning> ellipseMeaning;
+    if (ordinary(curve)) {
+        ordinaryMeaning = detail::meaningOf(asCurve(curve));
+        if (const auto* line = std::get_if<detail::LineMeaning>(&ordinaryMeaning->support)) {
+            Piece piece = linePiece({interval(line->start.x), interval(line->start.y)},
+                                    {interval(line->end.x) - interval(line->start.x),
+                                     interval(line->end.y) - interval(line->start.y)});
+            piece.lower = -std::numeric_limits<double>::infinity();
+            piece.upper = std::numeric_limits<double>::infinity();
+            piece.locate = [](double u, Point2 point, Point2 tangent) {
+                return Jet{
+                    point, tangent, {linearLocation(u, 0.0, 1.0, false), u * length(tangent)}};
+            };
+            result.push_back(std::move(piece));
+            return result;
+        }
+    } else {
+        ellipseMeaning = detail::checkedEllipse(std::get<Ellipse>(curve), 0).value();
+    }
+    Interval cx;
+    Interval cy;
+    Interval ax;
+    Interval ay;
+    Interval bx;
+    Interval by;
+    detail::ArcMeaning arc;
+    int orientation = 1;
+    if (ellipseMeaning) {
+        const auto& support = ellipseMeaning->support;
+        cx = exact::intervalOf(support.center.x);
+        cy = exact::intervalOf(support.center.y);
+        ax = exact::intervalOf(support.major.x);
+        ay = exact::intervalOf(support.major.y);
+        bx = exact::intervalOf(support.minor.x);
+        by = exact::intervalOf(support.minor.y);
+        arc = ellipseMeaning->unitArc;
+    } else {
+        arc = std::get<detail::ArcMeaning>(ordinaryMeaning->support);
+        const auto& support = arc.circle;
+        const Interval weight = exact::intervalOf(support.weight);
+        cx = exact::quotient(exact::intervalOf(support.centerX), weight);
+        cy = exact::quotient(exact::intervalOf(support.centerY), weight);
+        ax = exact::quotient(exact::squareRoot(exact::intervalOf(support.radiusSquared)), weight);
+        by = ax;
+        orientation = arc.turn == detail::Turn::clockwise ? -1 : 1;
+    }
+    bool enclosingCircle = false;
+    if (ordinaryMeaning || std::get<Ellipse>(curve).ratio == 1.0) {
+        const exact::Dyadic r(radius);
+        robust::Sign comparison = robust::Sign::zero;
+        if (ordinaryMeaning) {
+            const auto& support = arc.circle;
+            comparison = ((r * r * support.weight * support.weight) - support.radiusSquared).sign();
+        } else {
+            const auto& major = ellipseMeaning->support.major;
+            comparison = ((r * r) - (major.x * major.x) - (major.y * major.y)).sign();
+        }
+        const bool inward = requestedSide == orientation;
+        if (inward && comparison != robust::Sign::negative) {
+            // Radius R would coincide with the carrying circle; r > R
+            // encloses it and is on the outside, as TangentCircle says.
+            return result;
+        }
+        enclosingCircle = !inward && comparison == robust::Sign::positive;
+    }
+    for (int quarter = 0; quarter < 4; ++quarter) {
+        const std::array<double, 3> w{1.0, 1.0, 2.0};
+        std::array<Point2, 3> direction{Point2{1.0, 0.0}, Point2{1.0, 1.0}, Point2{0.0, 2.0}};
+        for (auto& d : direction) {
+            for (int i = 0; i < quarter; ++i) {
+                d = {-d.y, d.x};
+            }
+        }
+        std::vector<Interval> x;
+        std::vector<Interval> y;
+        std::vector<Interval> weights;
+        for (std::size_t i = 0; i < w.size(); ++i) {
+            x.push_back((cx * interval(w.at(i))) + (ax * interval(direction.at(i).x)) +
+                        (bx * interval(direction.at(i).y)));
+            y.push_back((cy * interval(w.at(i))) + (ay * interval(direction.at(i).x)) +
+                        (by * interval(direction.at(i).y)));
+            weights.push_back(interval(w.at(i)));
+        }
+        Piece piece(polynomial(0.0, 1.0, x), polynomial(0.0, 1.0, y),
+                    polynomial(0.0, 1.0, weights));
+        piece.orientation = orientation;
+        piece.locate = [arc, quarter, ellipse = ellipseMeaning.has_value(), orientation,
+                        radius = ax.centre](double u, Point2 point, Point2 tangent) {
+            const Point2 directionAt = chartDirection(u, quarter);
+            const auto exactDirection = detail::exactVector(directionAt);
+            const Location location = detail::locateDirection(arc, exactDirection);
+            double parameter = detail::turnParameter(directionAt);
+            if (!ellipse) {
                 const double start =
-                    robust::atan2(value.start.y - center.y, value.start.x - center.x);
-                const double sign = b < 0.0 ? -1.0 : 1.0;
-                const auto direction = robust::sinCos(start + (sign * parameter));
-                return {
-                    {center.x + (radius * direction.cosine), center.y + (radius * direction.sine)},
-                    {-sign * radius * direction.sine, sign * radius * direction.cosine},
-                    {Location::inside, parameter * radius}};
-            } else if constexpr (std::is_same_v<T, Ellipse>) {
-                const auto direction = robust::sinCos(parameter);
-                const Point2 minor{-value.majorAxis.y * value.ratio,
-                                   value.majorAxis.x * value.ratio};
-                return {{value.center.x + (value.majorAxis.x * direction.cosine) +
-                             (minor.x * direction.sine),
-                         value.center.y + (value.majorAxis.y * direction.cosine) +
-                             (minor.y * direction.sine)},
-                        {(-value.majorAxis.x * direction.sine) + (minor.x * direction.cosine),
-                         (-value.majorAxis.y * direction.sine) + (minor.y * direction.cosine)},
-                        {Location::inside, parameter}};
-            } else {
-                const double first = value.knots[static_cast<std::size_t>(value.degree)];
-                const double last = value.knots[value.controlPoints.size()];
-                const double span = last - first;
-                const double h = std::max(span * 0x1p-10, 0x1p-24);
-                const Point2 point = pointAt(value, parameter).value();
-                const Point2 before = pointAt(value, parameter - h).value();
-                const Point2 after = pointAt(value, parameter + h).value();
-                const Point2 beforeTwice = pointAt(value, parameter - (2.0 * h)).value();
-                const Point2 afterTwice = pointAt(value, parameter + (2.0 * h)).value();
-                Location location = Location::inside;
-                if (parameter < first) {
-                    location = Location::beforeStart;
-                }
-                if (parameter == first) {
-                    location = Location::atStart;
-                }
-                if (parameter == last) {
-                    location = Location::atEnd;
-                }
-                if (parameter > last) {
-                    location = Location::afterEnd;
-                }
-                const Point2 tangent = scale(add(subtract(scale(after, 8.0), scale(before, 8.0)),
-                                                 subtract(beforeTwice, afterTwice)),
-                                             1.0 / (12.0 * h));
-                return {point, tangent, {location, parameter}};
+                    robust::atan2(arc.startDirection.y.toDouble(), arc.startDirection.x.toDouble());
+                parameter = detail::reducedParameter(static_cast<double>(orientation) *
+                                                     (parameter - start)) *
+                            radius;
             }
-        },
-        curve);
+            return Jet{point, tangent, {location, parameter}};
+        };
+        if (enclosingCircle) {
+            Piece enclosing = piece;
+            enclosing.normalMultiplier = -1;
+            result.push_back(std::move(enclosing));
+        }
+        result.push_back(std::move(piece));
+    }
+    return result;
 }
 
-int shownSide(const AnyCurve& curve, Point2 pick) {
-    return std::visit(
-        [&](const auto& value) -> int {
-            using T = std::decay_t<decltype(value)>;
-            if constexpr (std::is_same_v<T, Ellipse>) {
-                Ellipse whole = value;
-                whole.startParameter = 0.0;
-                whole.endParameter = kFullTurn;
-                const auto foot = nearest(whole, pick).value();
-                const double parameter =
-                    robust::atan2((foot.point.y - value.center.y) * value.majorAxis.x -
-                                      (foot.point.x - value.center.x) * value.majorAxis.y,
-                                  ((foot.point.x - value.center.x) * value.majorAxis.x +
-                                   (foot.point.y - value.center.y) * value.majorAxis.y) *
-                                      value.ratio);
-                return cross(jetAt(AnyCurve{whole}, parameter).tangent,
-                             subtract(pick, foot.point)) > 0.0
-                           ? 1
-                           : -1;
-            } else if constexpr (std::is_same_v<T, Spline>) {
-                const auto foot = nearest(value, pick).value();
-                const auto tangent = jetAt(curve, foot.position.parameter).tangent;
-                const double valueSide = cross(tangent, subtract(pick, foot.point));
-                return valueSide > 0.0 ? 1 : (valueSide < 0.0 ? -1 : 0);
-            } else {
-                const auto answer = side(Curve{value}, pick).value();
-                return answer == Side::left ? 1 : (answer == Side::right ? -1 : 0);
-            }
-        },
-        curve);
+int signOf(double value) {
+    if (value > 0.0) {
+        return 1;
+    }
+    return value < 0.0 ? -1 : 0;
 }
 
-Point2 offsetPoint(const AnyCurve& curve, double parameter, int side, double radius) {
-    const auto jet = jetAt(curve, parameter);
-    const double size = length(jet.tangent);
-    return add(jet.point, scale(Point2{-jet.tangent.y, jet.tangent.x}, side * radius / size));
+Point2 roundedVector(const detail::ExactPoint& vector) {
+    return detail::nearestPoint(vector);
+}
+
+detail::ExactVector exactDifference(Point2 a, Point2 b) {
+    const auto first = detail::exactVector(a);
+    const auto second = detail::exactVector(b);
+    return {first.x - second.x, first.y - second.y};
+}
+
+// A clamped nonrational spline with collinear, ordered control points has
+// exactly the directed segment as its image (positive B-spline bases are
+// variation diminishing). Its speed may vanish at an end. The local nearest
+// point does not depend on that speed: use the same geometric curve with a
+// regular parameter for PS7, and retain the original parameter for output.
+std::optional<Segment> straightImage(const Spline& spline) {
+    if (!spline.weights.empty()) {
+        return std::nullopt;
+    }
+    const auto meaning = detail::checkedSpline(spline, 0).value();
+    if (!meaning.clampedStart || !meaning.clampedEnd || meaning.closed) {
+        return std::nullopt;
+    }
+    const Segment image{meaning.start.rounded, meaning.end.rounded};
+    const auto direction = exactDifference(image.end, image.start);
+    Point2 previous = image.start;
+    for (std::size_t i = meaning.firstUsed; i <= meaning.lastUsed; ++i) {
+        const Point2 point = spline.controlPoints[i];
+        if (detail::crossSign(direction, exactDifference(point, image.start)) !=
+                robust::Sign::zero ||
+            detail::dotSign(direction, exactDifference(point, previous)) ==
+                robust::Sign::negative) {
+            return std::nullopt;
+        }
+        previous = point;
+    }
+    return image;
+}
+
+Spline regularLine(const Segment& line) {
+    return Spline{1, {0.0, 0.0, 1.0, 1.0}, {line.start, line.end}, {}};
+}
+
+int shownSide(const AnyCurve& curve, Point2 pick, double delta) {
+    if (const auto* ellipse = std::get_if<Ellipse>(&curve)) {
+        const auto meaning = detail::checkedEllipse(*ellipse, 0).value();
+        const auto sign = detail::ellipseSign(meaning.support, detail::exactPoint(pick));
+        if (sign == robust::Sign::negative) {
+            return 1;
+        }
+        return sign == robust::Sign::positive ? -1 : 0;
+    }
+    if (const auto* spline = std::get_if<Spline>(&curve)) {
+        if (const auto line = straightImage(*spline)) {
+            const auto foot = nearest(regularLine(*line), pick).value();
+            if (foot.distance <= delta) {
+                return 0;
+            }
+            const Point2 tangent = subtract(line->end, line->start);
+            const double value = cross(tangent, subtract(pick, foot.point));
+            return std::fabs(value) <= delta * length(tangent) ? 0 : signOf(value);
+        }
+        const auto foot = nearest(*spline, pick).value();
+        if (foot.distance <= delta) {
+            return 0;
+        }
+        const auto meaning = detail::checkedSpline(*spline, 0).value();
+        const Point2 displacement = subtract(pick, foot.point);
+        const auto sideAt = [&](Point2 tangent) {
+            const double value = cross(tangent, displacement);
+            return std::fabs(value) <= delta * length(tangent) ? 0 : signOf(value);
+        };
+        for (const auto& corner : detail::corners(meaning)) {
+            if (length(subtract(foot.point, corner.point)) <= delta) {
+                const int before = sideAt(roundedVector(corner.arriving));
+                const int after = sideAt(roundedVector(corner.leaving));
+                return before == after ? before : 0;
+            }
+        }
+        const double u = foot.position.parameter;
+        const auto tangent = detail::firstDerivative(
+            meaning, detail::spanAt(meaning, u, detail::SpanSide::after), u);
+        return tangent ? sideAt(roundedVector(tangent->value)) : 0;
+    }
+    const auto answer = side(asCurve(curve), pick).value();
+    if (answer == Side::left) {
+        return 1;
+    }
+    return answer == Side::right ? -1 : 0;
 }
 
 struct Candidate {
-    double first;
-    double second;
     Jet onFirst;
     Jet onSecond;
     Point2 center;
 };
 
-std::optional<Candidate> refine(const AnyCurve& first, const AnyCurve& second, int firstSide,
-                                int secondSide, double radius, double u, double v) {
-    const auto [u0, u1] = domain(first);
-    const auto [v0, v1] = domain(second);
-    for (int iteration = 0; iteration < 35; ++iteration) {
-        const Point2 a = offsetPoint(first, u, firstSide, radius);
-        const Point2 b = offsetPoint(second, v, secondSide, radius);
-        const Point2 f = subtract(a, b);
-        const double hu = std::max((u1 - u0) * 0x1p-24, 0x1p-30);
-        const double hv = std::max((v1 - v0) * 0x1p-24, 0x1p-30);
-        const Point2 du = scale(subtract(offsetPoint(first, u + hu, firstSide, radius),
-                                         offsetPoint(first, u - hu, firstSide, radius)),
-                                0.5 / hu);
-        const Point2 dv = scale(subtract(offsetPoint(second, v + hv, secondSide, radius),
-                                         offsetPoint(second, v - hv, secondSide, radius)),
-                                -0.5 / hv);
-        const double determinant = cross(du, dv);
-        if (std::fabs(determinant) < 1e-18) {
-            return std::nullopt;
-        }
-        const double stepU = cross(scale(f, -1.0), dv) / determinant;
-        const double stepV = cross(du, scale(f, -1.0)) / determinant;
-        u += stepU;
-        v += stepV;
-        if (!std::isfinite(u) || !std::isfinite(v) || u < u0 || u > u1 || v < v0 || v > v1) {
-            return std::nullopt;
-        }
-        if (std::fabs(stepU) + std::fabs(stepV) < 1e-15) {
-            break;
-        }
-    }
-    const Point2 a = offsetPoint(first, u, firstSide, radius);
-    const Point2 b = offsetPoint(second, v, secondSide, radius);
-    if (length(subtract(a, b)) > 2e-8 * std::max(1.0, length(a))) {
-        return std::nullopt;
-    }
-    return Candidate{u, v, jetAt(first, u), jetAt(second, v), scale(add(a, b), 0.5)};
+bool accepts(const Piece& piece, double u) {
+    return u >= piece.lower && u <= piece.upper;
 }
 
+Point2 offsetAt(const Piece& piece, double u, int side, double radius) {
+    const auto value = piece.enclose(u, u, side, radius).path;
+    return {value.x.centre, value.y.centre};
+}
+
+Candidate candidateAt(const Piece& first, const Piece& second, int firstSide, int secondSide,
+                      double radius, double u, double v) {
+    // Refine only inside a box returned by PS4; Newton never enumerates roots.
+    for (int iteration = 0; iteration < 8; ++iteration) {
+        const auto a = first.enclose(u, u, firstSide, radius).path;
+        const auto b = second.enclose(v, v, secondSide, radius).path;
+        const Point2 difference{a.x.centre - b.x.centre, a.y.centre - b.y.centre};
+        const Point2 du{a.dx.centre, a.dy.centre};
+        const Point2 dv{-b.dx.centre, -b.dy.centre};
+        const double determinant = cross(du, dv);
+        if (determinant == 0.0) {
+            break;
+        }
+        const double nextU = u - (cross(difference, dv) / determinant);
+        const double nextV = v - (cross(du, difference) / determinant);
+        if (!accepts(first, nextU) || !accepts(second, nextV) || !std::isfinite(nextU) ||
+            !std::isfinite(nextV) || (nextU == u && nextV == v)) {
+            break;
+        }
+        u = nextU;
+        v = nextV;
+    }
+    return {
+        first.at(u), second.at(v),
+        scale(add(offsetAt(first, u, firstSide, radius), offsetAt(second, v, secondSide, radius)),
+              0.5)};
+}
+
+std::pair<double, double> clipped(const Piece& line, const Piece& other, double radius) {
+    const auto base = line.at(0.0);
+    const Interval x = bound(other.x, other.lower, other.upper);
+    const Interval y = bound(other.y, other.lower, other.upper);
+    const Interval w = bound(other.w, other.lower, other.upper);
+    const Interval px = exact::quotient(x, w) - interval(base.point.x);
+    const Interval py = exact::quotient(y, w) - interval(base.point.y);
+    const Interval projection =
+        exact::quotient((px * interval(base.tangent.x)) + (py * interval(base.tangent.y)),
+                        interval(dot(base.tangent, base.tangent)));
+    // A centre is radius from the other piece; projection onto the line
+    // changes by at most radius/|direction|. The line's own normal is orthogonal.
+    const double margin = radius / length(base.tangent);
+    return {std::max(line.lower, projection.centre - projection.radius - margin),
+            std::min(line.upper, projection.centre + projection.radius + margin)};
+}
+
+// A finite derivative envelope requires a nonzero hodograph. Divide a
+// regular span until one component excludes zero, instead of passing an
+// artificial infinite envelope to PS4. The boundaries remain search breaks.
+void regularBreaks(const Piece& piece, double lo, double hi, std::vector<double>& breaks) {
+    std::vector<std::pair<double, double>> pending{{lo, hi}};
+    while (!pending.empty()) {
+        const auto [lower, upper] = pending.back();
+        pending.pop_back();
+        const auto x = bound(piece.hx, lower, upper);
+        const auto y = bound(piece.hy, lower, upper);
+        if (std::fabs(x.centre) > x.radius || std::fabs(y.centre) > y.radius) {
+            continue;
+        }
+        const double middle = std::midpoint(lower, upper);
+        if (middle == lower || middle == upper) {
+            continue;
+        }
+        breaks.push_back(middle);
+        pending.emplace_back(middle, upper);
+        pending.emplace_back(lower, middle);
+    }
+    std::ranges::sort(breaks);
+}
+
+detail::PathCurve offsetPath(const Piece& piece, double lo, double hi, int side, double radius) {
+    detail::PathCurve path;
+    path.start = lo;
+    path.end = hi;
+    path.lowerLimit = lo;
+    path.upperLimit = hi;
+    if (!piece.linear) {
+        regularBreaks(piece, lo, hi, path.breaks);
+    }
+    path.enclose = [&piece, side, radius](double a, double b) {
+        return piece.enclose(a, b, side, radius).path;
+    };
+    path.evaluate = [&piece, side, radius](double u) {
+        return piece.enclose(u, u, side, radius).path;
+    };
+    return path;
+}
+
+struct Candidates {
+    std::vector<Candidate> values;
+    bool infinitelyMany = false;
+};
+
+Candidates findCandidates(const AnyCurve& firstCurve, const AnyCurve& secondCurve, int firstSide,
+                          int secondSide, double radius, double delta) {
+    const auto firstPieces = piecesOf(firstCurve, firstSide, radius);
+    const auto secondPieces = piecesOf(secondCurve, secondSide, radius);
+    Candidates result;
+    for (const auto& first : firstPieces) {
+        for (const auto& second : secondPieces) {
+            if (first.linear && second.linear) {
+                const Point2 a = offsetAt(first, 0.0, firstSide, radius);
+                const Point2 b = offsetAt(second, 0.0, secondSide, radius);
+                const Point2 da = first.at(0.0).tangent;
+                const Point2 db = second.at(0.0).tangent;
+                const double determinant = cross(da, db);
+                if (determinant == 0.0) {
+                    if (std::fabs(cross(subtract(b, a), da)) <= delta * length(da)) {
+                        const double ratio = dot(db, da) / dot(da, da);
+                        const double shift = dot(subtract(b, a), da) / dot(da, da);
+                        const double lower =
+                            shift + (ratio * (ratio > 0.0 ? second.lower : second.upper));
+                        const double upper =
+                            shift + (ratio * (ratio > 0.0 ? second.upper : second.lower));
+                        if (std::max(first.lower, lower) < std::min(first.upper, upper)) {
+                            result.infinitelyMany = true;
+                        }
+                    }
+                    continue;
+                }
+                const double u = cross(subtract(b, a), db) / determinant;
+                const double v = cross(subtract(b, a), da) / determinant;
+                if (accepts(first, u) && accepts(second, v)) {
+                    result.values.push_back(
+                        candidateAt(first, second, firstSide, secondSide, radius, u, v));
+                }
+                continue;
+            }
+            const auto [u0, u1] =
+                first.linear ? clipped(first, second, radius) : std::pair{first.lower, first.upper};
+            const auto [v0, v1] = second.linear ? clipped(second, first, radius)
+                                                : std::pair{second.lower, second.upper};
+            if (u0 >= u1 || v0 >= v1) {
+                continue;
+            }
+            const auto a = offsetPath(first, u0, u1, firstSide, radius);
+            const auto b = offsetPath(second, v0, v1, secondSide, radius);
+            for (const auto& outcome : detail::solvePaths(
+                     a, b, delta,
+                     std::sqrt(delta * std::max(detail::anyMagnitude(firstCurve),
+                                                detail::anyMagnitude(secondCurve))))) {
+                if (outcome.kind == detail::PathOutcomeKind::nearStretch) {
+                    result.infinitelyMany = true;
+                    continue;
+                }
+                const auto& box = outcome.box;
+                if (outcome.kind == detail::PathOutcomeKind::nearZone) {
+                    const auto firstBox = a.enclose(box.firstLower, box.firstUpper);
+                    const auto secondBox = b.enclose(box.secondLower, box.secondUpper);
+                    const Interval determinant =
+                        (firstBox.dx * secondBox.dy) - (firstBox.dy * secondBox.dx);
+                    if (!exact::certainSign(determinant)) {
+                        // At a contact the band permits no candidate. Do not
+                        // turn a near cell into an inaccurately located root.
+                        continue;
+                    }
+                }
+                const double u = std::clamp(std::midpoint(box.firstLower, box.firstUpper), u0, u1);
+                const double v =
+                    std::clamp(std::midpoint(box.secondLower, box.secondUpper), v0, v1);
+                // An indivisible parameter is read at that double (#337).
+                // Unresolved cells are never reclassified as near stretches.
+                auto candidate = candidateAt(first, second, firstSide, secondSide, radius, u, v);
+                const Point2 ca = offsetAt(first, u, firstSide, radius);
+                const Point2 cb = offsetAt(second, v, secondSide, radius);
+                if (outcome.kind == detail::PathOutcomeKind::unresolved &&
+                    length(subtract(ca, cb)) > delta) {
+                    continue;
+                }
+                result.values.push_back(candidate);
+            }
+        }
+    }
+    std::ranges::sort(result.values, [](const Candidate& a, const Candidate& b) {
+        return std::tuple{a.onFirst.position.parameter, a.onSecond.position.parameter, a.center.x,
+                          a.center.y} < std::tuple{b.onFirst.position.parameter,
+                                                   b.onSecond.position.parameter, b.center.x,
+                                                   b.center.y};
+    });
+    return result;
+}
+
+bool beyond(Point2 point) {
+    return !std::isfinite(point.x) || !std::isfinite(point.y) ||
+           std::fabs(point.x) > robust::kMaxCoordinate ||
+           std::fabs(point.y) > robust::kMaxCoordinate;
+}
+
+Diagnosis constructionDiagnosis() {
+    return {DiagnosisCode::outOfDomain, 2, "the fillet construction is beyond the data domain"};
+}
+
+bool turnsBack(const AnyCurve& curve, const AnyTangencyPoint& point, KeptPart kept) {
+    const bool straight = std::holds_alternative<Segment>(curve) ||
+                          (std::holds_alternative<PolylineSegment>(curve) &&
+                           std::get<PolylineSegment>(curve).bulge == 0.0) ||
+                          std::holds_alternative<Spline>(curve);
+    return straight &&
+           ((point.position.location == Location::beforeStart && kept == KeptPart::fromStart) ||
+            (point.position.location == Location::afterEnd && kept == KeptPart::toEnd));
+}
+
+bool sameExtendedCurve(const AnyCurve& first, const AnyCurve& second) {
+    if (const auto* a = std::get_if<Spline>(&first)) {
+        const auto* b = std::get_if<Spline>(&second);
+        return b != nullptr && a->degree == b->degree && a->knots == b->knots &&
+               a->weights == b->weights &&
+               std::ranges::equal(a->controlPoints, b->controlPoints,
+                                  [](Point2 p, Point2 q) { return p.x == q.x && p.y == q.y; });
+    }
+    if (const auto* a = std::get_if<Ellipse>(&first)) {
+        const auto* b = std::get_if<Ellipse>(&second);
+        return b != nullptr && a->center.x == b->center.x && a->center.y == b->center.y &&
+               a->majorAxis.x == b->majorAxis.x && a->majorAxis.y == b->majorAxis.y &&
+               a->ratio == b->ratio;
+    }
+    return false;
+}
+
+// A degree-one spline and a circular ordinary curve are the same problem
+// as the classical fillet, including enclosing circles and exact contacts.
+// This also retains its exact choices for the ordinary curve. Rule 1 cannot
+// apply here: the other curve is circular, never a parallel straight line.
+std::optional<Result<AnyFillet>> linearSplineFillet(const AnyCurve& first, Point2 pickFirst,
+                                                    const AnyCurve& second, Point2 pickSecond,
+                                                    double radius) {
+    const bool splineFirst = std::holds_alternative<Spline>(first);
+    const AnyCurve& splineCurve = splineFirst ? first : second;
+    const AnyCurve& other = splineFirst ? second : first;
+    const auto* spline = std::get_if<Spline>(&splineCurve);
+    if (spline == nullptr || spline->degree != 1 || spline->controlPoints.size() != 2 ||
+        !spline->weights.empty() || !ordinary(other)) {
+        return std::nullopt;
+    }
+    const auto image = straightImage(*spline);
+    if (!image ||
+        !std::holds_alternative<detail::ArcMeaning>(detail::meaningOf(asCurve(other)).support)) {
+        return std::nullopt;
+    }
+    const Curve a = splineFirst ? Curve{*image} : asCurve(other);
+    const Curve b = splineFirst ? asCurve(other) : Curve{*image};
+    const auto value = geom2d::fillet(a, pickFirst, b, pickSecond, radius);
+    if (!value.hasValue()) {
+        return Result<AnyFillet>{value.diagnosis()};
+    }
+    AnyFillet result = widen(value.value());
+    if (result.outcome == TangencyOutcome::found) {
+        auto& position = splineFirst ? result.onFirst.position : result.onSecond.position;
+        const double fraction = position.parameter / length(subtract(image->end, image->start));
+        position.parameter = spline->knots[1] + fraction * (spline->knots[2] - spline->knots[1]);
+    }
+    return Result<AnyFillet>{result};
+}
+
+std::optional<KeptPart> cornerPart(const AnyCurve& curve, Point2 pick,
+                                   const AnyTangencyPoint& corner, double delta);
+
 Result<AnyFillet> positiveFillet(const AnyCurve& first, Point2 pickFirst, const AnyCurve& second,
-                                 Point2 pickSecond, double radius) {
-    const int firstSide = shownSide(first, pickSecond);
-    const int secondSide = shownSide(second, pickFirst);
+                                 Point2 pickSecond, double radius, double delta) {
+    const int firstSide = shownSide(first, pickSecond, delta);
+    const int secondSide = shownSide(second, pickFirst, delta);
     if (firstSide == 0 || secondSide == 0) {
         AnyFillet result;
         result.outcome = TangencyOutcome::ambiguousPick;
         return result;
     }
-    const auto [u0, u1] = domain(first);
-    const auto [v0, v1] = domain(second);
-    std::vector<Candidate> candidates;
-    constexpr int samples = 32;
-    for (int i = 0; i < samples; ++i) {
-        for (int j = 0; j < samples; ++j) {
-            const double u = u0 + ((u1 - u0) * i / (samples - 1));
-            const double v = v0 + ((v1 - v0) * j / (samples - 1));
-            auto candidate = refine(first, second, firstSide, secondSide, radius, u, v);
-            if (!candidate) {
-                continue;
-            }
-            const bool duplicate =
-                std::any_of(candidates.begin(), candidates.end(), [&](const auto& old) {
-                    return length(subtract(old.center, candidate->center)) <
-                           1e-7 * std::max(1.0, length(old.center));
-                });
-            if (!duplicate) {
-                candidates.push_back(*candidate);
-            }
+    if (const auto classical = linearSplineFillet(first, pickFirst, second, pickSecond, radius)) {
+        return *classical;
+    }
+    if (firstSide == secondSide && sameExtendedCurve(first, second)) {
+        AnyFillet result;
+        result.outcome = TangencyOutcome::infinitelyMany;
+        return result;
+    }
+    auto candidates = findCandidates(first, second, firstSide, secondSide, radius, delta);
+    if (candidates.infinitelyMany) {
+        AnyFillet result;
+        result.outcome = TangencyOutcome::infinitelyMany;
+        return result;
+    }
+    for (const auto& candidate : candidates.values) {
+        if (beyond(candidate.center) || beyond(candidate.onFirst.point) ||
+            beyond(candidate.onSecond.point)) {
+            return constructionDiagnosis();
         }
     }
-    if (candidates.empty()) {
+    if (candidates.values.empty()) {
         return AnyFillet{};
     }
+    const auto candidateScore = [&](const Candidate& candidate) {
+        const Point2 a = subtract(candidate.onFirst.point, pickFirst);
+        const Point2 b = subtract(candidate.onSecond.point, pickSecond);
+        return dot(a, a) + dot(b, b);
+    };
     const auto chosen =
-        std::min_element(candidates.begin(), candidates.end(), [&](const auto& a, const auto& b) {
-            const auto candidateScore = [&](const Candidate& value) {
-                const Point2 firstDelta = subtract(value.onFirst.point, pickFirst);
-                const Point2 secondDelta = subtract(value.onSecond.point, pickSecond);
-                return dot(firstDelta, firstDelta) + dot(secondDelta, secondDelta);
-            };
+        std::ranges::min_element(candidates.values, [&](const Candidate& a, const Candidate& b) {
             return candidateScore(a) < candidateScore(b);
         });
     const Point2 r1 = subtract(chosen->onFirst.point, chosen->center);
@@ -348,13 +875,200 @@ Result<AnyFillet> positiveFillet(const AnyCurve& first, Point2 pickFirst, const 
     result.arc = {chosen->center, radius, robust::atan2(r1.y, r1.x), direction * angle};
     const auto quarter = robust::sinCos(result.arc.sweep * 0.25);
     result.bulge = quarter.sine / quarter.cosine;
+    if (result.onFirst.point.x == result.onSecond.point.x &&
+        result.onFirst.point.y == result.onSecond.point.y) {
+        result.bulge = 0.0;
+    }
+    if (result.bulge != 0.0) {
+        const auto middle = detail::arcMidpoint(
+            PolylineSegment{result.onFirst.point, result.onSecond.point, result.bulge});
+        if (std::fabs(middle.x.toDouble()) > robust::kMaxCoordinate ||
+            std::fabs(middle.y.toDouble()) > robust::kMaxCoordinate) {
+            return constructionDiagnosis();
+        }
+    }
+    if (angle == 0.0) {
+        // A single tangency has no arc to continue: rule 5 uses the picks,
+        // just as at a zero-radius corner.
+        const auto firstPart = cornerPart(first, pickFirst, result.onFirst, delta);
+        const auto secondPart = cornerPart(second, pickSecond, result.onSecond, delta);
+        if (!firstPart || !secondPart) {
+            result.outcome = TangencyOutcome::ambiguousPick;
+        } else {
+            result.keepFirst = *firstPart;
+            result.keepSecond = *secondPart;
+        }
+        return result;
+    }
     const Point2 leaveFirst = direction > 0.0 ? Point2{-r1.y, r1.x} : Point2{r1.y, -r1.x};
     const Point2 leaveSecond = direction > 0.0 ? Point2{r2.y, -r2.x} : Point2{-r2.y, r2.x};
     result.keepFirst =
         dot(chosen->onFirst.tangent, leaveFirst) < 0.0 ? KeptPart::toEnd : KeptPart::fromStart;
     result.keepSecond =
         dot(chosen->onSecond.tangent, leaveSecond) < 0.0 ? KeptPart::toEnd : KeptPart::fromStart;
+    if (turnsBack(first, result.onFirst, result.keepFirst) ||
+        turnsBack(second, result.onSecond, result.keepSecond)) {
+        result.outcome = TangencyOutcome::radiusTooLarge;
+    }
     return result;
+}
+
+Point2 tangentAt(const AnyCurve& curve, const AnyTangencyPoint& point) {
+    if (const auto* spline = std::get_if<Spline>(&curve)) {
+        const auto meaning = detail::checkedSpline(*spline, 0).value();
+        const double u = point.position.parameter;
+        if (u < meaning.first) {
+            return roundedVector(meaning.start.velocity);
+        }
+        if (u > meaning.last) {
+            return roundedVector(meaning.end.velocity);
+        }
+        const auto derivative = detail::firstDerivative(
+            meaning, detail::spanAt(meaning, u, detail::SpanSide::after), u);
+        return derivative ? roundedVector(derivative->value) : Point2{};
+    }
+    if (const auto* ellipse = std::get_if<Ellipse>(&curve)) {
+        const auto d = robust::sinCos(point.position.parameter);
+        return {
+            (-ellipse->majorAxis.x * d.sine) - (ellipse->majorAxis.y * ellipse->ratio * d.cosine),
+            (-ellipse->majorAxis.y * d.sine) + (ellipse->majorAxis.x * ellipse->ratio * d.cosine)};
+    }
+    const auto meaning = detail::meaningOf(asCurve(curve));
+    if (const auto* line = std::get_if<detail::LineMeaning>(&meaning.support)) {
+        return subtract(line->end, line->start);
+    }
+    const auto& arc = std::get<detail::ArcMeaning>(meaning.support);
+    const double cx =
+        exact::quotient(exact::intervalOf(arc.circle.centerX), exact::intervalOf(arc.circle.weight))
+            .centre;
+    const double cy =
+        exact::quotient(exact::intervalOf(arc.circle.centerY), exact::intervalOf(arc.circle.weight))
+            .centre;
+    const Point2 radial = subtract(point.point, {cx, cy});
+    return arc.turn == detail::Turn::counterclockwise ? Point2{-radial.y, radial.x}
+                                                      : Point2{radial.y, -radial.x};
+}
+
+std::optional<KeptPart> keptBySign(double value) {
+    if (value == 0.0) {
+        return std::nullopt;
+    }
+    return value > 0.0 ? KeptPart::toEnd : KeptPart::fromStart;
+}
+
+std::optional<KeptPart> keptOnArc(const detail::ArcMeaning& arc, Point2 atCorner, Point2 atPick) {
+    if (atPick.x == 0.0 && atPick.y == 0.0) {
+        return std::nullopt;
+    }
+    const auto cornerDirection = detail::exactVector(atCorner);
+    const auto pickDirection = detail::exactVector(atPick);
+    const auto compare = [&](const detail::ExactVector& a, const detail::ExactVector& b) {
+        return detail::compareAlongArc(arc, a, b);
+    };
+    const auto pickFromCorner = compare(pickDirection, cornerDirection);
+    const bool fromStart = pickFromCorner != robust::Sign::positive;
+    const bool beyondEnd = arc.span == detail::ArcSpan::partial &&
+                           compare(cornerDirection, arc.endDirection) == robust::Sign::positive;
+    bool toEnd = false;
+    if (arc.span == detail::ArcSpan::whole) {
+        toEnd = pickFromCorner != robust::Sign::negative ||
+                detail::sectorFromStart(arc, pickDirection) == detail::TurnSector::zero;
+    } else {
+        const bool onArc = compare(pickDirection, arc.endDirection) != robust::Sign::positive;
+        toEnd = beyondEnd ? (pickFromCorner != robust::Sign::negative || onArc)
+                          : (pickFromCorner != robust::Sign::negative && onArc);
+    }
+    if (fromStart && toEnd) {
+        if (!beyondEnd) {
+            return std::nullopt;
+        }
+        // Both candidate extensions are below a turn. Compare their angles
+        // by their exact direction sectors and cross products.
+        const auto rotate = [&](const detail::ExactVector& a, const detail::ExactVector& b) {
+            const auto x = (a.x * b.x) + (a.y * b.y);
+            auto y = (a.x * b.y) - (a.y * b.x);
+            if (arc.turn == detail::Turn::clockwise) {
+                y = -y;
+            }
+            return detail::ExactVector{x, y};
+        };
+        const auto forward = rotate(arc.endDirection, cornerDirection);
+        const auto backward = rotate(cornerDirection, arc.startDirection);
+        const auto sector = [](const detail::ExactVector& direction) {
+            return detail::sectorOf(direction.y.sign(), direction.x.sign());
+        };
+        const auto comparison = detail::compareTurns(sector(forward), sector(backward),
+                                                     detail::crossSign(forward, backward));
+        if (comparison == robust::Sign::zero) {
+            return std::nullopt;
+        }
+        return comparison == robust::Sign::negative ? KeptPart::fromStart : KeptPart::toEnd;
+    }
+    if (fromStart == toEnd) {
+        return std::nullopt;
+    }
+    return fromStart ? KeptPart::fromStart : KeptPart::toEnd;
+}
+
+std::optional<KeptPart> cornerPart(const AnyCurve& curve, Point2 pick,
+                                   const AnyTangencyPoint& corner, double delta) {
+    if (const auto* spline = std::get_if<Spline>(&curve)) {
+        const auto meaning = detail::checkedSpline(*spline, 0).value();
+        if (!meaning.closed) {
+            if (const auto line = straightImage(*spline)) {
+                const auto foot = nearest(regularLine(*line), pick).value();
+                const Point2 displacement = subtract(foot.point, corner.point);
+                if (length(displacement) <= delta) {
+                    return std::nullopt;
+                }
+                return keptBySign(dot(displacement, subtract(line->end, line->start)));
+            }
+            const auto foot = nearest(*spline, pick).value();
+            if (length(subtract(foot.point, corner.point)) <= delta) {
+                return std::nullopt;
+            }
+            return foot.position.parameter < corner.position.parameter ? KeptPart::fromStart
+                                                                       : KeptPart::toEnd;
+        }
+        const Point2 displacement = subtract(pick, corner.point);
+        for (const auto& kink : detail::corners(meaning)) {
+            if (length(subtract(kink.point, corner.point)) <= delta) {
+                const auto before = keptBySign(dot(displacement, roundedVector(kink.arriving)));
+                const auto after = keptBySign(dot(displacement, roundedVector(kink.leaving)));
+                return before == after ? before : std::nullopt;
+            }
+        }
+        if (corner.position.location == Location::atStart) {
+            const auto before = keptBySign(dot(displacement, roundedVector(meaning.end.velocity)));
+            const auto after = keptBySign(dot(displacement, roundedVector(meaning.start.velocity)));
+            return before == after ? before : std::nullopt;
+        }
+        return keptBySign(dot(displacement, tangentAt(curve, corner)));
+    }
+    if (const auto* ellipse = std::get_if<Ellipse>(&curve)) {
+        const auto meaning = detail::checkedEllipse(*ellipse, 0).value();
+        if (meaning.unitArc.span == detail::ArcSpan::whole) {
+            return keptBySign(dot(subtract(pick, corner.point), tangentAt(curve, corner)));
+        }
+        const auto direction = [&](Point2 p) {
+            const Point2 relative = subtract(p, ellipse->center);
+            return Point2{dot(relative, ellipse->majorAxis) * ellipse->ratio,
+                          cross(ellipse->majorAxis, relative)};
+        };
+        return keptOnArc(meaning.unitArc, direction(corner.point), direction(pick));
+    }
+    const auto meaning = detail::meaningOf(asCurve(curve));
+    if (const auto* arc = std::get_if<detail::ArcMeaning>(&meaning.support);
+        arc != nullptr && arc->span != detail::ArcSpan::circle) {
+        const Point2 center{exact::quotient(exact::intervalOf(arc->circle.centerX),
+                                            exact::intervalOf(arc->circle.weight))
+                                .centre,
+                            exact::quotient(exact::intervalOf(arc->circle.centerY),
+                                            exact::intervalOf(arc->circle.weight))
+                                .centre};
+        return keptOnArc(*arc, subtract(corner.point, center), subtract(pick, center));
+    }
+    return keptBySign(dot(subtract(pick, corner.point), tangentAt(curve, corner)));
 }
 
 Result<AnyFillet> corner(const AnyCurve& first, Point2 pickFirst, const AnyCurve& second,
@@ -362,6 +1076,9 @@ Result<AnyFillet> corner(const AnyCurve& first, Point2 pickFirst, const AnyCurve
     auto common = detail::intersectPair(first, Extension::extended, second, Extension::extended);
     if (!common.hasValue()) {
         return common.diagnosis();
+    }
+    if (common.value().intersections.omittedBeyondDomain != 0) {
+        return constructionDiagnosis();
     }
     if (!common.value().intersections.overlaps.empty()) {
         AnyFillet result;
@@ -381,14 +1098,18 @@ Result<AnyFillet> corner(const AnyCurve& first, Point2 pickFirst, const AnyCurve
     result.center = chosen->point;
     result.onFirst = {chosen->point, chosen->onFirst};
     result.onSecond = {chosen->point, chosen->onSecond};
-    const auto firstJet = jetAt(first, chosen->onFirst.parameter);
-    const auto secondJet = jetAt(second, chosen->onSecond.parameter);
-    result.keepFirst = dot(subtract(pickFirst, chosen->point), firstJet.tangent) > 0.0
-                           ? KeptPart::toEnd
-                           : KeptPart::fromStart;
-    result.keepSecond = dot(subtract(pickSecond, chosen->point), secondJet.tangent) > 0.0
-                            ? KeptPart::toEnd
-                            : KeptPart::fromStart;
+    const double delta =
+        kRelativeSplineBand *
+        std::max({detail::anyMagnitude(first), detail::anyMagnitude(second), std::fabs(pickFirst.x),
+                  std::fabs(pickFirst.y), std::fabs(pickSecond.x), std::fabs(pickSecond.y)});
+    const auto keepFirst = cornerPart(first, pickFirst, result.onFirst, delta);
+    const auto keepSecond = cornerPart(second, pickSecond, result.onSecond, delta);
+    if (!keepFirst || !keepSecond) {
+        result.outcome = TangencyOutcome::ambiguousPick;
+        return result;
+    }
+    result.keepFirst = *keepFirst;
+    result.keepSecond = *keepSecond;
     result.arc = {chosen->point, 0.0, 0.0, 0.0};
     return result;
 }
@@ -413,8 +1134,16 @@ Result<AnyFillet> fillet(const AnyCurve& first, Point2 pickFirst, const AnyCurve
     if (!std::isfinite(pickFirst.x) || !std::isfinite(pickFirst.y)) {
         return Diagnosis{DiagnosisCode::invalidValue, 3, "the first pick is not finite"};
     }
+    if (std::fabs(pickFirst.x) > robust::kMaxCoordinate ||
+        std::fabs(pickFirst.y) > robust::kMaxCoordinate) {
+        return Diagnosis{DiagnosisCode::outOfDomain, 3, "the first pick is beyond the domain"};
+    }
     if (!std::isfinite(pickSecond.x) || !std::isfinite(pickSecond.y)) {
         return Diagnosis{DiagnosisCode::invalidValue, 4, "the second pick is not finite"};
+    }
+    if (std::fabs(pickSecond.x) > robust::kMaxCoordinate ||
+        std::fabs(pickSecond.y) > robust::kMaxCoordinate) {
+        return Diagnosis{DiagnosisCode::outOfDomain, 4, "the second pick is beyond the domain"};
     }
     if (ordinary(first) && ordinary(second)) {
         auto result =
@@ -426,7 +1155,11 @@ Result<AnyFillet> fillet(const AnyCurve& first, Point2 pickFirst, const AnyCurve
         return corner(first, pickFirst, second, pickSecond);
     }
 
-    return positiveFillet(first, pickFirst, second, pickSecond, radius);
+    const double magnitude = std::max({detail::anyMagnitude(first), detail::anyMagnitude(second),
+                                       std::fabs(pickFirst.x), std::fabs(pickFirst.y),
+                                       std::fabs(pickSecond.x), std::fabs(pickSecond.y), radius});
+    return positiveFillet(first, pickFirst, second, pickSecond, radius,
+                          kRelativeSplineBand * magnitude);
 }
 
 }  // namespace solid_space::geom2d
