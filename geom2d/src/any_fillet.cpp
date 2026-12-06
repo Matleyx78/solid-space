@@ -15,6 +15,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstdint>
 #include <deque>
 #include <functional>
 #include <limits>
@@ -853,6 +854,261 @@ std::optional<detail::PointIntervals> exactOffsetDifference(const Piece& first, 
                                   rounded(a->y * b->weight - b->y * a->weight)};
 }
 
+// Taylor coefficients are derivatives divided by factorials. Order eight is
+// only an enclosure accelerator: an inconclusive test still subdivides or
+// goes to PS4. It does not impose a depth limit or change delta.
+constexpr std::size_t kGraphOrder = 8;
+using Series = std::array<Interval, kGraphOrder + 1>;
+
+Series seriesProduct(const Series& a, const Series& b) {
+    Series result{};
+    for (std::size_t i = 0; i <= kGraphOrder; ++i) {
+        for (std::size_t j = 0; j <= i; ++j) {
+            result.at(i) = result.at(i) + a.at(j) * b.at(i - j);
+        }
+    }
+    return result;
+}
+
+Series seriesQuotient(const Series& a, const Series& b) {
+    Series result{};
+    for (std::size_t i = 0; i <= kGraphOrder; ++i) {
+        auto value = a.at(i);
+        for (std::size_t j = 1; j <= i; ++j) {
+            value = value - b.at(j) * result.at(i - j);
+        }
+        result.at(i) = exact::quotient(value, b.at(0));
+    }
+    return result;
+}
+
+std::vector<BernsteinPolynomial> polynomialDerivatives(BernsteinPolynomial p) {
+    std::vector<BernsteinPolynomial> result;
+    double factorial = 1.0;
+    for (std::size_t i = 0; i <= kGraphOrder; ++i) {
+        result.push_back(exact::quotient(interval(1.0), interval(factorial)) * p);
+        if (p.degree() == 0) {
+            break;
+        }
+        p = detail::derivative(p);
+        factorial *= static_cast<double>(i + 1);
+    }
+    return result;
+}
+
+struct GraphPolynomials {
+    std::vector<BernsteinPolynomial> x;
+    std::vector<BernsteinPolynomial> y;
+    std::vector<BernsteinPolynomial> w;
+    std::vector<BernsteinPolynomial> hx;
+    std::vector<BernsteinPolynomial> hy;
+
+    explicit GraphPolynomials(const Piece& piece)
+        : x(polynomialDerivatives(piece.x)),
+          y(polynomialDerivatives(piece.y)),
+          w(polynomialDerivatives(piece.w)),
+          hx(polynomialDerivatives(piece.hx)),
+          hy(polynomialDerivatives(piece.hy)) {}
+};
+
+Series polynomialSeries(const std::vector<BernsteinPolynomial>& derivatives, double lo, double hi) {
+    Series result{};
+    for (std::size_t i = 0; i < derivatives.size(); ++i) {
+        result.at(i) = bound(derivatives.at(i), lo, hi);
+    }
+    return result;
+}
+
+// The formal inverse of x(t)-x(0), composed with y(t)-y(0), gives the
+// derivatives of the graph y(x). Applying the same algebra to derivative
+// enclosures gives bounds on those derivatives everywhere in the cell.
+Series graphSeries(const Piece& piece, const GraphPolynomials& polynomials, double lo, double hi,
+                   int side, double radius, Interval ex, Interval ey) {
+    if (piece.linear) {
+        // Rays may be evaluated outside the polynomial's [0,1] chart.
+        // Their offsets have the same constant slope as the carrying line.
+        const auto dx = piece.x.coefficients()[1] - piece.x.coefficients()[0];
+        const auto dy = piece.y.coefficients()[1] - piece.y.coefficients()[0];
+        Series result{};
+        result[1] = exact::quotient(ex * dy - ey * dx, ex * dx + ey * dy);
+        return result;
+    }
+    const auto weight = polynomialSeries(polynomials.w, lo, hi);
+    auto x = seriesQuotient(polynomialSeries(polynomials.x, lo, hi), weight);
+    auto y = seriesQuotient(polynomialSeries(polynomials.y, lo, hi), weight);
+    const auto hx = polynomialSeries(polynomials.hx, lo, hi);
+    const auto hy = polynomialSeries(polynomials.hy, lo, hi);
+    auto speedSquared = seriesProduct(hx, hx);
+    const auto yy = seriesProduct(hy, hy);
+    for (std::size_t i = 0; i <= kGraphOrder; ++i) {
+        speedSquared.at(i) = speedSquared.at(i) + yy.at(i);
+    }
+    speedSquared.at(0) = squared(hx.at(0)) + squared(hy.at(0));
+    Series speed{};
+    speed.at(0) = exact::squareRoot(speedSquared.at(0));
+    for (std::size_t i = 1; i <= kGraphOrder; ++i) {
+        auto value = speedSquared.at(i);
+        for (std::size_t j = 1; j < i; ++j) {
+            value = value - speed.at(j) * speed.at(i - j);
+        }
+        speed.at(i) = exact::quotient(value, interval(2.0) * speed.at(0));
+    }
+    const auto nx = seriesQuotient(hy, speed);
+    const auto ny = seriesQuotient(hx, speed);
+    const auto distance =
+        interval(static_cast<double>(side * piece.orientation * piece.normalMultiplier) * radius);
+    Series along{};
+    Series across{};
+    for (std::size_t i = 1; i <= kGraphOrder; ++i) {
+        x.at(i) = x.at(i) - distance * nx.at(i);
+        y.at(i) = y.at(i) + distance * ny.at(i);
+        along.at(i) = ex * x.at(i) + ey * y.at(i);
+        across.at(i) = ex * y.at(i) - ey * x.at(i);
+    }
+    Series inverse{};
+    inverse.at(1) = exact::quotient(interval(1.0), along.at(1));
+    for (std::size_t n = 2; n <= kGraphOrder; ++n) {
+        auto power = inverse;
+        Interval composed{};
+        for (std::size_t i = 2; i <= n; ++i) {
+            power = seriesProduct(power, inverse);
+            composed = composed + along.at(i) * power.at(n);
+        }
+        inverse.at(n) = -exact::quotient(composed, along.at(1));
+    }
+    Series result{};
+    auto power = inverse;
+    for (std::size_t i = 1; i <= kGraphOrder; ++i) {
+        for (std::size_t n = i; n <= kGraphOrder; ++n) {
+            result.at(n) = result.at(n) + across.at(i) * power.at(n);
+        }
+        power = seriesProduct(power, inverse);
+    }
+    return result;
+}
+
+enum class GraphDecision : std::uint8_t { unknown, separated, transverse };
+
+// Certify the gap on the ENTIRE common projection, rather than only testing
+// whether a small neighborhood of an anchor fits inside the band. The
+// constant term is subtracted exactly; subtracting the Taylor coefficients
+// before evaluating retains the correlation of two almost identical graphs.
+// Taylor's theorem bounds the order-eight remainder independently for each
+// graph. A nonzero gap excludes every root in the cell. A nonzero derivative
+// leaves isolated intersections to PS4 without looking for a near stretch.
+GraphDecision offsetGraphDecision(const Piece& firstPiece, const Piece& secondPiece, int firstSide,
+                                  int secondSide, double radius, const detail::PathCurve& first,
+                                  const detail::PathCurve& second, const detail::PathBox& box,
+                                  const OffsetDifference& refine,
+                                  std::optional<GraphPolynomials>& firstSeries,
+                                  std::optional<GraphPolynomials>& secondSeries) {
+    const double u = std::midpoint(box.firstLower, box.firstUpper);
+    const auto a = first.evaluate(u);
+    const double component = std::max(std::fabs(a.dx.centre), std::fabs(a.dy.centre));
+    if (!std::isfinite(component) || component == 0.0) {
+        return GraphDecision::unknown;
+    }
+    const auto ex = interval(a.dx.centre / component);
+    const auto ey = interval(a.dy.centre / component);
+    const auto along = [ex, ey](const detail::PathEnclosure& p) {
+        return ex * p.x + ey * p.y;
+    };
+    const auto velocity = [ex, ey](const detail::PathEnclosure& p) {
+        return ex * p.dx + ey * p.dy;
+    };
+    const auto aa = first.enclose(box.firstLower, box.firstUpper);
+    const auto bb = second.enclose(box.secondLower, box.secondUpper);
+    if (!exact::certainSign(velocity(aa)) || !exact::certainSign(velocity(bb))) {
+        return GraphDecision::unknown;
+    }
+    const auto extentA = along(aa);
+    const auto extentB = along(bb);
+    const double lower =
+        std::nextafter(std::max(extentA.centre - extentA.radius, extentB.centre - extentB.radius),
+                       -std::numeric_limits<double>::infinity());
+    const double upper =
+        std::nextafter(std::min(extentA.centre + extentA.radius, extentB.centre + extentB.radius),
+                       std::numeric_limits<double>::infinity());
+    if (lower > upper) {
+        return GraphDecision::separated;
+    }
+    double v = std::midpoint(box.secondLower, box.secondUpper);
+    for (int iteration = 0; iteration < 12; ++iteration) {
+        const auto b = second.evaluate(v);
+        const double next = std::clamp(v + (along(a).centre - along(b).centre) / velocity(b).centre,
+                                       box.secondLower, box.secondUpper);
+        if (!std::isfinite(next) || next == v) {
+            break;
+        }
+        v = next;
+    }
+    const auto b = second.evaluate(v);
+    auto separation = detail::PointIntervals{a.x - b.x, a.y - b.y};
+    const auto projectAlong = [ex, ey](const detail::PointIntervals& p) {
+        return ex * p.x + ey * p.y;
+    };
+    const auto projectAcross = [ex, ey](const detail::PointIntervals& p) {
+        return ex * p.y - ey * p.x;
+    };
+    const auto s = enclosing(lower, upper) - along(a);
+    const auto slope = [ex, ey, &velocity](const detail::PathEnclosure& p) {
+        return exact::quotient(ex * p.dy - ey * p.dx, velocity(p));
+    };
+    const auto quickGap = projectAcross(separation) - slope(bb) * projectAlong(separation) +
+                          (slope(aa) - slope(bb)) * s;
+    if (exact::certainSign(quickGap)) {
+        return GraphDecision::separated;
+    }
+    if (exact::certainSign(slope(aa) - slope(bb))) {
+        return GraphDecision::transverse;
+    }
+    if (const auto exactSeparation = refine(u, v)) {
+        separation = *exactSeparation;
+    }
+    const auto alongGap = projectAlong(separation);
+    const auto t = s + alongGap;
+    if (!firstSeries) {
+        firstSeries.emplace(firstPiece);
+    }
+    if (!secondSeries) {
+        secondSeries.emplace(secondPiece);
+    }
+    const auto ac = graphSeries(firstPiece, *firstSeries, u, u, firstSide, radius, ex, ey);
+    const auto bc = graphSeries(secondPiece, *secondSeries, v, v, secondSide, radius, ex, ey);
+    const auto ar = graphSeries(firstPiece, *firstSeries, box.firstLower, box.firstUpper, firstSide,
+                                radius, ex, ey);
+    const auto br = graphSeries(secondPiece, *secondSeries, box.secondLower, box.secondUpper,
+                                secondSide, radius, ex, ey);
+    Series powersS{};
+    Series powersT{};
+    Series differences{};
+    powersS.at(0) = interval(1.0);
+    powersT.at(0) = interval(1.0);
+    for (std::size_t i = 1; i <= kGraphOrder; ++i) {
+        powersS.at(i) = powersS.at(i - 1) * s;
+        powersT.at(i) = powersT.at(i - 1) * t;
+        // t^i-s^i without subtracting two nearly equal intervals.
+        differences.at(i) = differences.at(i - 1) * t + powersS.at(i - 1) * alongGap;
+    }
+    auto gap = projectAcross(separation);
+    Interval derivative{};
+    for (std::size_t i = 1; i < kGraphOrder; ++i) {
+        gap = gap + (ac.at(i) - bc.at(i)) * powersS.at(i) - bc.at(i) * differences.at(i);
+        derivative = derivative +
+                     interval(static_cast<double>(i)) * ((ac.at(i) - bc.at(i)) * powersS.at(i - 1) -
+                                                         bc.at(i) * differences.at(i - 1));
+    }
+    gap = gap + ar.at(kGraphOrder) * powersS.at(kGraphOrder) -
+          br.at(kGraphOrder) * powersT.at(kGraphOrder);
+    derivative = derivative + interval(static_cast<double>(kGraphOrder)) *
+                                  (ar.at(kGraphOrder) * powersS.at(kGraphOrder - 1) -
+                                   br.at(kGraphOrder) * powersT.at(kGraphOrder - 1));
+    if (exact::certainSign(gap)) {
+        return GraphDecision::separated;
+    }
+    return exact::certainSign(derivative) ? GraphDecision::transverse : GraphDecision::unknown;
+}
+
 // Compare the loci as graphs along a common tangent direction, not at
 // matching fractions of their parameters. Newton only proposes an anchor;
 // the interval test below proves that a nonempty stretch stays within delta.
@@ -966,10 +1222,18 @@ std::optional<std::pair<double, double>> nearbyOffsetGraphs(const detail::PathCu
 // Traverse only boxes with overlapping envelopes and almost parallel tangents;
 // ordinary transverse intersections are left to PS4. Subdivision discovers
 // overlaps anywhere in the domains, including a short part of either curve.
-std::optional<std::pair<double, double>> offsetPathsShareBand(const detail::PathCurve& first,
-                                                              const detail::PathCurve& second,
-                                                              double delta, double magnitude,
-                                                              const OffsetDifference& refine) {
+struct OffsetSearch {
+    std::optional<std::pair<double, double>> near;
+    std::vector<detail::PathBox> isolated;
+};
+
+OffsetSearch offsetPathsShareBand(const Piece& firstPiece, const Piece& secondPiece, int firstSide,
+                                  int secondSide, double radius, const detail::PathCurve& first,
+                                  const detail::PathCurve& second, double delta, double magnitude,
+                                  const OffsetDifference& refine) {
+    OffsetSearch result;
+    std::optional<GraphPolynomials> firstSeries;
+    std::optional<GraphPolynomials> secondSeries;
     std::vector<double> firstCuts{first.start};
     firstCuts.insert(firstCuts.end(), first.breaks.begin(), first.breaks.end());
     firstCuts.push_back(first.end);
@@ -991,6 +1255,7 @@ std::optional<std::pair<double, double>> offsetPathsShareBand(const detail::Path
             !exact::isKnown(a.dy) || !exact::isKnown(b.x) || !exact::isKnown(b.y) ||
             !exact::isKnown(b.dx) || !exact::isKnown(b.dy)) {
             // PS4 reports infinite envelopes as unresolved; they are not a band.
+            result.isolated.push_back(box);
             continue;
         }
         const auto x = a.x - b.x;
@@ -1005,6 +1270,7 @@ std::optional<std::pair<double, double>> offsetPathsShareBand(const detail::Path
                                        upperMagnitude(b.dy) * upperMagnitude(b.dy));
         if (std::fabs(determinant.centre) - determinant.radius >
             std::sqrt(delta / magnitude) * speed) {
+            result.isolated.push_back(box);
             continue;
         }
         // A grazing contact at the ends has no common projection interval.
@@ -1012,11 +1278,23 @@ std::optional<std::pair<double, double>> offsetPathsShareBand(const detail::Path
         // zone; its existence decision is free, just as a PS4 near zone.
         if (upperMagnitude(x) * upperMagnitude(x) + upperMagnitude(y) * upperMagnitude(y) <=
             delta * delta) {
-            return std::pair{std::midpoint(box.firstLower, box.firstUpper),
-                             std::midpoint(box.secondLower, box.secondUpper)};
+            result.near = std::pair{std::midpoint(box.firstLower, box.firstUpper),
+                                    std::midpoint(box.secondLower, box.secondUpper)};
+            return result;
         }
         if (const auto near = nearbyOffsetGraphs(first, second, box, delta, refine)) {
-            return near;
+            result.near = near;
+            return result;
+        }
+        const auto decision =
+            offsetGraphDecision(firstPiece, secondPiece, firstSide, secondSide, radius, first,
+                                second, box, refine, firstSeries, secondSeries);
+        if (decision == GraphDecision::separated) {
+            continue;
+        }
+        if (decision == GraphDecision::transverse) {
+            result.isolated.push_back(box);
+            continue;
         }
         const double u = std::midpoint(box.firstLower, box.firstUpper);
         const double v = std::midpoint(box.secondLower, box.secondUpper);
@@ -1028,9 +1306,11 @@ std::optional<std::pair<double, double>> offsetPathsShareBand(const detail::Path
         } else if (splitSecond) {
             pending.push_back({box.firstLower, box.firstUpper, v, box.secondUpper});
             pending.push_back({box.firstLower, box.firstUpper, box.secondLower, v});
+        } else {
+            result.isolated.push_back(box);
         }
     }
-    return std::nullopt;
+    return result;
 }
 
 Candidates findCandidates(const AnyCurve& firstCurve, const AnyCurve& secondCurve, int firstSide,
@@ -1038,6 +1318,7 @@ Candidates findCandidates(const AnyCurve& firstCurve, const AnyCurve& secondCurv
     const auto firstPieces = piecesOf(firstCurve, firstSide, radius);
     const auto secondPieces = piecesOf(secondCurve, secondSide, radius);
     Candidates result;
+    std::vector<OffsetSearch> searches;
     // Search all branches for a valid continuum before enumerating roots.
     // The opposite normal of a spline may describe the same geometric locus
     // but place its tangent circle on the wrong local side.
@@ -1055,13 +1336,14 @@ Candidates findCandidates(const AnyCurve& firstCurve, const AnyCurve& secondCurv
             }
             const auto a = offsetPath(first, u0, u1, firstSide, radius);
             const auto b = offsetPath(second, v0, v1, secondSide, radius);
-            const auto near = offsetPathsShareBand(
-                a, b, delta,
+            searches.push_back(offsetPathsShareBand(
+                first, second, firstSide, secondSide, radius, a, b, delta,
                 std::max(detail::anyMagnitude(firstCurve), detail::anyMagnitude(secondCurve)),
                 [&first, &second, firstSide, secondSide, radius](double u, double v) {
                     return exactOffsetDifference(first, second, firstSide, secondSide, radius, u,
                                                  v);
-                });
+                }));
+            const auto near = searches.back().near;
             if (!near) {
                 continue;
             }
@@ -1073,8 +1355,12 @@ Candidates findCandidates(const AnyCurve& firstCurve, const AnyCurve& secondCurv
                 result.infinitelyMany = true;
                 return result;
             }
+            // A band on the opposite normal is not a valid continuum.
+            // Retain the complete pair for the isolated-root search.
+            searches.back().isolated = {{u0, u1, v0, v1}};
         }
     }
+    std::size_t searchIndex = 0;
     for (const auto& first : firstPieces) {
         for (const auto& second : secondPieces) {
             if (first.linear && second.linear) {
@@ -1120,10 +1406,25 @@ Candidates findCandidates(const AnyCurve& firstCurve, const AnyCurve& secondCurv
             }
             const auto a = offsetPath(first, u0, u1, firstSide, radius);
             const auto b = offsetPath(second, v0, v1, secondSide, radius);
-            for (const auto& outcome : detail::solvePaths(
-                     a, b, delta,
-                     std::sqrt(delta * std::max(detail::anyMagnitude(firstCurve),
-                                                detail::anyMagnitude(secondCurve))))) {
+            std::vector<detail::PathOutcome> outcomes;
+            for (const auto& cell : searches[searchIndex++].isolated) {
+                auto localA = a;
+                auto localB = b;
+                localA.start = cell.firstLower;
+                localA.end = cell.firstUpper;
+                localB.start = cell.secondLower;
+                localB.end = cell.secondUpper;
+                std::erase_if(localA.breaks,
+                              [&localA](double t) { return t <= localA.start || t >= localA.end; });
+                std::erase_if(localB.breaks,
+                              [&localB](double t) { return t <= localB.start || t >= localB.end; });
+                auto local = detail::solvePaths(
+                    localA, localB, delta,
+                    std::sqrt(delta * std::max(detail::anyMagnitude(firstCurve),
+                                               detail::anyMagnitude(secondCurve))));
+                outcomes.insert(outcomes.end(), local.begin(), local.end());
+            }
+            for (const auto& outcome : outcomes) {
                 const auto& box = outcome.box;
                 if (outcome.kind == detail::PathOutcomeKind::nearStretch) {
                     const double u = std::midpoint(box.firstLower, box.firstUpper);

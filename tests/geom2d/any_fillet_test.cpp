@@ -22,6 +22,7 @@
 #include <numbers>
 #include <thread>
 #include <variant>
+#include <vector>
 
 namespace {
 namespace geom2d = solid_space::geom2d;
@@ -35,12 +36,11 @@ using geom2d::Point2;
 // assertion after the call alone would leave the CI blocked until its timeout.
 class FilletDeadline {
 public:
-    FilletDeadline()
-        : m_watchdog([this] {
+    explicit FilletDeadline(std::chrono::seconds limit = std::chrono::seconds(2))
+        : m_watchdog([this, limit] {
               std::unique_lock lock(m_mutex);
-              if (!m_finished.wait_for(lock, std::chrono::seconds(2), [this] { return m_done; })) {
-                  static_cast<void>(
-                      std::fputs("fillet exceeded the two-second liveness deadline\n", stderr));
+              if (!m_finished.wait_for(lock, limit, [this] { return m_done; })) {
+                  static_cast<void>(std::fputs("fillet exceeded the liveness deadline\n", stderr));
                   std::abort();
               }
           }) {}
@@ -499,6 +499,98 @@ TEST(AnyFillet, InclinedBandCloseCircularStretchReturnsPromptly) {
         const auto answer =
             geom2d::fillet(AnyCurve{geom2d::Circle{{0, 0}, 6}}, {4, 4}, arc, {4, 4}, 1);
         ASSERT_TRUE(answer.hasValue());
+    }
+}
+
+// Release checks the performance regression; Debug and the sanitizer build
+// still have a hard liveness limit, allowing for their unoptimized arithmetic.
+#ifdef NDEBUG
+constexpr auto kCrossingDeadline = std::chrono::seconds(2);
+constexpr auto kSeparatedDeadline = std::chrono::seconds(5);
+#else
+constexpr auto kCrossingDeadline = std::chrono::seconds(60);
+constexpr auto kSeparatedDeadline = std::chrono::seconds(60);
+#endif
+
+TEST(AnyFillet, SmallAngleCrossingsDoNotEnumerateBandCells) {
+    const geom2d::Spline parabola{2, {0, 0, 0, 1, 1, 1}, {{0, 0}, {4, 4}, {8, 0}}, {}};
+    for (const double angle : {1e-3, 1e-4, 1e-5}) {
+        SCOPED_TRACE(angle);
+        auto rotated = parabola;
+        const auto rotation = robust::sinCos(angle);
+        for (auto& point : rotated.controlPoints) {
+            const double x = point.x - 4.0;
+            const double y = point.y - 2.0;
+            point = {4.0 + rotation.cosine * x - rotation.sine * y,
+                     2.0 + rotation.sine * x + rotation.cosine * y};
+        }
+        const FilletDeadline deadline(kCrossingDeadline);
+        const auto answer =
+            geom2d::fillet(AnyCurve{parabola}, {3, 3}, AnyCurve{rotated}, {5, 3}, 0.5);
+        ASSERT_TRUE(answer.hasValue());
+        ASSERT_EQ(answer.value().outcome, geom2d::TangencyOutcome::found);
+        // Reflection about the angle bisector puts the centre near the
+        // vertex, displaced by -r*angle/2 in x (review round four).
+        nearPoint(answer.value().center, {4.0 - 0.25 * angle, 2.5}, angle * angle);
+    }
+}
+
+TEST(AnyFillet, SeparatedRationalSubarcsReturnPromptlyOnBothSidesOfDelta) {
+    const AnyCurve parabola = geom2d::Spline{2, {0, 0, 0, 1, 1, 1}, {{0, 0}, {4, 4}, {8, 0}}, {}};
+    // All entries in the first two rows of the second table, plus the two
+    // larger separations from the first table of review round four.
+    for (const double k : {12.0, 16.0, 32.0, 100.0, 1000.0, 1e6, 1e9, 1e10}) {
+        SCOPED_TRACE(k);
+        const double shift = k * geom2d::kRelativeSplineBand;
+        const AnyCurve subarc =
+            geom2d::Spline{2,
+                           {0, 0, 0, 1, 1, 1},
+                           {{2, 1.5 + shift}, {4, 2.5 + shift}, {6, 1.5 + shift}},
+                           {1, 2, 4}};
+        const FilletDeadline deadline(k >= 1e9 ? kCrossingDeadline : kSeparatedDeadline);
+        const auto answer = geom2d::fillet(parabola, {3, 3}, subarc, {5, 3}, 0.5);
+        ASSERT_TRUE(answer.hasValue());
+        EXPECT_EQ(answer.value().outcome, geom2d::TangencyOutcome::none);
+    }
+}
+
+TEST(AnyFillet, TranslatedParabolasJustBeyondDeltaReturnPromptly) {
+    const geom2d::Spline parabola{2, {0, 0, 0, 1, 1, 1}, {{0, 0}, {4, 4}, {8, 0}}, {}};
+    for (const double k : {16.0, 100.0, 1e4}) {
+        SCOPED_TRACE(k);
+        auto translated = parabola;
+        for (auto& point : translated.controlPoints) {
+            point.y += k * geom2d::kRelativeSplineBand;
+        }
+        const FilletDeadline deadline(kSeparatedDeadline);
+        const auto answer =
+            geom2d::fillet(AnyCurve{parabola}, {2, 3}, AnyCurve{translated}, {6, 3}, 0.5);
+        ASSERT_TRUE(answer.hasValue());
+        EXPECT_EQ(answer.value().outcome, geom2d::TangencyOutcome::none);
+    }
+}
+
+TEST(AnyFillet, ConicAndScaledRationalQuarterJustBeyondDeltaReturnPromptly) {
+    for (const bool ellipse : {false, true}) {
+        const std::vector<double> separations =
+            ellipse ? std::vector<double>{4, 1000} : std::vector<double>{1.5, 2, 8, 1000};
+        for (const double k : separations) {
+            SCOPED_TRACE(ellipse);
+            SCOPED_TRACE(k);
+            const double factor = 1.0 + k * geom2d::kRelativeSplineBand;
+            const double x = 6.0 * factor;
+            const double y = (ellipse ? 3.0 : 6.0) * factor;
+            const AnyCurve conic = ellipse ? AnyCurve{geom2d::Ellipse{{0, 0}, {6, 0}, 0.5}}
+                                           : AnyCurve{geom2d::Circle{{0, 0}, 6}};
+            const AnyCurve quarter = geom2d::Spline{
+                2, {0, 0, 0, 1, 1, 1}, {{x, 0}, {x, y}, {0, y}}, {1, std::numbers::sqrt2 / 2.0, 1}};
+            const FilletDeadline deadline(kSeparatedDeadline);
+            const auto answer =
+                geom2d::fillet(conic, ellipse ? Point2{4, 1.5} : Point2{4, 4}, quarter,
+                               ellipse ? Point2{3, 2} : Point2{3.5, 4.5}, ellipse ? 0.5 : 1.0);
+            ASSERT_TRUE(answer.hasValue());
+            EXPECT_EQ(answer.value().outcome, geom2d::TangencyOutcome::none);
+        }
     }
 }
 
