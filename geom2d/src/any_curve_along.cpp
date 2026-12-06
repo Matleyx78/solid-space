@@ -198,16 +198,24 @@ bool sameExact(const PendingCut& first, const PendingCut& second, const AnyCurve
         rootA->input == 0 && rootB->input == 0) {
         return exact::compare(rootA->parameter, rootB->parameter) == robust::Sign::zero;
     }
-    const auto exactOnCutter = [](const detail::ExactPoint& point, const AnyCurve& cutter) {
-        if (const auto* ellipse = std::get_if<Ellipse>(&cutter)) {
-            const auto meaning = detail::checkedEllipse(*ellipse, 0).value();
-            return detail::ellipseSign(meaning.support, point) == robust::Sign::zero;
+    const auto pointEqualsRoot = [](const detail::ExactPoint& point,
+                                    const detail::EllipseRoot& root, const AnyCurve& rootCutter) {
+        const auto* ellipse = std::get_if<Ellipse>(&rootCutter);
+        if (ellipse == nullptr || root.input != 1) {
+            return false;
         }
-        if (isPlainCurve(cutter)) {
-            const auto meaning = detail::checkedMeaning(asCurve(cutter), 0).value();
-            return detail::onCarrier(detail::carrierOf(meaning), point);
-        }
-        return false;
+        const auto meaning = detail::checkedEllipse(*ellipse, 0).value();
+        const auto form = detail::rationalForm(meaning.support);
+        const auto equalCoordinate = [&](const exact::Polynomial& coordinate,
+                                         const exact::Dyadic& rational,
+                                         const exact::Dyadic& radical) {
+            const auto rationalPart = (coordinate * point.weight) - (form.weight * rational);
+            const auto radicalPart = form.weight * -radical;
+            return signAtQuadratic(rationalPart, radicalPart, point.radicand, root.parameter) ==
+                   robust::Sign::zero;
+        };
+        return equalCoordinate(form.x, point.rational.x, point.radical.x) &&
+               equalCoordinate(form.y, point.rational.y, point.radical.y);
     };
     const auto rootOnCutter = [&host](const detail::EllipseRoot& root, const AnyCurve& rootCutter,
                                       const AnyCurve& otherCutter) {
@@ -233,12 +241,10 @@ bool sameExact(const PendingCut& first, const PendingCut& second, const AnyCurve
         return false;
     };
     if (a != nullptr && rootB != nullptr && first.cutter != nullptr && second.cutter != nullptr) {
-        return exactOnCutter(*a, *second.cutter) &&
-               rootOnCutter(*rootB, *second.cutter, *first.cutter);
+        return pointEqualsRoot(*a, *rootB, *second.cutter);
     }
     if (b != nullptr && rootA != nullptr && first.cutter != nullptr && second.cutter != nullptr) {
-        return exactOnCutter(*b, *first.cutter) &&
-               rootOnCutter(*rootA, *first.cutter, *second.cutter);
+        return pointEqualsRoot(*b, *rootA, *first.cutter);
     }
     if (rootA != nullptr && rootB != nullptr && first.cutter != nullptr &&
         second.cutter != nullptr) {
@@ -415,8 +421,12 @@ Result<AnyHostIntersections> intersectAlong(const AnyCurve& host, Extension host
                                                compareExactlyOnEllipse(point, item, *ellipse);
                                            return comparison && *comparison == robust::Sign::zero;
                                        });
-            if (sameOnEllipse ||
-                (!banded && ellipse == nullptr && sameExact(representatives[i], item, host)) ||
+            const bool sameOffEllipse =
+                ellipse == nullptr && !banded &&
+                std::ranges::any_of(mergedPoints[i], [&](const auto& point) {
+                    return sameExact(point, item, host);
+                });
+            if (sameOnEllipse || sameOffEllipse ||
                 (banded && sameSplinePassage(representatives[i], item))) {
                 match = i;
                 break;
