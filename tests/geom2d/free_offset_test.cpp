@@ -9,9 +9,79 @@
 
 #include <algorithm>
 #include <cmath>
+#include <functional>
+#include <numbers>
 
 namespace {
 using namespace solid_space::geom2d;
+
+// Independent analytic minimization, including all local minima and the two
+// ends. It does not call geom2d::nearest or the offset implementation.
+double analyticDistance(Point2 p, const std::function<Point2(double)>& at, double first,
+                        double last) {
+    const auto distance = [&](double u) {
+        const auto q = at(u);
+        return std::hypot(p.x - q.x, p.y - q.y);
+    };
+    constexpr int kSeeds = 32;
+    double best = std::min(distance(first), distance(last));
+    for (int i = 0; i < kSeeds; ++i) {
+        double lower = first + ((last - first) * static_cast<double>(i) / kSeeds);
+        double upper = first + ((last - first) * static_cast<double>(i + 1) / kSeeds);
+        for (int step = 0; step < 64; ++step) {
+            const double left = lower + ((upper - lower) / 3.0);
+            const double right = upper - ((upper - lower) / 3.0);
+            if (distance(left) < distance(right)) {
+                upper = right;
+            } else {
+                lower = left;
+            }
+        }
+        best = std::min(best, distance(lower + ((upper - lower) / 2.0)));
+    }
+    return best;
+}
+
+void expectDistances(const SplineOffset& offset, double distance, double tolerance,
+                     const std::function<double(Point2)>& measure) {
+    ASSERT_EQ(offset.outcome, OffsetOutcome::done);
+    for (const auto& piece : offset.pieces) {
+        EXPECT_EQ(piece.degree, 3);
+        EXPECT_TRUE(piece.weights.empty());
+        EXPECT_LE(piece.controlPoints.size(), kMaxOffsetControlPoints);
+        const double first = piece.knots[3];
+        const double last = piece.knots[piece.controlPoints.size()];
+        for (int i = 0; i <= 4000; ++i) {
+            const auto point =
+                pointAt(piece, first + ((last - first) * static_cast<double>(i) / 4000.0));
+            ASSERT_TRUE(point.hasValue());
+            ASSERT_NEAR(measure(point.value()), std::fabs(distance), tolerance)
+                << i << " point " << point.value().x << ", " << point.value().y;
+        }
+    }
+}
+
+void expectSamePieces(const SplineOffset& a, const SplineOffset& b, double tolerance) {
+    ASSERT_EQ(a.outcome, OffsetOutcome::done);
+    ASSERT_EQ(b.outcome, OffsetOutcome::done);
+    ASSERT_EQ(a.pieces.size(), b.pieces.size());
+    for (std::size_t i = 0; i < a.pieces.size(); ++i) {
+        for (const bool reverse : {false, true}) {
+            const auto& from = reverse ? b.pieces[i] : a.pieces[i];
+            const auto& to = reverse ? a.pieces[i] : b.pieces[i];
+            const double first = from.knots[3];
+            const double last = from.knots[from.controlPoints.size()];
+            for (int j = 0; j <= 100; ++j) {
+                const auto point =
+                    pointAt(from, first + ((last - first) * static_cast<double>(j) / 100.0));
+                ASSERT_TRUE(point.hasValue());
+                const auto foot = nearest(to, point.value());
+                ASSERT_TRUE(foot.hasValue());
+                EXPECT_LE(foot.value().distance, tolerance);
+            }
+        }
+    }
+}
 
 TEST(FreeOffset, CircleOutsideIsClosedAndAtTheRequestedDistance) {
     const Ellipse circle{{3.0, -2.0}, {5.0, 0.0}, 1.0, 0.0, 0.0};
@@ -154,6 +224,7 @@ TEST(FreeOffset, CornerOffsetDoesNotDependOnKnotParameterization) {
     ASSERT_TRUE(regularEnds.hasValue());
     ASSERT_TRUE(stretchedEnds.hasValue());
     constexpr double kTolerance = kRelativeOffsetSplineTolerance * 12.0;
+    expectSamePieces(regular.value(), stretched.value(), kTolerance);
     EXPECT_NEAR(regularEnds.value().start.x, stretchedEnds.value().start.x, kTolerance);
     EXPECT_NEAR(regularEnds.value().start.y, stretchedEnds.value().start.y, kTolerance);
     EXPECT_NEAR(regularEnds.value().end.x, stretchedEnds.value().end.x, kTolerance);
@@ -163,7 +234,7 @@ TEST(FreeOffset, CornerOffsetDoesNotDependOnKnotParameterization) {
 TEST(FreeOffset, FindsNonDyadicCusp) {
     Spline cusp;
     cusp.degree = 3;
-    cusp.controlPoints = {{0.0, 0.0}, {1.0, 1.0}, {0.0, 1.0}, {1.0, -3.0}};
+    cusp.controlPoints = {{0.0, 0.0}, {1.0, 1.0}, {0.0, 1.0}, {0.0, -3.0}};
     cusp.knots = {0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0};
     for (const double distance : {-0.25, 0.25}) {
         const auto result = offsetCurve(cusp, distance);
@@ -175,6 +246,215 @@ TEST(FreeOffset, FindsNonDyadicCusp) {
             EXPECT_TRUE(piece.weights.empty());
         }
     }
+}
+
+TEST(FreeOffset, CuspCapsAreCertifiedOnBothSidesAndAfterKnotInsertion) {
+    // The first is RS15a's cusp; the second is the non-dyadic root t=1/3
+    // from review 2 (the final control point is (0,-3), not (1,-3)).
+    for (const auto end : {Point2{1.0, 0.0}, Point2{0.0, -3.0}}) {
+        Spline cusp;
+        cusp.degree = 3;
+        cusp.controlPoints = {{0.0, 0.0}, {1.0, 1.0}, {0.0, 1.0}, end};
+        cusp.knots = {0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0};
+        // Independent de Casteljau split at 1/4: a triple knot, with
+        // exactly dyadic coefficients. PS10's insertKnot is not implemented.
+        const auto mix = [](Point2 a, Point2 b) {
+            return Point2{0.75 * a.x + 0.25 * b.x, 0.75 * a.y + 0.25 * b.y};
+        };
+        const auto q0 = mix(cusp.controlPoints[0], cusp.controlPoints[1]);
+        const auto q1 = mix(cusp.controlPoints[1], cusp.controlPoints[2]);
+        const auto q2 = mix(cusp.controlPoints[2], cusp.controlPoints[3]);
+        const auto r0 = mix(q0, q1);
+        const auto r1 = mix(q1, q2);
+        const auto tip = mix(r0, r1);
+        Spline inserted = cusp;
+        inserted.controlPoints = {cusp.controlPoints[0], q0, r0, tip, r1, q2, end};
+        inserted.knots = {0.0, 0.0, 0.0, 0.0, 0.25, 0.25, 0.25, 1.0, 1.0, 1.0, 1.0};
+        const auto analytic = [end](double t) {
+            const double v = 1.0 - t;
+            return Point2{(3.0 * v * v * t) + (end.x * t * t * t),
+                          (3.0 * v * t) + (end.y * t * t * t)};
+        };
+        for (const double d : {-0.25, 0.25}) {
+            const auto result = offsetCurve(cusp, d);
+            const auto changed = offsetCurve(inserted, d);
+            ASSERT_TRUE(result.hasValue());
+            ASSERT_TRUE(changed.hasValue());
+            const double tolerance =
+                kRelativeOffsetSplineTolerance * (end.y < 0.0 ? 32.0 / 9.0 : 1.0);
+            expectDistances(result.value(), d, tolerance,
+                            [&](Point2 p) { return analyticDistance(p, analytic, 0.0, 1.0); });
+            expectSamePieces(result.value(), changed.value(), tolerance);
+        }
+    }
+}
+
+TEST(FreeOffset, MultipleCuspsAndACornerUseTheSameTrimmingAndCertification) {
+    Spline source;
+    source.degree = 3;
+    source.controlPoints = {{0.0, 0.0},  {1.0, 1.0}, {0.0, 1.0}, {1.0, 0.0}, {2.0, -1.0},
+                            {1.0, -1.0}, {2.0, 0.0}, {2.5, 0.0}, {3.5, 0.0}, {4.0, 0.0}};
+    source.knots = {0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 2.0, 2.0, 2.0, 3.0, 3.0, 3.0, 3.0};
+    for (const double distance : {-0.25, 0.25}) {
+        const auto result = offsetCurve(source, distance);
+        ASSERT_TRUE(result.hasValue());
+        expectDistances(
+            result.value(), distance, kRelativeOffsetSplineTolerance * 4.0, [](Point2 p) {
+                const auto upper = [](double t) {
+                    return Point2{3.0 * t - 6.0 * t * t + 4.0 * t * t * t, 3.0 * t * (1.0 - t)};
+                };
+                const auto lower = [upper](double t) {
+                    const auto q = upper(t);
+                    return Point2{q.x + 1.0, -q.y};
+                };
+                return std::min({analyticDistance(p, upper, 0.0, 1.0),
+                                 analyticDistance(p, lower, 0.0, 1.0),
+                                 distanceToSegment(p, {2.0, 0.0}, {4.0, 0.0})});
+            });
+    }
+}
+
+TEST(FreeOffset, CutsAtAnEndpointDistanceCircleWithoutARawSelfIntersection) {
+    Spline source;
+    source.degree = 1;
+    source.controlPoints = {{0.0, 0.0}, {10.0, 0.0}, {10.0, 0.5}};
+    source.knots = {0.0, 0.0, 1.0, 2.0, 2.0};
+    const auto result = offsetCurve(source, 1.0);
+    ASSERT_TRUE(result.hasValue());
+    ASSERT_EQ(result.value().outcome, OffsetOutcome::done);
+    ASSERT_EQ(result.value().pieces.size(), 1U);
+    const auto ends = endpoints(result.value().pieces.front()).value();
+    EXPECT_NEAR(ends.start.x, 0.0, 1e-12);
+    EXPECT_NEAR(ends.start.y, 1.0, 1e-12);
+    EXPECT_NEAR(ends.end.x, 10.0 - std::sqrt(0.75), kRelativeNearestError * 10.0);
+    EXPECT_NEAR(ends.end.y, 1.0, kRelativeNearestError * 10.0);
+    expectDistances(result.value(), 1.0, kRelativeOffsetSplineTolerance * 10.0, [](Point2 p) {
+        return std::min(distanceToSegment(p, {0.0, 0.0}, {10.0, 0.0}),
+                        distanceToSegment(p, {10.0, 0.0}, {10.0, 0.5}));
+    });
+}
+
+Spline rationalEllipse(bool topStart) {
+    Spline ellipse;
+    ellipse.degree = 2;
+    ellipse.controlPoints = {{5.0, 0.0},   {5.0, 2.0},  {0.0, 2.0},  {-5.0, 2.0}, {-5.0, 0.0},
+                             {-5.0, -2.0}, {0.0, -2.0}, {5.0, -2.0}, {5.0, 0.0}};
+    if (topStart) {
+        std::rotate(ellipse.controlPoints.begin(), ellipse.controlPoints.begin() + 2,
+                    ellipse.controlPoints.end() - 1);
+        ellipse.controlPoints.back() = ellipse.controlPoints.front();
+    }
+    ellipse.weights = {1.0, std::sqrt(0.5), 1.0, std::sqrt(0.5), 1.0, std::sqrt(0.5),
+                       1.0, std::sqrt(0.5), 1.0};
+    ellipse.knots = {0.0, 0.0, 0.0, 1.0, 1.0, 2.0, 2.0, 3.0, 3.0, 4.0, 4.0, 4.0};
+    return ellipse;
+}
+
+TEST(FreeOffset, ClosedSplineCutsAreCyclicAndThePieceThroughTheStartComesLast) {
+    for (const bool topStart : {false, true}) {
+        const auto result = offsetCurve(rationalEllipse(topStart), 1.2);
+        ASSERT_TRUE(result.hasValue());
+        ASSERT_EQ(result.value().outcome, OffsetOutcome::done);
+        ASSERT_EQ(result.value().pieces.size(), 2U);
+        const double x = std::sqrt(21.0 * (1.0 - (1.2 * 1.2 / 4.0)));
+        const auto first = endpoints(result.value().pieces.front()).value();
+        const auto last = endpoints(result.value().pieces.back()).value();
+        EXPECT_NEAR(first.start.x, topStart ? -x : x, 2e-10);
+        EXPECT_NEAR(first.end.x, topStart ? x : -x, 2e-10);
+        EXPECT_NEAR(last.start.x, topStart ? x : -x, 2e-10);
+        EXPECT_NEAR(last.end.x, topStart ? -x : x, 2e-10);
+        for (const auto point : {first.start, first.end, last.start, last.end}) {
+            EXPECT_NEAR(point.y, 0.0, 2e-10);
+        }
+        expectDistances(result.value(), 1.2, kRelativeOffsetSplineTolerance * 10.0, [](Point2 p) {
+            return analyticDistance(
+                p, [](double t) { return Point2{5.0 * std::cos(t), 2.0 * std::sin(t)}; }, 0.0,
+                2.0 * std::numbers::pi);
+        });
+    }
+}
+
+TEST(FreeOffset, ClosedSquareHasTheSeamCornerAndRetainsItsInnerBoundary) {
+    Spline square;
+    square.degree = 1;
+    square.controlPoints = {{0.0, 0.0}, {4.0, 0.0}, {4.0, 4.0}, {0.0, 4.0}, {0.0, 0.0}};
+    square.knots = {0.0, 0.0, 1.0, 2.0, 3.0, 4.0, 4.0};
+    for (const double d : {-1.0, 1.0}) {
+        const auto result = offsetCurve(square, d);
+        ASSERT_TRUE(result.hasValue());
+        ASSERT_EQ(result.value().outcome, OffsetOutcome::done);
+        ASSERT_EQ(result.value().pieces.size(), 1U);
+        const auto ends = endpoints(result.value().pieces.front()).value();
+        EXPECT_EQ(ends.start.x, ends.end.x);
+        EXPECT_EQ(ends.start.y, ends.end.y);
+        expectDistances(result.value(), d, kRelativeOffsetSplineTolerance * 4.0, [](Point2 p) {
+            return std::min({distanceToSegment(p, {0.0, 0.0}, {4.0, 0.0}),
+                             distanceToSegment(p, {4.0, 0.0}, {4.0, 4.0}),
+                             distanceToSegment(p, {4.0, 4.0}, {0.0, 4.0}),
+                             distanceToSegment(p, {0.0, 4.0}, {0.0, 0.0})});
+        });
+    }
+}
+
+TEST(FreeOffset, EllipticalArcsUseOnlyTheirOwnSourceAndDomain) {
+    const double pi = std::numbers::pi;
+    const Ellipse upper{{0.0, 0.0}, {5.0, 0.0}, 0.4, 0.3, pi - 0.3};
+    const auto uncut = offsetCurve(upper, 1.2);
+    ASSERT_TRUE(uncut.hasValue());
+    ASSERT_EQ(uncut.value().outcome, OffsetOutcome::done);
+    ASSERT_EQ(uncut.value().pieces.size(), 1U);
+    const auto ends = endpoints(uncut.value().pieces.front()).value();
+    const double speed = std::hypot(5.0 * std::sin(0.3), 2.0 * std::cos(0.3));
+    const double x = 5.0 * std::cos(0.3) - (2.4 * std::cos(0.3) / speed);
+    const double y = 2.0 * std::sin(0.3) - (6.0 * std::sin(0.3) / speed);
+    EXPECT_NEAR(ends.start.x, x, 3e-13);
+    EXPECT_NEAR(ends.start.y, y, 3e-13);
+    EXPECT_NEAR(ends.end.x, -x, 3e-13);
+    EXPECT_NEAR(ends.end.y, y, 3e-13);
+    expectDistances(
+        uncut.value(), 1.2, kRelativeOffsetSplineTolerance * 10.0 * std::cos(0.3), [pi](Point2 p) {
+            return analyticDistance(
+                p, [](double t) { return Point2{5.0 * std::cos(t), 2.0 * std::sin(t)}; }, 0.3,
+                pi - 0.3);
+        });
+    const Ellipse half{{0.0, 0.0}, {5.0, 0.0}, 0.4, -pi / 2.0, pi / 2.0};
+    const auto vanished = offsetCurve(half, 2.5);
+    ASSERT_TRUE(vanished.hasValue());
+    EXPECT_EQ(vanished.value().outcome, OffsetOutcome::vanished);
+    const auto cut = offsetCurve(half, 1.2);
+    ASSERT_TRUE(cut.hasValue());
+    ASSERT_EQ(cut.value().outcome, OffsetOutcome::done);
+    EXPECT_EQ(cut.value().pieces.size(), 2U);
+}
+
+TEST(FreeOffset, ChecksTheDomainOnRetainedExactPiecesIncludingInteriorExtrema) {
+    const Ellipse circle{{0x1p50 - 15.0, 0.0}, {10.0, 0.0}, 1.0, 0.0, 0.0};
+    const auto inside = offsetCurve(circle, 9.0);
+    ASSERT_TRUE(inside.hasValue());
+    EXPECT_EQ(inside.value().outcome, OffsetOutcome::done);
+    ASSERT_EQ(inside.value().pieces.size(), 1U);
+    auto localCircle = inside.value().pieces.front();
+    for (auto& point : localCircle.controlPoints) {
+        point.x -= circle.center.x;
+    }
+    expectDistances(SplineOffset{OffsetOutcome::done, {localCircle}}, 1.0,
+                    kRelativeOffsetSplineTolerance * 20.0,
+                    [](Point2 p) { return std::hypot(p.x, p.y); });
+    const Ellipse outside{
+        {0x1p50 - 20.0, 0.0}, {10.0, 0.0}, 1.0, std::numbers::pi, std::numbers::pi};
+    const auto beyond = offsetCurve(outside, -1000.0);
+    ASSERT_FALSE(beyond.hasValue());
+    EXPECT_EQ(beyond.diagnosis().code, DiagnosisCode::outOfDomain);
+    EXPECT_EQ(beyond.diagnosis().input, 1U);
+    Spline quadratic;
+    quadratic.degree = 2;
+    quadratic.controlPoints = {
+        {0x1p50 - 1000.0, -1000.0}, {0x1p50 - 1.0, 0.0}, {0x1p50 - 1000.0, 1000.0}};
+    quadratic.knots = {0.0, 0.0, 0.0, 1.0, 1.0, 1.0};
+    const auto spline = offsetCurve(quadratic, -600.0);
+    ASSERT_FALSE(spline.hasValue());
+    EXPECT_EQ(spline.diagnosis().code, DiagnosisCode::outOfDomain);
+    EXPECT_EQ(spline.diagnosis().input, 1U);
 }
 
 TEST(FreeOffset, PairAdapterPreservesUnresolvedCellsWithoutTurningThemIntoNearZones) {
