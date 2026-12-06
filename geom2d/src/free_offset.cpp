@@ -148,7 +148,7 @@ std::vector<double> cuspParameters(const detail::SplineMeaning& spline) {
         if (exact::certainSign(derivativeRange.x) || exact::certainSign(derivativeRange.y)) {
             continue;
         }
-        const auto speedSquared = [&spline, index](double u) {
+        const auto speedSquared = [&spline](double u) {
             const auto value = detail::derivativesAt(spline, u, 1, detail::SpanSide::after)[1];
             return (value.x.centre * value.x.centre) + (value.y.centre * value.y.centre);
         };
