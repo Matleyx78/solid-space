@@ -8,9 +8,16 @@
 #include <gtest/gtest.h>
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
+#include <condition_variable>
+#include <cstdio>
+#include <cstdlib>
 #include <functional>
+#include <mutex>
 #include <numbers>
+#include <optional>
+#include <thread>
 
 namespace {
 using namespace solid_space::geom2d;
@@ -374,19 +381,217 @@ TEST(FreeOffset, ClosedSplineCutsAreCyclicAndThePieceThroughTheStartComesLast) {
     }
 }
 
-TEST(FreeOffset, ClosedSquareHasTheSeamCornerAndRetainsItsInnerBoundary) {
+// These regressions used to hang inside offsetCurve. A cooperative timeout
+// cannot interrupt it; aborting the test process also works on Windows and
+// prevents an unbounded CI run. Ordinary calls finish in well under a second.
+auto offsetWithDeadline(const Spline& source, double distance) {
+    const std::jthread deadline([](const std::stop_token& stop) {
+        std::mutex mutex;
+        std::unique_lock lock(mutex);
+        std::condition_variable_any wake;
+        wake.wait_for(lock, stop, std::chrono::seconds(30), [] { return false; });
+        if (!stop.stop_requested()) {
+            static_cast<void>(
+                std::fputs("offsetCurve exceeded the 30 second regression deadline\n", stderr));
+            std::abort();
+        }
+    });
+    return offsetCurve(source, distance);
+}
+
+std::vector<Spline> equivalentCorners(double length) {
+    Spline linear;
+    linear.degree = 1;
+    linear.controlPoints = {{0.0, 0.0}, {length, 0.0}, {length, length}};
+    linear.knots = {0.0, 0.0, 1.0, 2.0, 2.0};
+    Spline stretched = linear;
+    stretched.knots = {0.0, 0.0, 0.1, 5.0, 5.0};
+    Spline quadratic;
+    quadratic.degree = 2;
+    quadratic.controlPoints = {{0.0, 0.0}, {length, 0.0}, {length, 0.0}, {length, length}};
+    quadratic.knots = {0.0, 0.0, 0.0, 1.0, 2.0, 2.0, 2.0};
+    Spline cubic;
+    cubic.degree = 3;
+    cubic.controlPoints = {{0.0, 0.0},    {length / 2.0, 0.0},    {length, 0.0},   {length, 0.0},
+                           {length, 0.0}, {length, length / 2.0}, {length, length}};
+    cubic.knots = {0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 2.0, 2.0, 2.0, 2.0};
+    return {linear, stretched, quadratic, cubic};
+}
+
+void expectCornerPieces(const SplineOffset& offset, double length, double distance) {
+    ASSERT_EQ(offset.outcome, OffsetOutcome::done);
+    ASSERT_EQ(offset.pieces.size(), distance > 0.0 ? 2U : 1U);
+    const std::vector<Point2> starts =
+        distance > 0.0 ? std::vector<Point2>{{0.0, distance}, {length - distance, distance}}
+                       : std::vector<Point2>{{0.0, distance}};
+    const std::vector<Point2> ends =
+        distance > 0.0
+            ? std::vector<Point2>{{length - distance, distance}, {length - distance, length}}
+            : std::vector<Point2>{{length - distance, length}};
+    const double endpointError = kRelativeNearestError * length;
+    for (std::size_t i = 0; i < starts.size(); ++i) {
+        const auto bounds = endpoints(offset.pieces[i]);
+        ASSERT_TRUE(bounds.hasValue());
+        EXPECT_NEAR(bounds.value().start.x, starts[i].x, endpointError);
+        EXPECT_NEAR(bounds.value().start.y, starts[i].y, endpointError);
+        EXPECT_NEAR(bounds.value().end.x, ends[i].x, endpointError);
+        EXPECT_NEAR(bounds.value().end.y, ends[i].y, endpointError);
+        const auto closed = isClosed(offset.pieces[i]);
+        ASSERT_TRUE(closed.hasValue());
+        EXPECT_FALSE(closed.value());
+    }
+    const double tolerance = kRelativeOffsetSplineTolerance * length;
+    expectDistances(offset, distance, tolerance, [length](Point2 point) {
+        return std::min(distanceToSegment(point, {0.0, 0.0}, {length, 0.0}),
+                        distanceToSegment(point, {length, 0.0}, {length, length}));
+    });
+    // Check the other direction independently: the kept raw lines and the
+    // outer quarter circle must all be covered, not just the returned ends.
+    for (int i = 0; i <= 100; ++i) {
+        const double t = static_cast<double>(i) / 100.0;
+        const double keptLength = distance > 0.0 ? length - distance : length;
+        const Point2 horizontal{t * keptLength, distance};
+        const Point2 vertical{length - distance, length - (t * keptLength)};
+        const auto firstFoot = nearest(offset.pieces.front(), horizontal);
+        const auto lastFoot = nearest(offset.pieces.back(), vertical);
+        ASSERT_TRUE(firstFoot.hasValue());
+        ASSERT_TRUE(lastFoot.hasValue());
+        EXPECT_LE(firstFoot.value().distance, tolerance);
+        EXPECT_LE(lastFoot.value().distance, tolerance);
+        if (distance < 0.0) {
+            const double angle = (t - 1.0) * std::numbers::pi / 2.0;
+            const Point2 arc{length - (distance * std::cos(angle)), -distance * std::sin(angle)};
+            const auto foot = nearest(offset.pieces.front(), arc);
+            ASSERT_TRUE(foot.hasValue());
+            EXPECT_LE(foot.value().distance, tolerance);
+        }
+    }
+}
+
+TEST(FreeOffset, CornerLoopsSplitEquivalentLinearQuadraticAndCubicSources) {
+    // Review round 3: the same L must have the same topology, including the simple
+    // quadratic knot with C' = 0 and the cubic Kink with repeated controls.
+    for (const double length : {6.0, 10.0}) {
+        for (const double distance : {1.0, -1.0}) {
+            std::optional<SplineOffset> reference;
+            for (const auto& source : equivalentCorners(length)) {
+                SCOPED_TRACE(::testing::Message() << "length " << length << " distance " << distance
+                                                  << " degree " << source.degree);
+                const auto result = offsetWithDeadline(source, distance);
+                ASSERT_TRUE(result.hasValue());
+                expectCornerPieces(result.value(), length, distance);
+                if (reference) {
+                    expectSamePieces(*reference, result.value(),
+                                     kRelativeOffsetSplineTolerance * length);
+                } else {
+                    reference = result.value();
+                }
+            }
+        }
+    }
+}
+
+TEST(FreeOffset, SmallStationaryQuadraticCornerReturnsItsOuterArc) {
+    const auto source = equivalentCorners(1.0)[2];
+    const auto result = offsetWithDeadline(source, -0.5);
+    ASSERT_TRUE(result.hasValue());
+    expectCornerPieces(result.value(), 1.0, -0.5);
+}
+
+TEST(FreeOffset, StationarySimpleKnotWithOppositeDirectionsGetsTheTipCap) {
+    Spline source;
+    source.degree = 2;
+    source.controlPoints = {{0.0, 0.0}, {1.0, 0.0}, {1.0, 0.0}, {0.5, 0.0}};
+    source.knots = {0.0, 0.0, 0.0, 1.0, 2.0, 2.0, 2.0};
+    // At the simple knot both first derivatives vanish. The arrival comes
+    // from an even derivative and reverses its sign; the cap goes through
+    // (1 + |d|, 0), on both sides of the source.
+    for (const double distance : {-0.25, 0.25}) {
+        const auto result = offsetWithDeadline(source, distance);
+        ASSERT_TRUE(result.hasValue());
+        ASSERT_EQ(result.value().outcome, OffsetOutcome::done);
+        ASSERT_EQ(result.value().pieces.size(), 1U);
+        const auto& piece = result.value().pieces.front();
+        const auto ends = endpoints(piece).value();
+        EXPECT_NEAR(ends.start.x, 0.0, kRelativeNearestError);
+        EXPECT_NEAR(ends.start.y, distance, kRelativeNearestError);
+        EXPECT_NEAR(ends.end.x, 0.5, kRelativeNearestError);
+        EXPECT_NEAR(ends.end.y, -distance, kRelativeNearestError);
+        expectDistances(result.value(), distance, kRelativeOffsetSplineTolerance,
+                        [](Point2 p) { return distanceToSegment(p, {0.0, 0.0}, {1.0, 0.0}); });
+        for (int i = 0; i <= 100; ++i) {
+            const double angle = (static_cast<double>(i) / 100.0 - 0.5) * std::numbers::pi;
+            const Point2 cap{1.0 + (std::fabs(distance) * std::cos(angle)),
+                             std::fabs(distance) * std::sin(angle)};
+            const auto foot = nearest(piece, cap);
+            ASSERT_TRUE(foot.hasValue());
+            EXPECT_LE(foot.value().distance, kRelativeOffsetSplineTolerance);
+        }
+    }
+}
+
+TEST(FreeOffset, NearlySmoothClosedSeamHasABoundedSearch) {
+    // RS15c: parallela-libera-autocad2-o1-spline-chiusa-fuori. The two
+    // exact seam directions differ by about 7e-15 radians. Its tiny arc
+    // must not receive the same parameter width as the whole source.
+    Spline source;
+    source.degree = 3;
+    source.controlPoints = {{14.2, 204.6},
+                            {20.08356198339369, 198.7364280369946},
+                            {42.28887715739082, 195.0878354375045},
+                            {53.84961876962468, 226.1467698341874},
+                            {28.51909450918712, 243.4533760206427},
+                            {4.059534403865763, 228.435977788867},
+                            {8.901499118178373, 209.8804986680344},
+                            {14.2, 204.6}};
+    source.knots = {0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    24.91947029934625,
+                    49.0429028909158,
+                    73.79224631655033,
+                    95.29038577093102,
+                    117.7318652230527,
+                    117.7318652230527,
+                    117.7318652230527,
+                    117.7318652230527};
+    const auto result = offsetWithDeadline(source, -2.3);
+    ASSERT_TRUE(result.hasValue());
+    ASSERT_EQ(result.value().outcome, OffsetOutcome::done);
+    ASSERT_EQ(result.value().pieces.size(), 1U);
+    const auto ends = endpoints(result.value().pieces.front());
+    ASSERT_TRUE(ends.hasValue());
+    EXPECT_EQ(ends.value().start.x, ends.value().end.x);
+    EXPECT_EQ(ends.value().start.y, ends.value().end.y);
+}
+
+TEST(FreeOffset, ClosedSquareHasFourOpenInnerPiecesAndOneClosedOuterPiece) {
     Spline square;
     square.degree = 1;
     square.controlPoints = {{0.0, 0.0}, {4.0, 0.0}, {4.0, 4.0}, {0.0, 4.0}, {0.0, 0.0}};
     square.knots = {0.0, 0.0, 1.0, 2.0, 3.0, 4.0, 4.0};
+    const std::vector<Point2> innerEnds{{1.0, 1.0}, {3.0, 1.0}, {3.0, 3.0}, {1.0, 3.0}, {1.0, 1.0}};
     for (const double d : {-1.0, 1.0}) {
-        const auto result = offsetCurve(square, d);
+        const auto result = offsetWithDeadline(square, d);
         ASSERT_TRUE(result.hasValue());
         ASSERT_EQ(result.value().outcome, OffsetOutcome::done);
-        ASSERT_EQ(result.value().pieces.size(), 1U);
-        const auto ends = endpoints(result.value().pieces.front()).value();
-        EXPECT_EQ(ends.start.x, ends.end.x);
-        EXPECT_EQ(ends.start.y, ends.end.y);
+        ASSERT_EQ(result.value().pieces.size(), d > 0.0 ? 4U : 1U);
+        for (std::size_t i = 0; i < result.value().pieces.size(); ++i) {
+            const auto ends = endpoints(result.value().pieces[i]).value();
+            const auto closed = isClosed(result.value().pieces[i]);
+            ASSERT_TRUE(closed.hasValue());
+            EXPECT_EQ(closed.value(), d < 0.0);
+            if (d < 0.0) {
+                EXPECT_EQ(ends.start.x, ends.end.x);
+                EXPECT_EQ(ends.start.y, ends.end.y);
+            } else {
+                EXPECT_NEAR(ends.start.x, innerEnds[i].x, kRelativeNearestError * 4.0);
+                EXPECT_NEAR(ends.start.y, innerEnds[i].y, kRelativeNearestError * 4.0);
+                EXPECT_NEAR(ends.end.x, innerEnds[i + 1].x, kRelativeNearestError * 4.0);
+                EXPECT_NEAR(ends.end.y, innerEnds[i + 1].y, kRelativeNearestError * 4.0);
+            }
+        }
         expectDistances(result.value(), d, kRelativeOffsetSplineTolerance * 4.0, [](Point2 p) {
             return std::min({distanceToSegment(p, {0.0, 0.0}, {4.0, 0.0}),
                              distanceToSegment(p, {4.0, 0.0}, {4.0, 4.0}),
