@@ -57,10 +57,11 @@ std::int64_t expectedLimit(const Value* wanted, std::int64_t actual) {
         return actual;
     }
     const auto* limit = wanted->find("al_piu_punti_di_controllo");
-    if (limit == nullptr || limit->kind() != Value::Kind::exact || !limit->representable()) {
+    if (limit == nullptr || limit->kind() != Value::Kind::exact) {
         return actual;
     }
-    return std::max(actual, static_cast<std::int64_t>(*limit->representable()));
+    const auto represented = limit->representable();
+    return represented ? std::max(actual, static_cast<std::int64_t>(*represented)) : actual;
 }
 
 Value writePiece(const geom2d::Spline& spline, const Value* wanted, double tolerance) {
