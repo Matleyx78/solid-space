@@ -303,6 +303,18 @@ TEST(AnyFillet, CircleSideFollowsLocalCurvatureRatherThanItsCenter) {
     nearPoint(result.onFirst.point, {9.6332091433, -0.5367040749}, error);
 }
 
+TEST(AnyFillet, SplineCircleSideFollowsLocalCurvatureRatherThanItsCenter) {
+    const AnyCurve spline = geom2d::Spline{2, {0, 0, 0, 1, 1, 1}, {{0, 0}, {4, 4}, {8, 0}}, {}};
+    const AnyCurve line = geom2d::Segment{{-20, -7.97}, {30, -7.97}};
+    const auto answer = geom2d::fillet(spline, {2.88, 1.8}, line, {4.23, -7.97}, 5);
+    ASSERT_TRUE(answer.hasValue());
+    const auto& result = answer.value();
+    ASSERT_EQ(result.outcome, geom2d::TangencyOutcome::found);
+    constexpr double kError = 1e-9;
+    nearPoint(result.center, {4.2403856970, -2.97}, kError);
+    nearPoint(result.onFirst.point, {2.0432781173, 1.5214049342}, kError);
+}
+
 TEST(AnyFillet, EquivalentCarriersGiveInfinitelyManyCirclesImmediately) {
     const auto infinitelyMany = [](const AnyCurve& first, Point2 pickFirst, const AnyCurve& second,
                                    Point2 pickSecond, double radius) {
@@ -322,6 +334,33 @@ TEST(AnyFillet, EquivalentCarriersGiveInfinitelyManyCirclesImmediately) {
     const geom2d::Spline reversed{2, {0, 0, 0, 1, 1, 1}, {{8, 0}, {4, 4}, {0, 0}}, {}};
     infinitelyMany(spline, {2, 3}, scaled, {6, 3}, 0.5);
     infinitelyMany(spline, {2, 0.5}, reversed, {6, 0.5}, 0.5);
+}
+
+TEST(AnyFillet, AlternateAndBandCloseCarriersReturnWithoutSubdivision) {
+    const auto infinitelyMany = [](const AnyCurve& first, Point2 pickFirst, const AnyCurve& second,
+                                   Point2 pickSecond, double radius) {
+        const auto answer = geom2d::fillet(first, pickFirst, second, pickSecond, radius);
+        ASSERT_TRUE(answer.hasValue());
+        EXPECT_EQ(answer.value().outcome, geom2d::TangencyOutcome::infinitelyMany);
+    };
+
+    const geom2d::Spline rational{2, {0, 0, 0, 1, 1, 1}, {{0, 0}, {4, 4}, {8, 0}}, {1, 0.5, 1}};
+    const geom2d::Spline scaledWeights{2, {0, 0, 0, 1, 1, 1}, {{0, 0}, {4, 4}, {8, 0}}, {2, 1, 2}};
+    infinitelyMany(rational, {2, 3}, scaledWeights, {6, 3}, 0.5);
+
+    const geom2d::Spline parabola{2, {0, 0, 0, 1, 1, 1}, {{0, 0}, {4, 4}, {8, 0}}, {}};
+    const geom2d::Spline inserted{2, {0, 0, 0, 0.5, 1, 1, 1}, {{0, 0}, {2, 2}, {6, 2}, {8, 0}}, {}};
+    infinitelyMany(parabola, {2, 3}, inserted, {6, 3}, 0.5);
+
+    infinitelyMany(geom2d::Ellipse{{0, 0}, {0.3, 0}, 1}, {0, 0.25}, geom2d::Circle{{0, 0}, 0.1},
+                   {0, 0.15}, 0.1);
+    infinitelyMany(geom2d::Ellipse{{0, 0}, {6, 0}, 0.5}, {0, 1},
+                   geom2d::Ellipse{{0, 0}, {6, 0}, std::nextafter(0.5, 1.0)}, {1, 1}, 1);
+
+    const geom2d::Spline thirds{2, {0, 0, 0, 1, 3, 3, 3}, {{0, 0}, {2, 4}, {6, 4}, {8, 0}}, {}};
+    const geom2d::Spline tenths{
+        2, {0, 0, 0, 0.1, 0.3, 0.3, 0.3}, {{0, 0}, {2, 4}, {6, 4}, {8, 0}}, {}};
+    infinitelyMany(thirds, {2, 2.5}, tenths, {6, 2.5}, 0.5);
 }
 
 TEST(AnyFillet, AStationaryInitialSpanUsesTheDepartureTangent) {

@@ -836,6 +836,60 @@ bool samePoint(Point2 a, Point2 b) {
     return a.x == b.x && a.y == b.y;
 }
 
+struct SampledSplinePoint {
+    Point2 point;
+    Point2 tangent;
+};
+
+SampledSplinePoint sampleAt(const detail::SplineMeaning& spline, double fraction) {
+    const double parameter = spline.first + fraction * (spline.last - spline.first);
+    const auto values = detail::derivativesAt(
+        spline, parameter, 1, fraction == 1.0 ? detail::SpanSide::before : detail::SpanSide::after);
+    return {{values[0].x.centre, values[0].y.centre}, {values[1].x.centre, values[1].y.centre}};
+}
+
+Point2 sampledOffset(const SampledSplinePoint& sample, int side, double radius) {
+    const double speed = length(sample.tangent);
+    return add(sample.point, scale({-sample.tangent.y, sample.tangent.x},
+                                   static_cast<double>(side) * radius / speed));
+}
+
+// Equivalent rational splines have many representations: all weights may be
+// scaled, knots may be inserted, and the parameter may be affinely changed.
+// Do not send coincident (or band-close) offset stretches to PS4: its root
+// subdivision deliberately targets isolated intersections. Uniform samples
+// are only a band decision; exact equality is not inferred from them.
+bool sampledSplineOffsetsShareBand(const Spline& first, const Spline& second, int firstSide,
+                                   int secondSide, double radius, double delta) {
+    const auto a = detail::checkedSpline(first, 0).value();
+    const auto b = detail::checkedSpline(second, 0).value();
+    constexpr int kSampleCount = 33;
+    for (const bool reversed : {false, true}) {
+        bool close = true;
+        for (int i = 0; i < kSampleCount; ++i) {
+            const double fraction = static_cast<double>(i) / (kSampleCount - 1);
+            const auto av = sampleAt(a, fraction);
+            auto bv = sampleAt(b, reversed ? 1.0 - fraction : fraction);
+            if (reversed) {
+                bv.tangent = scale(bv.tangent, -1.0);
+            }
+            const Point2 ao = sampledOffset(av, firstSide, radius);
+            const Point2 bo = sampledOffset(bv, reversed ? -secondSide : secondSide, radius);
+            const double tangentScale = length(av.tangent) * length(bv.tangent);
+            if (length(subtract(ao, bo)) > delta || tangentScale == 0.0 ||
+                dot(av.tangent, bv.tangent) <= 0.0 ||
+                std::fabs(cross(av.tangent, bv.tangent)) > delta * tangentScale) {
+                close = false;
+                break;
+            }
+        }
+        if (close) {
+            return true;
+        }
+    }
+    return false;
+}
+
 std::optional<int> sameSplineImage(const Spline& first, const Spline& second) {
     if (first.degree != second.degree || first.knots.size() != second.knots.size() ||
         first.controlPoints.size() != second.controlPoints.size() ||
@@ -891,26 +945,36 @@ std::optional<CircularCarrier> circularCarrier(const AnyCurve& curve) {
 }
 
 bool sharedOffsetLocus(const AnyCurve& first, const AnyCurve& second, int firstSide, int secondSide,
-                       double radius) {
+                       double radius, double delta) {
     const auto firstCircle = circularCarrier(first);
     const auto secondCircle = circularCarrier(second);
-    if (firstCircle && secondCircle && samePoint(firstCircle->center, secondCircle->center)) {
-        return std::fabs(firstCircle->radius - firstSide * radius) ==
-               std::fabs(secondCircle->radius - secondSide * radius);
+    if (firstCircle && secondCircle) {
+        return length(subtract(firstCircle->center, secondCircle->center)) <= delta &&
+               std::fabs(std::fabs(firstCircle->radius - firstSide * radius) -
+                         std::fabs(secondCircle->radius - secondSide * radius)) <= delta;
     }
     if (const auto* a = std::get_if<Ellipse>(&first)) {
         const auto* b = std::get_if<Ellipse>(&second);
-        const bool sameAxis = b != nullptr && a->ratio == b->ratio &&
-                              samePoint(a->center, b->center) &&
-                              (samePoint(a->majorAxis, b->majorAxis) ||
-                               samePoint(a->majorAxis, {-b->majorAxis.x, -b->majorAxis.y}));
-        return sameAxis && firstSide == secondSide;
+        if (b == nullptr || firstSide != secondSide) {
+            return false;
+        }
+        const auto closeVector = [delta](Point2 x, Point2 y) {
+            return length(subtract(x, y)) <= delta;
+        };
+        const Point2 aMinor{-a->majorAxis.y * a->ratio, a->majorAxis.x * a->ratio};
+        const Point2 bMinor{-b->majorAxis.y * b->ratio, b->majorAxis.x * b->ratio};
+        const bool sameDirection =
+            closeVector(a->majorAxis, b->majorAxis) && closeVector(aMinor, bMinor);
+        const bool oppositeDirection = closeVector(a->majorAxis, scale(b->majorAxis, -1.0)) &&
+                                       closeVector(aMinor, scale(bMinor, -1.0));
+        return closeVector(a->center, b->center) && (sameDirection || oppositeDirection);
     }
     if (const auto* a = std::get_if<Spline>(&first)) {
         const auto* b = std::get_if<Spline>(&second);
         if (b != nullptr) {
             const auto orientation = sameSplineImage(*a, *b);
-            return orientation && firstSide == secondSide * *orientation;
+            return (orientation && firstSide == secondSide * *orientation) ||
+                   sampledSplineOffsetsShareBand(*a, *b, firstSide, secondSide, radius, delta);
         }
     }
     return false;
@@ -966,7 +1030,7 @@ Result<AnyFillet> positiveFillet(const AnyCurve& first, Point2 pickFirst, const 
     if (const auto classical = linearSplineFillet(first, pickFirst, second, pickSecond, radius)) {
         return *classical;
     }
-    if (sharedOffsetLocus(first, second, firstSide, secondSide, radius)) {
+    if (sharedOffsetLocus(first, second, firstSide, secondSide, radius, delta)) {
         AnyFillet result;
         result.outcome = TangencyOutcome::infinitelyMany;
         return result;
