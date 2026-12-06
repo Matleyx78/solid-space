@@ -395,6 +395,14 @@ Result<Spline> part(const Spline& spline, SplinePosition first, SplinePosition s
         if (b == meaning.last) {
             b = meaning.first;
         }
+        const bool constant =
+            b > a ? constantOnInterval(spline, a, b)
+                  : (a == meaning.last || constantOnInterval(spline, a, meaning.last)) &&
+                        (b == meaning.first || constantOnInterval(spline, meaning.first, b));
+        if (constant) {
+            return diagnosis(DiagnosisCode::degenerateCurve, 2,
+                             "the exact stretch is a single point");
+        }
         if (a == meaning.first && b == meaning.first) {
             return finishPart(clampedPart(spline, meaning.first, meaning.last), meaning, a, b);
         }

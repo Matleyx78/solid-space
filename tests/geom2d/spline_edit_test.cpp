@@ -92,6 +92,25 @@ TEST(SplineEdit, PartRejectsNonDyadicConstantStretchesExactly) {
     }
 }
 
+TEST(SplineEdit, PartRejectsConstantStretchesOfClosedSplinesExactly) {
+    const std::vector<Spline> splines{
+        {1, {0, 0, 1, 2, 3, 4, 4}, {{0, 0}, {1, 0}, {1, 0}, {0, 1}, {0, 0}}, {}},
+        {1,
+         {0, 0, 1, 2, 3, 4, 4},
+         {{0, 0}, {0.1, 0.7}, {0.1, 0.7}, {0, 1}, {0, 0}},
+         {}},
+        {2,
+         {0, 0, 0, 1, 2, 3, 4, 4, 4},
+         {{0, 0}, {0.1, 0.7}, {0.1, 0.7}, {0.1, 0.7}, {0, 1}, {0, 0}},
+         {1, 0.7, 1.3, 0.9, 1, 1}}};
+    for (const auto& spline : splines) {
+        const auto result = part(spline, {Location::inside, 1.3}, {Location::inside, 1.6});
+        ASSERT_FALSE(result.hasValue());
+        EXPECT_EQ(result.diagnosis().code, DiagnosisCode::degenerateCurve);
+        EXPECT_EQ(result.diagnosis().input, 2U);
+    }
+}
+
 TEST(SplineEdit, WholeClosedPartIsClamped) {
     const Spline spline{
         2, {0, 1, 2, 3, 4, 5, 6, 7, 8}, {{0, 0}, {2, 0}, {2, 2}, {0, 2}, {0, 0}, {2, 0}}, {}};
