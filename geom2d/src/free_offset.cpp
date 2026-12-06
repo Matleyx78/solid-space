@@ -12,7 +12,9 @@
 
 #include <algorithm>
 #include <cmath>
+#include <optional>
 #include <utility>
+#include <vector>
 
 namespace solid_space::geom2d {
 namespace {
@@ -149,6 +151,109 @@ ApproximatedCurve splineCurve(const detail::SplineMeaning& spline, double distan
     return curve;
 }
 
+ApproximatedCurve splineCurve(const detail::SplineMeaning& spline, double distance, double first,
+                              double last) {
+    auto curve = splineCurve(spline, distance);
+    curve.first = first;
+    curve.last = last;
+    curve.closed = false;
+    std::erase_if(curve.breaks,
+                  [first, last](double value) { return value <= first || value >= last; });
+    const auto start = splineOffsetValues(spline, distance, first, detail::SpanSide::after);
+    const auto end = splineOffsetValues(spline, distance, last, detail::SpanSide::before);
+    curve.start = {start.point.x.centre, start.point.y.centre};
+    curve.end = {end.point.x.centre, end.point.y.centre};
+    return curve;
+}
+
+struct Crossing {
+    double first = 0.0;
+    double second = 0.0;
+};
+
+Point2 offsetPoint(const detail::SplineMeaning& spline, double distance, double parameter) {
+    const auto value =
+        splineOffsetValues(spline, distance, parameter, detail::SpanSide::after).point;
+    return {value.x.centre, value.y.centre};
+}
+
+std::optional<std::pair<double, double>> segmentIntersection(const Point2& a, const Point2& b,
+                                                             const Point2& c, const Point2& d) {
+    const double abx = b.x - a.x;
+    const double aby = b.y - a.y;
+    const double cdx = d.x - c.x;
+    const double cdy = d.y - c.y;
+    const double determinant = (abx * cdy) - (aby * cdx);
+    if (determinant == 0.0) {
+        return std::nullopt;
+    }
+    const double acx = c.x - a.x;
+    const double acy = c.y - a.y;
+    const double first = ((acx * cdy) - (acy * cdx)) / determinant;
+    const double second = ((acx * aby) - (acy * abx)) / determinant;
+    if (first <= 0.0 || first >= 1.0 || second <= 0.0 || second >= 1.0) {
+        return std::nullopt;
+    }
+    return std::pair{first, second};
+}
+
+Crossing refineCrossing(const detail::SplineMeaning& spline, double distance, Crossing crossing) {
+    for (int iteration = 0; iteration < 20; ++iteration) {
+        const auto first =
+            splineOffsetValues(spline, distance, crossing.first, detail::SpanSide::after);
+        const auto second =
+            splineOffsetValues(spline, distance, crossing.second, detail::SpanSide::after);
+        const double fx = first.point.x.centre - second.point.x.centre;
+        const double fy = first.point.y.centre - second.point.y.centre;
+        const double ax = first.derivative.x.centre;
+        const double ay = first.derivative.y.centre;
+        const double bx = -second.derivative.x.centre;
+        const double by = -second.derivative.y.centre;
+        const double determinant = (ax * by) - (ay * bx);
+        if (determinant == 0.0) {
+            break;
+        }
+        const double deltaFirst = ((-fx * by) + (fy * bx)) / determinant;
+        const double deltaSecond = ((-fy * ax) + (fx * ay)) / determinant;
+        crossing.first += deltaFirst;
+        crossing.second += deltaSecond;
+        if (deltaFirst == 0.0 && deltaSecond == 0.0) {
+            break;
+        }
+    }
+    return crossing;
+}
+
+std::vector<Crossing> offsetCrossings(const detail::SplineMeaning& spline, double distance) {
+    constexpr std::size_t kSamples = 1024;
+    std::vector<Point2> points;
+    points.reserve(kSamples + 1);
+    for (std::size_t index = 0; index <= kSamples; ++index) {
+        const double fraction = static_cast<double>(index) / static_cast<double>(kSamples);
+        points.push_back(offsetPoint(spline, distance,
+                                     spline.first + ((spline.last - spline.first) * fraction)));
+    }
+    std::vector<Crossing> crossings;
+    for (std::size_t first = 0; first + 1 < kSamples; ++first) {
+        for (std::size_t second = first + 2; second + 1 < kSamples; ++second) {
+            const auto intersection = segmentIntersection(points[first], points[first + 1],
+                                                          points[second], points[second + 1]);
+            if (!intersection) {
+                continue;
+            }
+            const double step = (spline.last - spline.first) / static_cast<double>(kSamples);
+            Crossing crossing{
+                spline.first + (static_cast<double>(first) + intersection->first) * step,
+                spline.first + (static_cast<double>(second) + intersection->second) * step};
+            crossing = refineCrossing(spline, distance, crossing);
+            if (crossings.empty() || std::fabs(crossing.first - crossings.back().first) > step) {
+                crossings.push_back(crossing);
+            }
+        }
+    }
+    return crossings;
+}
+
 Result<SplineOffset> approximate(const ApproximatedCurve& curve, double tolerance) {
     const auto result = detail::approximateWithCubics(curve, tolerance, kMaxOffsetControlPoints);
     if (result.outcome != detail::CubicApproximationOutcome::done) {
@@ -253,8 +358,34 @@ Result<SplineOffset> offsetCurve(const Spline& spline, double distance) {
     const auto& box = boundsResult.value();
     const double size =
         std::max({std::fabs(distance), box.max.x - box.min.x, box.max.y - box.min.y});
-    return approximate(splineCurve(meaning.value(), distance),
-                       kRelativeOffsetSplineTolerance * size);
+    const double tolerance = kRelativeOffsetSplineTolerance * size;
+    const auto crossings = offsetCrossings(meaning.value(), distance);
+    if (crossings.empty()) {
+        return approximate(splineCurve(meaning.value(), distance), tolerance);
+    }
+
+    SplineOffset result{OffsetOutcome::done, {}};
+    double first = meaning.value().first;
+    for (const auto& crossing : crossings) {
+        if (crossing.first > first) {
+            auto piece = approximate(splineCurve(meaning.value(), distance, first, crossing.first),
+                                     tolerance);
+            if (!piece.hasValue() || piece.value().outcome != OffsetOutcome::done) {
+                return SplineOffset{OffsetOutcome::failed, {}};
+            }
+            result.pieces.push_back(std::move(piece.value().pieces.front()));
+        }
+        first = crossing.second;
+    }
+    if (first < meaning.value().last) {
+        auto piece = approximate(
+            splineCurve(meaning.value(), distance, first, meaning.value().last), tolerance);
+        if (!piece.hasValue() || piece.value().outcome != OffsetOutcome::done) {
+            return SplineOffset{OffsetOutcome::failed, {}};
+        }
+        result.pieces.push_back(std::move(piece.value().pieces.front()));
+    }
+    return result;
 }
 
 }  // namespace solid_space::geom2d
