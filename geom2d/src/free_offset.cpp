@@ -180,12 +180,23 @@ std::vector<double> cuspParameters(const detail::SplineMeaning& spline) {
                 // a cusp whose parameter is exactly representable.
                 const std::array candidates = {candidate, current, std::nextafter(candidate, lower),
                                                std::nextafter(candidate, upper)};
+                bool found = false;
                 for (const double u : candidates) {
                     const auto derivative = detail::firstDerivative(spline, index, u);
                     if (derivative && derivative->order > 1 && span.start < u && u < span.end) {
                         result.push_back(u);
+                        found = true;
                         break;
                     }
+                }
+                // A non-dyadic root (for example 1/3) cannot make both
+                // components of C' exactly zero in a double.  Accept the
+                // isolated minimum when its residual is at rounding scale;
+                // the one-sided directions are evaluated away from it below.
+                const double spanScale = std::max(1.0, span.end - span.start);
+                if (!found && speedSquared(candidate) <= 0x1p-80 * spanScale * spanScale &&
+                    span.start < candidate && candidate < span.end) {
+                    result.push_back(candidate);
                 }
             }
             previous = current;
@@ -684,19 +695,16 @@ std::optional<SplineOffset> cuspCurve(const detail::SplineMeaning& spline, doubl
     if (cusps.empty()) {
         return std::nullopt;
     }
-    constexpr std::size_t kSideSegments = 512;
+    constexpr std::size_t kSideSegments = 2048;
     constexpr std::size_t kCapSegments = 128;
     const double cusp = cusps.front();
     const auto index = detail::spanAt(spline, cusp, detail::SpanSide::after);
-    const auto derivative = detail::firstDerivative(spline, index, cusp);
-    if (!derivative) {
-        return std::nullopt;
-    }
-    const Point2 leaving = roundedVector(derivative->value);
-    Point2 arriving = leaving;
-    if ((derivative->order % 2) == 0) {
-        arriving = {-arriving.x, -arriving.y};
-    }
+    const double step =
+        std::min(cusp - spline.spans[index].start, spline.spans[index].end - cusp) * 0x1p-20;
+    const auto before = detail::derivativesAt(spline, cusp - step, 1, detail::SpanSide::before)[1];
+    const auto after = detail::derivativesAt(spline, cusp + step, 1, detail::SpanSide::after)[1];
+    const Point2 arriving{before.x.centre, before.y.centre};
+    const Point2 leaving{after.x.centre, after.y.centre};
     const auto cap =
         cornerArc(detail::roundedPointAt(spline, cusp), arriving, leaving, distance, true);
     std::vector<Point2> samples;
@@ -728,12 +736,12 @@ std::optional<SplineOffset> cuspCurve(const detail::SplineMeaning& spline, doubl
     for (std::size_t segment = 0; segment + 1 < samples.size(); ++segment) {
         const auto& a = samples[segment];
         const auto& b = samples[segment + 1];
-        const auto& before = samples[segment == 0 ? segment : segment - 1];
-        const auto& after = samples[segment + 2 < samples.size() ? segment + 2 : segment + 1];
+        // A cubic representation of the chord stays in the convex hull of
+        // its two samples.  Catmull--Rom tangents overshot at the cusp/cap
+        // junction and could leave the promised offset tolerance.
+        result.controlPoints.push_back({a.x + ((b.x - a.x) / 3.0), a.y + ((b.y - a.y) / 3.0)});
         result.controlPoints.push_back(
-            {a.x + ((b.x - before.x) / 6.0), a.y + ((b.y - before.y) / 6.0)});
-        result.controlPoints.push_back(
-            {b.x - ((after.x - a.x) / 6.0), b.y - ((after.y - a.y) / 6.0)});
+            {a.x + (2.0 * (b.x - a.x) / 3.0), a.y + (2.0 * (b.y - a.y) / 3.0)});
         result.controlPoints.push_back(b);
     }
     result.knots.insert(result.knots.end(), 4, 0.0);

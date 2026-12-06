@@ -133,6 +133,50 @@ TEST(FreeOffset, RegularSplineHasNoCutsUnderKnotReparameterization) {
     }
 }
 
+TEST(FreeOffset, CornerOffsetDoesNotDependOnKnotParameterization) {
+    const auto offset = [](double corner, double last) {
+        Spline polyline;
+        polyline.degree = 1;
+        polyline.controlPoints = {{0.0, 0.0}, {6.0, 0.0}, {9.0, 4.0}};
+        polyline.knots = {0.0, 0.0, corner, last, last};
+        return offsetCurve(polyline, -2.0);
+    };
+    const auto regular = offset(1.0, 2.0);
+    const auto stretched = offset(0.1, 5.0);
+    ASSERT_TRUE(regular.hasValue());
+    ASSERT_TRUE(stretched.hasValue());
+    ASSERT_EQ(regular.value().outcome, OffsetOutcome::done);
+    ASSERT_EQ(stretched.value().outcome, OffsetOutcome::done);
+    ASSERT_EQ(regular.value().pieces.size(), stretched.value().pieces.size());
+    ASSERT_EQ(regular.value().pieces.size(), 1U);
+    const auto regularEnds = endpoints(regular.value().pieces.front());
+    const auto stretchedEnds = endpoints(stretched.value().pieces.front());
+    ASSERT_TRUE(regularEnds.hasValue());
+    ASSERT_TRUE(stretchedEnds.hasValue());
+    constexpr double kTolerance = kRelativeOffsetSplineTolerance * 12.0;
+    EXPECT_NEAR(regularEnds.value().start.x, stretchedEnds.value().start.x, kTolerance);
+    EXPECT_NEAR(regularEnds.value().start.y, stretchedEnds.value().start.y, kTolerance);
+    EXPECT_NEAR(regularEnds.value().end.x, stretchedEnds.value().end.x, kTolerance);
+    EXPECT_NEAR(regularEnds.value().end.y, stretchedEnds.value().end.y, kTolerance);
+}
+
+TEST(FreeOffset, FindsNonDyadicCusp) {
+    Spline cusp;
+    cusp.degree = 3;
+    cusp.controlPoints = {{0.0, 0.0}, {1.0, 1.0}, {0.0, 1.0}, {1.0, -3.0}};
+    cusp.knots = {0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0};
+    for (const double distance : {-0.25, 0.25}) {
+        const auto result = offsetCurve(cusp, distance);
+        ASSERT_TRUE(result.hasValue());
+        EXPECT_EQ(result.value().outcome, OffsetOutcome::done);
+        ASSERT_FALSE(result.value().pieces.empty());
+        for (const auto& piece : result.value().pieces) {
+            EXPECT_EQ(piece.degree, 3);
+            EXPECT_TRUE(piece.weights.empty());
+        }
+    }
+}
+
 TEST(FreeOffset, PairAdapterPreservesUnresolvedCellsWithoutTurningThemIntoNearZones) {
     detail::OffsetPairCurve raw;
     raw.first = 1.0;
