@@ -538,6 +538,17 @@ int shownSide(const AnyCurve& curve, Point2 pick, double delta) {
                 return before == after ? before : 0;
             }
         }
+        if (foot.position.location == Location::atStart) {
+            const int leaving = sideAt(roundedVector(meaning.start.velocity));
+            if (meaning.closed) {
+                const int arriving = sideAt(roundedVector(meaning.end.velocity));
+                return arriving == leaving ? leaving : 0;
+            }
+            return leaving;
+        }
+        if (foot.position.location == Location::atEnd) {
+            return sideAt(roundedVector(meaning.end.velocity));
+        }
         const double u = foot.position.parameter;
         const auto tangent = detail::firstDerivative(
             meaning, detail::spanAt(meaning, u, detail::SpanSide::after), u);
@@ -917,10 +928,10 @@ Point2 tangentAt(const AnyCurve& curve, const AnyTangencyPoint& point) {
     if (const auto* spline = std::get_if<Spline>(&curve)) {
         const auto meaning = detail::checkedSpline(*spline, 0).value();
         const double u = point.position.parameter;
-        if (u < meaning.first) {
+        if (u <= meaning.first) {
             return roundedVector(meaning.start.velocity);
         }
-        if (u > meaning.last) {
+        if (u >= meaning.last) {
             return roundedVector(meaning.end.velocity);
         }
         const auto derivative = detail::firstDerivative(

@@ -289,4 +289,32 @@ TEST(AnyFillet, AFilletMayEncloseAnOrdinaryCarryingCircle) {
     nearPoint(result.onFirst.point, {0.5, -0.5 * root}, error);
     nearPoint(result.onSecond.point, {2, root}, error);
 }
+
+TEST(AnyFillet, AStationaryInitialSpanUsesTheDepartureTangent) {
+    // The same parabola as RS16a, preceded by a constant span. Its start
+    // ray still leaves u=0, with the velocity at departure u=1 (#336).
+    const AnyCurve spline =
+        geom2d::Spline{2, {0, 0, 0, 1, 1, 2, 2, 2}, {{0, 0}, {0, 0}, {0, 0}, {4, 4}, {8, 0}}, {}};
+    const AnyCurve line = geom2d::Segment{{-3, -10}, {-3, 10}};
+    const auto answer = geom2d::fillet(spline, {1, 0.875}, line, {-3, 0}, 1);
+    ASSERT_TRUE(answer.hasValue());
+    const auto& result = answer.value();
+    ASSERT_EQ(result.outcome, geom2d::TangencyOutcome::found);
+    const double error = 10.0 * geom2d::kRelativeNearestError;
+    nearPoint(result.center, {-2, -2.0 + std::numbers::sqrt2}, error);
+    EXPECT_EQ(result.onFirst.position.location, geom2d::Location::beforeStart);
+    EXPECT_NEAR(result.onFirst.position.parameter, (-2.0 + 0.5 * std::numbers::sqrt2) / 8.0, error);
+    EXPECT_EQ(result.keepFirst, geom2d::KeptPart::toEnd);
+}
+
+TEST(AnyFillet, TheClosedSeamUsesBothOneSidedTangents) {
+    // At the seam the incoming tangent is (4,0), the outgoing (-4,2).
+    // (1,0.3) projects to that seam and shows opposite sides (#351).
+    const AnyCurve spline =
+        geom2d::Spline{1, {0, 0, 1, 2, 3, 3}, {{0, 0}, {-4, 2}, {-4, 0}, {0, 0}}, {}};
+    const AnyCurve line = geom2d::Segment{{1, -3}, {1, 3}};
+    const auto answer = geom2d::fillet(spline, {-2, 1}, line, {1, 0.3}, 1);
+    ASSERT_TRUE(answer.hasValue());
+    EXPECT_EQ(answer.value().outcome, geom2d::TangencyOutcome::ambiguousPick);
+}
 }  // namespace
