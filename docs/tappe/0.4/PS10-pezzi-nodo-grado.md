@@ -74,7 +74,9 @@ Realizzare, senza cambiarle, queste dichiarazioni di `spline.hpp`:
   dell'intestazione. I campi della spline restituita sono costruzioni
   arrotondate da quei valori esatti, con i pesi a meno di un fattore comune
   positivo: promettono l'errore sui punti e i controlli dei dati, che una
-  spline restituita passa sempre.
+  spline restituita passa sempre; i punti di controllo non usati, invece,
+  sono quelli della spline bit per bit (i loro pesi arrotondati come gli
+  altri).
 
 ### Casi di verifica (per RS10a e RS10b)
 
@@ -176,6 +178,24 @@ dominio (#464).
   - senza pesi, controlli `[(2^50,0),(2^50,0),(-2^50,0),(0,0),(0,0),(0,1)]`
     (il primo punto di controllo esatto del risultato ha x = 13/12 · 2^50):
     `outOfDomain` con `input` 1.
+- `spline_edit_test.cpp`: i punti non usati di un estremo con il nodo ripetuto
+  più di grado + 1 volte (#335, #464), con grado 3, nodi
+  `[0,0,0,0,0,1,2,3,4,5,6,7]` (lo 0 cinque volte), controlli
+  `[(-7,5),(0,0),(1,2),(2,-1),(3,1),(4,-2),(5,1),(6,0)]` (il primo non usato),
+  elevati al grado 4 (nodi del risultato
+  `[0,0,0,0,0,0,1,1,2,2,3,3,4,4,5,6,7]`, lo 0 sei volte, dodici punti di
+  controllo, il primo non usato):
+  - pesi `[3,1,1,1,8,8,1,1]` (pesi esatti `[3, 1, 1, 1, 19/12, 9/2, 89/12, 8,
+    89/12, 9/2, 19/12, 17/24]`, rapporto 192/17): la spline elevata, con i
+    nodi detti, dodici punti di controllo di cui il primo `(-7,5)` bit per bit,
+    dodici pesi maggiori di zero, i controlli dei dati superati e la curva
+    entro l'errore sui punti su una griglia di parametri;
+  - pesi `[786432,1,1,1,8,8,1,1]` (786432 = 3 · 2^18; spline valida, rapporto
+    3 · 2^18): i pesi esatti dei punti usati sono gli stessi (il più piccolo
+    17/24) e quello del punto non usato resta 786432, quindi il rapporto è
+    18/17 · 2^20, oltre 2^20: `outOfDomain` con `input` 1. Senza il peso del
+    punto non usato il rapporto sarebbe 192/17: il caso prova che quel peso
+    resta e conta.
 - I casi di RS10a e RS10b passano.
 
 ## Fatto quando

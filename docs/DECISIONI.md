@@ -1006,7 +1006,9 @@ i rimandi ai documenti che cambia.
   valori esatti decidono soltanto le diagnosi: i campi della spline
   restituita restano costruzioni arrotondate, con i pesi a meno di un fattore
   comune positivo, e promettono l'errore sui punti e i controlli dei dati
-  (giro 1 della revisione). Esempio: grado 3, nodi `[0,1,2,3,4,5,6,7,8,9]`, controlli
+  (giro 1 della revisione); i punti di controllo non usati sono quelli della
+  spline bit per bit, e la scheda di PS10 prova con un test che restano e che
+  il loro peso conta nelle diagnosi (giro 2). Esempio: grado 3, nodi `[0,1,2,3,4,5,6,7,8,9]`, controlli
   `[(0,0),(1,2),(2,-1),(3,1),(4,-2),(5,1)]`, pesi `[1,1,32,32,1,1]`, al grado 4:
   pesi esatti `[-7/24, 43/12, 33/2, 353/12, 32, 353/12, 33/2, 43/12, -7/24]`.
   Scartate: restituire la spline agganciata per questi ingressi (cambierebbe

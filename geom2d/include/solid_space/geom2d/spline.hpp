@@ -378,16 +378,19 @@ struct SplineNearest {
 /// newDegree on these knots, of the numerator sum_i N_(i,p)(u) w_i P_i and
 /// of the denominator sum_i N_(i,p)(u) w_i of the given curve. The control
 /// points that the result does not use, at an end whose knot is repeated
-/// more than degree + 1 times (#335), are as many as in the spline, and no
-/// step of the elevation touches them: their pairs are those of the spline.
-/// The exact weight of a control point of the result is its coefficient of
-/// the denominator; its exact control point, when that weight is not zero,
-/// is its coefficient of the numerator divided by the exact weight. The
-/// fields of the returned spline are not these exact values: like the other
-/// constructions they are rounded from them, and its weights may all be
-/// scaled by one common positive factor, which does not change the curve.
-/// For them the result promises only the error on its points above and the
-/// checks of Spline (below).
+/// more than degree + 1 times (#335), are as many as in the spline, the
+/// first (or the last) ones as there, and no step of the elevation touches
+/// them: their pairs are those of the spline, so their weights count in the
+/// diagnoses below. The exact weight of a control point of the result is
+/// its coefficient of the denominator; its exact control point, when that
+/// weight is not zero, is its coefficient of the numerator divided by the
+/// exact weight. The fields of the returned spline are not these exact
+/// values: like the other constructions they are rounded from them, and its
+/// weights may all be scaled by one common positive factor, which does not
+/// change the curve. For them the result promises only the error on its
+/// points above and the checks of Spline (below), with one exception: the
+/// control points that the result does not use are those of the spline, bit
+/// for bit (their weights are rounded and scaled like the others).
 ///
 /// Diagnosis invalidValue, outOfDomain or degenerateCurve about the spline
 /// (input 0); invalidValue for a newDegree lower than the degree or higher

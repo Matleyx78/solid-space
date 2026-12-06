@@ -213,10 +213,12 @@ Le risposte con i valori le scrive il pacchetto di riferimenti (Verifica).
    esatti dell'elevazione classica, senza fattore comune: per i punti di
    controllo usati, i coefficienti del numeratore e del denominatore sulle
    funzioni di base del grado nuovo; quelli non usati di un estremo con il nodo
-   ripetuto più di grado + 1 volte (#335) restano quelli della spline. I campi
-   della spline restituita non sono questi valori esatti: sono costruzioni
-   arrotondate, con i pesi a meno di un fattore comune positivo, e promettono
-   solo l'errore sui punti e i controlli dei dati. Sui nodi esterni di una non
+   ripetuto più di grado + 1 volte (#335) restano quelli della spline, e i
+   loro pesi contano nelle diagnosi. I campi della spline restituita non sono
+   questi valori esatti: sono costruzioni arrotondate, con i pesi a meno di un
+   fattore comune positivo, e promettono solo l'errore sui punti e i
+   controlli dei dati; fanno eccezione i punti di controllo non usati, che
+   sono quelli della spline bit per bit. Sui nodi esterni di una non
    agganciata, tenuti com'erano (#339), pesi validi possono dare un peso esatto
    non positivo (grado 3, nodi 0…9, pesi `[1,1,32,32,1,1]`, al grado 4: pesi
    esatti estremi −7/24), o un rapporto oltre `kMaxSplineWeightRatio`: allora
