@@ -1,0 +1,81 @@
+{
+  "versione": 1,
+  "id": "raccordo-qualsiasi-diagnosi-prima-curva-non-valida",
+  "componente": "geom2d",
+  "descrizione": "anyFillet con la prima curva non valida: l'ellisse di F1 di autocad-curve-modifica-2 con il rapporto NaN; diagnosi invalidValue sul dato 0 (#328).",
+  "ingresso": {
+    "operazione": "anyFillet",
+    "prima": {
+      "ellisse": {
+        "centro": [
+          22.8,
+          322.6
+        ],
+        "asse_maggiore": [
+          15.3,
+          0
+        ],
+        "rapporto": "nan",
+        "parametro_iniziale": 0.0,
+        "parametro_finale": 6.283185307179585
+      }
+    },
+    "punto_prima": [
+      22.8,
+      331.0
+    ],
+    "seconda": {
+      "spline": {
+        "grado": 3,
+        "nodi": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          16.397560794215696,
+          40.7641362614413,
+          40.7641362614413,
+          40.7641362614413,
+          40.7641362614413
+        ],
+        "punti_di_controllo": [
+          [
+            33.4,
+            302.7
+          ],
+          [
+            36.764290801781314,
+            307.2890071609594
+          ],
+          [
+            45.12787672703092,
+            318.6972230268257
+          ],
+          [
+            41.793254900853995,
+            332.7813047518463
+          ],
+          [
+            39.8,
+            341.2
+          ]
+        ]
+      }
+    },
+    "punto_seconda": [
+      39.8,
+      341.2
+    ],
+    "raggio": 2.7
+  },
+  "atteso": {
+    "diagnosi": {
+      "codice": "invalidValue",
+      "dato": "0"
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Calcolo a mano dall'intestazione any_tangency.hpp, fillet(), paragrafo Diagnosis, e dall'ordine dei controlli in testa all'intestazione (Diagnosis::input crescente: prima curva 0, seconda curva 1, raggio 2, pickFirst 3, pickSecond 4). I dati sono quelli di F1 di autocad-curve-modifica-2 (ellisse e spline, raggio 2.7), con le curve rifatte dalla ricetta (voce autocad-curve-modifica-2-ricetta di sorgenti.json) come nel caso del raccordo, e un solo dato sbagliato: il rapporto dell'ellisse, la prima curva, e' NaN (ellipse.hpp: invalidValue per un valore NaN o infinito). Ogni altro dato e' valido, quindi la diagnosi e' invalidValue con dato 0. Nessun valore e' stato ottenuto eseguendo solid-space."
+  }
+}
