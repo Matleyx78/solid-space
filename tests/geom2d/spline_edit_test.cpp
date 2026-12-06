@@ -95,10 +95,7 @@ TEST(SplineEdit, PartRejectsNonDyadicConstantStretchesExactly) {
 TEST(SplineEdit, PartRejectsConstantStretchesOfClosedSplinesExactly) {
     const std::vector<Spline> splines{
         {1, {0, 0, 1, 2, 3, 4, 4}, {{0, 0}, {1, 0}, {1, 0}, {0, 1}, {0, 0}}, {}},
-        {1,
-         {0, 0, 1, 2, 3, 4, 4},
-         {{0, 0}, {0.1, 0.7}, {0.1, 0.7}, {0, 1}, {0, 0}},
-         {}},
+        {1, {0, 0, 1, 2, 3, 4, 4}, {{0, 0}, {0.1, 0.7}, {0.1, 0.7}, {0, 1}, {0, 0}}, {}},
         {2,
          {0, 0, 0, 1, 2, 3, 4, 4, 4},
          {{0, 0}, {0.1, 0.7}, {0.1, 0.7}, {0.1, 0.7}, {0, 1}, {0, 0}},
@@ -137,6 +134,72 @@ TEST(SplineEdit, PartReportsTheOriginalPositionForAnOversizedKnot) {
     ASSERT_FALSE(result.hasValue());
     EXPECT_EQ(result.diagnosis().code, DiagnosisCode::outOfDomain);
     EXPECT_EQ(result.diagnosis().input, 1U);
+}
+
+TEST(SplineEdit, ElevationRejectsExactWeightsOutsideTheDomain) {
+    const std::vector<Point2> controls{{0, 0}, {1, 2}, {2, -1}, {3, 1}, {4, -2}, {5, 1}};
+    const std::vector<double> knots{0, 1, 2, 3, 4, 5, 6, 7, 8, 9};
+    for (const auto& weights : std::vector<std::vector<double>>{
+             {1, 1, 32, 32, 1, 1},
+             {1, 1, 25.0 - std::ldexp(1.0, -12), 25.0 - std::ldexp(1.0, -12), 1, 1}}) {
+        const auto result = elevateDegree({3, knots, controls, weights}, 4);
+        ASSERT_FALSE(result.hasValue());
+        EXPECT_EQ(result.diagnosis().code, DiagnosisCode::outOfDomain);
+        EXPECT_EQ(result.diagnosis().input, 1U);
+    }
+}
+
+TEST(SplineEdit, ElevationKeepsPositiveExactWeightsAndTheCurve) {
+    const Spline spline{3,
+                        {0, 1, 2, 3, 4, 5, 6, 7, 8, 9},
+                        {{0, 0}, {1, 2}, {2, -1}, {3, 1}, {4, -2}, {5, 1}},
+                        {1, 1, 2, 2, 1, 1}};
+    const auto result = elevateDegree(spline, 4);
+    ASSERT_TRUE(result.hasValue());
+    EXPECT_EQ(result.value().knots,
+              (std::vector<double>{0, 1, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 8, 9}));
+    ASSERT_EQ(result.value().controlPoints.size(), 9U);
+    ASSERT_EQ(result.value().weights.size(), 9U);
+    for (const double weight : result.value().weights) {
+        EXPECT_GT(weight, 0.0);
+    }
+    for (int step = 0; step <= 40; ++step) {
+        const double parameter = 3.0 + 3.0 * static_cast<double>(step) / 40.0;
+        ASSERT_TRUE(pointAt(spline, parameter).hasValue());
+        ASSERT_TRUE(pointAt(result.value(), parameter).hasValue());
+        EXPECT_NEAR(pointAt(result.value(), parameter).value().x,
+                    pointAt(spline, parameter).value().x, kRelativePointError * 8.0);
+        EXPECT_NEAR(pointAt(result.value(), parameter).value().y,
+                    pointAt(spline, parameter).value().y, kRelativePointError * 8.0);
+    }
+}
+
+TEST(SplineEdit, ElevationRejectsAnExactControlPointOutsideTheDomain) {
+    const double large = std::ldexp(1.0, 50);
+    const Spline spline{3,
+                        {0, 1, 2, 3, 4, 5, 6, 7, 8, 9},
+                        {{large, 0}, {large, 0}, {-large, 0}, {0, 0}, {0, 0}, {0, 1}},
+                        {}};
+    const auto result = elevateDegree(spline, 4);
+    ASSERT_FALSE(result.hasValue());
+    EXPECT_EQ(result.diagnosis().code, DiagnosisCode::outOfDomain);
+    EXPECT_EQ(result.diagnosis().input, 1U);
+}
+
+TEST(SplineEdit, ElevationKeepsUnusedControlsAndCountsTheirWeights) {
+    const std::vector<double> knots{0, 0, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7};
+    const std::vector<Point2> controls{{-7, 5}, {0, 0},  {1, 2}, {2, -1},
+                                       {3, 1},  {4, -2}, {5, 1}, {6, 0}};
+    const auto elevated = elevateDegree({3, knots, controls, {3, 1, 1, 1, 8, 8, 1, 1}}, 4);
+    ASSERT_TRUE(elevated.hasValue());
+    ASSERT_EQ(elevated.value().controlPoints.size(), 12U);
+    EXPECT_EQ(elevated.value().controlPoints.front().x, -7.0);
+    EXPECT_EQ(elevated.value().controlPoints.front().y, 5.0);
+
+    const auto rejected = elevateDegree({3, knots, controls, {786432, 1, 1, 1, 8, 8, 1, 1}}, 4);
+    ASSERT_FALSE(rejected.hasValue());
+    EXPECT_EQ(rejected.diagnosis().code, DiagnosisCode::outOfDomain);
+    EXPECT_EQ(rejected.diagnosis().input, 1U);
 }
 
 TEST(SplineEdit, ElevationHandlesBreaksUnusedControlsAndNonuniformKnots) {

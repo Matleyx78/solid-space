@@ -280,21 +280,27 @@ struct PrecisePoint {
     Precise w;
 };
 
+PrecisePoint preciseHomogeneous(const Spline& spline, std::size_t index) {
+    const Precise weight(spline.weights.empty() ? 1.0 : spline.weights[index]);
+    return {Precise(spline.controlPoints[index].x) * weight,
+            Precise(spline.controlPoints[index].y) * weight, weight};
+}
+
 PrecisePoint preciseEvaluate(const Spline& spline, double u) {
     PrecisePoint result;
     const auto coefficients =
         preciseBasis(spline.degree, u, spline.knots, spline.controlPoints.size());
     for (std::size_t i = 0; i < spline.controlPoints.size(); ++i) {
-        const auto point = homogeneous(spline, i);
-        result.x = result.x + coefficients[i] * Precise(point.x);
-        result.y = result.y + coefficients[i] * Precise(point.y);
-        result.w = result.w + coefficients[i] * Precise(point.w);
+        const auto point = preciseHomogeneous(spline, i);
+        result.x = result.x + coefficients[i] * point.x;
+        result.y = result.y + coefficients[i] * point.y;
+        result.w = result.w + coefficients[i] * point.w;
     }
     return result;
 }
 
-std::vector<Homogeneous> solve(std::vector<std::vector<Precise>> precise,
-                               std::vector<PrecisePoint> right) {
+std::vector<PrecisePoint> solve(std::vector<std::vector<Precise>> precise,
+                                std::vector<PrecisePoint> right) {
     const std::size_t n = right.size();
     for (std::size_t column = 0; column < n; ++column) {
         std::size_t pivot = column;
@@ -325,13 +331,7 @@ std::vector<Homogeneous> solve(std::vector<std::vector<Precise>> precise,
                           right[row].w - factor * right[column].w};
         }
     }
-    std::vector<Homogeneous> values;
-    values.reserve(n);
-    for (const auto& point : right) {
-        values.push_back({static_cast<double>(point.x), static_cast<double>(point.y),
-                          static_cast<double>(point.w)});
-    }
-    return values;
+    return right;
 }
 
 }  // namespace
@@ -555,16 +555,60 @@ Result<Spline> elevateDegree(const Spline& spline, int newDegree) {
         values.push_back(preciseEvaluate(spline, parameters[activeIndices[row]]));
     }
     const auto solved = solve(std::move(matrix), std::move(values));
-    std::vector<Homogeneous> points;
-    points.reserve(count);
+    std::vector<PrecisePoint> exactPoints(count);
     for (std::size_t i = 0; i < count; ++i) {
-        points.push_back(homogeneous(
-            spline, std::min(i, spline.controlPoints.size() - static_cast<std::size_t>(1))));
+        const std::size_t source =
+            i < activeIndices.front() ? i : spline.controlPoints.size() - (count - i);
+        exactPoints[i] = preciseHomogeneous(spline, source);
     }
     for (std::size_t i = 0; i < activeIndices.size(); ++i) {
-        points[activeIndices[i]] = solved[i];
+        exactPoints[activeIndices[i]] = solved[i];
+    }
+    if (!spline.weights.empty()) {
+        Precise smallest = exactPoints.front().w;
+        Precise largest = exactPoints.front().w;
+        for (const auto& point : exactPoints) {
+            if (static_cast<double>(point.w) <= 0.0) {
+                return diagnosis(DiagnosisCode::outOfDomain, 1,
+                                 "an exact elevated weight is not positive");
+            }
+            if (static_cast<double>(point.w) < static_cast<double>(smallest)) {
+                smallest = point.w;
+            }
+            if (static_cast<double>(point.w) > static_cast<double>(largest)) {
+                largest = point.w;
+            }
+        }
+        if (static_cast<double>(largest - Precise(kMaxSplineWeightRatio) * smallest) >
+            kRelativeSplineBand * static_cast<double>(largest)) {
+            return diagnosis(DiagnosisCode::outOfDomain, 1,
+                             "exact elevated weights exceed the domain");
+        }
+    }
+    for (const auto& point : exactPoints) {
+        const Precise exactX = point.x / point.w;
+        const Precise exactY = point.y / point.w;
+        const double limit = robust::kMaxCoordinate * (1.0 + kRelativeSplineBand);
+        if (std::fabs(static_cast<double>(exactX)) > limit ||
+            std::fabs(static_cast<double>(exactY)) > limit) {
+            return diagnosis(DiagnosisCode::outOfDomain, 1,
+                             "an exact elevated control point exceeds the domain");
+        }
+    }
+    std::vector<Homogeneous> points;
+    points.reserve(count);
+    for (const auto& point : exactPoints) {
+        points.push_back({static_cast<double>(point.x), static_cast<double>(point.y),
+                          static_cast<double>(point.w)});
     }
     Spline result = fromHomogeneous(newDegree, std::move(knots), points, !spline.weights.empty());
+    for (std::size_t i = 0; i < count; ++i) {
+        if (!active[i]) {
+            const std::size_t source =
+                i < activeIndices.front() ? i : spline.controlPoints.size() - (count - i);
+            result.controlPoints[i] = spline.controlPoints[source];
+        }
+    }
     const auto degree = static_cast<std::size_t>(newDegree);
     for (std::size_t i = degree + 1; i + degree + 1 < result.knots.size();) {
         const auto end = std::upper_bound(result.knots.begin() + static_cast<std::ptrdiff_t>(i),
