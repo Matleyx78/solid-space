@@ -5,6 +5,7 @@
 #include "spline_meaning.hpp"
 
 #include <algorithm>
+#include <cassert>
 #include <cmath>
 #include <cstddef>
 #include <limits>
@@ -177,161 +178,256 @@ bool constantOnInterval(const Spline& spline, double first, double last) {
     return point.has_value();
 }
 
-// A portable double-double used only by the small interpolation system below.
-// long double has the same precision as double on MSVC and a different precision
-// on the other supported platforms, which made degree elevation platform-dependent.
-struct Precise {
-    double high;
-    double low;
-
-    Precise() : high(0.0), low(0.0) {}
-
-    explicit Precise(double value) : high(value), low(0.0) {}
-
-    Precise(double highPart, double lowPart) : high(highPart), low(lowPart) {}
-
-    [[nodiscard]] explicit operator double() const { return high + low; }
+// A homogeneous coefficient (x, y, w) / denominator. Keeping the common
+// denominator exact makes the inverse Boehm steps safe even when they cancel,
+// and lets the domain checks use the classical coefficients before rounding.
+struct ElevationPoint {
+    exact::Dyadic x;
+    exact::Dyadic y;
+    exact::Dyadic w;
+    exact::Dyadic denominator = exact::Dyadic(1.0);
+    // Sorted factors of denominator. Their multiset union is a common
+    // denominator without multiplying the factors already shared by two
+    // coefficients: inverse insertion must not grow integers exponentially.
+    std::vector<exact::Dyadic> factors;
 };
 
-Precise add(Precise left, Precise right) {
-    const double sum = left.high + right.high;
-    const double virtualRight = sum - left.high;
-    const double error =
-        (left.high - (sum - virtualRight)) + (right.high - virtualRight) + left.low + right.low;
-    const double high = sum + error;
-    return {high, error - (high - sum)};
+ElevationPoint elevationPoint(const Spline& spline, std::size_t i) {
+    const exact::Dyadic weight(spline.weights.empty() ? 1.0 : spline.weights[i]);
+    return {exact::Dyadic(spline.controlPoints[i].x) * weight,
+            exact::Dyadic(spline.controlPoints[i].y) * weight,
+            weight,
+            exact::Dyadic(1.0),
+            {}};
 }
 
-Precise operator-(Precise value) {
-    return {-value.high, -value.low};
-}
-
-Precise operator+(Precise left, Precise right) {
-    return add(left, right);
-}
-
-Precise operator-(Precise left, Precise right) {
-    return add(left, -right);
-}
-
-Precise operator*(Precise left, Precise right) {
-    constexpr double kSplitter = 134217729.0;  // 2^27 + 1.
-    const double product = left.high * right.high;
-    const double leftSplit = kSplitter * left.high;
-    const double leftHigh = leftSplit - (leftSplit - left.high);
-    const double leftLow = left.high - leftHigh;
-    const double rightSplit = kSplitter * right.high;
-    const double rightHigh = rightSplit - (rightSplit - right.high);
-    const double rightLow = right.high - rightHigh;
-    const double error =
-        ((leftHigh * rightHigh - product) + leftHigh * rightLow + leftLow * rightHigh) +
-        leftLow * rightLow + left.high * right.low + left.low * right.high;
-    const double high = product + error;
-    return {high, error - (high - product)};
-}
-
-Precise operator/(Precise numerator, Precise denominator) {
-    const double first = numerator.high / denominator.high;
-    const Precise remainder = numerator - denominator * Precise(first);
-    const double second = remainder.high / denominator.high;
-    const Precise remainder2 = remainder - denominator * Precise(second);
-    return Precise(first) + Precise(second) + Precise(remainder2.high / denominator.high);
-}
-
-Precise& operator-=(Precise& left, Precise right) {
-    left = left - right;
-    return left;
-}
-
-Precise& operator/=(Precise& left, Precise right) {
-    left = left / right;
-    return left;
-}
-
-std::vector<Precise> preciseBasis(int degree, double u, const std::vector<double>& knots,
-                                  std::size_t controlCount) {
-    std::vector<Precise> values(knots.size() - 1);
-    for (std::size_t j = 0; j + 1 < knots.size(); ++j) {
-        if ((knots[j] <= u && u < knots[j + 1]) ||
-            (u == knots[controlCount] && j + 1 == controlCount)) {
-            values[j] = Precise(1.0);
+// (a * left + b * right) / divisor; the divisor is positive. Retaining
+// the factors of each denominator bounds their growth by the number of
+// classical operations, even when the knot gaps have unrelated odd factors.
+ElevationPoint combine(const ElevationPoint& left, const ElevationPoint& right,
+                       const exact::Dyadic& a, const exact::Dyadic& b,
+                       const exact::Dyadic& divisor) {
+    assert(divisor.sign() == robust::Sign::positive);
+    ElevationPoint result;
+    exact::Dyadic leftScale(1.0);
+    exact::Dyadic rightScale(1.0);
+    if (compare(left.denominator, right.denominator) == robust::Sign::zero) {
+        result.factors = left.factors;
+    } else {
+        std::size_t i = 0;
+        std::size_t j = 0;
+        while (i < left.factors.size() || j < right.factors.size()) {
+            if (j == right.factors.size() ||
+                (i < left.factors.size() &&
+                 compare(left.factors[i], right.factors[j]) == robust::Sign::negative)) {
+                rightScale *= left.factors[i];
+                result.factors.push_back(left.factors[i++]);
+            } else if (i == left.factors.size() ||
+                       compare(left.factors[i], right.factors[j]) == robust::Sign::positive) {
+                leftScale *= right.factors[j];
+                result.factors.push_back(right.factors[j++]);
+            } else {
+                result.factors.push_back(left.factors[i++]);
+                ++j;
+            }
         }
     }
-    for (std::size_t level = 1; level <= static_cast<std::size_t>(degree); ++level) {
-        for (std::size_t j = 0; j + level + 1 < knots.size(); ++j) {
-            Precise value;
-            const double left = knots[j + level] - knots[j];
-            const double right = knots[j + level + 1] - knots[j + 1];
-            if (left != 0.0) {
-                value = value + Precise(u - knots[j]) / Precise(left) * values[j];
-            }
-            if (right != 0.0) {
-                value = value + Precise(knots[j + level + 1] - u) / Precise(right) * values[j + 1];
-            }
-            values[j] = value;
-        }
-    }
-    return values;
-}
-
-struct PrecisePoint {
-    Precise x;
-    Precise y;
-    Precise w;
-};
-
-PrecisePoint preciseHomogeneous(const Spline& spline, std::size_t index) {
-    const Precise weight(spline.weights.empty() ? 1.0 : spline.weights[index]);
-    return {Precise(spline.controlPoints[index].x) * weight,
-            Precise(spline.controlPoints[index].y) * weight, weight};
-}
-
-PrecisePoint preciseEvaluate(const Spline& spline, double u) {
-    PrecisePoint result;
-    const auto coefficients =
-        preciseBasis(spline.degree, u, spline.knots, spline.controlPoints.size());
-    for (std::size_t i = 0; i < spline.controlPoints.size(); ++i) {
-        const auto point = preciseHomogeneous(spline, i);
-        result.x = result.x + coefficients[i] * point.x;
-        result.y = result.y + coefficients[i] * point.y;
-        result.w = result.w + coefficients[i] * point.w;
+    const auto leftFactor = a * leftScale;
+    const auto rightFactor = b * rightScale;
+    result.x = leftFactor * left.x + rightFactor * right.x;
+    result.y = leftFactor * left.y + rightFactor * right.y;
+    result.w = leftFactor * left.w + rightFactor * right.w;
+    result.denominator = divisor * left.denominator * leftScale;
+    if (compare(divisor, exact::Dyadic(1.0)) != robust::Sign::zero) {
+        const auto place = std::lower_bound(
+            result.factors.begin(), result.factors.end(), divisor,
+            [](const auto& x, const auto& y) { return compare(x, y) == robust::Sign::negative; });
+        result.factors.insert(place, divisor);
     }
     return result;
 }
 
-std::vector<PrecisePoint> solve(std::vector<std::vector<Precise>> precise,
-                                std::vector<PrecisePoint> right) {
-    const std::size_t n = right.size();
-    for (std::size_t column = 0; column < n; ++column) {
-        std::size_t pivot = column;
-        for (std::size_t row = column + 1; row < n; ++row) {
-            if (std::fabs(static_cast<double>(precise[row][column])) >
-                std::fabs(static_cast<double>(precise[pivot][column]))) {
-                pivot = row;
-            }
-        }
-        std::swap(precise[column], precise[pivot]);
-        std::swap(right[column], right[pivot]);
-        const Precise divisor = precise[column][column];
-        for (std::size_t j = column; j < n; ++j) {
-            precise[column][j] /= divisor;
-        }
-        right[column] = {right[column].x / divisor, right[column].y / divisor,
-                         right[column].w / divisor};
-        for (std::size_t row = 0; row < n; ++row) {
-            if (row == column) {
-                continue;
-            }
-            const Precise factor = precise[row][column];
-            for (std::size_t j = column; j < n; ++j) {
-                precise[row][j] -= factor * precise[column][j];
-            }
-            right[row] = {right[row].x - factor * right[column].x,
-                          right[row].y - factor * right[column].y,
-                          right[row].w - factor * right[column].w};
+struct ElevationSpline {
+    std::size_t degree;
+    std::vector<double> knots;
+    std::vector<ElevationPoint> points;
+};
+
+void insertElevationKnot(ElevationSpline& spline, double parameter) {
+    const auto p = spline.degree;
+    const auto k = static_cast<std::size_t>(
+        std::upper_bound(spline.knots.begin(), spline.knots.end(), parameter) -
+        spline.knots.begin() - 1);
+    const auto copies = multiplicity(spline.knots, parameter);
+    const auto previous = spline.points;
+    spline.points.resize(previous.size() + 1);
+    for (std::size_t i = k - copies; i < previous.size(); ++i) {
+        spline.points[i + 1] = previous[i];
+    }
+    for (std::size_t i = k - p + 1; i <= k - copies; ++i) {
+        const exact::Dyadic low(spline.knots[i]);
+        const exact::Dyadic high(spline.knots[i + p]);
+        spline.points[i] = combine(previous[i - 1], previous[i], high - exact::Dyadic(parameter),
+                                   exact::Dyadic(parameter) - low, high - low);
+    }
+    spline.knots.insert(spline.knots.begin() + static_cast<std::ptrdiff_t>(k + 1), parameter);
+}
+
+// Inverse of one Boehm insertion. At a useful end, the coefficients outside
+// the interval are unused: reconstruct them from the used side. At an inner
+// knot, reconstruct from both sides to the middle of the affected polygon.
+void removeElevationKnot(ElevationSpline& spline, double parameter, double first, double last) {
+    const auto found = std::upper_bound(spline.knots.begin(), spline.knots.end(), parameter);
+    spline.knots.erase(found - 1);
+    const auto k = static_cast<std::size_t>(
+        std::upper_bound(spline.knots.begin(), spline.knots.end(), parameter) -
+        spline.knots.begin() - 1);
+    const auto copies = multiplicity(spline.knots, parameter);
+    const auto left = k - spline.degree;
+    const auto right = k - copies;
+    const auto previous = spline.points;
+    spline.points.resize(previous.size() - 1);
+    for (std::size_t i = right; i < spline.points.size(); ++i) {
+        spline.points[i] = previous[i + 1];
+    }
+    if (parameter == last) {
+        spline.points[left] = previous[left];
+    }
+    const auto middle = (left + right) / 2;
+    auto forwardEnd = middle;
+    if (parameter == first) {
+        forwardEnd = left;
+    } else if (parameter == last) {
+        forwardEnd = right;
+    }
+    for (std::size_t i = left + 1; i <= forwardEnd; ++i) {
+        const exact::Dyadic low(spline.knots[i]);
+        const exact::Dyadic high(spline.knots[i + spline.degree]);
+        spline.points[i] = combine(previous[i], spline.points[i - 1], high - low,
+                                   exact::Dyadic(parameter) - high, exact::Dyadic(parameter) - low);
+    }
+    const auto backwardEnd = parameter == first ? left : middle + 1;
+    if (parameter != last) {
+        for (std::size_t i = right; i > backwardEnd; --i) {
+            const exact::Dyadic low(spline.knots[i]);
+            const exact::Dyadic high(spline.knots[i + spline.degree]);
+            spline.points[i - 1] =
+                combine(previous[i], spline.points[i], high - low, low - exact::Dyadic(parameter),
+                        high - exact::Dyadic(parameter));
         }
     }
-    return right;
+}
+
+std::vector<double> elevatedKnots(const Spline& spline, int increase) {
+    const double first = spline.knots[static_cast<std::size_t>(spline.degree)];
+    const double last = spline.knots[spline.controlPoints.size()];
+    std::vector<double> knots;
+    for (std::size_t i = 0; i < spline.knots.size();) {
+        const double knot = spline.knots[i];
+        const auto end = std::upper_bound(spline.knots.begin() + static_cast<std::ptrdiff_t>(i),
+                                          spline.knots.end(), knot);
+        const auto copies = static_cast<std::size_t>(end - spline.knots.begin()) - i;
+        knots.insert(knots.end(), copies, knot);
+        if (knot >= first && knot <= last) {
+            knots.insert(knots.end(), static_cast<std::size_t>(increase), knot);
+        }
+        i += copies;
+    }
+    return knots;
+}
+
+ElevationSpline classicalElevation(const Spline& spline, std::size_t newDegree) {
+    const auto p = static_cast<std::size_t>(spline.degree);
+    const double first = spline.knots[p];
+    const double last = spline.knots[spline.controlPoints.size()];
+    ElevationSpline source{p, spline.knots, {}};
+    for (std::size_t i = 0; i < spline.controlPoints.size(); ++i) {
+        source.points.push_back(elevationPoint(spline, i));
+    }
+    // Boehm clamps both useful ends; the outer coefficients are then unused.
+    for (const double end : {first, last}) {
+        while (multiplicity(source.knots, end) < p + 1) {
+            insertElevationKnot(source, end);
+        }
+    }
+    std::vector<double> innerKnots;
+    for (const double knot : source.knots) {
+        if (knot > first && knot < last && (innerKnots.empty() || innerKnots.back() != knot)) {
+            innerKnots.push_back(knot);
+        }
+    }
+    for (const double knot : innerKnots) {
+        while (multiplicity(source.knots, knot) < p) {
+            insertElevationKnot(source, knot);
+        }
+    }
+    ElevationSpline result{newDegree, std::vector<double>(newDegree + 1, first), {}};
+    for (std::size_t k = p; k < source.points.size(); ++k) {
+        if (source.knots[k] < first || source.knots[k + 1] > last ||
+            source.knots[k] == source.knots[k + 1]) {
+            continue;
+        }
+        std::vector<ElevationPoint> arc(source.points.begin() + static_cast<std::ptrdiff_t>(k - p),
+                                        source.points.begin() + static_cast<std::ptrdiff_t>(k + 1));
+        for (std::size_t degree = p + 1; degree <= newDegree; ++degree) {
+            const auto previous = arc;
+            arc.push_back(previous.back());
+            for (std::size_t j = 1; j < degree; ++j) {
+                arc[j] =
+                    combine(previous[j - 1], previous[j], exact::Dyadic(static_cast<double>(j)),
+                            exact::Dyadic(static_cast<double>(degree - j)),
+                            exact::Dyadic(static_cast<double>(degree)));
+            }
+        }
+        const bool shared =
+            !result.points.empty() && multiplicity(source.knots, source.knots[k]) <= p;
+        result.points.insert(result.points.end(), arc.begin() + (shared ? 1 : 0), arc.end());
+        const double end = source.knots[k + 1];
+        const auto copies =
+            end == last || multiplicity(source.knots, end) == p + 1 ? newDegree + 1 : newDegree;
+        result.knots.insert(result.knots.end(), copies, end);
+    }
+    // Recompose with the original continuity at each inner knot.
+    for (const double knot : innerKnots) {
+        const auto wanted = multiplicity(spline.knots, knot) + newDegree - p;
+        while (multiplicity(result.knots, knot) > wanted) {
+            removeElevationKnot(result, knot, first, last);
+        }
+    }
+    const auto target = elevatedKnots(spline, static_cast<int>(newDegree - p));
+    // Restore the outer knots (#339) and any overclamped, unused coefficients
+    // (#335). Padding is unused until inverse insertion reconstructs it.
+    const auto before = static_cast<std::size_t>(
+        std::lower_bound(target.begin(), target.end(), first) - target.begin());
+    const auto after = static_cast<std::size_t>(
+        target.end() - std::upper_bound(target.begin(), target.end(), last));
+    const auto startCopies = multiplicity(target, first);
+    const auto endCopies = multiplicity(target, last);
+    const auto extraStart = startCopies > newDegree + 1 ? startCopies - newDegree - 1 : 0;
+    const auto extraEnd = endCopies > newDegree + 1 ? endCopies - newDegree - 1 : 0;
+    result.knots.insert(result.knots.begin(), extraStart, first);
+    result.knots.insert(result.knots.begin(), target.begin(),
+                        target.begin() + static_cast<std::ptrdiff_t>(before));
+    result.knots.insert(result.knots.end(), extraEnd, last);
+    result.knots.insert(result.knots.end(), target.end() - static_cast<std::ptrdiff_t>(after),
+                        target.end());
+    result.points.insert(result.points.begin(), before + extraStart, ElevationPoint{});
+    result.points.insert(result.points.end(), after + extraEnd, ElevationPoint{});
+    while (multiplicity(result.knots, first) > startCopies) {
+        removeElevationKnot(result, first, first, last);
+    }
+    while (multiplicity(result.knots, last) > endCopies) {
+        removeElevationKnot(result, last, first, last);
+    }
+    assert(result.knots == target);
+    for (std::size_t i = 0; i < extraStart; ++i) {
+        result.points[i] = elevationPoint(spline, i);
+    }
+    for (std::size_t i = 0; i < extraEnd; ++i) {
+        result.points[result.points.size() - 1 - i] =
+            elevationPoint(spline, spline.controlPoints.size() - 1 - i);
+    }
+    return result;
 }
 
 }  // namespace
@@ -481,148 +577,57 @@ Result<Spline> elevateDegree(const Spline& spline, int newDegree) {
     if (newDegree == spline.degree) {
         return spline;
     }
-    const auto oldDegree = static_cast<std::size_t>(spline.degree);
-    const bool clamped =
-        multiplicity(spline.knots, spline.knots[oldDegree]) >= oldDegree + 1 &&
-        multiplicity(spline.knots, spline.knots[spline.controlPoints.size()]) >= oldDegree + 1;
-    const int increase = newDegree - spline.degree;
-    const double first = spline.knots[static_cast<std::size_t>(spline.degree)];
-    const double last = spline.knots[spline.controlPoints.size()];
-    std::vector<double> knots;
-    for (std::size_t i = 0; i < spline.knots.size();) {
-        const double knot = spline.knots[i];
-        std::size_t end = i + 1;
-        while (end < spline.knots.size() && spline.knots[end] == knot) {
-            ++end;
-        }
-        knots.insert(knots.end(), end - i, knot);
-        if (knot >= first && knot <= last) {
-            knots.insert(knots.end(), static_cast<std::size_t>(increase), knot);
-        }
-        i = end;
-    }
-    const std::size_t count = knots.size() - static_cast<std::size_t>(newDegree) - 1;
-    std::vector<double> parameters(count);
-    std::vector<bool> active(count, true);
-    double previous = -std::numeric_limits<double>::infinity();
-    for (std::size_t i = 0; i < count; ++i) {
-        const double supportFirst = std::max(first, knots[i]);
-        const double supportLast =
-            std::min(last, knots[i + static_cast<std::size_t>(newDegree) + 1]);
-        if (supportFirst >= supportLast) {
-            // Extra copies of an end knot can leave a control point unused
-            // (#335).  It is not determined by the curve on its useful
-            // interval and must not make the interpolation system singular.
-            active[i] = false;
-            continue;
-        }
-        if (clamped) {
-            double sum = 0.0;
-            for (int j = 1; j <= newDegree; ++j) {
-                sum += knots[i + static_cast<std::size_t>(j)];
-            }
-            parameters[i] =
-                std::clamp(sum / static_cast<double>(newDegree), supportFirst, supportLast);
-        } else {
-            const double lower = std::max(supportFirst, previous);
-            parameters[i] = lower + (supportLast - lower) * 0.5;
-        }
-        if (parameters[i] <= previous) {
-            parameters[i] = previous + (supportLast - previous) * 0.5;
-        } else if (parameters[i] == supportLast) {
-            parameters[i] = std::nextafter(supportLast, supportFirst);
-        } else if (parameters[i] == supportFirst) {
-            parameters[i] = std::nextafter(supportFirst, supportLast);
-        }
-        previous = parameters[i];
-    }
-    std::vector<std::size_t> activeIndices;
-    for (std::size_t i = 0; i < count; ++i) {
-        if (active[i]) {
-            activeIndices.push_back(i);
-        }
-    }
-    std::vector<std::vector<Precise>> matrix(activeIndices.size(),
-                                             std::vector<Precise>(activeIndices.size()));
-    std::vector<PrecisePoint> values;
-    values.reserve(activeIndices.size());
-    for (std::size_t row = 0; row < activeIndices.size(); ++row) {
-        const auto coefficients =
-            preciseBasis(newDegree, parameters[activeIndices[row]], knots, count);
-        for (std::size_t column = 0; column < activeIndices.size(); ++column) {
-            matrix[row][column] = coefficients[activeIndices[column]];
-        }
-        values.push_back(preciseEvaluate(spline, parameters[activeIndices[row]]));
-    }
-    const auto solved = solve(std::move(matrix), std::move(values));
-    std::vector<PrecisePoint> exactPoints(count);
-    for (std::size_t i = 0; i < count; ++i) {
-        if (active[i]) {
-            continue;
-        }
-        const std::size_t source =
-            i < activeIndices.front() ? i : spline.controlPoints.size() - (count - i);
-        exactPoints[i] = preciseHomogeneous(spline, source);
-    }
-    for (std::size_t i = 0; i < activeIndices.size(); ++i) {
-        exactPoints[activeIndices[i]] = solved[i];
-    }
-    if (!spline.weights.empty()) {
-        Precise smallest = exactPoints.front().w;
-        Precise largest = exactPoints.front().w;
-        for (const auto& point : exactPoints) {
-            if (static_cast<double>(point.w) <= 0.0) {
-                return diagnosis(DiagnosisCode::outOfDomain, 1,
-                                 "an exact elevated weight is not positive");
-            }
-            if (static_cast<double>(point.w) < static_cast<double>(smallest)) {
-                smallest = point.w;
-            }
-            if (static_cast<double>(point.w) > static_cast<double>(largest)) {
-                largest = point.w;
-            }
-        }
-        if (static_cast<double>(largest - Precise(kMaxSplineWeightRatio) * smallest) >
-            kRelativeSplineBand * static_cast<double>(largest)) {
+    auto elevated = classicalElevation(spline, static_cast<std::size_t>(newDegree));
+    const auto& points = elevated.points;
+    std::size_t smallest = 0;
+    std::size_t largest = 0;
+    for (std::size_t i = 0; i < points.size(); ++i) {
+        if (points[i].w.sign() != robust::Sign::positive) {
             return diagnosis(DiagnosisCode::outOfDomain, 1,
-                             "exact elevated weights exceed the domain");
+                             "an exact elevated weight is not positive");
+        }
+        if (compare(points[i].w * points[smallest].denominator,
+                    points[smallest].w * points[i].denominator) == robust::Sign::negative) {
+            smallest = i;
+        }
+        if (compare(points[i].w * points[largest].denominator,
+                    points[largest].w * points[i].denominator) == robust::Sign::positive) {
+            largest = i;
         }
     }
-    for (const auto& point : exactPoints) {
-        const Precise exactX = point.x / point.w;
-        const Precise exactY = point.y / point.w;
-        const double limit = robust::kMaxCoordinate * (1.0 + kRelativeSplineBand);
-        if (std::fabs(static_cast<double>(exactX)) > limit ||
-            std::fabs(static_cast<double>(exactY)) > limit) {
+    if (compare(points[largest].w * points[smallest].denominator,
+                exact::Dyadic(kMaxSplineWeightRatio) * points[smallest].w *
+                    points[largest].denominator) == robust::Sign::positive) {
+        return diagnosis(DiagnosisCode::outOfDomain, 1, "exact elevated weights exceed the domain");
+    }
+    const exact::Dyadic limit(robust::kMaxCoordinate);
+    for (const auto& point : points) {
+        if (compare(point.x.abs(), limit * point.w) == robust::Sign::positive ||
+            compare(point.y.abs(), limit * point.w) == robust::Sign::positive) {
             return diagnosis(DiagnosisCode::outOfDomain, 1,
                              "an exact elevated control point exceeds the domain");
         }
     }
-    std::vector<Homogeneous> points;
-    points.reserve(count);
-    for (const auto& point : exactPoints) {
-        points.push_back({static_cast<double>(point.x), static_cast<double>(point.y),
-                          static_cast<double>(point.w)});
-    }
-    Spline result = fromHomogeneous(newDegree, std::move(knots), points, !spline.weights.empty());
-    for (std::size_t i = 0; i < count; ++i) {
-        if (!active[i]) {
-            const std::size_t source =
-                i < activeIndices.front() ? i : spline.controlPoints.size() - (count - i);
-            result.controlPoints[i] = spline.controlPoints[source];
+    Spline result{newDegree, std::move(elevated.knots), {}, {}};
+    // Normalize weights before rounding so that even very small or very large
+    // input weights yield representable, positive output weights.
+    const auto& scale = points[largest];
+    for (std::size_t i = 0; i < points.size(); ++i) {
+        const auto& point = points[i];
+        result.controlPoints.push_back(
+            {quotientToDouble(point.x, point.w), quotientToDouble(point.y, point.w)});
+        if (!spline.weights.empty()) {
+            result.weights.push_back(
+                quotientToDouble(point.w * scale.denominator, point.denominator * scale.w));
         }
-    }
-    const auto degree = static_cast<std::size_t>(newDegree);
-    for (std::size_t i = degree + 1; i + degree + 1 < result.knots.size();) {
-        const auto end = std::upper_bound(result.knots.begin() + static_cast<std::ptrdiff_t>(i),
-                                          result.knots.end(), result.knots[i]);
-        const std::size_t copies =
-            static_cast<std::size_t>(end - (result.knots.begin() + static_cast<std::ptrdiff_t>(i)));
-        if (copies == degree + 1) {
-            const std::size_t right = i;
-            result.controlPoints[right] = result.controlPoints[right - 1];
+        const auto degree = static_cast<std::size_t>(newDegree);
+        if (result.knots[i] >= result.knots[points.size()] ||
+            result.knots[i + degree + 1] <= result.knots[degree]) {
+            const std::size_t source = result.knots[i + degree + 1] <= result.knots[degree]
+                                           ? i
+                                           : spline.controlPoints.size() - (points.size() - i);
+            result.controlPoints.back() = spline.controlPoints[source];
         }
-        i += copies;
     }
     return result;
 }
