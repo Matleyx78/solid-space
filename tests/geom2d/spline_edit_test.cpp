@@ -294,14 +294,8 @@ TEST(SplineEdit, ElevationNormalizesExtremeCommonWeightScales) {
 
 TEST(SplineEdit, ElevationKeepsUnusedControlsAtUnclampedRepeatedEnds) {
     const std::vector<Spline> splines{
-        {3,
-         {0, 1, 2, 3, 3, 4, 5, 6, 7, 8},
-         {{0, 0}, {1, 2}, {2, -1}, {3, 1}, {4, -2}, {5, 1}},
-         {}},
-        {3,
-         {0, 1, 2, 3, 4, 5, 5, 6, 7, 8},
-         {{0, 0}, {1, 2}, {2, -1}, {3, 1}, {4, -2}, {5, 1}},
-         {}},
+        {3, {0, 1, 2, 3, 3, 4, 5, 6, 7, 8}, {{0, 0}, {1, 2}, {2, -1}, {3, 1}, {4, -2}, {5, 1}}, {}},
+        {3, {0, 1, 2, 3, 4, 5, 5, 6, 7, 8}, {{0, 0}, {1, 2}, {2, -1}, {3, 1}, {4, -2}, {5, 1}}, {}},
         {1, {0, 1, 2, 3, 3, 4}, {{0, 0}, {1, 1}, {2, 0}, {3, 3}}, {}},
         {3,
          {0, 1, 2, 3, 3, 4, 5, 6, 7, 8},
@@ -310,8 +304,7 @@ TEST(SplineEdit, ElevationKeepsUnusedControlsAtUnclampedRepeatedEnds) {
         // Several unused controls at both ends, including signed zero.
         {3,
          {0, 1, 2, 3, 3, 3, 4, 5, 5, 5, 6, 7, 8},
-         {{-0.0, 0.1}, {0.7, -0.0}, {1, 2}, {2, -1}, {3, 1}, {4, -2}, {5, 1}, {-0.0, 0.3},
-          {0.9, -0.0}},
+         {{-0.0, 0.1}, {0, 0}, {1, 2}, {2, -1}, {3, 1}, {4, -2}, {5, 1}, {7, 0}, {0, -0.0}},
          {}}};
     for (std::size_t sample = 0; sample < splines.size(); ++sample) {
         SCOPED_TRACE(sample);
