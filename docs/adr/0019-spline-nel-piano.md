@@ -9,8 +9,9 @@
   oltre il dominio (#338), ingressi fuori dall'uso reale; nodi esterni di
   `elevateDegree` (#339); una sola posizione per la cucitura di una chiusa
   (#354). 2026-12-04 — pesi di `part` attraverso la cucitura di una chiusa
-  razionale oltre il rapporto di dominio (#444). Dove il testo sotto dice
-  altro vale `spline.hpp`.
+  razionale oltre il rapporto di dominio (#444). 2026-12-06 — pesi e punti
+  di controllo di `elevateDegree` fuori dal dominio (#464). Dove il testo
+  sotto dice altro vale `spline.hpp`.
 - **Richiesta:** #325 — da Tecnigrafo: tappa 0.8.2, Matleyx78/tecnigrafo#1079
 - **Esito:** 3 pezzo nostro
 - **Tappa:** 0.4, per Tecnigrafo 0.8.2 (scheda da scrivere all'apertura)
@@ -208,7 +209,22 @@ Le risposte con i valori le scrive il pacchetto di riferimenti (Verifica).
 8. **Nodo ed elevazione:** `insertKnot` inserisce un nodo una volta, senza
    cambiare la curva (entro `kRelativePointError` · M); `elevateDegree` alza il
    grado come *Elevate order* di AutoCAD, con lo stesso numero di punti di
-   controllo e di nodi.
+   controllo e di nodi. Le sue diagnosi si decidono sui coefficienti omogenei
+   esatti dell'elevazione classica, senza fattore comune: per i punti di
+   controllo usati, i coefficienti del numeratore e del denominatore sulle
+   funzioni di base del grado nuovo; quelli non usati di un estremo con il nodo
+   ripetuto più di grado + 1 volte (#335) restano quelli della spline, e i
+   loro pesi contano nelle diagnosi. I campi della spline restituita non sono
+   questi valori esatti: sono costruzioni arrotondate, con i pesi a meno di un
+   fattore comune positivo, e promettono solo l'errore sui punti e i
+   controlli dei dati; fanno eccezione i punti di controllo non usati, che
+   sono quelli della spline bit per bit. Sui nodi esterni di una non
+   agganciata, tenuti com'erano (#339), pesi validi possono dare un peso esatto
+   non positivo (grado 3, nodi 0…9, pesi `[1,1,32,32,1,1]`, al grado 4: pesi
+   esatti estremi −7/24), o un rapporto oltre `kMaxSplineWeightRatio`: allora
+   `elevateDegree` dà `outOfDomain` sul grado nuovo (ingresso 1), come per un
+   punto di controllo esatto oltre `kMaxCoordinate`, un ingresso fuori
+   dall'uso reale (#464).
 9. **Il punto più vicino** (`nearest`) considera la spline così com'è, mai il
    prolungamento, con le garanzie e la fascia di `nearest` dell'ellisse (ADR
    0017, punto 5) e in più la posizione: il punto al parametro restituito sta
