@@ -1,0 +1,146 @@
+{
+  "versione": 1,
+  "id": "raccordo-qualsiasi-autocad2-f6-raggio-zero-spline-linea",
+  "componente": "geom2d",
+  "descrizione": "anyFillet F6 di autocad-curve-modifica-2.dxf: la spline per quattro punti e la linea con il raggio zero (regola 2, lo spigolo); lo spigolo e le curve tagliate coincidono con la spline E5 e la linea E6 di AutoCAD (#328, ADR 0022).",
+  "ingresso": {
+    "operazione": "anyFillet",
+    "prima": {
+      "spline": {
+        "grado": 3,
+        "nodi": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          19.300259065618782,
+          35.57447179619352,
+          52.7223579632988,
+          52.7223579632988,
+          52.7223579632988,
+          52.7223579632988
+        ],
+        "punti_di_controllo": [
+          [
+            312.4,
+            306.2
+          ],
+          [
+            315.83606200297925,
+            314.65688858535697
+          ],
+          [
+            322.1694531973341,
+            330.24472828432044
+          ],
+          [
+            337.5566028797152,
+            303.64667659967796
+          ],
+          [
+            343.92999950719803,
+            317.627073584064
+          ],
+          [
+            347.2,
+            324.8
+          ]
+        ]
+      }
+    },
+    "punto_prima": [
+      312.4,
+      306.2
+    ],
+    "seconda": {
+      "segmento": {
+        "inizio": [
+          337.6,
+          302.4
+        ],
+        "fine": [
+          343.1,
+          334.7
+        ]
+      }
+    },
+    "punto_seconda": [
+      338.15,
+      305.63
+    ],
+    "raggio": 0.0
+  },
+  "atteso": {
+    "esito": "found",
+    "centro": [
+      {
+        "valore": 339.22206537192767,
+        "tolleranza": 2e-11
+      },
+      {
+        "valore": 311.9259475478661,
+        "tolleranza": 2e-11
+      }
+    ],
+    "raggio": "0",
+    "sulla_prima": {
+      "punto": [
+        {
+          "valore": 339.22206537192767,
+          "tolleranza": 2e-11
+        },
+        {
+          "valore": 311.9259475478661,
+          "tolleranza": 2e-11
+        }
+      ],
+      "sulla_curva": {
+        "posizione": "inside",
+        "parametro": {
+          "valore": 39.491521843545776,
+          "tolleranza": 5.1e-11
+        }
+      }
+    },
+    "sulla_seconda": {
+      "punto": [
+        {
+          "valore": 339.22206537192767,
+          "tolleranza": 2e-11
+        },
+        {
+          "valore": 311.9259475478661,
+          "tolleranza": 2e-11
+        }
+      ],
+      "sulla_curva": {
+        "posizione": "inside"
+      }
+    },
+    "parte_prima": "fromStart",
+    "parte_seconda": "fromStart",
+    "semicerchio": false,
+    "arco": {
+      "arco": {
+        "centro": [
+          {
+            "valore": 339.22206537192767,
+            "tolleranza": 2e-11
+          },
+          {
+            "valore": 311.9259475478661,
+            "tolleranza": 2e-11
+          }
+        ],
+        "raggio": "0",
+        "angolo_iniziale": "0",
+        "ampiezza": "0"
+      }
+    }
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-curve-modifica-2",
+    "procedimento": "Valori attesi indipendenti da solid-space: la regola 2 di fillet() di tangency.hpp (raggio zero) con i cambiamenti di any_tangency.hpp, calcolata con mpmath a 60 cifre sui double dei dati (presi esatti). Prima curva: la spline per (312.4, 306.2), (323.9, 321.7), (336.5, 311.4), (347.2, 324.8) della ricetta; punto indicato [312.4, 306.2], il suo inizio. Seconda curva: la linea da (337.6, 302.4) a (343.1, 334.7); punto indicato [338.15, 305.63]. Raggio 0. Ogni spline e' quella per i punti di passaggio della ricetta con l'interpolazione di AutoCAD (ADR 0023: grado 3, nodi Chord, agganciata, derivata seconda nulla agli estremi), calcolata con mpmath e scritta in double; i pezzi delle stesse spline salvati da AutoCAD nel file (E5) stanno su quelle scritte qui entro 9e-14, con gli stessi parametri. Candidati (regola 2): i punti comuni della spline prolungata con le sue semirette e della retta, radici di cross(B - A, C(u) - A) = 0 su una griglia di 4000 punti del parametro (semirette lunghe 200) raffinate con findroot: uno solo, (339.2220653719277, 311.9259475478661), al parametro 39.4915218435458 della spline (inside) e a 0.2949 della linea (inside); punteggio di tangentCircleNear() 792.9979. Parti (regola 5 senza arco): la spline aperta tiene la parte, dall'inizio allo spigolo o dallo spigolo alla fine, che contiene il suo punto piu' vicino al punto indicato: quel punto e' l'inizio (parametro 0, a 39.49 dallo spigolo in parametro), quindi fromStart; la linea segue la regola di CHAMFER, dot(punto indicato - P, t) = -6.3866 < 0, quindi fromStart. L'arco e' {centro, 0, 0, 0} e il bulge 0, come in Fillet (non scritto). AutoCAD (file autocad-curve-modifica-2.dxf) da' lo stesso spigolo: la spline E5 tenuta dall'inizio fino a (339.2220653719274, 311.9259475478659), ultimo nodo 39.49152184354529, e la linea E6 dall'inizio fino a (339.2220653719277, 311.9259475478655). Lo spigolo e le curve tagliate del file sono la verita' (scheda di PS16, RS16b) e stanno entro le tolleranze scritte: scarti fine di E5 x 2.8e-13, fine di E5 y 1.7e-13, fine di E6 x 5.7e-14, fine di E6 y 5.7e-13, ultimo nodo di E5 4.8e-13. Tolleranze (any_tangency.hpp): e = 2^-44 * max(N, |p|) (kRelativeNearestError), con N = 347.2 il massimo fra le grandezze delle curve e le coordinate dei punti indicati; spigolo e punti di tangenza entro e; parametro della spline entro 2e/|C'|; a ogni tolleranza e' aggiunto lo scarto fra il valore esatto e il double scritto, e il totale e' arrotondato per eccesso a due cifre. Raggio, angolo iniziale e ampiezza esatti, come in Fillet con il raggio zero. Le decisioni stanno lontano dalla fascia delta = 2^-44 * N = 2.0e-11: la spline e la retta si incrociano con direzioni diverse, il punto piu' vicino al punto indicato sulla spline e' lontano dallo spigolo, e il punto indicato sulla linea dista 6.39 dalla retta per lo spigolo perpendicolare alla linea. Nessun valore e' stato ottenuto eseguendo solid-space. Dati: autocad-curve-modifica-2.dxf (voce autocad-curve-modifica-2 di sorgenti.json) e ricetta autocad-curve-modifica-2.scr (voce autocad-curve-modifica-2-ricetta: curve di partenza, punti di FILLET e raggio 0)."
+  }
+}

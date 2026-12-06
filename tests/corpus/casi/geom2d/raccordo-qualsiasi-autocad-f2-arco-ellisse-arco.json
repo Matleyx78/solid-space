@@ -1,0 +1,122 @@
+{
+  "versione": 1,
+  "id": "raccordo-qualsiasi-autocad-f2-arco-ellisse-arco",
+  "componente": "geom2d",
+  "descrizione": "anyFillet F2 di autocad-curve-modifica.dxf: l'arco d'ellisse da 0 a 180 gradi e l'arco per tre punti, raggio 3.1; il caso scrive il risultato del contratto, il centro (158.7210119293; 339.9922970861), non il cerchio CD scelto da AutoCAD (#328, #431, #450, ADR 0022).",
+  "ingresso": {
+    "operazione": "anyFillet",
+    "prima": {
+      "ellisse": {
+        "centro": [
+          140,
+          330
+        ],
+        "asse_maggiore": [
+          25,
+          0
+        ],
+        "rapporto": 0.4,
+        "parametro_iniziale": 0.0,
+        "parametro_finale": 3.141592653589792
+      }
+    },
+    "punto_prima": [
+      140,
+      340
+    ],
+    "seconda": {
+      "arco": {
+        "centro": [
+          165.0,
+          322.75
+        ],
+        "raggio": 15.25,
+        "angolo_iniziale": -0.18131977440149022,
+        "ampiezza": 3.5042322023927737
+      }
+    },
+    "punto_seconda": [
+      178,
+      330.72
+    ],
+    "raggio": 3.1
+  },
+  "atteso": {
+    "esito": "found",
+    "centro": [
+      {
+        "valore": 158.72101192918007,
+        "tolleranza": 2e-11
+      },
+      {
+        "valore": 339.9922970861339,
+        "tolleranza": 2e-11
+      }
+    ],
+    "raggio": "6980579422424269/2251799813685248",
+    "sulla_prima": {
+      "punto": [
+        {
+          "valore": 157.5805426338418,
+          "tolleranza": 2e-11
+        },
+        {
+          "valore": 337.10970627466054,
+          "tolleranza": 2e-11
+        }
+      ],
+      "sulla_curva": {
+        "posizione": "inside",
+        "parametro": {
+          "valore": 0.7908775061878581,
+          "tolleranza": 2.1e-12
+        }
+      }
+    },
+    "sulla_seconda": {
+      "punto": [
+        {
+          "valore": 159.78176740708426,
+          "tolleranza": 2e-11
+        },
+        {
+          "valore": 337.0794294585036,
+          "tolleranza": 2e-11
+        }
+      ],
+      "sulla_curva": {
+        "posizione": "inside"
+      }
+    },
+    "parte_prima": "toEnd",
+    "parte_seconda": "fromStart",
+    "semicerchio": false,
+    "arco": {
+      "arco": {
+        "centro": [
+          {
+            "valore": 158.72101192918007,
+            "tolleranza": 2e-11
+          },
+          {
+            "valore": 339.9922970861339,
+            "tolleranza": 2e-11
+          }
+        ],
+        "raggio": "6980579422424269/2251799813685248",
+        "angolo_iniziale": {
+          "valore": -1.947538761557467,
+          "tolleranza": 1.3e-11
+        },
+        "ampiezza": {
+          "valore": 0.7259775405022421,
+          "tolleranza": 2.5e-11
+        }
+      }
+    }
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Valori attesi indipendenti da solid-space: le regole di fillet() di tangency.hpp con i cambiamenti di any_tangency.hpp, calcolate con mpmath a 60 cifre sui double dei dati (i dati sono i double scritti, presi esatti). Regola 3: il lato di ciascuna curva e' quello che mostra il punto indicato sull'altra (ellisse: sinistra dentro l'ellisse intera; spline: lato locale rispetto alla tangente nel punto della spline data piu' vicino al punto indicato, trovato su una griglia di 4000 punti e raffinato con Newton; curve di curves.hpp: side()). Candidati: i centri c = P1(s) + s1 r n1(s) = P2(t) + s2 r n2(t), n la normale sinistra unitaria, s1 e s2 i lati, sulle curve prolungate (l'ellisse intera, le semirette della spline con la velocita' dell'estremo, la retta, il cerchio): incroci delle due parallele campionate con 3000 punti ciascuna (semirette lunghe 150) e raffinati con Newton, residuo < 1e-40. Punteggio di tangentCircleNear(): somma dei quadrati delle distanze fra punti di tangenza e punti indicati. Regola 4: l'arco piu' corto, dal primo punto di tangenza al secondo, con verso dal segno di cross(T1 - c, T2 - c). Regola 5: t la direzione della curva nel punto di tangenza (antioraria per l'ellisse, crescente in u per la spline), a la direzione in cui l'arco lascia quel punto verso l'altro: toEnd se dot(t, a) < 0, fromStart se > 0. Prima curva: l'arco d'ellisse della ricetta (centro (140, 330), asse (25, 0), rapporto 0.4, parametri 0 e 3.141592653589792: il parametro finale e' quello dell'entita' A1 del file, che AutoCAD non ha spostato); punto indicato [140, 340]. Seconda curva: l'arco per (150, 320), (165, 338), (180, 320) della ricetta, scritto come lo salva il DXF (antiorario): centro (165, 322.75) e raggio 15.25 esatti, angolo iniziale atan2(-2.75, 15) e ampiezza pi + 2 atan(2.75/15) arrotondati al double; punto indicato [178, 330.72]. Raggio 3.1. Lati dai punti indicati: prima curva destra, seconda curva destra. Candidati su quei lati: centro (158.7210119292, 339.9922970861) punteggio 689.775619 (inside, inside); centro (147.4675899102, 317.3336270030) punteggio 1349.803816 (afterEnd, afterEnd). Scelto il primo. AutoCAD sceglie un altro cerchio (ADR 0022, Valutazione; decisioni del responsabile in #431 e #450): l'arco CD di centro (158.7345156095828, 333.1599089983266), da 121.0427660078197 a 61.14751360407225 gradi, che sta dentro l'ellisse e dentro il cerchio dell'arco (lati sinistra e sinistra, punteggio 887.56); l'arco d'ellisse A1 e' tenuto dal parametro 0.6279771668578027 alla fine e l'arco A2 dall'inizio a 121.042766007823 gradi. I punti indicati mostrano invece i lati destra e destra (fuori dall'ellisse e fuori dal cerchio). Tolleranze (any_tangency.hpp): e = 2^-44 * max(N, |p|) (kRelativeNearestError), con N il massimo fra le grandezze delle curve (ellipse.hpp, spline.hpp, curves.hpp), le coordinate dei punti indicati e il raggio, e |p| la coordinata piu' grande del punto esatto; centro e punti di tangenza entro e; parametro dell'ellisse o della spline entro 2e/|C'| (AnyPosition: il punto al parametro entro e); angolo iniziale dell'arco entro 2e/r e ampiezza entro 4e/r, con la e piu' grande dei tre punti; a ogni tolleranza e' aggiunto lo scarto fra il valore esatto e il double scritto, e il totale e' arrotondato per eccesso a due cifre. Raggio esatto (quello chiesto, come in Fillet). Come nei casi di RS16a non si scrivono la stazione sulle curve di curves.hpp ne' il bulge: si confronta cio' che e' scritto. Le decisioni stanno lontano dalla fascia delta = 2^-44 * N = 1.9e-11: i punti indicati distano dalle rette tangenti usate (o dal confine dell'ellisse) molto piu' di delta, i punteggi dei due candidati migliori differiscono di 660.0, molto piu' di 8e(D + e), i punti di tangenza non sono vicini fra loro ne' agli estremi di un diametro (ampiezza 41.60 gradi) e non cadono entro delta da un estremo delle curve. Nessun valore e' stato ottenuto eseguendo solid-space. Dati: autocad-curve-modifica.dxf (voce autocad-curve-modifica di sorgenti.json) e ricetta autocad-curve-modifica.scr (voce autocad-curve-modifica-ricetta: curve di partenza, punti di FILLET e raggio)."
+  }
+}

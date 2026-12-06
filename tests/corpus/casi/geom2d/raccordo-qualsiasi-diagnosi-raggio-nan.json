@@ -1,0 +1,88 @@
+{
+  "versione": 1,
+  "id": "raccordo-qualsiasi-diagnosi-raggio-nan",
+  "componente": "geom2d",
+  "descrizione": "anyFillet con il raggio NaN sui dati di F4 di autocad-curve-modifica; diagnosi invalidValue sul dato 2 (#328).",
+  "ingresso": {
+    "operazione": "anyFillet",
+    "prima": {
+      "spline": {
+        "grado": 3,
+        "nodi": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          29.154759474226502,
+          54.1547594742265,
+          83.309518948453,
+          114.196409371414,
+          114.196409371414,
+          114.196409371414,
+          114.196409371414
+        ],
+        "punti_di_controllo": [
+          [
+            310.0,
+            315.0
+          ],
+          [
+            314.709024492905,
+            329.35492833566747
+          ],
+          [
+            323.45600417548314,
+            356.0191061682803
+          ],
+          [
+            341.5453040797815,
+            301.1544361262806
+          ],
+          [
+            355.27143885820504,
+            363.85358653662854
+          ],
+          [
+            364.99695637395274,
+            333.57568941357766
+          ],
+          [
+            370.0,
+            318.0
+          ]
+        ]
+      }
+    },
+    "punto_prima": [
+      310,
+      315
+    ],
+    "seconda": {
+      "segmento": {
+        "inizio": [
+          362,
+          300
+        ],
+        "fine": [
+          362,
+          360
+        ]
+      }
+    },
+    "punto_seconda": [
+      362,
+      358
+    ],
+    "raggio": "nan"
+  },
+  "atteso": {
+    "diagnosi": {
+      "codice": "invalidValue",
+      "dato": "2"
+    }
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Calcolo a mano dall'intestazione any_tangency.hpp, fillet(), paragrafo Diagnosis, e dall'ordine dei controlli in testa all'intestazione (Diagnosis::input crescente: prima curva 0, seconda curva 1, raggio 2, pickFirst 3, pickSecond 4). I dati sono quelli di F4 di autocad-curve-modifica (spline e linea, raggio 3.1), con le curve rifatte dalla ricetta (voce autocad-curve-modifica-ricetta di sorgenti.json) come nel caso del raccordo, e un solo dato sbagliato: il raggio e' NaN (any_tangency.hpp: invalidValue quando il raggio e' negativo o non finito). Ogni altro dato e' valido, quindi la diagnosi e' invalidValue con dato 2. Nessun valore e' stato ottenuto eseguendo solid-space."
+  }
+}
