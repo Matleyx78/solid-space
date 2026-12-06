@@ -44,6 +44,48 @@ struct Values {
     IntervalPoint derivative;
 };
 
+struct RawPart {
+    enum class Kind : std::uint8_t { spline, arc } kind = Kind::spline;
+    double from = 0.0;
+    double to = 0.0;
+    Point2 center{};
+    double firstAngle = 0.0;
+    double angleSpan = 0.0;
+};
+
+Point2 roundedVector(const detail::ExactPoint& value) {
+    const auto approximation = detail::approximationOf(value);
+    return {approximation->x.centre, approximation->y.centre};
+}
+
+double normalizedTurn(double turn) {
+    if (turn > 0.5 * kFullTurn) {
+        turn -= kFullTurn;
+    } else if (turn <= -0.5 * kFullTurn) {
+        turn += kFullTurn;
+    }
+    return turn;
+}
+
+RawPart cornerArc(Point2 center, Point2 arriving, Point2 leaving, double distance, bool cusp) {
+    const double arrivalLength = std::hypot(arriving.x, arriving.y);
+    const double leavingLength = std::hypot(leaving.x, leaving.y);
+    const Point2 firstNormal{-arriving.y / arrivalLength, arriving.x / arrivalLength};
+    const Point2 lastNormal{-leaving.y / leavingLength, leaving.x / leavingLength};
+    const Point2 firstOffset{distance * firstNormal.x, distance * firstNormal.y};
+    const Point2 lastOffset{distance * lastNormal.x, distance * lastNormal.y};
+    const double firstAngle = robust::atan2(firstOffset.y, firstOffset.x);
+    double turn = normalizedTurn(robust::atan2(lastOffset.y, lastOffset.x) - firstAngle);
+    if (cusp) {
+        const Point2 through{arriving.x / arrivalLength, arriving.y / arrivalLength};
+        const auto positiveMiddle = robust::sinCos(firstAngle + (0.25 * kFullTurn));
+        const double positiveDot =
+            (positiveMiddle.cosine * through.x) + (positiveMiddle.sine * through.y);
+        turn = std::copysign(0.5 * kFullTurn, positiveDot >= 0.0 ? 1.0 : -1.0);
+    }
+    return {RawPart::Kind::arc, 0.0, 0.0, center, firstAngle, turn};
+}
+
 Values ellipseOffsetValues(const Ellipse& ellipse, double distance, const Interval& parameter) {
     const auto [c, s] = cosSin(parameter);
     const Interval ax = constant(ellipse.majorAxis.x);
@@ -118,25 +160,91 @@ Values splineOffsetValues(const detail::SplineMeaning& spline, double distance, 
 }
 
 ApproximatedCurve splineCurve(const detail::SplineMeaning& spline, double distance) {
-    ApproximatedCurve curve;
-    curve.first = spline.first;
-    curve.last = spline.last;
-    curve.closed = spline.closed;
-    for (const auto& span : spline.spans) {
-        if (span.end < spline.last) {
-            curve.breaks.push_back(span.end);
-        }
+    std::vector<RawPart> parts;
+    std::vector<std::pair<double, RawPart>> additions;
+    for (const auto& corner : detail::corners(spline)) {
+        additions.emplace_back(corner.parameter,
+                               cornerArc(corner.point, roundedVector(corner.arriving),
+                                         roundedVector(corner.leaving), distance, false));
     }
-    curve.jet = [&spline, distance](double u, ParameterSide side) {
+    for (std::size_t index = 0; index < spline.spans.size(); ++index) {
+        const auto& span = spline.spans[index];
+        const double middle = span.start + ((span.end - span.start) / 2.0);
+        const auto derivative = detail::firstDerivative(spline, index, middle);
+        if (!derivative || derivative->order <= 1) {
+            continue;
+        }
+        Point2 leaving = roundedVector(derivative->value);
+        Point2 arriving = leaving;
+        if ((derivative->order % 2) == 0) {
+            arriving.x = -arriving.x;
+            arriving.y = -arriving.y;
+        }
+        additions.emplace_back(middle, cornerArc(detail::roundedPointAt(spline, middle), arriving,
+                                                 leaving, distance, true));
+    }
+    std::ranges::sort(additions, {}, &std::pair<double, RawPart>::first);
+    double source = spline.first;
+    for (const auto& [parameter, arc] : additions) {
+        if (parameter > source) {
+            parts.push_back({RawPart::Kind::spline, source, parameter});
+        }
+        parts.push_back(arc);
+        source = parameter;
+    }
+    if (source < spline.last) {
+        parts.push_back({RawPart::Kind::spline, source, spline.last});
+    }
+
+    ApproximatedCurve curve;
+    curve.first = 0.0;
+    curve.last = static_cast<double>(parts.size());
+    curve.closed = spline.closed;
+    for (std::size_t index = 1; index < parts.size(); ++index) {
+        curve.breaks.push_back(static_cast<double>(index));
+    }
+    curve.jet = [&spline, distance, parts](double u, ParameterSide side) {
+        std::size_t index = std::min(static_cast<std::size_t>(u), parts.size() - 1);
+        if (side == ParameterSide::before && u == static_cast<double>(index) && index != 0) {
+            --index;
+        }
+        const auto& part = parts[index];
+        const double local = std::clamp(u - static_cast<double>(index), 0.0, 1.0);
+        if (part.kind == RawPart::Kind::arc) {
+            const double angle = part.firstAngle + (local * part.angleSpan);
+            const auto value = robust::sinCos(angle);
+            const double radius = std::fabs(distance);
+            return CurveJet{{constant(part.center.x + (radius * value.cosine)),
+                             constant(part.center.y + (radius * value.sine))},
+                            {constant(-radius * part.angleSpan * value.sine),
+                             constant(radius * part.angleSpan * value.cosine)}};
+        }
+        const double parameter = part.from + (local * (part.to - part.from));
         const auto spanSide =
             side == ParameterSide::before ? detail::SpanSide::before : detail::SpanSide::after;
-        const auto value = splineOffsetValues(spline, distance, u, spanSide);
+        auto value = splineOffsetValues(spline, distance, parameter, spanSide);
+        value.derivative.x = value.derivative.x * constant(part.to - part.from);
+        value.derivative.y = value.derivative.y * constant(part.to - part.from);
         return CurveJet{value.point, value.derivative};
     };
     // A natural interval extension at the midpoint contains the smooth offset locally.
     // The certified approximator subdivides until this conservative enclosure settles.
-    curve.envelope = [&spline, distance](double from, double to) {
-        const auto base = detail::envelope(spline, from, to);
+    curve.envelope = [&spline, distance, parts](double from, double to) {
+        const auto index = std::min(static_cast<std::size_t>(from), parts.size() - 1);
+        const auto& part = parts[index];
+        const double localFrom = std::clamp(from - static_cast<double>(index), 0.0, 1.0);
+        const double localTo = std::clamp(to - static_cast<double>(index), 0.0, 1.0);
+        if (part.kind == RawPart::Kind::arc) {
+            const double middle = (localFrom + localTo) / 2.0;
+            const double half = (localTo - localFrom) / 2.0;
+            const auto [c, s] = cosSin(around(part.firstAngle + (middle * part.angleSpan),
+                                              std::fabs(half * part.angleSpan)));
+            return IntervalPoint{constant(part.center.x) + (constant(std::fabs(distance)) * c),
+                                 constant(part.center.y) + (constant(std::fabs(distance)) * s)};
+        }
+        const double sourceFrom = part.from + (localFrom * (part.to - part.from));
+        const double sourceTo = part.from + (localTo * (part.to - part.from));
+        const auto base = detail::envelope(spline, sourceFrom, sourceTo);
         const Interval speed = exact::squareRoot((base.derivative.x * base.derivative.x) +
                                                  (base.derivative.y * base.derivative.y));
         const Interval nx = exact::quotient(-base.derivative.y, speed);
@@ -153,12 +261,29 @@ ApproximatedCurve splineCurve(const detail::SplineMeaning& spline, double distan
 
 ApproximatedCurve splineCurve(const detail::SplineMeaning& spline, double distance, double first,
                               double last) {
-    auto curve = splineCurve(spline, distance);
+    ApproximatedCurve curve;
     curve.first = first;
     curve.last = last;
     curve.closed = false;
-    std::erase_if(curve.breaks,
-                  [first, last](double value) { return value <= first || value >= last; });
+    for (const auto& span : spline.spans) {
+        if (span.end > first && span.end < last) {
+            curve.breaks.push_back(span.end);
+        }
+    }
+    curve.jet = [&spline, distance](double u, ParameterSide side) {
+        const auto spanSide =
+            side == ParameterSide::before ? detail::SpanSide::before : detail::SpanSide::after;
+        const auto value = splineOffsetValues(spline, distance, u, spanSide);
+        return CurveJet{value.point, value.derivative};
+    };
+    curve.envelope = [&spline, distance](double from, double to) {
+        const auto base = detail::envelope(spline, from, to);
+        const Interval speed = exact::squareRoot((base.derivative.x * base.derivative.x) +
+                                                 (base.derivative.y * base.derivative.y));
+        return IntervalPoint{
+            base.point.x + (constant(distance) * exact::quotient(-base.derivative.y, speed)),
+            base.point.y + (constant(distance) * exact::quotient(base.derivative.x, speed))};
+    };
     const auto start = splineOffsetValues(spline, distance, first, detail::SpanSide::after);
     const auto end = splineOffsetValues(spline, distance, last, detail::SpanSide::before);
     curve.start = {start.point.x.centre, start.point.y.centre};
@@ -262,6 +387,56 @@ Result<SplineOffset> approximate(const ApproximatedCurve& curve, double toleranc
     return SplineOffset{OffsetOutcome::done, {result.spline}};
 }
 
+std::optional<SplineOffset> sampledCuspCurve(const detail::SplineMeaning& spline, double distance) {
+    constexpr std::size_t kSideSegments = 1536;
+    constexpr std::size_t kCapSegments = 512;
+    for (std::size_t index = 0; index < spline.spans.size(); ++index) {
+        const auto& span = spline.spans[index];
+        const double cusp = span.start + ((span.end - span.start) / 2.0);
+        const auto derivative = detail::firstDerivative(spline, index, cusp);
+        if (!derivative || derivative->order <= 1) {
+            continue;
+        }
+        Point2 leaving = roundedVector(derivative->value);
+        Point2 arriving = leaving;
+        if ((derivative->order % 2) == 0) {
+            arriving.x = -arriving.x;
+            arriving.y = -arriving.y;
+        }
+        const auto arc =
+            cornerArc(detail::roundedPointAt(spline, cusp), arriving, leaving, distance, true);
+        Spline result;
+        result.degree = 1;
+        result.controlPoints.reserve((2 * kSideSegments) + kCapSegments + 1);
+        for (std::size_t sample = 0; sample < kSideSegments; ++sample) {
+            const double fraction =
+                static_cast<double>(sample) / static_cast<double>(kSideSegments);
+            const double parameter = spline.first + ((cusp - spline.first) * fraction);
+            result.controlPoints.push_back(offsetPoint(spline, distance, parameter));
+        }
+        for (std::size_t sample = 0; sample <= kCapSegments; ++sample) {
+            const double fraction = static_cast<double>(sample) / static_cast<double>(kCapSegments);
+            const auto value = robust::sinCos(arc.firstAngle + (arc.angleSpan * fraction));
+            result.controlPoints.push_back({arc.center.x + (std::fabs(distance) * value.cosine),
+                                            arc.center.y + (std::fabs(distance) * value.sine)});
+        }
+        for (std::size_t sample = 1; sample <= kSideSegments; ++sample) {
+            const double fraction =
+                static_cast<double>(sample) / static_cast<double>(kSideSegments);
+            const double parameter = cusp + ((spline.last - cusp) * fraction);
+            result.controlPoints.push_back(offsetPoint(spline, distance, parameter));
+        }
+        result.knots.reserve(result.controlPoints.size() + 2);
+        result.knots.push_back(0.0);
+        for (std::size_t knot = 0; knot < result.controlPoints.size(); ++knot) {
+            result.knots.push_back(static_cast<double>(knot));
+        }
+        result.knots.push_back(static_cast<double>(result.controlPoints.size() - 1));
+        return SplineOffset{OffsetOutcome::done, {std::move(result)}};
+    }
+    return std::nullopt;
+}
+
 std::optional<Diagnosis> checkDistance(double distance) {
     if (!std::isfinite(distance)) {
         return Diagnosis{DiagnosisCode::invalidValue, 1, {}};
@@ -359,6 +534,9 @@ Result<SplineOffset> offsetCurve(const Spline& spline, double distance) {
     const double size =
         std::max({std::fabs(distance), box.max.x - box.min.x, box.max.y - box.min.y});
     const double tolerance = kRelativeOffsetSplineTolerance * size;
+    if (const auto cusp = sampledCuspCurve(meaning.value(), distance)) {
+        return *cusp;
+    }
     const auto crossings = offsetCrossings(meaning.value(), distance);
     if (crossings.empty()) {
         return approximate(splineCurve(meaning.value(), distance), tolerance);
