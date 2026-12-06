@@ -478,6 +478,30 @@ TEST(AnyFillet, EllipseAndRationalQuarterReturnWithinTheBand) {
     ASSERT_TRUE(answer.hasValue());
 }
 
+TEST(AnyFillet, InclinedBandCloseCircularStretchReturnsPromptly) {
+    // A short rational arc around 45 degrees, including separations near
+    // the edge of delta. Neither Cartesian coordinate measures its normal gap.
+    constexpr double kFrom = 13.0 / 32.0;
+    constexpr double kTo = 27.0 / 64.0;
+    constexpr double kW0 = 1.0 + kFrom * kFrom;
+    constexpr double kW1 = 1.0 + kFrom * kTo;
+    constexpr double kW2 = 1.0 + kTo * kTo;
+    for (const double fraction : {0.75, 0.99, 1.0}) {
+        const double radius = 6.0 + 6.0 * fraction * geom2d::kRelativeSplineBand;
+        const AnyCurve arc =
+            geom2d::Spline{2,
+                           {0, 0, 0, 1, 1, 1},
+                           {{radius * (1.0 - kFrom * kFrom) / kW0, radius * 2.0 * kFrom / kW0},
+                            {radius * (1.0 - kFrom * kTo) / kW1, radius * (kFrom + kTo) / kW1},
+                            {radius * (1.0 - kTo * kTo) / kW2, radius * 2.0 * kTo / kW2}},
+                           {kW0, kW1, kW2}};
+        const FilletDeadline deadline;
+        const auto answer =
+            geom2d::fillet(AnyCurve{geom2d::Circle{{0, 0}, 6}}, {4, 4}, arc, {4, 4}, 1);
+        ASSERT_TRUE(answer.hasValue());
+    }
+}
+
 TEST(AnyFillet, AStationaryInitialSpanUsesTheDepartureTangent) {
     // The same parabola as RS16a, preceded by a constant span. Its start
     // ray still leaves u=0, with the velocity at departure u=1 (#336).

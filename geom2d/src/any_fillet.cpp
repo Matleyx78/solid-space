@@ -4,6 +4,7 @@
 #include "any_pairs.hpp"
 #include "bernstein.hpp"
 #include "ellipse_meaning.hpp"
+#include "exact/tower.hpp"
 #include "positions.hpp"
 #include "solid_space/geom2d/any_tangency.hpp"
 #include "solid_space/geom2d/side.hpp"
@@ -17,6 +18,7 @@
 #include <deque>
 #include <functional>
 #include <limits>
+#include <memory>
 #include <numbers>
 #include <numeric>
 #include <optional>
@@ -183,6 +185,7 @@ struct Piece {
     int orientation = 1;
     int normalMultiplier = 1;
     std::function<Jet(double, Point2, Point2)> locate;
+    std::function<std::pair<detail::ExactPoint, detail::ExactVector>(double)> exactJet;
 
     Piece(BernsteinPolynomial px, BernsteinPolynomial py, BernsteinPolynomial weight,
           int startOrder = 1, int endOrder = 1)
@@ -311,7 +314,9 @@ Point2 chartDirection(double t, int quarter) {
 std::vector<Piece> piecesOf(const AnyCurve& curve, int requestedSide, double radius) {
     std::vector<Piece> result;
     if (const auto* spline = std::get_if<Spline>(&curve)) {
-        const auto meaning = detail::checkedSpline(*spline, 0).value();
+        const auto prepared =
+            std::make_shared<detail::SplineMeaning>(detail::checkedSpline(*spline, 0).value());
+        const auto& meaning = *prepared;
         const auto locate = [first = meaning.first, last = meaning.last, closed = meaning.closed](
                                 double u, Point2 point, Point2 tangent) {
             const auto location = linearLocation(u, first, last, closed);
@@ -336,6 +341,16 @@ std::vector<Piece> piecesOf(const AnyCurve& curve, int requestedSide, double rad
                         polynomial(span.start, span.end, w), start ? start->order : 1,
                         end ? end->order : 1);
             piece.locate = locate;
+            piece.exactJet = [prepared, i](double u) {
+                const auto point = detail::exactPointAt(*prepared, u);
+                const auto derivative = detail::firstDerivative(*prepared, i, u);
+                auto tangent = derivative->value.rational;
+                if (u == prepared->spans[i].end && derivative->order % 2 == 0) {
+                    tangent.x = -tangent.x;
+                    tangent.y = -tangent.y;
+                }
+                return std::pair{point, tangent};
+            };
             Piece opposite = piece;
             opposite.normalMultiplier = -1;
             result.push_back(std::move(opposite));
@@ -347,6 +362,15 @@ std::vector<Piece> piecesOf(const AnyCurve& curve, int requestedSide, double rad
                 Piece piece = linePiece(intervalsOf(end.point), intervalsOf(end.velocity));
                 piece.lower = atStart ? -std::numeric_limits<double>::infinity() : 0.0;
                 piece.upper = atStart ? 0.0 : std::numeric_limits<double>::infinity();
+                piece.exactJet = [origin = end.point, velocity = end.velocity](double u) {
+                    detail::ExactPoint point;
+                    point.weight = origin.weight * velocity.weight;
+                    point.rational = {origin.rational.x * velocity.weight +
+                                          exact::Dyadic(u) * velocity.rational.x * origin.weight,
+                                      origin.rational.y * velocity.weight +
+                                          exact::Dyadic(u) * velocity.rational.y * origin.weight};
+                    return std::pair{point, velocity.rational};
+                };
                 piece.locate = [locate, parameter = end.parameter](double u, Point2 point,
                                                                    Point2 tangent) {
                     return locate(parameter + u, point, tangent);
@@ -366,6 +390,14 @@ std::vector<Piece> piecesOf(const AnyCurve& curve, int requestedSide, double rad
                                      interval(line->end.y) - interval(line->start.y)});
             piece.lower = -std::numeric_limits<double>::infinity();
             piece.upper = std::numeric_limits<double>::infinity();
+            piece.exactJet = [start = line->start, end = line->end](double u) {
+                const detail::ExactVector direction{exact::Dyadic(end.x) - exact::Dyadic(start.x),
+                                                    exact::Dyadic(end.y) - exact::Dyadic(start.y)};
+                detail::ExactPoint point;
+                point.rational = {exact::Dyadic(start.x) + exact::Dyadic(u) * direction.x,
+                                  exact::Dyadic(start.y) + exact::Dyadic(u) * direction.y};
+                return std::pair{point, direction};
+            };
             piece.locate = [](double u, Point2 point, Point2 tangent) {
                 return Jet{
                     point, tangent, {linearLocation(u, 0.0, 1.0, false), u * length(tangent)}};
@@ -442,6 +474,43 @@ std::vector<Piece> piecesOf(const AnyCurve& curve, int requestedSide, double rad
         }
         Piece piece(polynomial(0.0, 1.0, x), polynomial(0.0, 1.0, y),
                     polynomial(0.0, 1.0, weights));
+        const auto exactChartDirection = [quarter](double u) {
+            const exact::Dyadic t(u);
+            detail::ExactVector chartVector{exact::Dyadic(1.0) - t * t, exact::Dyadic(2.0) * t};
+            for (int i = 0; i < quarter; ++i) {
+                chartVector = {-chartVector.y, chartVector.x};
+            }
+            return chartVector;
+        };
+        if (ellipseMeaning) {
+            piece.exactJet = [support = ellipseMeaning->support, exactChartDirection](double u) {
+                const auto chartVector = exactChartDirection(u);
+                detail::ExactPoint point;
+                const exact::Dyadic t(u);
+                point.weight = exact::Dyadic(1.0) + t * t;
+                point.rational = {
+                    support.center.x * point.weight + support.major.x * chartVector.x +
+                        support.minor.x * chartVector.y,
+                    support.center.y * point.weight + support.major.y * chartVector.x +
+                        support.minor.y * chartVector.y};
+                const detail::ExactVector tangent{
+                    -support.major.x * chartVector.y + support.minor.x * chartVector.x,
+                    -support.major.y * chartVector.y + support.minor.y * chartVector.x};
+                return std::pair{point, tangent};
+            };
+        } else {
+            piece.exactJet = [support = arc.circle, exactChartDirection](double u) {
+                const auto chartVector = exactChartDirection(u);
+                const exact::Dyadic t(u);
+                const auto denominator = exact::Dyadic(1.0) + t * t;
+                detail::ExactPoint point;
+                point.weight = support.weight * denominator;
+                point.rational = {support.centerX * denominator, support.centerY * denominator};
+                point.radical = chartVector;
+                point.radicand = support.radiusSquared;
+                return std::pair{point, detail::ExactVector{-chartVector.y, chartVector.x}};
+            };
+        }
         piece.orientation = orientation;
         piece.locate = [arc, quarter, ellipse = ellipseMeaning.has_value(), orientation,
                         radius = ax.centre](double u, Point2 point, Point2 tangent) {
@@ -690,13 +759,17 @@ detail::PathCurve offsetPath(const Piece& piece, double lo, double hi, int side,
     if (!piece.linear) {
         regularBreaks(piece, lo, hi, path.breaks);
     }
-    path.enclose = [&piece, side, radius](double a, double b) {
+    const auto evaluate = [&piece, side, radius](double u) {
+        return piece.enclose(u, u, side, radius).path;
+    };
+    path.evaluate = evaluate;
+    path.enclose = [&piece, side, radius, evaluate](double a, double b) {
         auto result = piece.enclose(a, b, side, radius).path;
         // x/w loses the correlation of numerator and weight after a large
         // translation. The mean-value enclosure retains it through C', and
         // prevents a small curve far from the origin from spanning the scene.
         const double middle = std::midpoint(a, b);
-        const auto anchor = piece.enclose(middle, middle, side, radius).path;
+        const auto anchor = evaluate(middle);
         const auto distance = enclosing(a - middle, b - middle);
         const auto x = anchor.x + (distance * result.dx);
         const auto y = anchor.y + (distance * result.dy);
@@ -707,9 +780,6 @@ detail::PathCurve offsetPath(const Piece& piece, double lo, double hi, int side,
             result.y = y;
         }
         return result;
-    };
-    path.evaluate = [&piece, side, radius](double u) {
-        return piece.enclose(u, u, side, radius).path;
     };
     return path;
 }
@@ -723,28 +793,97 @@ double upperMagnitude(Interval value) {
     return std::fabs(value.centre) + value.radius;
 }
 
-// Compare the loci as graphs over a common Cartesian coordinate, not at
+using OffsetDifference = std::function<std::optional<detail::PointIntervals>(double, double)>;
+
+// Subtract the exact offset anchors before rounding. Rounding each point
+// first loses the small separation of almost parallel curves. Each offset
+// uses at most two square roots, so the pair fits the existing exact tower.
+std::optional<detail::PointIntervals> exactOffsetDifference(const Piece& first, const Piece& second,
+                                                            int firstSide, int secondSide,
+                                                            double radius, double u, double v) {
+    if (!first.exactJet || !second.exactJet) {
+        return std::nullopt;
+    }
+
+    struct ExactOffset {
+        exact::TowerNumber x;
+        exact::TowerNumber y;
+        exact::Dyadic weight;
+    };
+
+    exact::Tower tower;
+    const auto offset = [&tower, radius](const Piece& piece, double t,
+                                         int side) -> std::optional<ExactOffset> {
+        const auto [point, tangent] = piece.exactJet(t);
+        const auto squaredSpeed = tangent.x * tangent.x + tangent.y * tangent.y;
+        if (squaredSpeed.isZero()) {
+            return std::nullopt;
+        }
+        const auto pointRoot = tower.squareRoot(exact::TowerNumber(point.radicand));
+        const auto normalRoot = tower.squareRoot(exact::TowerNumber(squaredSpeed));
+        if (!pointRoot || !normalRoot) {
+            return std::nullopt;
+        }
+        const auto distance = exact::Dyadic(
+            static_cast<double>(side * piece.orientation * piece.normalMultiplier) * radius);
+        const auto common = distance * point.weight;
+        return ExactOffset{
+            (exact::TowerNumber(point.rational.x) + *pointRoot * point.radical.x) * squaredSpeed -
+                *normalRoot * (common * tangent.y),
+            (exact::TowerNumber(point.rational.y) + *pointRoot * point.radical.y) * squaredSpeed +
+                *normalRoot * (common * tangent.x),
+            point.weight * squaredSpeed};
+    };
+    const auto a = offset(first, u, firstSide);
+    const auto b = offset(second, v, secondSide);
+    if (!a || !b) {
+        return std::nullopt;
+    }
+    const auto weight = a->weight * b->weight;
+    const auto rounded = [&tower, &weight](const exact::TowerNumber& numerator) {
+        const double value = tower.quotientToDouble(numerator, weight);
+        // Tower rounding promises two ulp, including cancellation. The
+        // radius covers those ulp and underflow, with outward rounding.
+        return Interval{
+            value, std::nextafter(8.0 * std::numeric_limits<double>::epsilon() * std::fabs(value) +
+                                      8.0 * std::numeric_limits<double>::denorm_min(),
+                                  std::numeric_limits<double>::infinity())};
+    };
+    return detail::PointIntervals{rounded(a->x * b->weight - b->x * a->weight),
+                                  rounded(a->y * b->weight - b->y * a->weight)};
+}
+
+// Compare the loci as graphs along a common tangent direction, not at
 // matching fractions of their parameters. Newton only proposes an anchor;
 // the interval test below proves that a nonempty stretch stays within delta.
 // In particular this works for partial overlaps and rational reparametrizations.
 std::optional<std::pair<double, double>> nearbyOffsetGraphs(const detail::PathCurve& first,
                                                             const detail::PathCurve& second,
                                                             const detail::PathBox& box,
-                                                            double delta) {
+                                                            double delta,
+                                                            const OffsetDifference& refine) {
     const double u = std::midpoint(box.firstLower, box.firstUpper);
     const auto a = first.evaluate(u);
-    const bool useX = std::fabs(a.dx.centre) >= std::fabs(a.dy.centre);
-    const auto along = [useX](const detail::PathEnclosure& p) {
-        return useX ? p.x : p.y;
+    const double component = std::max(std::fabs(a.dx.centre), std::fabs(a.dy.centre));
+    if (!std::isfinite(component) || component == 0.0) {
+        return std::nullopt;
+    }
+    // A tangent frame measures the normal gap. A Cartesian graph would
+    // magnify it by 1/cos(angle), missing genuinely band-close tilted curves.
+    // Scaling the frame avoids overflow and needs no rounded unit vector.
+    const auto ex = interval(a.dx.centre / component);
+    const auto ey = interval(a.dy.centre / component);
+    const auto frameLength = exact::squareRoot(squared(ex) + squared(ey));
+    const auto projectedBand = interval(delta) * frameLength;
+    const double band = projectedBand.centre - projectedBand.radius;
+    const auto along = [ex, ey](const detail::PathEnclosure& p) {
+        return (ex * p.x) + (ey * p.y);
     };
-    const auto across = [useX](const detail::PathEnclosure& p) {
-        return useX ? p.y : p.x;
+    const auto velocity = [ex, ey](const detail::PathEnclosure& p) {
+        return (ex * p.dx) + (ey * p.dy);
     };
-    const auto velocity = [useX](const detail::PathEnclosure& p) {
-        return useX ? p.dx : p.dy;
-    };
-    const auto slope = [useX](const detail::PathEnclosure& p) {
-        return exact::quotient(useX ? p.dy : p.dx, useX ? p.dx : p.dy);
+    const auto slope = [ex, ey](const detail::PathEnclosure& p) {
+        return exact::quotient((ex * p.dy) - (ey * p.dx), (ex * p.dx) + (ey * p.dy));
     };
     double v = std::midpoint(box.secondLower, box.secondUpper);
     for (int iteration = 0; iteration < 12; ++iteration) {
@@ -757,8 +896,27 @@ std::optional<std::pair<double, double>> nearbyOffsetGraphs(const detail::PathCu
         v = next;
     }
     const auto b = second.evaluate(v);
-    if (upperMagnitude(across(a) - across(b)) > delta ||
-        upperMagnitude(along(a) - along(b)) > delta) {
+    detail::PointIntervals separation{a.x - b.x, a.y - b.y};
+    const auto projectedAlong = [&ex, &ey](const detail::PointIntervals& difference) {
+        return ex * difference.x + ey * difference.y;
+    };
+    const auto projectedAcross = [&ex, &ey](const detail::PointIntervals& difference) {
+        return ex * difference.y - ey * difference.x;
+    };
+    auto alongGap = projectedAlong(separation);
+    auto acrossGap = projectedAcross(separation);
+    if (std::fabs(acrossGap.centre) - acrossGap.radius > band ||
+        std::fabs(alongGap.centre) - alongGap.radius > band) {
+        return std::nullopt;
+    }
+    if (acrossGap.radius + alongGap.radius > (band - std::fabs(acrossGap.centre)) / 4.0) {
+        if (const auto exactSeparation = refine(u, v)) {
+            separation = *exactSeparation;
+            alongGap = projectedAlong(separation);
+            acrossGap = projectedAcross(separation);
+        }
+    }
+    if (upperMagnitude(acrossGap) > band || upperMagnitude(alongGap) > band) {
         return std::nullopt;
     }
     // Stay inside both domains. The second graph has twice the projected
@@ -768,9 +926,9 @@ std::optional<std::pair<double, double>> nearbyOffsetGraphs(const detail::PathCu
                   (box.firstUpper - u) * std::fabs(velocity(a).centre),
                   (v - box.secondLower) * std::fabs(velocity(b).centre) / 2.0,
                   (box.secondUpper - v) * std::fabs(velocity(b).centre) / 2.0});
-    for (int refinement = 0; refinement < 48; ++refinement) {
-        const double reach = std::ldexp(initialReach, -refinement);
-        if (reach <= delta) {
+    for (int refinement = 0; refinement < std::numeric_limits<double>::digits; ++refinement) {
+        const double reach = std::ldexp(initialReach, -refinement - 2);
+        if (reach <= 0.0) {
             break;
         }
         const double du = reach / std::fabs(velocity(a).centre);
@@ -795,9 +953,9 @@ std::optional<std::pair<double, double>> nearbyOffsetGraphs(const detail::PathCu
         // At equal projected coordinates, integrate the difference of the
         // slopes from the anchor. All arithmetic here encloses exact values:
         // neither the envelope errors nor the contract band are enlarged.
-        const auto gap = across(a) - across(b) - (slope(bb) * (along(a) - along(b))) +
-                         ((slope(aa) - slope(bb)) * (extent - along(a)));
-        if (upperMagnitude(gap) <= delta) {
+        const auto gap =
+            acrossGap - (slope(bb) * alongGap) + ((slope(aa) - slope(bb)) * (extent - along(a)));
+        if (upperMagnitude(gap) <= band) {
             return std::pair{u, v};
         }
     }
@@ -810,7 +968,8 @@ std::optional<std::pair<double, double>> nearbyOffsetGraphs(const detail::PathCu
 // overlaps anywhere in the domains, including a short part of either curve.
 std::optional<std::pair<double, double>> offsetPathsShareBand(const detail::PathCurve& first,
                                                               const detail::PathCurve& second,
-                                                              double delta, double magnitude) {
+                                                              double delta, double magnitude,
+                                                              const OffsetDifference& refine) {
     std::vector<double> firstCuts{first.start};
     firstCuts.insert(firstCuts.end(), first.breaks.begin(), first.breaks.end());
     firstCuts.push_back(first.end);
@@ -856,7 +1015,7 @@ std::optional<std::pair<double, double>> offsetPathsShareBand(const detail::Path
             return std::pair{std::midpoint(box.firstLower, box.firstUpper),
                              std::midpoint(box.secondLower, box.secondUpper)};
         }
-        if (const auto near = nearbyOffsetGraphs(first, second, box, delta)) {
+        if (const auto near = nearbyOffsetGraphs(first, second, box, delta, refine)) {
             return near;
         }
         const double u = std::midpoint(box.firstLower, box.firstUpper);
@@ -898,7 +1057,11 @@ Candidates findCandidates(const AnyCurve& firstCurve, const AnyCurve& secondCurv
             const auto b = offsetPath(second, v0, v1, secondSide, radius);
             const auto near = offsetPathsShareBand(
                 a, b, delta,
-                std::max(detail::anyMagnitude(firstCurve), detail::anyMagnitude(secondCurve)));
+                std::max(detail::anyMagnitude(firstCurve), detail::anyMagnitude(secondCurve)),
+                [&first, &second, firstSide, secondSide, radius](double u, double v) {
+                    return exactOffsetDifference(first, second, firstSide, secondSide, radius, u,
+                                                 v);
+                });
             if (!near) {
                 continue;
             }
