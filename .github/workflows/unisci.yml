@@ -1,0 +1,66 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 The Tecnigrafo authors
+# Copyright (C) 2026 The solid-space authors
+# Adapted from Tecnigrafo commit 349fb4adff2b9be5c74c066cb6cc524421eb8886
+#
+# The merge command of the owner (the common guide, docs/GUIDA-RESPONSABILE.md
+# of Tecnigrafo, A3; docs/DECISIONI.md, 2026-12-05): the label AAA-UNISCI,
+# put by the owner on a pull request, runs scripts/unisci.py, which checks
+# the review, the checks, `decisione` and «main rosso», updates the branch
+# with main when main has new code (and waits for every check), then squashes
+# and merges with the owner's Signed-off-by line. It merges with the
+# RELAY_PAT secret, so "Dopo il merge" starts as after a merge by hand. The
+# label is taken away at the end, merged or not: to try again, put it back.
+#
+# pull_request_target runs this file and the scripts as they are on main, never
+# the ones of the pull request. The agents use the owner's account too: they
+# never put AAA-UNISCI (AGENTS.md).
+#
+# Several labels run one at a time, in the order they were put. The condition
+# and the concurrency are on the job, so the runs started by the other labels
+# (pronta, AA-Presa in carico...) are skipped before they enter the group.
+# GitHub still keeps one waiting run per group and cancels the older one: the
+# script takes, at the end of every run, the pull requests that still have
+# the label, and the hourly run takes the ones left by a run that stopped (a
+# timeout, for example). Same workflow as in Tecnigrafo, where waiting labels
+# were lost (Tecnigrafo#1159).
+name: Unisci
+
+on:
+  pull_request_target:
+    types: [labeled]
+  schedule:
+    - cron: '41 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+  checks: read
+
+jobs:
+  unisci:
+    if: >-
+      github.event_name != 'pull_request_target' ||
+      (github.event.label.name == 'AAA-UNISCI' &&
+       github.event.sender.login == github.repository_owner)
+    concurrency:
+      group: unisci
+      cancel-in-progress: false
+    runs-on: ubuntu-24.04
+    # A queue of several pull requests, each with its CI after an update.
+    timeout-minutes: 350
+    steps:
+      # The default branch, not the head of the pull request.
+      - uses: actions/checkout@v7
+      - name: Merge
+        env:
+          GH_TOKEN: ${{ secrets.RELAY_PAT }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          if [ -n "$PR" ]; then
+            python3 scripts/unisci.py "$PR"
+          else
+            python3 scripts/unisci.py --coda
+          fi

@@ -10,8 +10,10 @@
 # RELAY_PAT secret. Claude runs on the owner's Max plan, through the
 # CLAUDE_CODE_OAUTH_TOKEN secret (created with `claude setup-token`).
 #
-# "[modello: …]" and "[impegno: …]" in the text choose model and effort; only
-# known values are accepted, anything else falls back to opus and medium.
+# Claude works only with Opus (docs/DECISIONI.md, 2026-12-05): the model is
+# always opus, and "[modello: …]" in the text is ignored. "[impegno: …]"
+# chooses the effort; only known values are accepted, anything else falls
+# back to medium.
 #
 # gh inside Claude's shell uses RELAY_PAT, not the default GITHUB_TOKEN: a
 # pull request opened with GITHUB_TOKEN would start no workflow, so ci.yml,
@@ -80,11 +82,6 @@ jobs:
           model=opus
           effort=medium
           lower="$(printf '%s' "$TEXT" | tr '[:upper:]' '[:lower:]')"
-          if [[ "$lower" =~ \[modello:[[:space:]]*([a-z]+)[[:space:]]*\] ]]; then
-            case "${BASH_REMATCH[1]}" in
-              opus|sonnet|haiku) model="${BASH_REMATCH[1]}" ;;
-            esac
-          fi
           if [[ "$lower" =~ \[impegno:[[:space:]]*([a-z ]+)\] ]]; then
             v="$(printf '%s' "${BASH_REMATCH[1]}" | xargs)"
             case "$v" in

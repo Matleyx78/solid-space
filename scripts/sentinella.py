@@ -175,6 +175,19 @@ def handover_text(step: tuple[str, str | None], idle: float) -> str:
     return text + f": passo io la pull request a {reviewer.capitalize()} per il giro di revisione 1."
 
 
+def controlli(runs: list[dict]) -> list[dict]:
+    """The checks of a commit as the sentinel counts them: the newest run of
+    each, without the job of the merge label (unisci.yml), which is on the
+    head of the pull request too (as in Tecnigrafo, #1076 there)."""
+    newest: dict[str, dict] = {}
+    for r in runs:
+        if r["name"] == "unisci":
+            continue
+        if r["name"] not in newest or r["id"] > newest[r["name"]]["id"]:
+            newest[r["name"]] = r
+    return list(newest.values())
+
+
 class GitHub:
     def __init__(self, repo: str, token: str) -> None:
         self.repo, self.token = repo, token
@@ -193,11 +206,12 @@ class GitHub:
     def ci_running(self, number: int) -> bool:
         sha = self.call("GET", f"/pulls/{number}")["head"]["sha"]
         runs = self.call("GET", f"/commits/{sha}/check-runs?per_page=100")
-        return any(r["status"] != "completed" for r in runs.get("check_runs", []))
+        return any(r["status"] != "completed" for r in controlli(runs.get("check_runs", [])))
 
     def ci_green(self, number: int) -> bool:
         sha = self.call("GET", f"/pulls/{number}")["head"]["sha"]
-        runs = self.call("GET", f"/commits/{sha}/check-runs?per_page=100").get("check_runs", [])
+        runs = controlli(self.call("GET", f"/commits/{sha}/check-runs?per_page=100")
+                         .get("check_runs", []))
         return bool(runs) and all(r["status"] == "completed" and r["conclusion"] in GREEN
                                   for r in runs)
 
