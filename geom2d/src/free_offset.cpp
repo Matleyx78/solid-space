@@ -55,6 +55,9 @@ struct RawPart {
 
 Point2 roundedVector(const detail::ExactPoint& value) {
     const auto approximation = detail::approximationOf(value);
+    if (!approximation) {
+        return {};
+    }
     return {approximation->x.centre, approximation->y.centre};
 }
 
@@ -174,7 +177,7 @@ ApproximatedCurve splineCurve(const detail::SplineMeaning& spline, double distan
         if (!derivative || derivative->order <= 1) {
             continue;
         }
-        Point2 leaving = roundedVector(derivative->value);
+        const Point2 leaving = roundedVector(derivative->value);
         Point2 arriving = leaving;
         if ((derivative->order % 2) == 0) {
             arriving.x = -arriving.x;
@@ -397,7 +400,7 @@ std::optional<SplineOffset> sampledCuspCurve(const detail::SplineMeaning& spline
         if (!derivative || derivative->order <= 1) {
             continue;
         }
-        Point2 leaving = roundedVector(derivative->value);
+        const Point2 leaving = roundedVector(derivative->value);
         Point2 arriving = leaving;
         if ((derivative->order % 2) == 0) {
             arriving.x = -arriving.x;
@@ -496,8 +499,9 @@ Result<SplineOffset> offsetCurve(const Ellipse& ellipse, double distance) {
                 stretch.first <= normalizedStart && normalizedStart <= stretch.last;
         }
         std::stable_sort(
-            stretches.begin(), stretches.end(),
-            [](const Stretch& a, const Stretch& b) { return a.containsStart < b.containsStart; });
+            stretches.begin(), stretches.end(), [](const Stretch& a, const Stretch& b) {
+                return static_cast<int>(a.containsStart) < static_cast<int>(b.containsStart);
+            });
         SplineOffset result{OffsetOutcome::done, {}};
         for (const auto& stretch : stretches) {
             if (stretch.last <= stretch.first) {
@@ -508,7 +512,7 @@ Result<SplineOffset> offsetCurve(const Ellipse& ellipse, double distance) {
             if (!piece.hasValue() || piece.value().outcome != OffsetOutcome::done) {
                 return SplineOffset{OffsetOutcome::failed, {}};
             }
-            result.pieces.push_back(std::move(piece.value().pieces.front()));
+            result.pieces.push_back(piece.value().pieces.front());
         }
         return result;
     }
@@ -551,7 +555,7 @@ Result<SplineOffset> offsetCurve(const Spline& spline, double distance) {
             if (!piece.hasValue() || piece.value().outcome != OffsetOutcome::done) {
                 return SplineOffset{OffsetOutcome::failed, {}};
             }
-            result.pieces.push_back(std::move(piece.value().pieces.front()));
+            result.pieces.push_back(piece.value().pieces.front());
         }
         first = crossing.second;
     }
@@ -561,7 +565,7 @@ Result<SplineOffset> offsetCurve(const Spline& spline, double distance) {
         if (!piece.hasValue() || piece.value().outcome != OffsetOutcome::done) {
             return SplineOffset{OffsetOutcome::failed, {}};
         }
-        result.pieces.push_back(std::move(piece.value().pieces.front()));
+        result.pieces.push_back(piece.value().pieces.front());
     }
     return result;
 }
