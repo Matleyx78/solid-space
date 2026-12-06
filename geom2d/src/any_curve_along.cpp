@@ -12,6 +12,7 @@
 
 #include <algorithm>
 #include <bit>
+#include <cassert>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -31,6 +32,9 @@ struct PendingCut {
     double order = 0.0;
     const AnyCurve* cutter = nullptr;
     std::size_t cutterIndex = 0;
+    // For an EllipseRoot on a circular host: its parameter on the host's
+    // rational form, or infinity (the one point that form misses).
+    std::optional<exact::RealRoot> onCircle;
 };
 
 bool isPlainCurve(const AnyCurve& curve) {
@@ -95,6 +99,76 @@ bool sameDouble(double first, double second) {
 
 robust::Sign negate(robust::Sign sign) {
     return static_cast<robust::Sign>(-static_cast<int>(sign));
+}
+
+struct CircularHost {
+    detail::CircleSupport support;
+    detail::ExactVector axis;
+    detail::RationalEllipse form;
+};
+
+std::optional<CircularHost> circularHost(const AnyCurve& host) {
+    if (!isPlainCurve(host)) {
+        return std::nullopt;
+    }
+    const auto meaning = detail::checkedMeaning(asCurve(host), 0).value();
+    const auto* arc = std::get_if<detail::ArcMeaning>(&meaning.support);
+    if (arc == nullptr) {
+        return std::nullopt;
+    }
+    const auto& circle = arc->circle;
+    // Circle and Arc have a dyadic radius. A curved piece instead has a
+    // rational centre and a known dyadic point: its start supplies an axis
+    // of exactly the right length, without constructing a rounded radius.
+    const auto axis = std::visit(
+        [&](const auto& value) -> detail::ExactVector {
+            using T = std::decay_t<decltype(value)>;
+            if constexpr (std::is_same_v<T, Circle> || std::is_same_v<T, Arc>) {
+                return {exact::Dyadic(value.radius), exact::Dyadic{}};
+            } else if constexpr (std::is_same_v<T, PolylineSegment>) {
+                return {exact::Dyadic(value.start.x) * circle.weight - circle.centerX,
+                        exact::Dyadic(value.start.y) * circle.weight - circle.centerY};
+            } else {
+                return {};
+            }
+        },
+        host);
+    // Numerators describe the circle scaled by its homogeneous weight.
+    // Dividing the rational form by that weight recovers the exact host.
+    auto form = detail::rationalForm(
+        {{circle.centerX, circle.centerY}, axis, {-axis.y, axis.x}, circle.radiusSquared});
+    form.weight = form.weight * circle.weight;
+    return CircularHost{circle, axis, std::move(form)};
+}
+
+std::optional<exact::RealRoot> parameterOnCircle(const detail::EllipseRoot& point,
+                                                 const detail::RationalEllipse& source,
+                                                 const CircularHost& host,
+                                                 const std::vector<exact::RealRoot>& roots) {
+    const auto qx = source.x * host.support.weight - source.weight * host.support.centerX;
+    const auto qy = source.y * host.support.weight - source.weight * host.support.centerY;
+    const auto numerator = qy * host.axis.x - qx * host.axis.y;
+    const auto denominator =
+        source.weight * host.support.radiusSquared + qx * host.axis.x + qy * host.axis.y;
+    // The inverse of the host's rational form is cross(axis, q) /
+    // (radiusSquared * source.weight + dot(axis, q)). Its denominator is
+    // positive except at the missing point, where it is exactly zero.
+    if (exact::signAt(denominator, point.parameter) == robust::Sign::zero) {
+        return std::nullopt;
+    }
+    const auto found = std::ranges::find_if(roots, [&](const auto& root) {
+        const auto lower = exact::signAt(numerator - denominator * root.lower(), point.parameter);
+        if (root.isExact()) {
+            return lower == robust::Sign::zero;
+        }
+        const auto upper = exact::signAt(numerator - denominator * root.upper(), point.parameter);
+        return lower == robust::Sign::positive && upper == robust::Sign::negative;
+    });
+    // The source point is on both carriers, so its inverse belongs to one
+    // and only one of the trace's disjoint isolating intervals. Selecting
+    // that interval uses only degree-two signs, never rounded coordinates.
+    assert(found != roots.end());
+    return *found;
 }
 
 struct RootDirection {
@@ -217,29 +291,6 @@ bool sameExact(const PendingCut& first, const PendingCut& second, const AnyCurve
         return equalCoordinate(form.x, point.rational.x, point.radical.x) &&
                equalCoordinate(form.y, point.rational.y, point.radical.y);
     };
-    const auto rootOnCutter = [&host](const detail::EllipseRoot& root, const AnyCurve& rootCutter,
-                                      const AnyCurve& otherCutter) {
-        const AnyCurve& source = root.input == 0 ? host : rootCutter;
-        const auto* ellipse = std::get_if<Ellipse>(&source);
-        if (ellipse == nullptr) {
-            return false;
-        }
-        const auto sourceMeaning = detail::checkedEllipse(*ellipse, 0).value();
-        const auto form = detail::rationalForm(sourceMeaning.support);
-        if (const auto* otherEllipse = std::get_if<Ellipse>(&otherCutter)) {
-            const auto otherMeaning = detail::checkedEllipse(*otherEllipse, 0).value();
-            const auto trace = detail::traceOfEllipse(form, otherMeaning.support);
-            return exact::signAt(trace.equation, root.parameter) == robust::Sign::zero;
-        }
-        if (isPlainCurve(otherCutter)) {
-            const auto otherMeaning = detail::checkedMeaning(asCurve(otherCutter), 0).value();
-            if (const auto* arc = std::get_if<detail::ArcMeaning>(&otherMeaning.support)) {
-                const auto trace = detail::traceOfCircle(form, arc->circle);
-                return exact::signAt(trace.equation, root.parameter) == robust::Sign::zero;
-            }
-        }
-        return false;
-    };
     if (a != nullptr && rootB != nullptr && first.cutter != nullptr && second.cutter != nullptr) {
         return pointEqualsRoot(*a, *rootB, *second.cutter);
     }
@@ -248,10 +299,12 @@ bool sameExact(const PendingCut& first, const PendingCut& second, const AnyCurve
     }
     if (rootA != nullptr && rootB != nullptr && first.cutter != nullptr &&
         second.cutter != nullptr) {
-        return rootOnCutter(*rootA, *first.cutter, *second.cutter) &&
-               rootOnCutter(*rootB, *second.cutter, *first.cutter) &&
-               sameDouble(first.cut.point.x, second.cut.point.x) &&
-               sameDouble(first.cut.point.y, second.cut.point.y);
+        // Both roots now use the same host variable. Infinity denotes a
+        // single exact point too; no rounded bit decides either outcome.
+        if (!first.onCircle || !second.onCircle) {
+            return !first.onCircle && !second.onCircle;
+        }
+        return exact::compare(*first.onCircle, *second.onCircle) == robust::Sign::zero;
     }
     if (a != nullptr || b != nullptr || rootA != nullptr || rootB != nullptr) {
         return false;
@@ -372,6 +425,7 @@ Result<AnyHostIntersections> intersectAlong(const AnyCurve& host, Extension host
     AnyHostIntersections result;
     std::vector<PendingCut> pending;
     const bool splineHost = std::holds_alternative<Spline>(host);
+    const auto circle = circularHost(host);
     for (std::size_t cutter = 0; cutter < cutters.size(); ++cutter) {
         auto pair = detail::intersectPair(host, hostExtension, cutters[cutter], cutterExtension);
         if (!pair.hasValue()) {
@@ -382,6 +436,17 @@ Result<AnyHostIntersections> intersectAlong(const AnyCurve& host, Extension host
         }
         const auto& value = pair.value();
         result.omittedBeyondDomain += value.intersections.omittedBeyondDomain;
+        std::optional<detail::RationalEllipse> source;
+        std::vector<exact::RealRoot> circleRoots;
+        if (circle && std::ranges::any_of(value.exactPoints, [](const auto& point) {
+                return std::holds_alternative<detail::EllipseRoot>(point);
+            })) {
+            const auto meaning =
+                detail::checkedEllipse(std::get<Ellipse>(cutters[cutter]), 0).value();
+            source = detail::rationalForm(meaning.support);
+            circleRoots =
+                exact::realRoots(detail::traceOfEllipse(circle->form, meaning.support).equation);
+        }
         for (std::size_t point = 0; point < value.intersections.points.size(); ++point) {
             const auto& found = value.intersections.points[point];
             PendingCut item;
@@ -390,6 +455,11 @@ Result<AnyHostIntersections> intersectAlong(const AnyCurve& host, Extension host
             item.cut.cutters.push_back({cutter, found.contact, found.onSecond});
             if (value.exact) {
                 item.exact = value.exactPoints[point];
+            }
+            if (source) {
+                if (const auto* root = std::get_if<detail::EllipseRoot>(&item.exact)) {
+                    item.onCircle = parameterOnCircle(*root, *source, *circle, circleRoots);
+                }
             }
             item.band = value.band;
             item.order = orderOnHost(host, found.onFirst);

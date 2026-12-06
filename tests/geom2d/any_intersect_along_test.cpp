@@ -358,5 +358,157 @@ TEST(AnyIntersectAlong, DeterministicallyPreservesCuttersOnCircleHost) {
     }
 }
 
+struct ExpectedEllipseCut {
+    Point2 point;
+    std::vector<std::size_t> cutters;
+    Location onHost = Location::inside;
+    Contact contact = Contact::crossing;
+};
+
+void expectEllipseCuts(const AnyCurve& host, const std::array<AnyCurve, 2>& cutters,
+                       const std::vector<ExpectedEllipseCut>& expected, double magnitude) {
+    const auto result = intersectAlong(host, Extension::none, cutters, Extension::none);
+    ASSERT_TRUE(result.hasValue());
+    const auto& along = result.value();
+    ASSERT_EQ(along.cuts.size(), expected.size());
+    EXPECT_TRUE(along.overlaps.empty());
+    EXPECT_TRUE(along.skipped.empty());
+    EXPECT_EQ(along.omittedBeyondDomain, 0U);
+    const double pointError = kRelativePointError * magnitude;
+    for (std::size_t i = 0; i < expected.size(); ++i) {
+        SCOPED_TRACE(i);
+        const auto& cut = along.cuts[i];
+        const auto& wanted = expected[i];
+        EXPECT_NEAR(cut.point.x, wanted.point.x, pointError);
+        EXPECT_NEAR(cut.point.y, wanted.point.y, pointError);
+        EXPECT_EQ(cut.onHost.location, wanted.onHost);
+        ASSERT_EQ(cut.cutters.size(), wanted.cutters.size());
+        for (std::size_t j = 0; j < wanted.cutters.size(); ++j) {
+            const auto index = wanted.cutters[j];
+            const auto& contact = cut.cutters[j];
+            EXPECT_EQ(contact.cutter, index);
+            EXPECT_EQ(contact.contact, wanted.contact);
+            // The analytic point and cutter list decide the cut. The
+            // unchanged pair operation supplies its complete positions.
+            const auto pair = intersect(host, Extension::none, cutters.at(index), Extension::none);
+            ASSERT_TRUE(pair.hasValue());
+            const auto found = std::ranges::find_if(pair.value().points, [&](const auto& point) {
+                return std::fabs(point.point.x - wanted.point.x) <= pointError &&
+                       std::fabs(point.point.y - wanted.point.y) <= pointError;
+            });
+            ASSERT_NE(found, pair.value().points.end());
+            EXPECT_EQ(cut.onHost.location, found->onFirst.location);
+            EXPECT_EQ(contact.onCutter.location, found->onSecond.location);
+            EXPECT_EQ(std::bit_cast<std::uint64_t>(contact.onCutter.parameter),
+                      std::bit_cast<std::uint64_t>(found->onSecond.parameter));
+            EXPECT_NEAR(cut.onHost.parameter, found->onFirst.parameter,
+                        kRelativeStationError * std::max(magnitude, found->onFirst.parameter));
+        }
+    }
+}
+
+TEST(AnyIntersectAlong, MergesReversedEllipseRootsOnEveryCircularHost) {
+    const AnyCurve ellipse = Ellipse{{-3.0, 0.0}, {10.0, 0.0}, 0.5};
+    const AnyCurve reversed = Ellipse{{-3.0, 0.0}, {-10.0, 0.0}, 0.5};
+    const std::array<AnyCurve, 3> hosts{Circle{{0.0, 0.0}, 5.0}, Arc{{0.0, 0.0}, 5.0, 0.3, 5.5},
+                                        PolylineSegment{{5.0, 0.0}, {-5.0, 0.0}, 1.0}};
+    // Eliminating y from x^2 + y^2 = 25 and
+    // (x + 3)^2 / 100 + y^2 / 25 = 1 gives x = 3 or -1.
+    const double height = std::sqrt(24.0);
+    for (std::size_t h = 0; h < hosts.size(); ++h) {
+        SCOPED_TRACE(h);
+        std::vector<ExpectedEllipseCut> expected{{{3.0, 4.0}, {0U, 1U}},
+                                                 {{-1.0, height}, {0U, 1U}}};
+        if (h < 2U) {
+            expected.push_back({{-1.0, -height}, {0U, 1U}});
+            expected.push_back({{3.0, -4.0}, {0U, 1U}});
+        }
+        for (const auto& cutters : {std::array<AnyCurve, 2>{ellipse, reversed},
+                                    std::array<AnyCurve, 2>{reversed, ellipse}}) {
+            expectEllipseCuts(hosts.at(h), cutters, expected, 20.0);
+        }
+    }
+}
+
+TEST(AnyIntersectAlong, DeterministicallyCountsAndComparesTwoEllipseCuts) {
+    for (int seed = 0; seed < 64; ++seed) {
+        SCOPED_TRACE(seed);
+        const double scale = std::ldexp(1.0, (seed % 7) - 3);
+        const Point2 center{static_cast<double>((seed * 17) % 19) * 0.5,
+                            static_cast<double>((seed * 11) % 23) * -0.5};
+        const bool sameEllipse = seed % 2 == 0;
+        const AnyCurve first =
+            Ellipse{{center.x - 3.0 * scale, center.y}, {10.0 * scale, 0.0}, 0.5};
+        const AnyCurve second = Ellipse{
+            {center.x + (sameEllipse ? -3.0 : 3.0) * scale, center.y}, {-10.0 * scale, 0.0}, 0.5};
+        const std::array<AnyCurve, 2> hosts{Circle{center, 5.0 * scale},
+                                            Arc{center, 5.0 * scale, 0.3, 5.5}};
+        for (const auto& host : hosts) {
+            for (std::size_t order = 0; order < 2U; ++order) {
+                SCOPED_TRACE(order);
+                const std::array<AnyCurve, 2> cutters =
+                    order == 0U ? std::array<AnyCurve, 2>{first, second}
+                                : std::array<AnyCurve, 2>{second, first};
+                const double height = std::sqrt(24.0);
+                // The mirrored ellipse has x = -3 or 1. Its four points
+                // are disjoint from the first ellipse's x = 3 or -1.
+                std::vector<ExpectedEllipseCut> expected;
+                const auto add = [&](double x, double y, std::size_t cutter) {
+                    expected.push_back({{center.x + x * scale, center.y + y * scale},
+                                        sameEllipse ? std::vector<std::size_t>{0U, 1U}
+                                                    : std::vector<std::size_t>{cutter}});
+                };
+                add(3.0, 4.0, order);
+                if (!sameEllipse) {
+                    add(1.0, height, 1U - order);
+                }
+                add(-1.0, height, order);
+                if (!sameEllipse) {
+                    add(-3.0, 4.0, 1U - order);
+                    add(-3.0, -4.0, 1U - order);
+                }
+                add(-1.0, -height, order);
+                if (!sameEllipse) {
+                    add(1.0, -height, 1U - order);
+                }
+                add(3.0, -4.0, order);
+                expectEllipseCuts(host, cutters, expected,
+                                  std::max({20.0 * scale, std::fabs(center.x) + 10.0 * scale,
+                                            std::fabs(center.y) + 10.0 * scale}));
+            }
+        }
+    }
+}
+
+TEST(AnyIntersectAlong, MergesRootsAtTheMissingCircleParameter) {
+    const AnyCurve host = Circle{{0.0, 0.0}, 5.0};
+    const AnyCurve ellipse = Ellipse{{0.0, 0.0}, {0.0, 10.0}, 0.5};
+    const AnyCurve reversed = Ellipse{{0.0, 0.0}, {0.0, -10.0}, 0.5};
+    for (const auto& cutters :
+         {std::array<AnyCurve, 2>{ellipse, reversed}, std::array<AnyCurve, 2>{reversed, ellipse}}) {
+        expectEllipseCuts(host, cutters,
+                          {{{5.0, 0.0}, {0U, 1U}, Location::inside, Contact::touching},
+                           {{-5.0, 0.0}, {0U, 1U}, Location::inside, Contact::touching}},
+                          20.0);
+    }
+}
+
+TEST(AnyIntersectAlong, MergesRootsOnACurvedPieceWithANonDyadicCenter) {
+    const AnyCurve host = PolylineSegment{{0.0, 0.0}, {10.0, 0.0}, 0.75};
+    const AnyCurve ellipse = Ellipse{{5.0, 0.0}, {5.0, 0.0}, 0.5};
+    const AnyCurve reversed = Ellipse{{5.0, 0.0}, {-5.0, 0.0}, 0.5};
+    // The host's centre is (5, 35/24), its radius 125/24. Eliminating
+    // (x - 5)^2 with the ellipse gives y = 0 or -35/36, hence four cuts.
+    const double offset = 25.0 * std::sqrt(11.0) / 18.0;
+    const std::vector<ExpectedEllipseCut> expected{{{0.0, 0.0}, {0U, 1U}, Location::atStart},
+                                                   {{5.0 - offset, -35.0 / 36.0}, {0U, 1U}},
+                                                   {{5.0 + offset, -35.0 / 36.0}, {0U, 1U}},
+                                                   {{10.0, 0.0}, {0U, 1U}, Location::atEnd}};
+    for (const auto& cutters :
+         {std::array<AnyCurve, 2>{ellipse, reversed}, std::array<AnyCurve, 2>{reversed, ellipse}}) {
+        expectEllipseCuts(host, cutters, expected, 20.0);
+    }
+}
+
 }  // namespace
 }  // namespace solid_space::geom2d
