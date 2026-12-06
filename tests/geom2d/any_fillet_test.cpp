@@ -291,6 +291,39 @@ TEST(AnyFillet, AFilletMayEncloseAnOrdinaryCarryingCircle) {
     nearPoint(result.onSecond.point, {2, root}, error);
 }
 
+TEST(AnyFillet, CircleSideFollowsLocalCurvatureRatherThanItsCenter) {
+    const AnyCurve ellipse = geom2d::Ellipse{{0, 0}, {10, 0}, 0.2};
+    const AnyCurve line = geom2d::Segment{{8.05, -5}, {8.05, 5}};
+    const auto answer = geom2d::fillet(ellipse, {9.5, 0}, line, {8.05, 0.1}, 1);
+    ASSERT_TRUE(answer.hasValue());
+    const auto& result = answer.value();
+    ASSERT_EQ(result.outcome, geom2d::TangencyOutcome::found);
+    const double error = 1e-9;
+    nearPoint(result.center, {9.05, 0.2756179641}, error);
+    nearPoint(result.onFirst.point, {9.6332091433, -0.5367040749}, error);
+}
+
+TEST(AnyFillet, EquivalentCarriersGiveInfinitelyManyCirclesImmediately) {
+    const auto infinitelyMany = [](const AnyCurve& first, Point2 pickFirst, const AnyCurve& second,
+                                   Point2 pickSecond, double radius) {
+        const auto answer = geom2d::fillet(first, pickFirst, second, pickSecond, radius);
+        ASSERT_TRUE(answer.hasValue());
+        EXPECT_EQ(answer.value().outcome, geom2d::TangencyOutcome::infinitelyMany);
+    };
+    infinitelyMany(geom2d::Ellipse{{0, 0}, {6, 0}, 0.5}, {0, 1},
+                   geom2d::Ellipse{{0, 0}, {-6, 0}, 0.5}, {1, 1}, 1);
+    infinitelyMany(geom2d::Ellipse{{0, 0}, {6, 0}, 1}, {0, 1}, geom2d::Circle{{0, 0}, 6}, {1, 1},
+                   1);
+    infinitelyMany(geom2d::Ellipse{{0, 0}, {6, 0}, 1}, {0, 4.5}, geom2d::Circle{{0, 0}, 4},
+                   {0, 5.5}, 1);
+
+    const geom2d::Spline spline{2, {0, 0, 0, 1, 1, 1}, {{0, 0}, {4, 4}, {8, 0}}, {}};
+    const geom2d::Spline scaled{2, {0, 0, 0, 2, 2, 2}, {{0, 0}, {4, 4}, {8, 0}}, {}};
+    const geom2d::Spline reversed{2, {0, 0, 0, 1, 1, 1}, {{8, 0}, {4, 4}, {0, 0}}, {}};
+    infinitelyMany(spline, {2, 3}, scaled, {6, 3}, 0.5);
+    infinitelyMany(spline, {2, 0.5}, reversed, {6, 0.5}, 0.5);
+}
+
 TEST(AnyFillet, AStationaryInitialSpanUsesTheDepartureTangent) {
     // The same parabola as RS16a, preceded by a constant span. Its start
     // ray still leaves u=0, with the velocity at departure u=1 (#336).

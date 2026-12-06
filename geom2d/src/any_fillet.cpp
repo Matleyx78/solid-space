@@ -250,6 +250,18 @@ struct Piece {
         }
         return locate(u, {value.px.centre, value.py.centre}, tangent);
     }
+
+    [[nodiscard]] double signedCurvature(double u) const {
+        if (linear) {
+            return 0.0;
+        }
+        const Point2 velocity{bound(hx, u, u).centre, bound(hy, u, u).centre};
+        const Point2 acceleration{bound(dhx, u, u).centre, bound(dhy, u, u).centre};
+        const double speed = length(velocity);
+        const double weight = bound(w, u, u).centre;
+        return static_cast<double>(orientation) * weight * weight * cross(velocity, acceleration) /
+               (speed * speed * speed);
+    }
 };
 
 BernsteinPolynomial polynomial(double from, double to, const std::vector<Interval>& values) {
@@ -323,6 +335,9 @@ std::vector<Piece> piecesOf(const AnyCurve& curve, int requestedSide, double rad
                         polynomial(span.start, span.end, w), start ? start->order : 1,
                         end ? end->order : 1);
             piece.locate = locate;
+            Piece opposite = piece;
+            opposite.normalMultiplier = -1;
+            result.push_back(std::move(opposite));
             result.push_back(std::move(piece));
         }
         if (!meaning.closed) {
@@ -446,6 +461,10 @@ std::vector<Piece> piecesOf(const AnyCurve& curve, int requestedSide, double rad
             Piece enclosing = piece;
             enclosing.normalMultiplier = -1;
             result.push_back(std::move(enclosing));
+        } else if (ellipseMeaning && std::get<Ellipse>(curve).ratio != 1.0) {
+            Piece opposite = piece;
+            opposite.normalMultiplier = -1;
+            result.push_back(std::move(opposite));
         }
         result.push_back(std::move(piece));
     }
@@ -565,6 +584,8 @@ struct Candidate {
     Jet onFirst;
     Jet onSecond;
     Point2 center;
+    double firstCurvature = 0.0;
+    double secondCurvature = 0.0;
 };
 
 bool accepts(const Piece& piece, double u) {
@@ -601,7 +622,21 @@ Candidate candidateAt(const Piece& first, const Piece& second, int firstSide, in
     return {
         first.at(u), second.at(v),
         scale(add(offsetAt(first, u, firstSide, radius), offsetAt(second, v, secondSide, radius)),
-              0.5)};
+              0.5),
+        first.signedCurvature(u), second.signedCurvature(v)};
+}
+
+bool circleIsOnSide(const Jet& contact, Point2 center, double curvature, int requestedSide,
+                    double radius, double delta) {
+    const double radialCross = cross(contact.tangent, subtract(center, contact.point));
+    const int centerSide = signOf(radialCross);
+    if (centerSide == 0) {
+        return false;
+    }
+    const double local = 1.0 - (static_cast<double>(centerSide) * curvature * radius);
+    const double curvatureBand = delta / std::max(radius, 1.0);
+    const int circleSide = local < -curvatureBand ? -centerSide : centerSide;
+    return circleSide == requestedSide;
 }
 
 std::pair<double, double> clipped(const Piece& line, const Piece& other, double radius) {
@@ -698,8 +733,14 @@ Candidates findCandidates(const AnyCurve& firstCurve, const AnyCurve& secondCurv
                 const double u = cross(subtract(b, a), db) / determinant;
                 const double v = cross(subtract(b, a), da) / determinant;
                 if (accepts(first, u) && accepts(second, v)) {
-                    result.values.push_back(
-                        candidateAt(first, second, firstSide, secondSide, radius, u, v));
+                    auto candidate =
+                        candidateAt(first, second, firstSide, secondSide, radius, u, v);
+                    if (circleIsOnSide(candidate.onFirst, candidate.center,
+                                       candidate.firstCurvature, firstSide, radius, delta) &&
+                        circleIsOnSide(candidate.onSecond, candidate.center,
+                                       candidate.secondCurvature, secondSide, radius, delta)) {
+                        result.values.push_back(candidate);
+                    }
                 }
                 continue;
             }
@@ -716,11 +757,20 @@ Candidates findCandidates(const AnyCurve& firstCurve, const AnyCurve& secondCurv
                      a, b, delta,
                      std::sqrt(delta * std::max(detail::anyMagnitude(firstCurve),
                                                 detail::anyMagnitude(secondCurve))))) {
+                const auto& box = outcome.box;
                 if (outcome.kind == detail::PathOutcomeKind::nearStretch) {
-                    result.infinitelyMany = true;
+                    const double u = std::midpoint(box.firstLower, box.firstUpper);
+                    const double v = std::midpoint(box.secondLower, box.secondUpper);
+                    const auto candidate =
+                        candidateAt(first, second, firstSide, secondSide, radius, u, v);
+                    if (circleIsOnSide(candidate.onFirst, candidate.center,
+                                       candidate.firstCurvature, firstSide, radius, delta) &&
+                        circleIsOnSide(candidate.onSecond, candidate.center,
+                                       candidate.secondCurvature, secondSide, radius, delta)) {
+                        result.infinitelyMany = true;
+                    }
                     continue;
                 }
-                const auto& box = outcome.box;
                 if (outcome.kind == detail::PathOutcomeKind::nearZone) {
                     const auto firstBox = a.enclose(box.firstLower, box.firstUpper);
                     const auto secondBox = b.enclose(box.secondLower, box.secondUpper);
@@ -744,7 +794,12 @@ Candidates findCandidates(const AnyCurve& firstCurve, const AnyCurve& secondCurv
                     length(subtract(ca, cb)) > delta) {
                     continue;
                 }
-                result.values.push_back(candidate);
+                if (circleIsOnSide(candidate.onFirst, candidate.center, candidate.firstCurvature,
+                                   firstSide, radius, delta) &&
+                    circleIsOnSide(candidate.onSecond, candidate.center, candidate.secondCurvature,
+                                   secondSide, radius, delta)) {
+                    result.values.push_back(candidate);
+                }
             }
         }
     }
@@ -777,19 +832,86 @@ bool turnsBack(const AnyCurve& curve, const AnyTangencyPoint& point, KeptPart ke
             (point.position.location == Location::afterEnd && kept == KeptPart::toEnd));
 }
 
-bool sameExtendedCurve(const AnyCurve& first, const AnyCurve& second) {
-    if (const auto* a = std::get_if<Spline>(&first)) {
-        const auto* b = std::get_if<Spline>(&second);
-        return b != nullptr && a->degree == b->degree && a->knots == b->knots &&
-               a->weights == b->weights &&
-               std::ranges::equal(a->controlPoints, b->controlPoints,
-                                  [](Point2 p, Point2 q) { return p.x == q.x && p.y == q.y; });
+bool samePoint(Point2 a, Point2 b) {
+    return a.x == b.x && a.y == b.y;
+}
+
+std::optional<int> sameSplineImage(const Spline& first, const Spline& second) {
+    if (first.degree != second.degree || first.knots.size() != second.knots.size() ||
+        first.controlPoints.size() != second.controlPoints.size() ||
+        first.weights.size() != second.weights.size()) {
+        return std::nullopt;
+    }
+    const auto knotsMatch = [&](bool reversed) {
+        const double a0 = first.knots.front();
+        const double da = first.knots.back() - a0;
+        const double b0 = reversed ? second.knots.back() : second.knots.front();
+        const double db = (reversed ? second.knots.front() : second.knots.back()) - b0;
+        for (std::size_t i = 0; i < first.knots.size(); ++i) {
+            const std::size_t j = reversed ? first.knots.size() - 1 - i : i;
+            if ((first.knots[i] - a0) * db != (second.knots[j] - b0) * da) {
+                return false;
+            }
+        }
+        return true;
+    };
+    const auto dataMatch = [&](bool reversed) {
+        for (std::size_t i = 0; i < first.controlPoints.size(); ++i) {
+            const std::size_t j = reversed ? first.controlPoints.size() - 1 - i : i;
+            if (!samePoint(first.controlPoints[i], second.controlPoints[j]) ||
+                (!first.weights.empty() && first.weights[i] != second.weights[j])) {
+                return false;
+            }
+        }
+        return knotsMatch(reversed);
+    };
+    if (dataMatch(false)) {
+        return 1;
+    }
+    if (dataMatch(true)) {
+        return -1;
+    }
+    return std::nullopt;
+}
+
+struct CircularCarrier {
+    Point2 center;
+    double radius;
+};
+
+std::optional<CircularCarrier> circularCarrier(const AnyCurve& curve) {
+    if (const auto* circle = std::get_if<Circle>(&curve)) {
+        return CircularCarrier{circle->center, circle->radius};
+    }
+    if (const auto* ellipse = std::get_if<Ellipse>(&curve);
+        ellipse != nullptr && ellipse->ratio == 1.0) {
+        return CircularCarrier{ellipse->center, length(ellipse->majorAxis)};
+    }
+    return std::nullopt;
+}
+
+bool sharedOffsetLocus(const AnyCurve& first, const AnyCurve& second, int firstSide, int secondSide,
+                       double radius) {
+    const auto firstCircle = circularCarrier(first);
+    const auto secondCircle = circularCarrier(second);
+    if (firstCircle && secondCircle && samePoint(firstCircle->center, secondCircle->center)) {
+        return std::fabs(firstCircle->radius - firstSide * radius) ==
+               std::fabs(secondCircle->radius - secondSide * radius);
     }
     if (const auto* a = std::get_if<Ellipse>(&first)) {
         const auto* b = std::get_if<Ellipse>(&second);
-        return b != nullptr && a->center.x == b->center.x && a->center.y == b->center.y &&
-               a->majorAxis.x == b->majorAxis.x && a->majorAxis.y == b->majorAxis.y &&
-               a->ratio == b->ratio;
+        const bool sameAxis = b != nullptr && a->ratio == b->ratio &&
+                              samePoint(a->center, b->center) &&
+                              (samePoint(a->majorAxis, b->majorAxis) ||
+                               samePoint(a->majorAxis, {-b->majorAxis.x, -b->majorAxis.y}));
+        return sameAxis && firstSide == secondSide;
+    }
+    if (const auto* a = std::get_if<Spline>(&first)) {
+        const auto* b = std::get_if<Spline>(&second);
+        if (b != nullptr) {
+            const auto orientation = sameSplineImage(*a, *b);
+            return orientation && firstSide == secondSide * *orientation;
+        }
     }
     return false;
 }
@@ -844,7 +966,7 @@ Result<AnyFillet> positiveFillet(const AnyCurve& first, Point2 pickFirst, const 
     if (const auto classical = linearSplineFillet(first, pickFirst, second, pickSecond, radius)) {
         return *classical;
     }
-    if (firstSide == secondSide && sameExtendedCurve(first, second)) {
+    if (sharedOffsetLocus(first, second, firstSide, secondSide, radius)) {
         AnyFillet result;
         result.outcome = TangencyOutcome::infinitelyMany;
         return result;
