@@ -277,5 +277,13 @@ class MissingHandOver(unittest.TestCase):
         self.assertIsNone(step)
 
 
+class Controlli(unittest.TestCase):
+    def test_merge_job_and_old_duplicates_do_not_count(self):
+        runs = [{"id": 1, "name": "CI", "status": "completed", "conclusion": "cancelled"},
+                {"id": 2, "name": "CI", "status": "completed", "conclusion": "success"},
+                {"id": 3, "name": "unisci", "status": "in_progress", "conclusion": None}]
+        self.assertEqual([r["id"] for r in sentinella.controlli(runs)], [2])
+
+
 if __name__ == "__main__":
     unittest.main()
