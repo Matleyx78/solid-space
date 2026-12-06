@@ -69,9 +69,10 @@ Result<AnyFillet> corner(const AnyCurve& first, Point2 pickFirst, const AnyCurve
     if (points.empty()) {
         return AnyFillet{};
     }
-    const auto chosen = std::min_element(points.begin(), points.end(), [&](const auto& a, const auto& b) {
-        return score(a.point, pickFirst, pickSecond) < score(b.point, pickFirst, pickSecond);
-    });
+    const auto chosen =
+        std::min_element(points.begin(), points.end(), [&](const auto& a, const auto& b) {
+            return score(a.point, pickFirst, pickSecond) < score(b.point, pickFirst, pickSecond);
+        });
     AnyFillet result;
     result.outcome = TangencyOutcome::found;
     result.center = chosen->point;
@@ -80,7 +81,6 @@ Result<AnyFillet> corner(const AnyCurve& first, Point2 pickFirst, const AnyCurve
     result.arc = {chosen->point, 0.0, 0.0, 0.0};
     return result;
 }
-
 
 }  // namespace
 
@@ -93,7 +93,8 @@ Result<AnyFillet> fillet(const AnyCurve& first, Point2 pickFirst, const AnyCurve
         return *diagnosis;
     }
     if (!std::isfinite(radius) || radius < 0.0) {
-        return Diagnosis{DiagnosisCode::invalidValue, 2, "the fillet radius is not finite and non-negative"};
+        return Diagnosis{DiagnosisCode::invalidValue, 2,
+                         "the fillet radius is not finite and non-negative"};
     }
     if (radius > robust::kMaxCoordinate) {
         return Diagnosis{DiagnosisCode::outOfDomain, 2, "the fillet radius is beyond the domain"};
@@ -105,7 +106,8 @@ Result<AnyFillet> fillet(const AnyCurve& first, Point2 pickFirst, const AnyCurve
         return Diagnosis{DiagnosisCode::invalidValue, 4, "the second pick is not finite"};
     }
     if (ordinary(first) && ordinary(second)) {
-        auto result = geom2d::fillet(asCurve(first), pickFirst, asCurve(second), pickSecond, radius);
+        auto result =
+            geom2d::fillet(asCurve(first), pickFirst, asCurve(second), pickSecond, radius);
         return result.hasValue() ? Result<AnyFillet>(widen(result.value()))
                                  : Result<AnyFillet>(result.diagnosis());
     }
