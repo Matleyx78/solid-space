@@ -997,10 +997,16 @@ i rimandi ai documenti che cambia.
   responsabile sceglie la strada 1: i nodi del risultato restano quelli della
   [#339](https://github.com/Matleyx78/solid-space/issues/339), e
   `elevateDegree` dà `outOfDomain` sul grado nuovo (ingresso 1) quando i pesi
-  esatti dell'elevazione classica su quei nodi (i coefficienti dello stesso
-  denominatore sulle funzioni di base del grado nuovo) non sono tutti maggiori
-  di zero, o il più grande supera `kMaxSplineWeightRatio` volte il più
-  piccolo. Esempio: grado 3, nodi `[0,1,2,3,4,5,6,7,8,9]`, controlli
+  esatti della rappresentazione omogenea dell'elevazione classica su quei nodi
+  (calcolata senza arrotondare e senza fattore comune: per i punti di
+  controllo usati i coefficienti del denominatore sulle funzioni di base del
+  grado nuovo, per quelli non usati di un estremo con il nodo ripetuto più di
+  grado + 1 volte i pesi della spline, #335) non sono tutti maggiori di zero,
+  o il più grande supera `kMaxSplineWeightRatio` volte il più piccolo. Questi
+  valori esatti decidono soltanto le diagnosi: i campi della spline
+  restituita restano costruzioni arrotondate, con i pesi a meno di un fattore
+  comune positivo, e promettono l'errore sui punti e i controlli dei dati
+  (giro 1 della revisione). Esempio: grado 3, nodi `[0,1,2,3,4,5,6,7,8,9]`, controlli
   `[(0,0),(1,2),(2,-1),(3,1),(4,-2),(5,1)]`, pesi `[1,1,32,32,1,1]`, al grado 4:
   pesi esatti `[-7/24, 43/12, 33/2, 353/12, 32, 353/12, 33/2, 43/12, -7/24]`.
   Scartate: restituire la spline agganciata per questi ingressi (cambierebbe

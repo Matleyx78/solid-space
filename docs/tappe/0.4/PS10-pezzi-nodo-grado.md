@@ -64,13 +64,17 @@ Realizzare, senza cambiarle, queste dichiarazioni di `spline.hpp`:
 - **`elevateDegree`**: l'elevazione classica sugli archi di Bézier e la
   ricomposizione, con i nodi di #339 (ogni valore distinto dell'intervallo utile
   ripetuto t volte in più, i nodi fuori dall'intervallo di una non agganciata
-  invariati); grado uguale: la spline com'è. I pesi sono quelli
-  dell'elevazione classica, i coefficienti dello stesso denominatore, a meno
-  di un fattore comune positivo (#464): se quelli esatti non sono tutti maggiori di zero, o il più grande
-  supera `kMaxSplineWeightRatio` volte il più piccolo, `outOfDomain` sul grado
-  nuovo (dato 1); dopo, lo stesso per un punto di controllo esatto del
-  risultato oltre `kMaxCoordinate`. Le due fasce sono quelle
-  dell'intestazione; una spline restituita passa sempre i controlli dei dati.
+  invariati); grado uguale: la spline com'è. Le diagnosi si decidono sui
+  coefficienti omogenei esatti dell'elevazione classica, senza fattore comune
+  (#464; i punti non usati di un estremo con il nodo ripetuto più di grado + 1
+  volte restano quelli della spline, #335): se i pesi esatti non sono tutti
+  maggiori di zero, o il più grande supera `kMaxSplineWeightRatio` volte il
+  più piccolo, `outOfDomain` sul grado nuovo (dato 1); dopo, lo stesso per un
+  punto di controllo esatto oltre `kMaxCoordinate`. Le due fasce sono quelle
+  dell'intestazione. I campi della spline restituita sono costruzioni
+  arrotondate da quei valori esatti, con i pesi a meno di un fattore comune
+  positivo: promettono l'errore sui punti e i controlli dei dati, che una
+  spline restituita passa sempre.
 
 ### Casi di verifica (per RS10a e RS10b)
 
@@ -165,8 +169,10 @@ dominio (#464).
     102399/4096; rapporto 2457576, oltre 2^20): `outOfDomain` con `input` 1;
   - gli stessi controlli con pesi `[1,1,2,2,1,1]` (pesi esatti
     `[23/24, 13/12, 3/2, 23/12, 2, 23/12, 3/2, 13/12, 23/24]`, rapporto 48/23):
-    la spline elevata, con pesi proporzionali a quelli entro una tolleranza
-    relativa dichiarata nel test e la curva entro l'errore su una griglia di parametri;
+    la spline elevata, con i nodi detti, nove pesi maggiori di zero, i
+    controlli dei dati superati e la curva entro l'errore sui punti su una
+    griglia di parametri (i pesi restituiti sono arrotondati e a meno di un
+    fattore comune: il test non li confronta con quelli esatti);
   - senza pesi, controlli `[(2^50,0),(2^50,0),(-2^50,0),(0,0),(0,0),(0,1)]`
     (il primo punto di controllo esatto del risultato ha x = 13/12 · 2^50):
     `outOfDomain` con `input` 1.

@@ -366,13 +366,28 @@ struct SplineNearest {
 /// useful interval. So the useful interval does not change, and the result is
 /// clamped at an end exactly when the spline is. The control points (and the
 /// weights, if any) are those of this curve on these knots: t more for each
-/// span of positive length of the useful interval. They come from the
-/// classical elevation (#464): up to one common positive factor, which does
-/// not change the curve, the weights of the result are the exact weights of
-/// the elevation, the coefficients on the basis functions of degree newDegree
-/// on these knots of the denominator sum_i N_(i,p)(u) w_i of the given curve
-/// on the useful interval, and the products of the control points and the
-/// weights of the result are the coefficients of its numerator.
+/// span of positive length of the useful interval.
+///
+/// Exact and rounded (#464). The diagnoses below are decided on the exact
+/// homogeneous coefficients of the classical elevation on these knots
+/// (insertion of u_p and u_n, elevation of each Bezier arc, recomposition,
+/// removal of the inserted knots), computed without rounding on the pairs
+/// (w_i P_i, w_i) of the spline, w_i = 1 for a nonrational one, and with no
+/// common factor. For each control point that the result uses (see Spline)
+/// they are the unique coefficients, on the basis functions of degree
+/// newDegree on these knots, of the numerator sum_i N_(i,p)(u) w_i P_i and
+/// of the denominator sum_i N_(i,p)(u) w_i of the given curve. The control
+/// points that the result does not use, at an end whose knot is repeated
+/// more than degree + 1 times (#335), are as many as in the spline, and no
+/// step of the elevation touches them: their pairs are those of the spline.
+/// The exact weight of a control point of the result is its coefficient of
+/// the denominator; its exact control point, when that weight is not zero,
+/// is its coefficient of the numerator divided by the exact weight. The
+/// fields of the returned spline are not these exact values: like the other
+/// constructions they are rounded from them, and its weights may all be
+/// scaled by one common positive factor, which does not change the curve.
+/// For them the result promises only the error on its points above and the
+/// checks of Spline (below).
 ///
 /// Diagnosis invalidValue, outOfDomain or degenerateCurve about the spline
 /// (input 0); invalidValue for a newDegree lower than the degree or higher
@@ -392,10 +407,10 @@ struct SplineNearest {
 ///   |w_max - kMaxSplineWeightRatio * w_min| <= kRelativeSplineBand * w_max,
 ///   and free there; a weight not greater than zero is always outside the
 ///   band;
-/// - otherwise, an exact control point of the elevation (a coefficient of the
-///   numerator divided by the exact weight) has a coordinate of magnitude
-///   beyond robust::kMaxCoordinate (an input outside any real use: ADR 0013,
-///   point 3, and docs/CONTRATTI.md, "Buchi visibili e no"). Band: the answer
+/// - otherwise, an exact control point of the elevation (above) has a
+///   coordinate of magnitude beyond robust::kMaxCoordinate (an input outside
+///   any real use: ADR 0013, point 3, and docs/CONTRATTI.md, "Buchi visibili
+///   e no"). Band: the answer
 ///   is fixed unless the largest magnitude of a coordinate of an exact
 ///   control point is within kRelativeSplineBand * robust::kMaxCoordinate of
 ///   robust::kMaxCoordinate, and free there.

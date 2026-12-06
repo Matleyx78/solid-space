@@ -209,13 +209,20 @@ Le risposte con i valori le scrive il pacchetto di riferimenti (Verifica).
 8. **Nodo ed elevazione:** `insertKnot` inserisce un nodo una volta, senza
    cambiare la curva (entro `kRelativePointError` · M); `elevateDegree` alza il
    grado come *Elevate order* di AutoCAD, con lo stesso numero di punti di
-   controllo e di nodi; i pesi sono quelli dell'elevazione classica, i
-   coefficienti dello stesso denominatore, a meno di un fattore comune. Sui nodi esterni di una non agganciata, tenuti com'erano
-   (#339), pesi validi possono darne uno non positivo (grado 3, nodi 0…9, pesi
-   `[1,1,32,32,1,1]`, al grado 4: pesi esatti estremi −7/24), o un rapporto
-   oltre `kMaxSplineWeightRatio`: allora `elevateDegree` dà `outOfDomain` sul
-   grado nuovo (ingresso 1), come per un punto di controllo oltre
-   `kMaxCoordinate`, un ingresso fuori dall'uso reale (#464).
+   controllo e di nodi. Le sue diagnosi si decidono sui coefficienti omogenei
+   esatti dell'elevazione classica, senza fattore comune: per i punti di
+   controllo usati, i coefficienti del numeratore e del denominatore sulle
+   funzioni di base del grado nuovo; quelli non usati di un estremo con il nodo
+   ripetuto più di grado + 1 volte (#335) restano quelli della spline. I campi
+   della spline restituita non sono questi valori esatti: sono costruzioni
+   arrotondate, con i pesi a meno di un fattore comune positivo, e promettono
+   solo l'errore sui punti e i controlli dei dati. Sui nodi esterni di una non
+   agganciata, tenuti com'erano (#339), pesi validi possono dare un peso esatto
+   non positivo (grado 3, nodi 0…9, pesi `[1,1,32,32,1,1]`, al grado 4: pesi
+   esatti estremi −7/24), o un rapporto oltre `kMaxSplineWeightRatio`: allora
+   `elevateDegree` dà `outOfDomain` sul grado nuovo (ingresso 1), come per un
+   punto di controllo esatto oltre `kMaxCoordinate`, un ingresso fuori
+   dall'uso reale (#464).
 9. **Il punto più vicino** (`nearest`) considera la spline così com'è, mai il
    prolungamento, con le garanzie e la fascia di `nearest` dell'ellisse (ADR
    0017, punto 5) e in più la posizione: il punto al parametro restituito sta
