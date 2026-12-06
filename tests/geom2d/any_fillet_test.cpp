@@ -3,6 +3,7 @@
 
 #include "solid_space/geom2d/any_tangency.hpp"
 #include "solid_space/robust/elementary.hpp"
+#include "solid_space/robust/trigonometry.hpp"
 #include "spline_meaning.hpp"
 
 #include <gtest/gtest.h>
@@ -316,5 +317,39 @@ TEST(AnyFillet, TheClosedSeamUsesBothOneSidedTangents) {
     const auto answer = geom2d::fillet(spline, {-2, 1}, line, {1, 0.3}, 1);
     ASSERT_TRUE(answer.hasValue());
     EXPECT_EQ(answer.value().outcome, geom2d::TangencyOutcome::ambiguousPick);
+}
+
+TEST(AnyFillet, AReturnedBulgeMidpointIsExactlyInsideTheDataDomain) {
+    // Rule #353 permits either outcome in this boundary band, but with
+    // found the midpoint reconstructed from the returned doubles must be
+    // in the domain, including values less than half an ulp beyond it.
+    const Point2 center{robust::kMaxCoordinate - 1000.0, 0};
+    const auto direction = robust::sinCos(0.5);
+    const geom2d::exact::Dyadic limit(robust::kMaxCoordinate);
+    for (int sample = 0; sample <= 40; ++sample) {
+        const double radius = 999.8 + (0.01 * sample);
+        const Point2 ellipseCenter{center.x - (3000.0 - radius) * direction.cosine,
+                                   (3000.0 - radius) * direction.sine};
+        const AnyCurve ellipse = geom2d::Ellipse{ellipseCenter, {3000, 0}, 1};
+        const Point2 nearEllipse{center.x + radius * direction.cosine, -radius * direction.sine};
+        const Point2 nearLine{nearEllipse.x, radius * direction.sine};
+        const AnyCurve line = geom2d::Segment{
+            nearLine,
+            {nearLine.x - 5000.0 * direction.sine, nearLine.y + 5000.0 * direction.cosine}};
+        const auto answer = geom2d::fillet(ellipse, nearEllipse, line, nearLine, radius);
+        if (!answer.hasValue()) {
+            EXPECT_EQ(answer.diagnosis().code, geom2d::DiagnosisCode::outOfDomain);
+            EXPECT_EQ(answer.diagnosis().input, 2U);
+            continue;
+        }
+        const auto& result = answer.value();
+        ASSERT_EQ(result.outcome, geom2d::TangencyOutcome::found);
+        const auto middle = geom2d::detail::arcMidpoint(
+            geom2d::PolylineSegment{result.onFirst.point, result.onSecond.point, result.bulge});
+        EXPECT_NE((middle.x - limit).sign(), robust::Sign::positive) << sample;
+        EXPECT_NE((middle.x + limit).sign(), robust::Sign::negative) << sample;
+        EXPECT_NE((middle.y - limit).sign(), robust::Sign::positive) << sample;
+        EXPECT_NE((middle.y + limit).sign(), robust::Sign::negative) << sample;
+    }
 }
 }  // namespace

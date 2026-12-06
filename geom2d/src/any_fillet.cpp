@@ -893,8 +893,11 @@ Result<AnyFillet> positiveFillet(const AnyCurve& first, Point2 pickFirst, const 
     if (result.bulge != 0.0) {
         const auto middle = detail::arcMidpoint(
             PolylineSegment{result.onFirst.point, result.onSecond.point, result.bulge});
-        if (std::fabs(middle.x.toDouble()) > robust::kMaxCoordinate ||
-            std::fabs(middle.y.toDouble()) > robust::kMaxCoordinate) {
+        const exact::Dyadic limit(robust::kMaxCoordinate);
+        if ((middle.x - limit).sign() == robust::Sign::positive ||
+            (middle.x + limit).sign() == robust::Sign::negative ||
+            (middle.y - limit).sign() == robust::Sign::positive ||
+            (middle.y + limit).sign() == robust::Sign::negative) {
             return constructionDiagnosis();
         }
     }
