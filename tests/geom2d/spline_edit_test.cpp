@@ -6,6 +6,7 @@
 #include <gtest/gtest.h>
 
 #include <algorithm>
+#include <bit>
 #include <cmath>
 #include <cstdint>
 #include <limits>
@@ -67,6 +68,22 @@ std::vector<double> expectedElevatedKnots(const Spline& spline, int degree) {
         }
     }
     return result;
+}
+
+void expectUnusedControls(const Spline& spline, const Spline& elevated) {
+    const auto p = static_cast<std::size_t>(elevated.degree);
+    const auto count = elevated.controlPoints.size();
+    for (std::size_t i = 0; i < count; ++i) {
+        const bool before = elevated.knots[i + p + 1] <= elevated.knots[p];
+        const bool after = elevated.knots[i] >= elevated.knots[count];
+        if (before || after) {
+            const auto source = before ? i : spline.controlPoints.size() - (count - i);
+            EXPECT_EQ(std::bit_cast<std::uint64_t>(elevated.controlPoints[i].x),
+                      std::bit_cast<std::uint64_t>(spline.controlPoints[source].x));
+            EXPECT_EQ(std::bit_cast<std::uint64_t>(elevated.controlPoints[i].y),
+                      std::bit_cast<std::uint64_t>(spline.controlPoints[source].y));
+        }
+    }
 }
 
 TEST(SplineEdit, RejectsJoinedSeamWeightsBeyondDomain) {
@@ -275,6 +292,80 @@ TEST(SplineEdit, ElevationNormalizesExtremeCommonWeightScales) {
     }
 }
 
+TEST(SplineEdit, ElevationKeepsUnusedControlsAtUnclampedRepeatedEnds) {
+    const std::vector<Spline> splines{
+        {3,
+         {0, 1, 2, 3, 3, 4, 5, 6, 7, 8},
+         {{0, 0}, {1, 2}, {2, -1}, {3, 1}, {4, -2}, {5, 1}},
+         {}},
+        {3,
+         {0, 1, 2, 3, 4, 5, 5, 6, 7, 8},
+         {{0, 0}, {1, 2}, {2, -1}, {3, 1}, {4, -2}, {5, 1}},
+         {}},
+        {1, {0, 1, 2, 3, 3, 4}, {{0, 0}, {1, 1}, {2, 0}, {3, 3}}, {}},
+        {3,
+         {0, 1, 2, 3, 3, 4, 5, 6, 7, 8},
+         {{0, 0}, {1, 2}, {2, -1}, {3, 1}, {4, -2}, {5, 1}},
+         {1, 1, 2, 2, 1, 1}},
+        // Several unused controls at both ends, including signed zero.
+        {3,
+         {0, 1, 2, 3, 3, 3, 4, 5, 5, 5, 6, 7, 8},
+         {{-0.0, 0.1}, {0.7, -0.0}, {1, 2}, {2, -1}, {3, 1}, {4, -2}, {5, 1}, {-0.0, 0.3},
+          {0.9, -0.0}},
+         {}}};
+    for (std::size_t sample = 0; sample < splines.size(); ++sample) {
+        SCOPED_TRACE(sample);
+        const auto& spline = splines[sample];
+        const auto degrees =
+            spline.degree == 1 ? std::vector<int>{2, 10} : std::vector<int>{4, 5, 10};
+        for (const int degree : degrees) {
+            SCOPED_TRACE(degree);
+            const auto result = elevateDegree(spline, degree);
+            ASSERT_TRUE(result.hasValue());
+            EXPECT_EQ(result.value().knots, expectedElevatedKnots(spline, degree));
+            EXPECT_EQ(result.value().weights.empty(), spline.weights.empty());
+            expectUnusedControls(spline, result.value());
+            expectSameCurve(spline, result.value());
+        }
+    }
+}
+
+TEST(SplineEdit, ElevationCountsUnusedWeightsAtUnclampedRepeatedEnds) {
+    for (const bool reversed : {false, true}) {
+        SCOPED_TRACE(reversed);
+        Spline spline{3,
+                      {0, 1, 2, 3, 3, 4, 5, 6, 7, 8, 9},
+                      {{-0.0, 0.1}, {0, 0}, {1, 2}, {2, -1}, {3, 1}, {4, -2}, {5, 1}},
+                      {3, 1, 1, 8, 8, 1, 1}};
+        if (reversed) {
+            std::reverse(spline.controlPoints.begin(), spline.controlPoints.end());
+            std::reverse(spline.weights.begin(), spline.weights.end());
+            std::reverse(spline.knots.begin(), spline.knots.end());
+            for (double& knot : spline.knots) {
+                knot = -knot;
+            }
+        }
+        const auto result = elevateDegree(spline, 4);
+        ASSERT_TRUE(result.hasValue());
+        expectUnusedControls(spline, result.value());
+        expectSameCurve(spline, result.value());
+        const auto unused = reversed ? result.value().weights.size() - 1 : 0;
+        const auto opposite = reversed ? 0 : result.value().weights.size() - 1;
+        // The unused weight is exactly 3, the opposite end's 17/24.
+        EXPECT_NEAR(result.value().weights[unused] / result.value().weights[opposite], 72.0 / 17.0,
+                    1.0e-14);
+
+        // The input ratio is 3 * 2^18, but retaining the unused pair makes
+        // the elevated ratio (18/17) * 2^20, beyond the allowed 2^20.
+        spline.weights[reversed ? spline.weights.size() - 1 : 0] = 786432;
+        ASSERT_TRUE(magnitude(spline).hasValue());
+        const auto rejected = elevateDegree(spline, 4);
+        ASSERT_FALSE(rejected.hasValue());
+        EXPECT_EQ(rejected.diagnosis().code, DiagnosisCode::outOfDomain);
+        EXPECT_EQ(rejected.diagnosis().input, 1U);
+    }
+}
+
 TEST(SplineEdit, ElevationHandlesBreaksUnusedControlsAndNonuniformKnots) {
     const std::vector<Spline> splines{
         {2, {0, 0, 0, 1, 1, 1, 2, 2, 2}, {{0, 0}, {1, 1}, {2, 0}, {2, 0}, {3, 1}, {4, 0}}, {}},
@@ -318,7 +409,7 @@ std::uint32_t nextSample(std::uint32_t& state) {
 TEST(SplineEdit, ElevationPreservesFixedSeedClampedAndUnclampedRationalCurves) {
     std::uint32_t state = 0x391454U;
     for (int degree = 1; degree < kMaxSplineDegree; ++degree) {
-        for (int clamping = 0; clamping < 4; ++clamping) {
+        for (int clamping = 0; clamping < 9; ++clamping) {
             for (const bool rational : {false, true}) {
                 SCOPED_TRACE(degree);
                 SCOPED_TRACE(clamping);
@@ -332,18 +423,26 @@ TEST(SplineEdit, ElevationPreservesFixedSeedClampedAndUnclampedRationalCurves) {
                     knot += static_cast<double>(1U + nextSample(state) % 4U);
                     spline.knots.push_back(knot);
                 }
-                if ((clamping & 1) != 0) {
+                // Independently leave each end simple, clamp it, or repeat
+                // its knot towards the useful interval without clamping.
+                const int startMode = clamping % 3;
+                const int endMode = clamping / 3;
+                if (startMode == 1) {
                     std::fill_n(spline.knots.begin(), p, spline.knots[p]);
+                } else if (startMode == 2) {
+                    spline.knots[p + 1] = spline.knots[p];
                 }
-                if ((clamping & 2) != 0) {
+                if (endMode == 1) {
                     std::fill(spline.knots.begin() + static_cast<std::ptrdiff_t>(count + 1),
                               spline.knots.end(), spline.knots[count]);
+                } else if (endMode == 2) {
+                    spline.knots[count - 1] = spline.knots[count];
                 }
                 // Also cover repeated inner knots and scales of coordinates.
-                if (degree > 1 && (clamping & 1) != 0) {
+                if (degree > 1 && startMode == 1) {
                     spline.knots[p + 2] = spline.knots[p + 1];
                 }
-                const double scale = std::ldexp(1.0, 10 * (clamping - 2));
+                const double scale = std::ldexp(1.0, 10 * (clamping % 4 - 2));
                 for (std::size_t i = 0; i < count; ++i) {
                     const double x = static_cast<double>(nextSample(state) % 257U) - 128.0;
                     const double y = static_cast<double>(nextSample(state) % 257U) - 128.0;
@@ -360,6 +459,7 @@ TEST(SplineEdit, ElevationPreservesFixedSeedClampedAndUnclampedRationalCurves) {
                     ASSERT_TRUE(result.hasValue());
                     EXPECT_EQ(result.value().knots, expectedElevatedKnots(spline, target));
                     EXPECT_EQ(result.value().weights.empty(), !rational);
+                    expectUnusedControls(spline, result.value());
                     expectSameCurve(spline, result.value());
                 }
             }

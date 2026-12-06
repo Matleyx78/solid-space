@@ -420,12 +420,16 @@ ElevationSpline classicalElevation(const Spline& spline, std::size_t newDegree) 
         removeElevationKnot(result, last, first, last);
     }
     assert(result.knots == target);
-    for (std::size_t i = 0; i < extraStart; ++i) {
-        result.points[i] = elevationPoint(spline, i);
-    }
-    for (std::size_t i = 0; i < extraEnd; ++i) {
-        result.points[result.points.size() - 1 - i] =
-            elevationPoint(spline, spline.controlPoints.size() - 1 - i);
+    // The support test of Spline also finds unused controls at an unclamped
+    // repeated end. Their pairs must be restored before the exact diagnoses,
+    // just like the overclamped controls of #335.
+    for (std::size_t i = 0; i < result.points.size(); ++i) {
+        if (target[i + newDegree + 1] <= first) {
+            result.points[i] = elevationPoint(spline, i);
+        } else if (target[i] >= last) {
+            const auto sourceIndex = spline.controlPoints.size() - (result.points.size() - i);
+            result.points[i] = elevationPoint(spline, sourceIndex);
+        }
     }
     return result;
 }
