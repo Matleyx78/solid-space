@@ -162,4 +162,28 @@ TEST(FreeOffset, PairAdapterPreservesUnresolvedCellsWithoutTurningThemIntoNearZo
     EXPECT_EQ(unknown.front().reason, detail::OffsetPairReason::infiniteEnvelope);
 }
 
+TEST(FreeOffset, RemovesNearStretchWithoutASelfIntersection) {
+    Spline quarterCircle;
+    quarterCircle.degree = 2;
+    quarterCircle.controlPoints = {{1.0, 0.0}, {1.0, 1.0}, {0.0, 1.0}};
+    quarterCircle.knots = {0.0, 0.0, 0.0, 1.0, 1.0, 1.0};
+    quarterCircle.weights = {1.0, std::sqrt(0.5), 1.0};
+    for (const double distance : {1.5, 3.0}) {
+        const auto result = offsetCurve(quarterCircle, distance);
+        ASSERT_TRUE(result.hasValue());
+        EXPECT_EQ(result.value().outcome, OffsetOutcome::vanished);
+    }
+}
+
+TEST(FreeOffset, DiagnosesExactSplineOffsetOutsideTheDomain) {
+    Spline line;
+    line.degree = 1;
+    line.controlPoints = {{0x1p50 - 1.0, 0.0}, {0x1p50 - 1.0, 10.0}};
+    line.knots = {0.0, 0.0, 1.0, 1.0};
+    const auto result = offsetCurve(line, -1000.0);
+    ASSERT_FALSE(result.hasValue());
+    EXPECT_EQ(result.diagnosis().code, DiagnosisCode::outOfDomain);
+    EXPECT_EQ(result.diagnosis().input, 1U);
+}
+
 }  // namespace

@@ -10,6 +10,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
 #include <stdexcept>
 #include <string>
 
@@ -65,6 +66,16 @@ std::int64_t expectedLimit(const Value* wanted, std::int64_t actual) {
 }
 
 Value writePiece(const geom2d::Spline& spline, const Value* wanted, double tolerance) {
+    const auto degree = static_cast<std::size_t>(spline.degree);
+    const bool clamped =
+        spline.knots.size() >= 2 * (degree + 1) &&
+        std::ranges::all_of(spline.knots.begin(), spline.knots.begin() + spline.degree + 1,
+                            [&](double knot) { return knot == spline.knots.front(); }) &&
+        std::ranges::all_of(spline.knots.end() - spline.degree - 1, spline.knots.end(),
+                            [&](double knot) { return knot == spline.knots.back(); });
+    if (spline.degree != 3 || !spline.weights.empty() || !clamped) {
+        throw std::runtime_error("offset piece is not a clamped nonrational cubic");
+    }
     const auto ends = geom2d::endpoints(spline);
     if (!ends.hasValue()) {
         throw std::runtime_error("invalid returned offset spline");
@@ -104,8 +115,33 @@ Value freeOffsetOperation(const Value& input) {
             const auto value = readEllipse(*ellipse);
             const double bx = -value.ratio * value.majorAxis.y;
             const double by = value.ratio * value.majorAxis.x;
-            size = std::max({size, 2.0 * std::hypot(value.majorAxis.x, bx),
-                             2.0 * std::hypot(value.majorAxis.y, by)});
+            const bool whole = value.startParameter == value.endParameter;
+            if (whole) {
+                size = std::max(size, 2.0 * std::hypot(value.majorAxis.x, value.majorAxis.y));
+            } else {
+                const double first = value.startParameter;
+                double last = value.endParameter;
+                if (last <= first) {
+                    last += geom2d::kFullTurn;
+                }
+                double minX = std::numeric_limits<double>::infinity();
+                double minY = minX;
+                double maxX = -minX;
+                double maxY = -minX;
+                for (int sample = 0; sample <= 4096; ++sample) {
+                    const double u =
+                        first + ((last - first) * static_cast<double>(sample) / 4096.0);
+                    const double x =
+                        value.center.x + (value.majorAxis.x * std::cos(u)) + (bx * std::sin(u));
+                    const double y =
+                        value.center.y + (value.majorAxis.y * std::cos(u)) + (by * std::sin(u));
+                    minX = std::min(minX, x);
+                    minY = std::min(minY, y);
+                    maxX = std::max(maxX, x);
+                    maxY = std::max(maxY, y);
+                }
+                size = std::max({size, maxX - minX, maxY - minY});
+            }
             return geom2d::offsetCurve(value, distance);
         }
         const auto value = readSpline(field(input, "spline"));
@@ -127,13 +163,35 @@ Value freeOffsetOperation(const Value& input) {
     const Value* expectedResult = expected(input);
     const Value* expectedPieces =
         expectedResult == nullptr ? nullptr : expectedResult->find("pezzi");
-    const bool asSet = expectedResult != nullptr && expectedResult->find("come_insieme") != nullptr;
+    const auto* setValue =
+        expectedResult == nullptr ? nullptr : expectedResult->find("come_insieme");
+    const bool asSet =
+        setValue != nullptr && setValue->kind() == Value::Kind::boolean && setValue->asBoolean();
     Value::List pieces;
     for (std::size_t i = 0; i < offset.value().pieces.size(); ++i) {
-        const std::size_t pieceIndex = asSet ? offset.value().pieces.size() - 1U - i : i;
+        std::size_t pieceIndex = i;
         const Value* wanted = nullptr;
         if (expectedPieces != nullptr && i < expectedPieces->asList().size()) {
             wanted = &expectedPieces->asList()[i];
+        }
+        if (asSet && wanted != nullptr) {
+            const auto targetStart = expectedPoint(*wanted->find("inizio"));
+            const auto targetEnd = expectedPoint(*wanted->find("fine"));
+            double best = std::numeric_limits<double>::infinity();
+            for (std::size_t candidate = 0; candidate < offset.value().pieces.size(); ++candidate) {
+                const auto ends = geom2d::endpoints(offset.value().pieces[candidate]);
+                if (!ends.hasValue()) {
+                    continue;
+                }
+                const double error =
+                    std::hypot(ends.value().start.x - targetStart.x,
+                               ends.value().start.y - targetStart.y) +
+                    std::hypot(ends.value().end.x - targetEnd.x, ends.value().end.y - targetEnd.y);
+                if (error < best) {
+                    best = error;
+                    pieceIndex = candidate;
+                }
+            }
         }
         pieces.push_back(writePiece(offset.value().pieces[pieceIndex], wanted,
                                     geom2d::kRelativeOffsetSplineTolerance * size));
