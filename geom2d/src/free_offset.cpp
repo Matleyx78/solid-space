@@ -6,6 +6,7 @@
 #include "cubic_approximation.hpp"
 #include "ellipse_meaning.hpp"
 #include "exact/interval.hpp"
+#include "free_offset_pair.hpp"
 #include "solid_space/robust/tolerance.hpp"
 #include "solid_space/robust/trigonometry.hpp"
 #include "spline_meaning.hpp"
@@ -43,6 +44,80 @@ struct Values {
     IntervalPoint point;
     IntervalPoint derivative;
 };
+
+IntervalPoint hull(const IntervalPoint& first, const IntervalPoint& second) {
+    return {detail::intervalHull(first.x, second.x), detail::intervalHull(first.y, second.y)};
+}
+
+// Bernstein coefficients of the homogeneous derivatives enclose C'' through
+// W C'' = A'' - 2 W' C' - W'' C, including rational spans.
+IntervalPoint secondDerivativeEnvelope(const detail::SplineMeaning& spline, double from, double to,
+                                       const detail::SplineEnvelope& base) {
+    const auto index = detail::spanAt(spline, from, detail::SpanSide::after);
+    const auto degree = static_cast<std::size_t>(spline.spline.degree);
+    std::vector<detail::HomogeneousInterval> derivatives;
+    for (std::size_t order = 0; order <= 2; ++order) {
+        detail::HomogeneousInterval range{constant(0.0), constant(0.0), constant(0.0)};
+        if (order <= degree) {
+            std::vector<double> arguments(degree - order, from);
+            range = detail::blossom(spline, index, arguments, static_cast<int>(order));
+            for (std::size_t coefficient = 0; coefficient < arguments.size(); ++coefficient) {
+                arguments[coefficient] = to;
+                const auto value =
+                    detail::blossom(spline, index, arguments, static_cast<int>(order));
+                range = {detail::intervalHull(range.x, value.x),
+                         detail::intervalHull(range.y, value.y),
+                         detail::intervalHull(range.w, value.w)};
+            }
+        }
+        derivatives.push_back(range);
+    }
+    const auto& weight = derivatives[0].w;
+    const auto twiceFirst = constant(2.0) * derivatives[1].w;
+    return {exact::quotient(derivatives[2].x - (twiceFirst * base.derivative.x) -
+                                (derivatives[2].w * base.point.x),
+                            weight),
+            exact::quotient(derivatives[2].y - (twiceFirst * base.derivative.y) -
+                                (derivatives[2].w * base.point.y),
+                            weight)};
+}
+
+Values splineOffsetEnvelope(const detail::SplineMeaning& spline, double distance, double from,
+                            double to) {
+    std::vector<std::pair<double, double>> pending{{from, to}};
+    Values result;
+    bool initialized = false;
+    while (!pending.empty()) {
+        const auto [lower, upper] = pending.back();
+        pending.pop_back();
+        const auto base = detail::envelope(spline, lower, upper);
+        const auto second = secondDerivativeEnvelope(spline, lower, upper, base);
+        const auto& first = base.derivative;
+        const Interval speed = exact::squareRoot((first.x * first.x) + (first.y * first.y));
+        const Interval curvature =
+            exact::quotient((first.x * second.y) - (first.y * second.x), speed * speed * speed);
+        const Interval stretch = constant(1.0) - (constant(distance) * curvature);
+        const Values value{{base.point.x + (constant(distance) * exact::quotient(-first.y, speed)),
+                            base.point.y + (constant(distance) * exact::quotient(first.x, speed))},
+                           {first.x * stretch, first.y * stretch}};
+        // A wide box can contain zero velocity even on a regular source
+        // span. Tighten it before PS4 sees an infinite envelope.
+        const double middle = lower + ((upper - lower) / 2.0);
+        if ((!exact::isKnown(value.derivative.x) || !exact::isKnown(value.derivative.y)) &&
+            lower < middle && middle < upper) {
+            pending.emplace_back(middle, upper);
+            pending.emplace_back(lower, middle);
+            continue;
+        }
+        if (!initialized) {
+            result = value;
+            initialized = true;
+        } else {
+            result = {hull(result.point, value.point), hull(result.derivative, value.derivative)};
+        }
+    }
+    return result;
+}
 
 struct RawPart {
     enum class Kind : std::uint8_t { spline, arc } kind = Kind::spline;
@@ -206,6 +281,19 @@ ApproximatedCurve splineCurve(const detail::SplineMeaning& spline, double distan
     for (std::size_t index = 1; index < parts.size(); ++index) {
         curve.breaks.push_back(static_cast<double>(index));
     }
+    for (std::size_t index = 0; index < parts.size(); ++index) {
+        const auto& part = parts[index];
+        if (part.kind != RawPart::Kind::spline) {
+            continue;
+        }
+        for (const auto& span : spline.spans) {
+            if (part.from < span.end && span.end < part.to) {
+                curve.breaks.push_back(static_cast<double>(index) +
+                                       ((span.end - part.from) / (part.to - part.from)));
+            }
+        }
+    }
+    std::ranges::sort(curve.breaks);
     curve.jet = [&spline, distance, parts](double u, ParameterSide side) {
         std::size_t index = std::min(static_cast<std::size_t>(u), parts.size() - 1);
         if (side == ParameterSide::before && u == static_cast<double>(index) && index != 0) {
@@ -230,9 +318,7 @@ ApproximatedCurve splineCurve(const detail::SplineMeaning& spline, double distan
         value.derivative.y = value.derivative.y * constant(part.to - part.from);
         return CurveJet{value.point, value.derivative};
     };
-    // A natural interval extension at the midpoint contains the smooth offset locally.
-    // The certified approximator subdivides until this conservative enclosure settles.
-    curve.envelope = [&spline, distance, parts](double from, double to) {
+    const auto enclosure = [&spline, distance, parts](double from, double to) {
         const auto index = std::min(static_cast<std::size_t>(from), parts.size() - 1);
         const auto& part = parts[index];
         const double localFrom = std::clamp(from - static_cast<double>(index), 0.0, 1.0);
@@ -242,18 +328,24 @@ ApproximatedCurve splineCurve(const detail::SplineMeaning& spline, double distan
             const double half = (localTo - localFrom) / 2.0;
             const auto [c, s] = cosSin(around(part.firstAngle + (middle * part.angleSpan),
                                               std::fabs(half * part.angleSpan)));
-            return IntervalPoint{constant(part.center.x) + (constant(std::fabs(distance)) * c),
-                                 constant(part.center.y) + (constant(std::fabs(distance)) * s)};
+            const auto radius = constant(std::fabs(distance));
+            const auto speed = radius * constant(part.angleSpan);
+            return Values{
+                {constant(part.center.x) + (radius * c), constant(part.center.y) + (radius * s)},
+                {-speed * s, speed * c}};
         }
         const double sourceFrom = part.from + (localFrom * (part.to - part.from));
         const double sourceTo = part.from + (localTo * (part.to - part.from));
-        const auto base = detail::envelope(spline, sourceFrom, sourceTo);
-        const Interval speed = exact::squareRoot((base.derivative.x * base.derivative.x) +
-                                                 (base.derivative.y * base.derivative.y));
-        const Interval nx = exact::quotient(-base.derivative.y, speed);
-        const Interval ny = exact::quotient(base.derivative.x, speed);
-        return IntervalPoint{base.point.x + (constant(distance) * nx),
-                             base.point.y + (constant(distance) * ny)};
+        auto value = splineOffsetEnvelope(spline, distance, sourceFrom, sourceTo);
+        value.derivative.x = value.derivative.x * constant(part.to - part.from);
+        value.derivative.y = value.derivative.y * constant(part.to - part.from);
+        return value;
+    };
+    curve.envelope = [enclosure](double from, double to) {
+        return enclosure(from, to).point;
+    };
+    curve.derivativeEnvelope = [enclosure](double from, double to) {
+        return enclosure(from, to).derivative;
     };
     const auto start = splineOffsetValues(spline, distance, spline.first, detail::SpanSide::after);
     const auto end = splineOffsetValues(spline, distance, spline.last, detail::SpanSide::before);
@@ -262,36 +354,17 @@ ApproximatedCurve splineCurve(const detail::SplineMeaning& spline, double distan
     return curve;
 }
 
-ApproximatedCurve splineCurve(const detail::SplineMeaning& spline, double distance, double first,
-                              double last) {
-    ApproximatedCurve curve;
-    curve.first = first;
-    curve.last = last;
-    curve.closed = false;
-    for (const auto& span : spline.spans) {
-        if (span.end > first && span.end < last) {
-            curve.breaks.push_back(span.end);
-        }
-    }
-    curve.jet = [&spline, distance](double u, ParameterSide side) {
-        const auto spanSide =
-            side == ParameterSide::before ? detail::SpanSide::before : detail::SpanSide::after;
-        const auto value = splineOffsetValues(spline, distance, u, spanSide);
-        return CurveJet{value.point, value.derivative};
-    };
-    curve.envelope = [&spline, distance](double from, double to) {
-        const auto base = detail::envelope(spline, from, to);
-        const Interval speed = exact::squareRoot((base.derivative.x * base.derivative.x) +
-                                                 (base.derivative.y * base.derivative.y));
-        return IntervalPoint{
-            base.point.x + (constant(distance) * exact::quotient(-base.derivative.y, speed)),
-            base.point.y + (constant(distance) * exact::quotient(base.derivative.x, speed))};
-    };
-    const auto start = splineOffsetValues(spline, distance, first, detail::SpanSide::after);
-    const auto end = splineOffsetValues(spline, distance, last, detail::SpanSide::before);
-    curve.start = {start.point.x.centre, start.point.y.centre};
-    curve.end = {end.point.x.centre, end.point.y.centre};
-    return curve;
+ApproximatedCurve curvePiece(const ApproximatedCurve& raw, double first, double last) {
+    ApproximatedCurve piece = raw;
+    piece.first = first;
+    piece.last = last;
+    piece.closed = false;
+    std::erase_if(piece.breaks, [first, last](double u) { return u <= first || u >= last; });
+    const auto start = raw.jet(first, ParameterSide::after).point;
+    const auto end = raw.jet(last, ParameterSide::before).point;
+    piece.start = {start.x.centre, start.y.centre};
+    piece.end = {end.x.centre, end.y.centre};
+    return piece;
 }
 
 struct Crossing {
@@ -305,81 +378,139 @@ Point2 offsetPoint(const detail::SplineMeaning& spline, double distance, double 
     return {value.x.centre, value.y.centre};
 }
 
-std::optional<std::pair<double, double>> segmentIntersection(const Point2& a, const Point2& b,
-                                                             const Point2& c, const Point2& d) {
-    const double abx = b.x - a.x;
-    const double aby = b.y - a.y;
-    const double cdx = d.x - c.x;
-    const double cdy = d.y - c.y;
-    const double determinant = (abx * cdy) - (aby * cdx);
-    if (determinant == 0.0) {
-        return std::nullopt;
-    }
-    const double acx = c.x - a.x;
-    const double acy = c.y - a.y;
-    const double first = ((acx * cdy) - (acy * cdx)) / determinant;
-    const double second = ((acx * aby) - (acy * abx)) / determinant;
-    if (first <= 0.0 || first >= 1.0 || second <= 0.0 || second >= 1.0) {
-        return std::nullopt;
-    }
-    return std::pair{first, second};
+detail::OffsetPairCurve pairCurve(const ApproximatedCurve& raw) {
+    detail::OffsetPairCurve curve;
+    curve.first = raw.first;
+    curve.last = raw.last;
+    curve.breaks = raw.breaks;
+    curve.evaluate = [raw](double u) {
+        const auto value = raw.jet(u, u == raw.last ? ParameterSide::before : ParameterSide::after);
+        return detail::OffsetPairEnclosure{value.point.x, value.point.y, value.derivative.x,
+                                           value.derivative.y};
+    };
+    curve.enclose = [raw](double lower, double upper) {
+        // Unlike PS14, PS4 also asks for the hull across breaks when proving
+        // injectivity at the diagonal. Include both one-sided derivatives.
+        Values result;
+        double from = lower;
+        bool initialized = false;
+        const auto append = [&](double to) {
+            const Values value{raw.envelope(from, to), raw.derivativeEnvelope(from, to)};
+            if (!initialized) {
+                result = value;
+                initialized = true;
+            } else {
+                result = {hull(result.point, value.point),
+                          hull(result.derivative, value.derivative)};
+            }
+            from = to;
+        };
+        for (const double split : raw.breaks) {
+            if (from < split && split < upper) {
+                append(split);
+            }
+        }
+        append(upper);
+        return detail::OffsetPairEnclosure{result.point.x, result.point.y, result.derivative.x,
+                                           result.derivative.y};
+    };
+    return curve;
 }
 
-Crossing refineCrossing(const detail::SplineMeaning& spline, double distance, Crossing crossing) {
-    for (int iteration = 0; iteration < 20; ++iteration) {
-        const auto first =
-            splineOffsetValues(spline, distance, crossing.first, detail::SpanSide::after);
-        const auto second =
-            splineOffsetValues(spline, distance, crossing.second, detail::SpanSide::after);
-        const double fx = first.point.x.centre - second.point.x.centre;
-        const double fy = first.point.y.centre - second.point.y.centre;
-        const double ax = first.derivative.x.centre;
-        const double ay = first.derivative.y.centre;
-        const double bx = -second.derivative.x.centre;
-        const double by = -second.derivative.y.centre;
-        const double determinant = (ax * by) - (ay * bx);
-        if (determinant == 0.0) {
-            break;
-        }
-        const double deltaFirst = ((-fx * by) + (fy * bx)) / determinant;
-        const double deltaSecond = ((-fy * ax) + (fx * ay)) / determinant;
-        crossing.first += deltaFirst;
-        crossing.second += deltaSecond;
-        if (deltaFirst == 0.0 && deltaSecond == 0.0) {
-            break;
-        }
-    }
-    return crossing;
-}
-
-std::vector<Crossing> offsetCrossings(const detail::SplineMeaning& spline, double distance) {
-    constexpr std::size_t kSamples = 1024;
-    std::vector<Point2> points;
-    points.reserve(kSamples + 1);
-    for (std::size_t index = 0; index <= kSamples; ++index) {
-        const double fraction = static_cast<double>(index) / static_cast<double>(kSamples);
-        points.push_back(offsetPoint(spline, distance,
-                                     spline.first + ((spline.last - spline.first) * fraction)));
-    }
-    std::vector<Crossing> crossings;
-    for (std::size_t first = 0; first + 1 < kSamples; ++first) {
-        for (std::size_t second = first + 2; second + 1 < kSamples; ++second) {
-            const auto intersection = segmentIntersection(points[first], points[first + 1],
-                                                          points[second], points[second + 1]);
-            if (!intersection) {
+std::vector<std::pair<double, double>> crossingRanges(const detail::SplineMeaning& spline,
+                                                      const detail::OffsetPairCurve& raw,
+                                                      double distance, double delta) {
+    std::vector<std::pair<double, double>> pending{{raw.first, raw.last}};
+    std::vector<std::pair<double, double>> ranges;
+    while (!pending.empty()) {
+        const auto [first, last] = pending.back();
+        pending.pop_back();
+        const auto box = raw.enclose(first, last);
+        const double middle = first + ((last - first) / 2.0);
+        const bool injective =
+            exact::certainSign(box.dx).has_value() || exact::certainSign(box.dy).has_value();
+        if (!injective) {
+            const auto point = raw.evaluate(middle);
+            const auto foot = nearest(spline.spline, {point.x.centre, point.y.centre});
+            if (foot.hasValue()) {
+                // Every raw point in this box is closer than |d| to one
+                // fixed source point. Include the error of the rounded foot;
+                // only this interval proof, never the seed sample, discards.
+                const auto dx = box.x - constant(foot.value().point.x);
+                const auto dy = box.y - constant(foot.value().point.y);
+                const auto x = constant(std::fabs(dx.centre)) + constant(dx.radius);
+                const auto y = constant(std::fabs(dy.centre)) + constant(dy.radius);
+                const auto limit = constant(std::fabs(distance)) - constant(2.0 * delta);
+                if (exact::certainSign(limit) == robust::Sign::positive &&
+                    exact::certainSign((limit * limit) - (x * x) - (y * y)) ==
+                        robust::Sign::positive) {
+                    continue;
+                }
+            }
+            if (first < middle && middle < last) {
+                pending.emplace_back(middle, last);
+                pending.emplace_back(first, middle);
                 continue;
             }
-            const double step = (spline.last - spline.first) / static_cast<double>(kSamples);
-            Crossing crossing{
-                spline.first + (static_cast<double>(first) + intersection->first) * step,
-                spline.first + (static_cast<double>(second) + intersection->second) * step};
-            crossing = refineCrossing(spline, distance, crossing);
-            if (crossings.empty() || std::fabs(crossing.first - crossings.back().first) > step) {
-                crossings.push_back(crossing);
-            }
+        }
+        if (!ranges.empty() && ranges.back().second == first) {
+            ranges.back().second = last;
+        } else {
+            ranges.emplace_back(first, last);
         }
     }
-    return crossings;
+    return ranges;
+}
+
+std::vector<Crossing> offsetCrossings(const detail::SplineMeaning& spline, double distance,
+                                      const ApproximatedCurve& raw) {
+    auto curve = pairCurve(raw);
+    // This is no larger than the contract's N, which also takes the raw
+    // point's coordinates into account. Never enlarge the decision band.
+    const double magnitude = std::max(detail::splineMagnitude(spline.spline), std::fabs(distance));
+    const double delta = kRelativeSplineBand * magnitude;
+    curve.ranges = crossingRanges(spline, curve, distance, delta);
+    if (curve.ranges.empty()) {
+        return {{raw.first, raw.last}};
+    }
+    const auto outcomes = detail::solveOffsetPair(curve, delta);
+    std::vector<Crossing> crossings;
+    const auto consider = [&](const detail::OffsetPairBox& box) {
+        const double first = box.firstLower + ((box.firstUpper - box.firstLower) / 2.0);
+        const double second = box.secondLower + ((box.secondUpper - box.secondLower) / 2.0);
+        if (first >= second) {
+            return;
+        }
+        const auto point = raw.jet(first + ((second - first) / 2.0), ParameterSide::after).point;
+        const auto nearestResult = nearest(spline.spline, {point.x.centre, point.y.centre});
+        // A contact (including the seam of a closed curve) does not by itself
+        // remove a regular offset. Rule 2 must remove the intervening tail.
+        if (nearestResult.hasValue() &&
+            nearestResult.value().distance < std::fabs(distance) - delta) {
+            crossings.push_back({first, second});
+        }
+    };
+    for (const auto& outcome : outcomes) {
+        if (outcome.kind == detail::OffsetPairKind::nearStretch) {
+            consider(outcome.box);
+            consider(outcome.last);
+        } else if (outcome.kind != detail::OffsetPairKind::unresolved ||
+                   outcome.reason == detail::OffsetPairReason::indivisibleParameters) {
+            // Indivisible cells are isolated rounded parameters, not near
+            // zones: decide their points by rule 2, without enlarging delta.
+            consider(outcome.box);
+        }
+    }
+    std::ranges::sort(crossings, {}, &Crossing::first);
+    std::vector<Crossing> tails;
+    for (const auto& crossing : crossings) {
+        if (!tails.empty() && crossing.first <= tails.back().second) {
+            tails.back().second = std::max(tails.back().second, crossing.second);
+        } else {
+            tails.push_back(crossing);
+        }
+    }
+    return tails;
 }
 
 Result<SplineOffset> approximate(const ApproximatedCurve& curve, double tolerance) {
@@ -541,17 +672,17 @@ Result<SplineOffset> offsetCurve(const Spline& spline, double distance) {
     if (const auto cusp = sampledCuspCurve(meaning.value(), distance)) {
         return *cusp;
     }
-    const auto crossings = offsetCrossings(meaning.value(), distance);
+    const auto raw = splineCurve(meaning.value(), distance);
+    const auto crossings = offsetCrossings(meaning.value(), distance, raw);
     if (crossings.empty()) {
-        return approximate(splineCurve(meaning.value(), distance), tolerance);
+        return approximate(raw, tolerance);
     }
 
     SplineOffset result{OffsetOutcome::done, {}};
-    double first = meaning.value().first;
+    double first = raw.first;
     for (const auto& crossing : crossings) {
         if (crossing.first > first) {
-            auto piece = approximate(splineCurve(meaning.value(), distance, first, crossing.first),
-                                     tolerance);
+            auto piece = approximate(curvePiece(raw, first, crossing.first), tolerance);
             if (!piece.hasValue() || piece.value().outcome != OffsetOutcome::done) {
                 return SplineOffset{OffsetOutcome::failed, {}};
             }
@@ -559,13 +690,15 @@ Result<SplineOffset> offsetCurve(const Spline& spline, double distance) {
         }
         first = crossing.second;
     }
-    if (first < meaning.value().last) {
-        auto piece = approximate(
-            splineCurve(meaning.value(), distance, first, meaning.value().last), tolerance);
+    if (first < raw.last) {
+        auto piece = approximate(curvePiece(raw, first, raw.last), tolerance);
         if (!piece.hasValue() || piece.value().outcome != OffsetOutcome::done) {
             return SplineOffset{OffsetOutcome::failed, {}};
         }
         result.pieces.push_back(piece.value().pieces.front());
+    }
+    if (result.pieces.empty()) {
+        result.outcome = OffsetOutcome::vanished;
     }
     return result;
 }
