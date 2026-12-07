@@ -20,8 +20,8 @@ Diagnosis at(Diagnosis value, std::size_t input) {
 Spline lineSpline(Point2 start, Point2 end, int degree) {
     Spline result;
     result.degree = degree;
-    result.knots.insert(result.knots.end(), static_cast<std::size_t>(degree + 1), 0.0);
-    result.knots.insert(result.knots.end(), static_cast<std::size_t>(degree + 1), 1.0);
+    result.knots.insert(result.knots.end(), static_cast<std::size_t>(degree) + 1, 0.0);
+    result.knots.insert(result.knots.end(), static_cast<std::size_t>(degree) + 1, 1.0);
     for (int i = 0; i <= degree; ++i) {
         const double t = static_cast<double>(i) / static_cast<double>(degree);
         result.controlPoints.push_back(
@@ -109,7 +109,7 @@ Result<Spline> prepared(const ChainPiece& piece, int degree, std::size_t input) 
                     if (!elevated.hasValue()) {
                         return at(elevated.diagnosis(), input);
                     }
-                    result = std::move(elevated.value());
+                    result = elevated.value();
                 }
                 if (piece.reversed) {
                     reverseSpline(result);
@@ -127,7 +127,8 @@ Result<Spline> prepared(const ChainPiece& piece, int degree, std::size_t input) 
                 if (sweep >= kFullTurn) {
                     return Diagnosis{DiagnosisCode::invalidValue, input, "the piece is closed"};
                 }
-                Point2 minor{-curve.ratio * curve.majorAxis.y, curve.ratio * curve.majorAxis.x};
+                const Point2 minor{-curve.ratio * curve.majorAxis.y,
+                                   curve.ratio * curve.majorAxis.x};
                 if (piece.reversed) {
                     sweep = -sweep;
                 }
@@ -135,13 +136,13 @@ Result<Spline> prepared(const ChainPiece& piece, int degree, std::size_t input) 
                                  piece.reversed ? curve.endParameter : curve.startParameter, sweep,
                                  degree);
             } else {
-                Curve plain = curve;
+                const Curve plain = curve;
                 const auto ends = endpoints(plain);
                 if (!ends.hasValue()) {
                     return at(ends.diagnosis(), input);
                 }
-                Point2 start = piece.reversed ? ends.value().end : ends.value().start;
-                Point2 end = piece.reversed ? ends.value().start : ends.value().end;
+                const Point2 start = piece.reversed ? ends.value().end : ends.value().start;
+                const Point2 end = piece.reversed ? ends.value().start : ends.value().end;
                 if constexpr (std::is_same_v<T, Segment>) {
                     return lineSpline(start, end, degree);
                 } else if constexpr (std::is_same_v<T, PolylineSegment>) {
@@ -188,8 +189,8 @@ Result<Spline> joinToSpline(std::span<const ChainPiece> pieces) {
         return Diagnosis{DiagnosisCode::invalidValue, 0, "the chain is empty"};
     }
     int degree = 3;
-    for (std::size_t i = 0; i < pieces.size(); ++i) {
-        if (const auto* spline = std::get_if<Spline>(&pieces[i].curve)) {
+    for (const auto& piece : pieces) {
+        if (const auto* spline = std::get_if<Spline>(&piece.curve)) {
             degree = std::max(degree, spline->degree);
         }
     }
