@@ -15,6 +15,11 @@
   nella scrittura del DXF (non periodica, senza il segnale di chiusa), come
   in AutoCAD; per il kernel, con gli estremi uguali, è chiusa (`isClosed`),
   come VE dell'ADR 0019. Il punto 6 si legge così.
+- **Corretto:** 2026-12-07 — pesi alle giunzioni di `joinToSpline` (#468):
+  i pesi di ogni pezzo sono riscalati da un fattore positivo suo, che non
+  cambia la curva: il primo pezzo comincia con peso 1, ogni altro con il peso
+  finale del precedente; anche le linee e le spline non razionali ricevono il
+  fattore. Il punto 6 si legge così.
 - **Richiesta:** #326 — da Tecnigrafo: tappa 0.8.2, Matleyx78/tecnigrafo#1079
 - **Esito:** 3 pezzo nostro
 - **Tappa:** 0.4, per Tecnigrafo 0.8.2 (scheda da scrivere all'apertura)
@@ -171,7 +176,10 @@ nella issue #326; blocca PT14, PT15 e PT21 della 0.8.2 di Tecnigrafo.
    alto (almeno 3), razionale appena entra una curva che non è una spline,
    linee in un intervallo di parametro 1, archi e archi d'ellisse in tratti di
    al più un quarto di giro, spline con i nodi spostati, giunzioni con il nodo
-   ripetuto `grado` volte. Aperta anche quando la catena si chiude, senza dati
+   ripetuto `grado` volte e un solo punto di controllo comune, con i pesi di
+   ogni pezzo riscalati da un fattore positivo suo perché il peso iniziale
+   sia 1 nel primo pezzo e quello finale del precedente negli altri (#468).
+   Aperta anche quando la catena si chiude, senza dati
    di passaggio. Nessuna tolleranza: l'inizio di ogni pezzo è sostituito dalla
    fine del precedente.
 7. **`toPolyline`** mette i vertici sulla curva, ai nodi e sulla griglia che

@@ -52,7 +52,10 @@ struct ChainPiece { JoinedCurve curve; bool reversed = false; };
   con la fascia di #361 (k o k + 1 tratti vicino a k quarti di giro, mai
   k + 2), ciascuno l'arco razionale quadratico alzato al terzo grado; una
   spline con i suoi nodi spostati (specchiati se invertita); giunzioni con il
-  nodo ripetuto grado volte e un punto di controllo comune; aperta, senza dati
+  nodo ripetuto grado volte e un punto di controllo comune; i pesi di ogni
+  pezzo riscalati da un fattore positivo suo, perché il peso iniziale sia 1
+  nel primo pezzo e il peso finale del precedente negli altri, linee e spline
+  non razionali comprese (#468); aperta, senza dati
   di passaggio. Le curve chiuse si rifiutano (#359); i nodi oltre il dominio
   come dice l'intestazione (#360). Una catena che si chiude dà una spline con
   gli estremi uguali, che `isClosed` dice chiusa: «aperta» riguarda solo come
@@ -83,7 +86,8 @@ vertice sta entro l'errore dalla curva (`nearest`, PS7);
 di ogni intervallo stanno entro la tolleranza dalla polilinea (con un margine
 di 1e-9 relativo). Tolleranze di `joinToSpline`: punti di controllo
 `kRelativeFitError · M`, i nodi delle linee esatti, gli altri con lo stesso
-errore relativo, gli estremi dei pezzi bit per bit.
+errore relativo, i pesi con `kRelativeFitError` relativo (#468), gli estremi
+dei pezzi bit per bit.
 
 **RS12a** (fascia forte; archi razionali e nodi con `decimal`) copre almeno:
 
@@ -131,6 +135,17 @@ errore relativo, gli estremi dei pezzi bit per bit.
 - `spline_join_test.cpp`: la spline unita passa per gli estremi dei pezzi bit per
   bit e ripete ogni pezzo entro l'errore; invertire l'ordine e i versi dà la
   stessa curva al contrario; su dati generati in modo deterministico.
+- `spline_join_test.cpp`: l'esempio di #468, catena di tre pezzi nel loro
+  verso: il segmento (-1, 0)–(0, 0), la cubica con nodi `[0,0,0,0,1,1,1,1]`,
+  controlli `[(0,0),(1,2),(2,2),(3,0)]` e pesi `[1,1,1,2]`, il segmento
+  (3, 0)–(4, 0). Grado 3, nodi `[0,0,0,0,1,1,1,2,2,2,3,3,3,3]`, controlli
+  `[(-1,0),(-2/3,0),(-1/3,0),(0,0),(1,2),(2,2),(3,0),(10/3,0),(11/3,0),(4,0)]`,
+  pesi `[1,1,1,1,1,1,2,2,2,2]`; al parametro 3/2 il punto (5/3, 4/3), quello
+  della cubica a 1/2. Il verso inverso: il segmento (3, 0)–(4, 0), la cubica e
+  il segmento (-1, 0)–(0, 0), in quest'ordine e tutti invertiti, danno gli
+  stessi nodi, i controlli in ordine inverso e i pesi
+  `[1,1,1,1,1/2,1/2,1/2,1/2,1/2,1/2]`, con il punto (5/3, 4/3) al parametro
+  3/2. Pesi e controlli con l'errore dell'intestazione.
 - `spline_polyline_test.cpp`: i vertici sono in ordine di parametro, ai nodi e
   alle metà; nessun intervallo diviso sta già entro la tolleranza fuori dalla
   fascia.
@@ -175,6 +190,7 @@ entra una linea), nodi fino a 37,05551275463989. Negli altri casi: F4 di
 - **Fonte:** `spline_fit.hpp` e ADR 0023 (le prove eseguite sulle unioni e
   sulle polilinee).
 - **Regole già scritte:** i quarti di giro (#361), le curve chiuse (#359), i
-  nodi oltre il dominio (#360), la metà degli intervalli (#362).
+  nodi oltre il dominio (#360), la metà degli intervalli (#362), i pesi alle
+  giunzioni (#468).
 - **Risposte condivise:** nessuna. Funzioni nuove; RT16 e RT21 di Tecnigrafo
   nascono dopo, con il sottomodulo a questo pacchetto o dopo.
