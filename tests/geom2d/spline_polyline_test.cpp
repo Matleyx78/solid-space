@@ -9,10 +9,8 @@ namespace solid_space::geom2d {
 namespace {
 
 TEST(SplinePolyline, KeepsUsefulEndsAndKnots) {
-    const Spline spline{2,
-                        {0.0, 0.0, 0.0, 1.0, 1.0, 1.0},
-                        {{0.0, 0.0}, {0.5, 1.0}, {1.0, 0.0}},
-                        {}};
+    const Spline spline{
+        2, {0.0, 0.0, 0.0, 1.0, 1.0, 1.0}, {{0.0, 0.0}, {0.5, 1.0}, {1.0, 0.0}}, {}};
     const auto polyline = toPolyline(spline, 4);
     ASSERT_TRUE(polyline.hasValue());
     ASSERT_GE(polyline.value().vertices.size(), 3U);
