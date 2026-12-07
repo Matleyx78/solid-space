@@ -1,0 +1,126 @@
+{
+  "versione": 1,
+  "id": "intersezione-spline-rs18-dritte-tratto-parziale",
+  "componente": "geom2d",
+  "descrizione": "#466, RS18 — Due quadratiche dritte con velocità diverse: il tratto comune è da (2,0) a (10,0).",
+  "ingresso": {
+    "operazione": "anyIntersect",
+    "prima": {
+      "spline": {
+        "grado": 2,
+        "nodi": [
+          0,
+          0,
+          0,
+          1,
+          1,
+          1
+        ],
+        "punti_di_controllo": [
+          [
+            0,
+            0
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            10,
+            0
+          ]
+        ]
+      }
+    },
+    "prolunga_prima": "none",
+    "seconda": {
+      "spline": {
+        "grado": 2,
+        "nodi": [
+          0,
+          0,
+          0,
+          1,
+          1,
+          1
+        ],
+        "punti_di_controllo": [
+          [
+            2,
+            0
+          ],
+          [
+            6,
+            0
+          ],
+          [
+            20,
+            0
+          ]
+        ]
+      }
+    },
+    "prolunga_seconda": "none"
+  },
+  "atteso": {
+    "punti": [],
+    "sovrapposizioni": [
+      {
+        "intera": false,
+        "da": {
+          "punto": [
+            {
+              "valore": 2.0,
+              "tolleranza": 2.2737367544323206e-12
+            },
+            {
+              "valore": 0.0,
+              "tolleranza": 2.2737367544323206e-12
+            }
+          ],
+          "sulla_prima": {
+            "parametro": {
+              "valore": 0.2,
+              "tolleranza": 3.410716153950944e-13
+            }
+          },
+          "sulla_seconda": {
+            "parametro": {
+              "valore": 0.0,
+              "tolleranza": 4.263256414560601e-13
+            }
+          }
+        },
+        "a": {
+          "punto": [
+            {
+              "valore": 10.0,
+              "tolleranza": 2.2737367544323206e-12
+            },
+            {
+              "valore": 0.0,
+              "tolleranza": 2.2737367544323206e-12
+            }
+          ],
+          "sulla_prima": {
+            "parametro": {
+              "valore": 1.0,
+              "tolleranza": 3.410605131648481e-13
+            }
+          },
+          "sulla_seconda": {
+            "parametro": {
+              "valore": 0.5797958971132713,
+              "tolleranza": 4.2637212355829103e-13
+            }
+          }
+        }
+      }
+    ],
+    "omessi_fuori_dominio": "0"
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Prova a secco di PS18: prima x=10u, seconda x=2+8s+10s². Gli estremi esatti sono (2,0), u=1/5, s=0 e (10,0), u=1, s=(√384−8)/20=0.5797958971132712392789136298823565567863789922626680513730770269003841509829260106159437732418560939274378405. N=20, E=δ=20·2^-44. La parte vicina può oltrepassare ciascun estremo geometrico di δ; coordinate entro 2E inclusa la costruzione, parametri entro 3E/10 e 3E/8 poiché |x′|=10 e |x′|≥8. Non si impongono le Location agli estremi aperti. Calcoli indipendenti da solid-space: frazioni esatte dei double e Decimal a 110 cifre; le tolleranze includono l’arrotondamento del centro JSON e sono arrotondate per eccesso."
+  }
+}

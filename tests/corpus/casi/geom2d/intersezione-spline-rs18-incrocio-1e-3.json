@@ -1,0 +1,102 @@
+{
+  "versione": 1,
+  "id": "intersezione-spline-rs18-incrocio-1e-3",
+  "componente": "geom2d",
+  "descrizione": "#466, RS18 — Due parabole con un solo incrocio a un angolo di circa 1e-3 rad.",
+  "ingresso": {
+    "operazione": "anyIntersect",
+    "prima": {
+      "spline": {
+        "grado": 2,
+        "nodi": [
+          0,
+          0,
+          0,
+          1,
+          1,
+          1
+        ],
+        "punti_di_controllo": [
+          [
+            0,
+            0
+          ],
+          [
+            5,
+            10
+          ],
+          [
+            10,
+            0
+          ]
+        ]
+      }
+    },
+    "prolunga_prima": "none",
+    "seconda": {
+      "spline": {
+        "grado": 2,
+        "nodi": [
+          0,
+          0,
+          0,
+          1,
+          1,
+          1
+        ],
+        "punti_di_controllo": [
+          [
+            0,
+            -0.005
+          ],
+          [
+            5,
+            10
+          ],
+          [
+            10,
+            0.006
+          ]
+        ]
+      }
+    },
+    "prolunga_seconda": "none"
+  },
+  "atteso": {
+    "punti": [
+      {
+        "punto": [
+          {
+            "valore": 4.772255750516611,
+            "tolleranza": 1.7058713509162175e-09
+          },
+          {
+            "valore": 4.98962651136545,
+            "tolleranza": 3.4111738395687482e-09
+          }
+        ],
+        "contatto": "crossing",
+        "sulla_prima": {
+          "parametro": {
+            "valore": 0.47722557505166113,
+            "tolleranza": 3.410605149484943e-10
+          },
+          "posizione": "inside"
+        },
+        "sulla_seconda": {
+          "parametro": {
+            "valore": 0.47722557505166113,
+            "tolleranza": 3.410605149484943e-10
+          },
+          "posizione": "inside"
+        }
+      }
+    ],
+    "sovrapposizioni": [],
+    "omessi_fuori_dominio": "0"
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Si interpretano a=0x1.47ae147ae147bp-8 e b=0x1.89374bc6a7efap-8 come frazioni esatte dei double. Le x sono 10u e 10v, quindi u=v; la differenza in y è g(u)=−a(1−u)²+bu², strettamente crescente, con una sola radice u=√a/(√a+√b)=0.47722557505166113456969782800802133952744694997983254226894449732493277122722733800858436163870625764726825943. Punto (10u,20u(1−u))=(4.7722557505166113456969782800802133952744694997983254226894449732493277122722733800858436163870625764726825943,4.9896265113654496053335221617646946960383289955631592991677894114852096699900143618885595605153766823990170743). Tangenti m1=2−4u e m2=m1+√(ab)/5; tan dell’angolo=0.0010863215528087143411812746511449200125524854719914927956007886829917738832905235682698079335678036623259170919. N=10, E=δ=10·2^-44. Band consente il crossing nella parte vicina: non si impone il punto esatto entro E. Poiché |f2′|<√8 e g′ rispetto a x≥a/5, un punto della prima entro δ dalla seconda ha |x−x_radice|≤15δ/a; la costruzione aggiunge E. Da |f1′|≤2 segue errore y≤30δ/a+E. Per entrambi i parametri basta 3δ/a, includendo le due costruzioni E e dividendo x per 10. Il banco anyIntersect verifica inoltre la vicinanza del punto ai punti ai parametri entro l’errore dichiarato. Calcoli indipendenti da solid-space: frazioni esatte dei double e Decimal a 110 cifre; le tolleranze includono l’arrotondamento del centro JSON e sono arrotondate per eccesso."
+  }
+}

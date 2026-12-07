@@ -1,0 +1,138 @@
+{
+  "versione": 1,
+  "id": "intersezione-spline-rs18-cubiche-identiche",
+  "componente": "geom2d",
+  "descrizione": "#466, RS18 — Due cubiche identiche, con gli estremi (0,0) e (10,0).",
+  "ingresso": {
+    "operazione": "anyIntersect",
+    "prima": {
+      "spline": {
+        "grado": 3,
+        "nodi": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1
+        ],
+        "punti_di_controllo": [
+          [
+            0,
+            0
+          ],
+          [
+            3,
+            8
+          ],
+          [
+            7,
+            8
+          ],
+          [
+            10,
+            0
+          ]
+        ]
+      }
+    },
+    "prolunga_prima": "none",
+    "seconda": {
+      "spline": {
+        "grado": 3,
+        "nodi": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1
+        ],
+        "punti_di_controllo": [
+          [
+            0,
+            0
+          ],
+          [
+            3,
+            8
+          ],
+          [
+            7,
+            8
+          ],
+          [
+            10,
+            0
+          ]
+        ]
+      }
+    },
+    "prolunga_seconda": "none"
+  },
+  "atteso": {
+    "punti": [],
+    "sovrapposizioni": [
+      {
+        "intera": false,
+        "da": {
+          "punto": [
+            {
+              "valore": 0.0,
+              "tolleranza": 5.684341886080801e-13
+            },
+            {
+              "valore": 0.0,
+              "tolleranza": 5.684341886080801e-13
+            }
+          ],
+          "sulla_prima": {
+            "parametro": {
+              "valore": 0.0,
+              "tolleranza": 1.8947806286936006e-13
+            }
+          },
+          "sulla_seconda": {
+            "parametro": {
+              "valore": 0.0,
+              "tolleranza": 1.8947806286936006e-13
+            }
+          }
+        },
+        "a": {
+          "punto": [
+            {
+              "valore": 10.0,
+              "tolleranza": 5.684341886080801e-13
+            },
+            {
+              "valore": 0.0,
+              "tolleranza": 5.684341886080801e-13
+            }
+          ],
+          "sulla_prima": {
+            "parametro": {
+              "valore": 1.0,
+              "tolleranza": 1.8947806286936006e-13
+            }
+          },
+          "sulla_seconda": {
+            "parametro": {
+              "valore": 1.0,
+              "tolleranza": 1.8947806286936006e-13
+            }
+          }
+        }
+      }
+    ],
+    "omessi_fuori_dominio": "0"
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "I polinomi coincidono esattamente. x(u)=9u+3u²−2u³, y(u)=24u(1−u); x′=9+6u−6u²≥9, quindi nessun ritorno né punto isolato. N=10, E=δ=10·2^-44; errore coordinate E, parametri 3E/9=E/3. Le Location agli estremi aperti non sono imposte. Calcoli indipendenti da solid-space: frazioni esatte dei double e Decimal a 110 cifre; le tolleranze includono l’arrotondamento del centro JSON e sono arrotondate per eccesso."
+  }
+}

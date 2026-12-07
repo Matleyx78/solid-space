@@ -1,0 +1,74 @@
+{
+  "versione": 1,
+  "id": "intersezione-spline-rs18-separate-10-delta-scambiate",
+  "componente": "geom2d",
+  "descrizione": "#466, RS18 — Parabole traslate in y di 10-delta: nessun punto né tratto. Ingressi scambiati.",
+  "ingresso": {
+    "operazione": "anyIntersect",
+    "prima": {
+      "spline": {
+        "grado": 2,
+        "nodi": [
+          0,
+          0,
+          0,
+          1,
+          1,
+          1
+        ],
+        "punti_di_controllo": [
+          [
+            0,
+            5.6843418860808015e-12
+          ],
+          [
+            5,
+            10.000000000005684
+          ],
+          [
+            10,
+            5.6843418860808015e-12
+          ]
+        ]
+      }
+    },
+    "prolunga_prima": "none",
+    "seconda": {
+      "spline": {
+        "grado": 2,
+        "nodi": [
+          0,
+          0,
+          0,
+          1,
+          1,
+          1
+        ],
+        "punti_di_controllo": [
+          [
+            0,
+            0
+          ],
+          [
+            5,
+            10
+          ],
+          [
+            10,
+            0
+          ]
+        ]
+      }
+    },
+    "prolunga_seconda": "none"
+  },
+  "atteso": {
+    "punti": [],
+    "sovrapposizioni": [],
+    "omessi_fuori_dominio": "0"
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "La traslazione è esatta nei dati double: d=0x1.9000000000000p-38=5.684341886080801486968994140625E-12. Anche 10+d è esatto; per 1e-10 e 1e-6 si sceglie il multiplo di 2^-49 più vicino alla distanza nominale. N=10+d e δ=N·2^-44. La parabola è il grafico f(x)=2x−x²/5, 0≤x≤10, con |f′|≤2. Fra i grafici f e f+d la distanza è almeno d/√5 (Cauchy–Schwarz: d≤|Δy|+2|Δx|≤√5·distanza). Il confronto razionale d²>5δ² certifica che non vi è alcuna parte vicina. Per il primo caso d/δ=9.9999999999943156581139224296872987892870200432814232158061250724950888723739722713205685680172106409781820215, appena sotto 3, quindi distanza minima>δ senza imporre un esito nella fascia. Calcoli indipendenti da solid-space: frazioni esatte dei double e Decimal a 110 cifre; le tolleranze includono l’arrotondamento del centro JSON e sono arrotondate per eccesso. Ingressi scambiati: si scambiano le posizioni e si ordinano gli estremi lungo la nuova prima; le coordinate e i loro errori restano identici (#342)."
+  }
+}
