@@ -167,16 +167,31 @@ struct ChainPiece {
 /// used and the gap is not checked, as for joinAligned() of coincidence.hpp).
 ///
 /// The result, as in the files of AutoCAD (ADR 0023, Valutazione):
+/// - each spline of the chain is first taken in its clamped form (#475): the
+///   same curve on the knots of its useful interval [u_p, u_n] (spline.hpp),
+///   u_p and u_n each exactly degree + 1 times and the knots strictly inside
+///   with their values and multiplicities. Its control points and weights are
+///   those obtained exactly from the doubles by inserting u_p and u_n (knot
+///   insertion, which keeps the curve and its homogeneous coordinates) until
+///   each appears at least degree + 1 times, then dropping the knots outside
+///   [u_p, u_n], the copies of u_p and u_n beyond degree + 1 and the control
+///   points that the curve does not use (#335). A spline clamped at both ends
+///   with its end knots exactly degree + 1 times keeps its data; a
+///   nonrational spline stays nonrational. Everything below about the knots,
+///   the weights, the reversal and the elevation of a spline is about this
+///   form, never about the knots outside its useful interval;
 /// - its degree is the highest of the splines in the chain, and at least 3;
-///   a spline of lower degree is raised as elevateDegree() does;
+///   a spline of lower degree is raised as elevateDegree() does (on its
+///   clamped form);
 /// - it is rational when any piece is not a spline or is a rational spline;
 /// - its weights are those of the pieces, each piece with all its weights
 ///   scaled by one positive factor of its own, which does not change its
 ///   curve (#468). Before the scaling the weights of a line or of a
 ///   nonrational spline are 1, those of an arc or an elliptical arc are
-///   those of its spans (below), those of a rational spline are its own
-///   (reversed with it, and those of elevateDegree() when it is raised: a
-///   common factor of the weights of a piece does not change the result).
+///   those of its spans (below), those of a rational spline are those of its
+///   clamped form (reversed with it, and those of elevateDegree() when it is
+///   raised: a common factor of the weights of a piece does not change the
+///   result), not its own when it is not clamped (#475).
 ///   The factor of the first piece makes its first weight 1; the factor of
 ///   each next piece makes its first weight equal to the last weight of the
 ///   piece before, the weight of the control point they share. So a chain
@@ -186,8 +201,19 @@ struct ChainPiece {
 ///   and weights 1, 1, 1, 2, and the segment (3, 0)-(4, 0), all in their
 ///   direction, give the weights 1, 1, 1, 1, 1, 1, 2, 2, 2, 2; the same chain
 ///   with the order and the directions reversed gives the weights
-///   1, 1, 1, 1, 1/2, 1/2, 1/2, 1/2, 1/2, 1/2. Weights within
-///   kRelativeFitError times their value of these exact ones;
+///   1, 1, 1, 1, 1/2, 1/2, 1/2, 1/2, 1/2, 1/2. Example of an unclamped spline
+///   (#475): the cubic spline with knots 0, 1, 2, 3, 4, 5, 6, 7, control
+///   points (0, 0), (6, 0), (0, 6), (11, 2) and weights 1, 1, 1, 2 (useful
+///   interval [3, 4], from (4, 1) to (4, 4)) and the segment (4, 4)-(5, 4),
+///   both in their direction, give the knots 3, 3, 3, 3, 4, 4, 4, 5, 5, 5, 5,
+///   the control points (4, 1), (4, 2), (2, 4), (4, 4), (13/3, 4), (14/3, 4),
+///   (5, 4) and the weights 1, 1, 1, 7/6, 7/6, 7/6, 7/6 (the clamped form of
+///   the spline has knots 3, 3, 3, 3, 4, 4, 4, 4, control points (4, 1),
+///   (4, 2), (2, 4), (4, 4) and weights 1, 1, 1, 7/6); the same chain with the
+///   order and the directions reversed gives the knots 0, 0, 0, 0, 1, 1, 1, 2,
+///   2, 2, 2, the same control points in reverse order and the weights
+///   1, 1, 1, 1, 6/7, 6/7, 6/7. Weights within kRelativeFitError times their
+///   value of these exact ones;
 /// - a straight piece is one span of parameter length 1, with its control
 ///   points evenly spaced; an arc or an elliptical arc is split into the
 ///   fewest equal spans of at most a quarter of a turn of its parameter
@@ -198,10 +224,13 @@ struct ChainPiece {
 ///   (band: the two answers on either side of that threshold, whichever side
 ///   the exact sweep lies on; never k + 2). Each span is the rational
 ///   quadratic arc (weights 1, cos(d / 2), 1) raised to degree 3, of
-///   parameter length d; a spline keeps its knots, shifted so that they go
-///   on from the piece before (a reversed spline has its knots mirrored);
-/// - the first piece starts at parameter 0 unless it is a spline, which keeps
-///   its first knot; each junction is a knot repeated degree times with one
+///   parameter length d; a spline keeps the knots of its clamped form,
+///   shifted so that they go on from the piece before; a reversed spline has
+///   them mirrored about the middle of its useful interval first, each knot u
+///   becoming u_p + u_n - u, so that its useful interval stays [u_p, u_n];
+/// - the first piece starts at parameter 0 unless it is a spline, which
+///   starts at u_p, the start of its useful interval, in its direction or
+///   reversed (#475); each junction is a knot repeated degree times with one
 ///   control point, the shared end;
 /// - it is open, even when the chain closes, and has no fit data. Open means
 ///   what the caller writes in the DXF, as AutoCAD does: not periodic,

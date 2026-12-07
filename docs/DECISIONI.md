@@ -1062,3 +1062,38 @@ i rimandi ai documenti che cambia.
   «Modifiche al piano» della [tappa 0.4](tappe/0.4-spline-e-curve-libere.md);
   la correzione si rivede con la lista di [CONTRATTI.md](CONTRATTI.md) prima
   del merge.
+
+- **2026-12-07 — Spline non agganciate in `joinToSpline`.** Per la
+  [issue #475](https://github.com/Matleyx78/solid-space/issues/475), nata
+  dalla rilettura del contratto per PS12 dopo #468, il responsabile sceglie la
+  strada A. `Spline` ammette nodi non agganciati agli estremi (ADR 0019), e
+  per una spline così il commento di `joinToSpline` chiedeva insieme la sua
+  curva, i suoi nodi e i suoi pesi salvo un fattore comune e una giunzione con
+  un solo controllo: le tre promesse non stanno insieme, perché l'aggancio
+  cambia i pesi non solo di scala. Ora ogni spline della catena entra prima
+  nella sua forma agganciata: la stessa curva sui nodi dell'intervallo utile
+  `[u_p, u_n]`, con `u_p` e `u_n` ripetuti grado + 1 volte e i nodi interni
+  con i loro valori e molteplicità, ottenuta in modo esatto inserendo `u_p` e
+  `u_n` e scartando i nodi esterni, le copie in più degli estremi e i
+  controlli che la curva non usa (#335). L'elevazione (`elevateDegree`), i
+  nodi spostati, il riscalamento dei pesi di #468 e la razionalità valgono su
+  questa forma; una spline invertita ha i nodi specchiati rispetto agli
+  estremi dell'intervallo utile (`u` diventa `u_p + u_n - u`) e il primo pezzo,
+  se è una spline, comincia dal suo `u_p`. Esempio: la cubica con nodi
+  `[0,1,2,3,4,5,6,7]`, controlli `[(0,0),(6,0),(0,6),(11,2)]` e pesi
+  `[1,1,1,2]` e il segmento (4, 4)–(5, 4) danno nodi
+  `[3,3,3,3,4,4,4,5,5,5,5]`, controlli
+  `[(4,1),(4,2),(2,4),(4,4),(13/3,4),(14/3,4),(5,4)]` e pesi
+  `[1,1,1,7/6,7/6,7/6,7/6]`; ordine e versi invertiti danno nodi
+  `[0,0,0,0,1,1,1,2,2,2,2]`, i controlli in ordine inverso e pesi
+  `[1,1,1,1,6/7,6/7,6/7]`. Scartate: rifiutare le spline non agganciate
+  (B, una limitazione nuova su dati validi ordinari) e conservare i dati
+  grezzi cambiando le promesse sulla giunzione (C, servirebbe un'altra
+  costruzione). Nessun caso dei riferimenti cambia. La decisione autorizza la
+  correzione del commento di `joinToSpline` in `spline_fit.hpp`, la riga
+  **Corretto:** e il punto 6 dell'[ADR
+  0023](adr/0023-spline-per-punti-di-passaggio.md), la scheda di
+  [PS12](tappe/0.4/PS12-unione-e-polilinea.md) (i test richiesti con
+  l'esempio e il verso inverso) e una riga in «Modifiche al piano» della
+  [tappa 0.4](tappe/0.4-spline-e-curve-libere.md); la correzione si rivede
+  con la lista di [CONTRATTI.md](CONTRATTI.md) prima del merge.

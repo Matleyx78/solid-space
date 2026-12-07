@@ -51,7 +51,12 @@ struct ChainPiece { JoinedCurve curve; bool reversed = false; };
   d'ellisse nel minimo numero di tratti uguali di al più un quarto di giro,
   con la fascia di #361 (k o k + 1 tratti vicino a k quarti di giro, mai
   k + 2), ciascuno l'arco razionale quadratico alzato al terzo grado; una
-  spline con i suoi nodi spostati (specchiati se invertita); giunzioni con il
+  spline presa prima nella sua forma agganciata all'intervallo utile, senza
+  nodi esterni né controlli inutilizzati, con i nodi interni e le loro
+  molteplicità (#475), e poi con i suoi nodi spostati (specchiati rispetto
+  agli estremi utili, `u` in `u_p + u_n - u`, se invertita); il primo pezzo,
+  se è una spline, comincia dal suo `u_p`; elevazione e pesi sono quelli della
+  forma agganciata; giunzioni con il
   nodo ripetuto grado volte e un punto di controllo comune; i pesi di ogni
   pezzo riscalati da un fattore positivo suo, perché il peso iniziale sia 1
   nel primo pezzo e il peso finale del precedente negli altri, linee e spline
@@ -146,6 +151,18 @@ dei pezzi bit per bit.
   stessi nodi, i controlli in ordine inverso e i pesi
   `[1,1,1,1,1/2,1/2,1/2,1/2,1/2,1/2]`, con il punto (5/3, 4/3) al parametro
   3/2. Pesi e controlli con l'errore dell'intestazione.
+- `spline_join_test.cpp`: l'esempio di #475, una spline non agganciata:
+  la cubica con nodi `[0,1,2,3,4,5,6,7]`, controlli
+  `[(0,0),(6,0),(0,6),(11,2)]` e pesi `[1,1,1,2]` (intervallo utile `[3, 4]`)
+  e il segmento (4, 4)–(5, 4), nel loro verso. Grado 3, nodi
+  `[3,3,3,3,4,4,4,5,5,5,5]`, controlli
+  `[(4,1),(4,2),(2,4),(4,4),(13/3,4),(14/3,4),(5,4)]`, pesi
+  `[1,1,1,7/6,7/6,7/6,7/6]`; al parametro 7/2 il punto (160/49, 142/49),
+  quello della cubica allo stesso parametro. Il verso inverso: il segmento e
+  la cubica, in quest'ordine e invertiti, danno nodi
+  `[0,0,0,0,1,1,1,2,2,2,2]`, i controlli in ordine inverso e pesi
+  `[1,1,1,1,6/7,6/7,6/7]`, con il punto (160/49, 142/49) al parametro 3/2.
+  Pesi e controlli con l'errore dell'intestazione.
 - `spline_polyline_test.cpp`: i vertici sono in ordine di parametro, ai nodi e
   alle metà; nessun intervallo diviso sta già entro la tolleranza fuori dalla
   fascia.
@@ -191,6 +208,6 @@ entra una linea), nodi fino a 37,05551275463989. Negli altri casi: F4 di
   sulle polilinee).
 - **Regole già scritte:** i quarti di giro (#361), le curve chiuse (#359), i
   nodi oltre il dominio (#360), la metà degli intervalli (#362), i pesi alle
-  giunzioni (#468).
+  giunzioni (#468), le spline non agganciate (#475).
 - **Risposte condivise:** nessuna. Funzioni nuove; RT16 e RT21 di Tecnigrafo
   nascono dopo, con il sottomodulo a questo pacchetto o dopo.
