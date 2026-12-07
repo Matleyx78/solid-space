@@ -77,7 +77,10 @@
 // the overlaps; the clusters that touch it belong to its near part and give no
 // point. A stretch on a ray ends where its exact points leave the domain
 // (any_curve.hpp, AnyOverlap): the first point with a coordinate of magnitude
-// robust::kMaxCoordinate.
+// robust::kMaxCoordinate. When the spline is extended against a straight
+// curve, its rays are decided exactly (below) and are not pieces of the path;
+// an end of the other curve that a ray passes on the carrier still cuts the
+// stretch, at the exact root of the linear form of the ray.
 //
 // The rays. With a straight other curve, a ray meets the line in the root of
 // a linear function of the parameter, decided exactly from the exact end and
@@ -85,8 +88,19 @@
 // omittedBeyondDomain. With a circle or an ellipse, a ray is one more stretch
 // of degree one, up to where it leaves the box of the carrier.
 //
-// Two splines. The spans of the two splines with the solver of two curves
-// (curve_pair.hpp, through solvePaths(), with the threshold delta / 2); a ray
+// Two splines. The spans of the two splines with the search of
+// spline_pairs_near.hpp (PS18, ADR 0024): a quadtree on the pairs of spans
+// that compares two nearly parallel pieces with the differences of their
+// Bezier coefficients along a fitted change of parameter, so that a shared
+// stretch or two splines that run near each other give near zones in a few
+// cells, and that passes to the solver of two curves (curve_pair.hpp, through
+// solvePaths(), with the threshold delta / 2) only the cells where the pieces
+// are transversal or not decided. The solver alone divides a shared stretch,
+// or two splines at a distance d, into a number of cells that grows as
+// sqrt(N / max(d, delta)): its near test takes the chords of the pieces, with
+// one zone only along straight pieces at constant speed. When no pair of
+// pieces is aligned (no stretch where the splines run parallel), the search
+// is not used and the solver takes the whole splines, as before PS18. A ray
 // of either spline with the other spline as a spline with a line (above). The
 // certified crossings are crossings. A group of near zones (a near part of the
 // solver) whose interior points are all within delta / 8 of the other spline
@@ -94,7 +108,15 @@
 // the second at the two ends of the group decides the parity of the crossings
 // in it, as the sign of f above; a corner of either spline within
 // kTinyFraction * delta of the other is a touching point when the parity is
-// even and there is no certified crossing. Two closed splines whose shared
+// even and there is no certified crossing. The shared stretches of the spans
+// and of the rays, each in the direction of the first spline and in its
+// order, are merged where one goes on from the other (the start of the second
+// within delta of the end of the first, and their parameters meeting within
+// the roundings on both splines): with Extension::extended a connected shared
+// stretch, on the curves and on the rays, is one AnyOverlap, whose ends on a
+// ray are those of the stretch on the ray, at the limit of the domain, with
+// the parameter of the end (the nearest double toward the junction whose
+// point pointAt() takes, kDomainSteps at most). Two closed splines whose shared
 // stretches cover both of them share the whole curve. The order is canonical
 // (the data compared bit by bit): the solver runs on the same pair whatever
 // the order of the arguments, and the result is swapped afterwards, so
@@ -2213,11 +2235,11 @@ double withinDomain(const SplineMeaning& spline, double u) {
 // second is the end of the first, within delta, and their parameters meet,
 // within the roundings, on both splines.
 std::vector<PairStretch> connected(const SplineMeaning& a, const SplineMeaning& b, double delta,
-                                   std::vector<PairStretch> stretches) {
+                                   const std::vector<PairStretch>& stretches) {
     const double tolA = 0x1p-40 * ((a.last - a.first) + std::fabs(a.first) + std::fabs(a.last));
     const double tolB = 0x1p-40 * ((b.last - b.first) + std::fabs(b.first) + std::fabs(b.last));
     std::vector<PairStretch> result;
-    for (auto& s : stretches) {
+    for (const auto& s : stretches) {
         if (!result.empty()) {
             auto& last = result.back();
             const double lastLow = std::min(last.v0, last.v1);
@@ -2235,7 +2257,7 @@ std::vector<PairStretch> connected(const SplineMeaning& a, const SplineMeaning& 
                 continue;
             }
         }
-        result.push_back(std::move(s));
+        result.push_back(s);
     }
     return result;
 }
@@ -2325,7 +2347,7 @@ AnyIntersections twoSplines(const SplineMeaning& a, Extension ea, const SplineMe
     }
     std::stable_sort(all.stretches.begin(), all.stretches.end(),
                      [](const PairStretch& p, const PairStretch& q) { return p.u0 < q.u0; });
-    all.stretches = connected(a, b, delta, std::move(all.stretches));
+    all.stretches = connected(a, b, delta, all.stretches);
     if (a.closed && b.closed && !all.stretches.empty()) {
         double covered = a.first;
         for (const auto& s : all.stretches) {

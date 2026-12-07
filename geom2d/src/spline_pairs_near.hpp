@@ -15,7 +15,8 @@
 // apart. nearPairs() divides the pairs of Bezier arcs of the two splines
 // itself, and where their tangents are almost parallel it compares the two
 // arcs with the differences of their coefficients, before evaluating, along
-// an affine map between their parameters: one cell then certifies, at once,
+// a fitted map between their parameters (affine, or the change of parameter
+// of a change of weights): one cell then certifies, at once,
 // that two arcs lie within the threshold of each other (a near zone) or that
 // they are at least delta / 4 apart (nothing there). Only the cells where the
 // two arcs cross at a clear angle, or that it cannot settle, go to the solver
@@ -29,7 +30,7 @@
 // the whole splines, as before PS18.
 //
 // Determinism (ADR 0008, point 5; ADR 0021, point 9): the operations of
-// exact/interval.hpp and bernstein.hpp, the four operations, std::sqrt,
+// exact/interval.hpp, the four operations, std::sqrt,
 // std::fabs and std::nextafter on doubles, a fixed order of divisions; no
 // trigonometry. The functions allocate, so they are not noexcept;
 // std::bad_alloc is the only exception that may leave them (ADR 0003, point 5).

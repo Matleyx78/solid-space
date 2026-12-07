@@ -79,10 +79,20 @@
 // different speeds. Each inclusion is certified with chords: a piece on
 // [a, b] lies within its reach (b - a) |radii of the box of the derivative| / 2
 // of its chord, and its chord within its reach of it (proof in
-// curve_pair.cpp). The cost: along a curved shared stretch the zones are about
+// curve_pair.cpp). The cost: the reach grows with the radii of the box of the
+// derivative, that is with the turn of the tangent and with the change of the
+// speed along the piece. Along a curved shared stretch the zones are about
 // sqrt(threshold / curvature) long, so a stretch of length L takes about
-// L / sqrt(threshold / curvature) zones; along straight pieces one zone is
-// enough. The threshold must be well above the errors of the envelopes: below
+// L / sqrt(threshold / curvature) zones; along a straight stretch at a speed
+// that varies (a parameter that is not proportional to the length) the zones
+// are about sqrt(threshold / (rate of change of the speed)) long. Either way
+// the cost grows as 1 / sqrt(threshold), and with a threshold of a few units
+// of 2^-44 of the magnitude it is millions of zones or more (ADR 0024). One
+// zone is enough only along straight pieces at a constant speed, where the
+// box of the derivative is a point but for its roundings. Two splines with a
+// shared stretch or that run near each other go first through the search of
+// spline_pairs_near.hpp, which compares the coefficients of the two pieces
+// instead of their chords. The threshold must be well above the errors of the envelopes: below
 // them a shared stretch divides down to the doubles. Where the curves stay
 // near without meeting, the near zones are not guaranteed: such a part holds
 // no solution, and step 6 may discard it (in practice it is found along
