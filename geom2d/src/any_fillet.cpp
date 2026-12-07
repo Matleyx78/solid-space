@@ -1689,8 +1689,7 @@ Candidates findCandidates(const AnyCurve& firstCurve, const AnyCurve& secondCurv
                     std::clamp(std::midpoint(box.secondLower, box.secondUpper), v0, v1);
                 // An indivisible parameter is read at that double (#337).
                 // Unresolved cells are never reclassified as near stretches.
-                auto candidate =
-                    candidateFromParameters(first, second, firstSide, secondSide, radius, u, v);
+                auto candidate = candidateAt(first, second, firstSide, secondSide, radius, u, v);
                 const Point2 ca = offsetAt(first, u, firstSide, radius);
                 const Point2 cb = offsetAt(second, v, secondSide, radius);
                 if (outcome.kind == detail::PathOutcomeKind::unresolved &&
