@@ -1097,3 +1097,12 @@ i rimandi ai documenti che cambia.
   l'esempio e il verso inverso) e una riga in «Modifiche al piano» della
   [tappa 0.4](tappe/0.4-spline-e-curve-libere.md); la correzione si rivede
   con la lista di [CONTRATTI.md](CONTRATTI.md) prima del merge.
+
+- **2026-12-07 — Test e clang-tidy in parallelo nella CI.** Eccezione a tappa
+  aperta, dichiarata dal responsabile: la CI di una pull request era arrivata
+  a un'ora e mezza, e un job con ASan era stato interrotto al limite di 90
+  minuti. `scripts/controlla.sh` eseguiva i test e clang-tidy uno alla volta;
+  ora ne esegue uno per processore (`SS_JOBS` per cambiare il numero). Non
+  cambia che cosa si controlla: stessi test, stessi file analizzati, stesse
+  regole, e clang-tidy mostra gli errori di tutti i file invece di fermarsi al
+  primo. I limiti di tempo scritti nei test restano gli stessi.
