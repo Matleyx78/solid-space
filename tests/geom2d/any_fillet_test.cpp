@@ -504,13 +504,39 @@ TEST(AnyFillet, InclinedBandCloseCircularStretchReturnsPromptly) {
 
 // Release checks the performance regression; Debug and the sanitizer build
 // still have a hard liveness limit, allowing for their unoptimized arithmetic.
+#if defined(__SANITIZE_ADDRESS__)
+constexpr bool kAddressSanitizer = true;
+#elif defined(__has_feature)
+constexpr bool kAddressSanitizer = __has_feature(address_sanitizer);
+#else
+constexpr bool kAddressSanitizer = false;
+#endif
+
 #ifdef NDEBUG
 constexpr auto kCrossingDeadline = std::chrono::seconds(2);
 constexpr auto kSeparatedDeadline = std::chrono::seconds(5);
+constexpr auto kTransverseDeadline = std::chrono::seconds(kAddressSanitizer ? 300 : 10);
 #else
 constexpr auto kCrossingDeadline = std::chrono::seconds(60);
 constexpr auto kSeparatedDeadline = std::chrono::seconds(60);
+constexpr auto kTransverseDeadline = std::chrono::seconds(kAddressSanitizer ? 300 : 60);
 #endif
+
+TEST(AnyFillet, ATransverseCellDoesNotHideTheNearestCandidate) {
+    // Independent values from raccordo-qualsiasi-ellisse-pezzo and its swapped
+    // corpus case: the first crossing visited is the more distant candidate.
+    const AnyCurve ellipse = geom2d::Ellipse{{0, 0}, {6, 0}, 0.5};
+    const AnyCurve piece = geom2d::PolylineSegment{{-8, 4}, {-3, -4}, -0.3};
+    for (const bool swapped : {false, true}) {
+        SCOPED_TRACE(swapped);
+        const FilletDeadline deadline(kSeparatedDeadline);
+        const auto answer = swapped ? geom2d::fillet(piece, {-4.3, 0.75}, ellipse, {-6, 0}, 1)
+                                    : geom2d::fillet(ellipse, {-6, 0}, piece, {-4.3, 0.75}, 1);
+        ASSERT_TRUE(answer.hasValue());
+        ASSERT_EQ(answer.value().outcome, geom2d::TangencyOutcome::found);
+        nearPoint(answer.value().center, {-4.99918512144277, -0.02856054909177138}, 4.6e-13);
+    }
+}
 
 TEST(AnyFillet, CertifiedTransverseSplineCellsReturnPromptly) {
     struct Case {
@@ -584,7 +610,10 @@ TEST(AnyFillet, CertifiedTransverseSplineCellsReturnPromptly) {
                                    false}};
 
     for (const auto& item : cases) {
-        const FilletDeadline deadline(kSeparatedDeadline);
+        // All branches must be searched, including candidates farther from
+        // the picks. Unoptimized, instrumented arithmetic needs more time
+        // than the separated-pair checks, which discard entire branches.
+        const FilletDeadline deadline(kTransverseDeadline);
         const auto answer = geom2d::fillet(AnyCurve{item.first}, item.firstPick,
                                            AnyCurve{item.second}, item.secondPick, item.radius);
         ASSERT_TRUE(answer.hasValue());

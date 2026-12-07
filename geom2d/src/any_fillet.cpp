@@ -716,6 +716,29 @@ bool circleIsOnSide(const Jet& contact, Point2 center, double curvature, int req
     return circleSide == requestedSide;
 }
 
+// The two offset normals describe circles on opposite local sides unless
+// the curvature reverses which side of the contact the circle occupies.
+// Exclude only a side that is wrong throughout the whole parameter interval.
+bool offsetCanLieOnSide(const Piece& piece, int side, double radius, double lo, double hi,
+                        double delta) {
+    if (piece.linear) {
+        return piece.normalMultiplier > 0;
+    }
+    const auto hx = bound(piece.hx, lo, hi);
+    const auto hy = bound(piece.hy, lo, hi);
+    const auto speedSquared = squared(hx) + squared(hy);
+    const auto speed = exact::squareRoot(speedSquared);
+    const auto curvature =
+        interval(static_cast<double>(piece.orientation)) * squared(bound(piece.w, lo, hi)) *
+        exact::quotient(hx * bound(piece.dhy, lo, hi) - hy * bound(piece.dhx, lo, hi),
+                        speedSquared * speed);
+    const auto local = interval(1.0) -
+                       interval(static_cast<double>(side * piece.normalMultiplier) * radius) *
+                           curvature;
+    const auto sign = exact::certainSign(local + interval(delta / std::max(radius, 1.0)));
+    return !sign || (*sign == robust::Sign::positive) == (piece.normalMultiplier > 0);
+}
+
 std::pair<double, double> clipped(const Piece& line, const Piece& other, double radius) {
     const auto base = line.at(0.0);
     const Interval x = bound(other.x, other.lower, other.upper);
@@ -866,10 +889,37 @@ std::optional<detail::PointIntervals> exactOffsetDifference(const Piece& first, 
 constexpr std::size_t kGraphOrder = 8;
 using Series = std::array<Interval, kGraphOrder + 1>;
 
-Series seriesProduct(const Series& a, const Series& b) {
+bool zeroCoefficient(Interval value) {
+    return value.centre == 0.0 && value.radius == 0.0;
+}
+
+Series seriesProduct(const Series& a, const Series& b, std::size_t order = kGraphOrder) {
     Series result{};
-    for (std::size_t i = 0; i <= kGraphOrder; ++i) {
-        for (std::size_t j = 0; j <= i; ++j) {
+    std::size_t firstA = 0;
+    std::size_t firstB = 0;
+    while (firstA <= order && zeroCoefficient(a.at(firstA))) {
+        ++firstA;
+    }
+    while (firstB <= order && zeroCoefficient(b.at(firstB))) {
+        ++firstB;
+    }
+    if (firstA > order || firstB > order) {
+        return result;
+    }
+    std::size_t lastA = order;
+    std::size_t lastB = order;
+    while (lastA > firstA && zeroCoefficient(a.at(lastA))) {
+        --lastA;
+    }
+    while (lastB > firstB && zeroCoefficient(b.at(lastB))) {
+        --lastB;
+    }
+    // Formal inverse powers have many exact leading zeros. Omitting those
+    // products preserves the enclosure and avoids most of the series work.
+    for (std::size_t i = firstA + firstB; i <= std::min(order, lastA + lastB); ++i) {
+        const auto from = std::max(firstA, i > lastB ? i - lastB : 0);
+        const auto to = std::min(lastA, i - firstB);
+        for (std::size_t j = from; j <= to; ++j) {
             result.at(i) = result.at(i) + a.at(j) * b.at(i - j);
         }
     }
@@ -881,7 +931,9 @@ Series seriesQuotient(const Series& a, const Series& b) {
     for (std::size_t i = 0; i <= kGraphOrder; ++i) {
         auto value = a.at(i);
         for (std::size_t j = 1; j <= i; ++j) {
-            value = value - b.at(j) * result.at(i - j);
+            if (!zeroCoefficient(b.at(j))) {
+                value = value - b.at(j) * result.at(i - j);
+            }
         }
         result.at(i) = exact::quotient(value, b.at(0));
     }
@@ -977,7 +1029,7 @@ Series graphSeries(const Piece& piece, const GraphPolynomials& polynomials, doub
         auto power = inverse;
         Interval composed{};
         for (std::size_t i = 2; i <= n; ++i) {
-            power = seriesProduct(power, inverse);
+            power = seriesProduct(power, inverse, n);
             composed = composed + along.at(i) * power.at(n);
         }
         inverse.at(n) = -exact::quotient(composed, along.at(1));
@@ -1049,7 +1101,7 @@ GraphDecision offsetGraphDecision(const Piece& firstPiece, const Piece& secondPi
         v = next;
     }
     const auto b = second.evaluate(v);
-    auto separation = detail::PointIntervals{a.x - b.x, a.y - b.y};
+    const auto separation = detail::PointIntervals{a.x - b.x, a.y - b.y};
     const auto projectAlong = [ex, ey](const detail::PointIntervals& p) {
         return ex * p.x + ey * p.y;
     };
@@ -1068,11 +1120,6 @@ GraphDecision offsetGraphDecision(const Piece& firstPiece, const Piece& secondPi
     if (exact::certainSign(slope(aa) - slope(bb))) {
         return GraphDecision::transverse;
     }
-    if (const auto exactSeparation = refine(u, v)) {
-        separation = *exactSeparation;
-    }
-    const auto alongGap = projectAlong(separation);
-    const auto t = s + alongGap;
     if (!firstSeries) {
         firstSeries.emplace(firstPiece);
     }
@@ -1085,34 +1132,56 @@ GraphDecision offsetGraphDecision(const Piece& firstPiece, const Piece& secondPi
                                 radius, ex, ey);
     const auto br = graphSeries(secondPiece, *secondSeries, box.secondLower, box.secondUpper,
                                 secondSide, radius, ex, ey);
-    Series powersS{};
-    Series powersT{};
-    Series differences{};
-    powersS.at(0) = interval(1.0);
-    powersT.at(0) = interval(1.0);
-    for (std::size_t i = 1; i <= kGraphOrder; ++i) {
-        powersS.at(i) = powersS.at(i - 1) * s;
-        powersT.at(i) = powersT.at(i - 1) * t;
-        // t^i-s^i without subtracting two nearly equal intervals.
-        differences.at(i) = differences.at(i - 1) * t + powersS.at(i - 1) * alongGap;
+    const auto classify = [&](const detail::PointIntervals& anchorSeparation) {
+        const auto alongGap = projectAlong(anchorSeparation);
+        const auto t = s + alongGap;
+        Series powersS{};
+        Series powersT{};
+        Series differences{};
+        powersS.at(0) = interval(1.0);
+        powersT.at(0) = interval(1.0);
+        for (std::size_t i = 1; i <= kGraphOrder; ++i) {
+            powersS.at(i) = powersS.at(i - 1) * s;
+            powersT.at(i) = powersT.at(i - 1) * t;
+            // t^i-s^i without subtracting two nearly equal intervals.
+            differences.at(i) = differences.at(i - 1) * t + powersS.at(i - 1) * alongGap;
+        }
+        auto gap = projectAcross(anchorSeparation);
+        Interval derivative{};
+        for (std::size_t i = 1; i < kGraphOrder; ++i) {
+            gap = gap + (ac.at(i) - bc.at(i)) * powersS.at(i) - bc.at(i) * differences.at(i);
+            derivative =
+                derivative + interval(static_cast<double>(i)) *
+                                 ((ac.at(i) - bc.at(i)) * powersS.at(i - 1) -
+                                  bc.at(i) * differences.at(i - 1));
+        }
+        gap = gap + ar.at(kGraphOrder) * powersS.at(kGraphOrder) -
+              br.at(kGraphOrder) * powersT.at(kGraphOrder);
+        derivative = derivative + interval(static_cast<double>(kGraphOrder)) *
+                                      (ar.at(kGraphOrder) * powersS.at(kGraphOrder - 1) -
+                                       br.at(kGraphOrder) * powersT.at(kGraphOrder - 1));
+        if (exact::certainSign(gap)) {
+            return GraphDecision::separated;
+        }
+        return exact::certainSign(derivative) ? GraphDecision::transverse : GraphDecision::unknown;
+    };
+    const auto decision = classify(separation);
+    if (decision != GraphDecision::unknown) {
+        return decision;
     }
-    auto gap = projectAcross(separation);
-    Interval derivative{};
-    for (std::size_t i = 1; i < kGraphOrder; ++i) {
-        gap = gap + (ac.at(i) - bc.at(i)) * powersS.at(i) - bc.at(i) * differences.at(i);
-        derivative = derivative +
-                     interval(static_cast<double>(i)) * ((ac.at(i) - bc.at(i)) * powersS.at(i - 1) -
-                                                         bc.at(i) * differences.at(i - 1));
+    // If even point anchors leave the Taylor remainder inconclusive, exact
+    // subtraction is unlikely to help. This trial only chooses whether to
+    // refine: its result is never used as a geometric certificate.
+    if (classify({interval(separation.x.centre), interval(separation.y.centre)}) ==
+        GraphDecision::unknown) {
+        return GraphDecision::unknown;
     }
-    gap = gap + ar.at(kGraphOrder) * powersS.at(kGraphOrder) -
-          br.at(kGraphOrder) * powersT.at(kGraphOrder);
-    derivative = derivative + interval(static_cast<double>(kGraphOrder)) *
-                                  (ar.at(kGraphOrder) * powersS.at(kGraphOrder - 1) -
-                                   br.at(kGraphOrder) * powersT.at(kGraphOrder - 1));
-    if (exact::certainSign(gap)) {
-        return GraphDecision::separated;
+    // Exact anchor subtraction is needed only when independently rounded
+    // anchors cannot decide the graph test. Reuse the derivative series.
+    if (const auto exactSeparation = refine(u, v)) {
+        return classify(*exactSeparation);
     }
-    return exact::certainSign(derivative) ? GraphDecision::transverse : GraphDecision::unknown;
+    return GraphDecision::unknown;
 }
 
 // Compare the loci as graphs along a common tangent direction, not at
@@ -1256,6 +1325,12 @@ OffsetSearch offsetPathsShareBand(const Piece& firstPiece, const Piece& secondPi
     while (!pending.empty()) {
         const auto box = pending.front();
         pending.pop_front();
+        if (!offsetCanLieOnSide(firstPiece, firstSide, radius, box.firstLower, box.firstUpper,
+                                delta) ||
+            !offsetCanLieOnSide(secondPiece, secondSide, radius, box.secondLower, box.secondUpper,
+                                delta)) {
+            continue;
+        }
         const auto a = first.enclose(box.firstLower, box.firstUpper);
         const auto b = second.enclose(box.secondLower, box.secondUpper);
         if (!exact::isKnown(a.x) || !exact::isKnown(a.y) || !exact::isKnown(a.dx) ||
@@ -1312,7 +1387,8 @@ OffsetSearch offsetPathsShareBand(const Piece& firstPiece, const Piece& secondPi
             const Point2 cb = offsetAt(secondPiece, candidate.secondInternal, secondSide, radius);
             if (length(subtract(ca, cb)) <= delta) {
                 result.direct.emplace_back(candidate.firstInternal, candidate.secondInternal);
-                return result;
+                // Other cells can contain a closer candidate or a continuum.
+                continue;
             }
             result.isolated.push_back(box);
             continue;
