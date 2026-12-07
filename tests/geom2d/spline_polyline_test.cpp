@@ -25,5 +25,15 @@ TEST(SplinePolyline, ChecksPrecisionAfterSpline) {
     EXPECT_EQ(polyline.diagnosis().input, 0U);
 }
 
+TEST(SplinePolyline, MeasuresTheWholeStretchRatherThanOnlyItsMiddle) {
+    const Spline spline{3,
+                        {0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0},
+                        {{0.0, 0.0}, {1.0, 1.0}, {2.0, -1.0}, {3.0, 0.0}},
+                        {}};
+    const auto polyline = toPolyline(spline, 10);
+    ASSERT_TRUE(polyline.hasValue());
+    EXPECT_GT(polyline.value().vertices.size(), 2U);
+}
+
 }  // namespace
 }  // namespace solid_space::geom2d

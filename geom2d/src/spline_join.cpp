@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 The solid-space authors
 
+#include "curve_meaning.hpp"
+#include "ellipse_meaning.hpp"
 #include "solid_space/geom2d/spline_fit.hpp"
+#include "solid_space/robust/elementary.hpp"
 #include "solid_space/robust/trigonometry.hpp"
 
 #include <algorithm>
@@ -128,15 +131,19 @@ std::optional<Diagnosis> prepared(const ChainPiece& piece, int degree, std::size
                 }
                 return std::nullopt;
             } else if constexpr (std::is_same_v<T, Ellipse>) {
-                const auto ends = endpoints(curve);
-                if (!ends.hasValue()) {
-                    return at(ends.diagnosis(), input);
+                const auto meaning = detail::checkedEllipse(curve, input);
+                if (!meaning.hasValue()) {
+                    return meaning.diagnosis();
                 }
+                const auto ends = endpoints(curve);
                 double sweep = curve.endParameter - curve.startParameter;
                 while (sweep <= 0.0) {
                     sweep += kFullTurn;
                 }
-                if (sweep >= kFullTurn) {
+                while (sweep > kFullTurn) {
+                    sweep -= kFullTurn;
+                }
+                if (meaning.value().unitArc.span == detail::ArcSpan::whole) {
                     return Diagnosis{DiagnosisCode::invalidValue, input, "the piece is closed"};
                 }
                 const Point2 minor{-curve.ratio * curve.majorAxis.y,
@@ -150,13 +157,16 @@ std::optional<Diagnosis> prepared(const ChainPiece& piece, int degree, std::size
                                   degree, out)) {
                     return at(*failure, input);
                 }
+                out.controlPoints.front() = piece.reversed ? ends.value().end : ends.value().start;
+                out.controlPoints.back() = piece.reversed ? ends.value().start : ends.value().end;
                 return std::nullopt;
             } else {
                 const Curve plain = curve;
-                const auto ends = endpoints(plain);
-                if (!ends.hasValue()) {
-                    return at(ends.diagnosis(), input);
+                const auto meaning = detail::checkedMeaning(plain, input);
+                if (!meaning.hasValue()) {
+                    return meaning.diagnosis();
                 }
+                const auto ends = endpoints(plain);
                 const Point2 start = piece.reversed ? ends.value().end : ends.value().start;
                 const Point2 end = piece.reversed ? ends.value().start : ends.value().end;
                 if constexpr (std::is_same_v<T, Segment>) {
@@ -170,8 +180,8 @@ std::optional<Diagnosis> prepared(const ChainPiece& piece, int degree, std::size
                     const double bulge = piece.reversed ? -curve.bulge : curve.bulge;
                     const double dx = end.x - start.x;
                     const double dy = end.y - start.y;
-                    const double sweep = 4.0 * std::atan(bulge);
-                    const double chord = std::hypot(dx, dy);
+                    const double sweep = 4.0 * robust::atan2(bulge, 1.0);
+                    const double chord = robust::hypot(dx, dy);
                     const double radius = chord * (1.0 + bulge * bulge) / (4.0 * std::fabs(bulge));
                     const double factor = (1.0 - bulge * bulge) / (4.0 * bulge);
                     const Point2 center{0.5 * (start.x + end.x) - factor * dy,
@@ -185,7 +195,8 @@ std::optional<Diagnosis> prepared(const ChainPiece& piece, int degree, std::size
                     out.controlPoints.back() = end;
                     return std::nullopt;
                 } else {
-                    if (std::fabs(curve.sweep) >= kFullTurn) {
+                    const auto& arc = std::get<detail::ArcMeaning>(meaning.value().support);
+                    if (arc.span == detail::ArcSpan::whole) {
                         return Diagnosis{DiagnosisCode::invalidValue, input, "the piece is closed"};
                     }
                     const double sweep = piece.reversed ? -curve.sweep : curve.sweep;
@@ -210,6 +221,14 @@ std::optional<Diagnosis> prepared(const ChainPiece& piece, int degree, std::size
 Result<Spline> joinToSpline(std::span<const ChainPiece> pieces) {
     if (pieces.empty()) {
         return Diagnosis{DiagnosisCode::invalidValue, 0, "the chain is empty"};
+    }
+    // Validate in input order before one piece can affect the preparation of
+    // an earlier one (in particular through an invalid spline degree).
+    for (std::size_t i = 0; i < pieces.size(); ++i) {
+        Spline unused;
+        if (const auto failure = prepared(pieces[i], 3, i, unused)) {
+            return *failure;
+        }
     }
     int degree = 3;
     for (const auto& piece : pieces) {
@@ -252,6 +271,11 @@ Result<Spline> joinToSpline(std::span<const ChainPiece> pieces) {
         }
         const double first = next.knots[static_cast<std::size_t>(degree)];
         const double shift = offset - first;
+        const double nextLast = next.knots[next.controlPoints.size()] + shift;
+        if (std::fabs(nextLast) > robust::kMaxCoordinate) {
+            return Diagnosis{DiagnosisCode::outOfDomain, n,
+                             "a knot is beyond robust::kMaxCoordinate"};
+        }
         result.knots.resize(result.knots.size() - 1);
         result.knots.insert(result.knots.end(), next.knots.begin() + degree + 1, next.knots.end());
         for (auto it =
@@ -267,6 +291,14 @@ Result<Spline> joinToSpline(std::span<const ChainPiece> pieces) {
     }
     if (!rational) {
         result.weights.clear();
+    } else {
+        const auto [minimum, maximum] = std::ranges::minmax_element(result.weights);
+        if (*maximum > kMaxSplineWeightRatio * *minimum &&
+            *maximum - kMaxSplineWeightRatio * *minimum > kRelativeSplineBand * *maximum) {
+            return Diagnosis{DiagnosisCode::invalidValue, 0,
+                             "the largest weight is more than kMaxSplineWeightRatio times the "
+                             "smallest"};
+        }
     }
     return result;
 }
