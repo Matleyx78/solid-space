@@ -23,6 +23,8 @@ Servono gli strumenti di [AMBIENTE-SVILUPPO.md](../AMBIENTE-SVILUPPO.md).
 così più agenti sullo stesso PC non si bloccano a vicenda: usa la tua (`-claude`
 o `-codex`; una seconda sessione di Claude sullo stesso PC usa `-claude-2`).
 `--solo` presuppone che i passi precedenti siano già stati eseguiti.
+Test e clang-tidy girano in parallelo, uno per processore; `SS_JOBS=1` li esegue
+uno alla volta.
 Per l'analisi dei file modificati il riferimento è `origin/main`; si può scegliere
 un altro commit con `SS_BASE_REF`. Se cambia la configurazione dell'analisi, si
 controllano tutti i sorgenti. La CI usa lo stesso comando per build e test.

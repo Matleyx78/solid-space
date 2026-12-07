@@ -6,6 +6,8 @@ set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 preset=${SS_PRESET:-release}
 build_dir="build${SS_BUILD_SUFFIX:-}/$preset"
+# Tests and clang-tidy run one per processor (SS_JOBS to change it).
+jobs=${SS_JOBS:-$(getconf _NPROCESSORS_ONLN 2>/dev/null || nproc 2>/dev/null || echo 2)}
 only=
 tidy=false
 while (($#)); do
@@ -61,7 +63,8 @@ analyze() {
     local tool base
     tool=$(clang_tool clang-tidy) || return
     base=$(git merge-base "${SS_BASE_REF:-origin/main}" HEAD) || return
-    SS_TIDY_BASE=$base SS_TIDY_TOOL=$tool SS_TIDY_BUILD=$build_dir python3 - <<'PY'
+    SS_TIDY_BASE=$base SS_TIDY_TOOL=$tool SS_TIDY_BUILD=$build_dir SS_JOBS=$jobs python3 - <<'PY'
+from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 from pathlib import Path
@@ -92,9 +95,20 @@ for entry in database:
         continue
     if all_sources or relative in changed:
         sources.add(str(path.resolve()))
-for source in sorted(sources):
-    subprocess.run([os.environ['SS_TIDY_TOOL'], '-p', os.environ['SS_TIDY_BUILD'], source], check=True)
+# One clang-tidy per processor; the output stays whole and in the order of the files.
+def tidy(source):
+    return subprocess.run([os.environ['SS_TIDY_TOOL'], '-p', os.environ['SS_TIDY_BUILD'], source],
+                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+
+failed = []
+with ThreadPoolExecutor(max_workers=int(os.environ['SS_JOBS'])) as pool:
+    for source, done in zip(sorted(sources), pool.map(tidy, sorted(sources))):
+        if done.returncode != 0:
+            failed.append(source)
+            print(done.stdout)
 print(f'Analyzed {len(sources)} source files.')
+if failed:
+    raise SystemExit('clang-tidy failed on:\n' + '\n'.join(failed))
 PY
 }
 for step in formato configura compila test tidy; do
@@ -103,7 +117,7 @@ for step in formato configura compila test tidy; do
         formato) run "$step" format ;;
         configura) run "$step" cmake --preset "$preset" ;;
         compila) run "$step" cmake --build "$build_dir" --parallel ;;
-        test) run "$step" ctest --test-dir "$build_dir" --output-on-failure --no-tests=error ;;
+        test) run "$step" ctest --test-dir "$build_dir" --parallel "$jobs" --output-on-failure --no-tests=error ;;
         tidy)
             if $tidy || [[ "$only" == tidy ]]; then run "$step" analyze; fi ;;
     esac
