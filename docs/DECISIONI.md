@@ -1026,3 +1026,39 @@ i rimandi ai documenti che cambia.
   [CONTRATTI.md](CONTRATTI.md) e una riga in «Modifiche al piano» della
   [tappa 0.4](tappe/0.4-spline-e-curve-libere.md); la correzione si rivede con
   la lista di [CONTRATTI.md](CONTRATTI.md) prima del merge.
+
+- **2026-12-07 — Pesi alle giunzioni di `joinToSpline`.** Per la
+  [issue #468](https://github.com/Matleyx78/solid-space/issues/468), nata
+  dalla lettura del contratto per PS12, il responsabile sceglie la strada A.
+  Il commento di `joinToSpline` chiedeva insieme la curva dei pezzi, peso 1
+  per le linee e le spline non razionali e un solo punto di controllo a ogni
+  giunzione: una spline razionale con pesi diversi agli estremi fra due linee
+  non può soddisfare le tre promesse. Ora i pesi di ogni pezzo sono riscalati
+  da un fattore positivo suo, che non cambia la curva: il primo pezzo comincia
+  con peso 1, ogni altro con il peso finale del precedente (il peso del
+  controllo comune); le linee e le spline non razionali, con i pesi 1 prima
+  della riscalatura, ricevono anch'esse il fattore. Restano la geometria, i
+  nodi (salvo la traslazione o lo specchio già previsti), le giunzioni con il
+  nodo ripetuto grado volte e un solo controllo, e `invalidValue` (ingresso 0)
+  quando il rapporto dei pesi del risultato supera `kMaxSplineWeightRatio`.
+  Esempio: il segmento (-1, 0)–(0, 0), la cubica con nodi
+  `[0,0,0,0,1,1,1,1]`, controlli `[(0,0),(1,2),(2,2),(3,0)]` e pesi
+  `[1,1,1,2]`, e il segmento (3, 0)–(4, 0) danno i pesi
+  `[1,1,1,1,1,1,2,2,2,2]`; la stessa catena con ordine e versi invertiti dà
+  `[1,1,1,1,1/2,1/2,1/2,1/2,1/2,1/2]`. Scartate: rifiutare le catene
+  incompatibili con i pesi 1 (B, una limitazione nuova anche per piccoli dati)
+  e più controlli alla giunzione o una riparametrizzazione non affine (C,
+  cambierebbe molteplicità, numero dei controlli o nodi). La correzione
+  aggiunge, come scelte più semplici per arrotondamenti che non cambiano la
+  curva oltre l'errore (ADR 0013, punti 3 e 4), l'errore dei pesi
+  (`kRelativeFitError` relativo, lo stesso dei casi di RS12a) e la fascia del
+  rapporto dei pesi, decisa sui pesi esatti riscalati come per
+  `elevateDegree` (#464). Nessun caso dei riferimenti cambia: in tutti i
+  pesi agli estremi dei pezzi sono 1. La decisione autorizza la correzione del
+  commento di `joinToSpline` in `spline_fit.hpp`, la riga **Corretto:** e il
+  punto 6 dell'[ADR 0023](adr/0023-spline-per-punti-di-passaggio.md), la
+  scheda di [PS12](tappe/0.4/PS12-unione-e-polilinea.md) (i test richiesti
+  con l'esempio e il verso inverso, perché RS12a è chiusa) e una riga in
+  «Modifiche al piano» della [tappa 0.4](tappe/0.4-spline-e-curve-libere.md);
+  la correzione si rivede con la lista di [CONTRATTI.md](CONTRATTI.md) prima
+  del merge.
