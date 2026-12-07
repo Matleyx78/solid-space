@@ -169,9 +169,25 @@ struct ChainPiece {
 /// The result, as in the files of AutoCAD (ADR 0023, Valutazione):
 /// - its degree is the highest of the splines in the chain, and at least 3;
 ///   a spline of lower degree is raised as elevateDegree() does;
-/// - it is rational when any piece is not a spline or is a rational spline,
-///   with weight 1 for the control points of lines and of nonrational
-///   splines;
+/// - it is rational when any piece is not a spline or is a rational spline;
+/// - its weights are those of the pieces, each piece with all its weights
+///   scaled by one positive factor of its own, which does not change its
+///   curve (#468). Before the scaling the weights of a line or of a
+///   nonrational spline are 1, those of an arc or an elliptical arc are
+///   those of its spans (below), those of a rational spline are its own
+///   (reversed with it, and those of elevateDegree() when it is raised: a
+///   common factor of the weights of a piece does not change the result).
+///   The factor of the first piece makes its first weight 1; the factor of
+///   each next piece makes its first weight equal to the last weight of the
+///   piece before, the weight of the control point they share. So a chain
+///   whose pieces all have end weights 1 keeps weight 1 at every junction.
+///   Example: the segment (-1, 0)-(0, 0), the cubic spline with knots
+///   0, 0, 0, 0, 1, 1, 1, 1, control points (0, 0), (1, 2), (2, 2), (3, 0)
+///   and weights 1, 1, 1, 2, and the segment (3, 0)-(4, 0), all in their
+///   direction, give the weights 1, 1, 1, 1, 1, 1, 2, 2, 2, 2; the same chain
+///   with the order and the directions reversed gives the weights
+///   1, 1, 1, 1, 1/2, 1/2, 1/2, 1/2, 1/2, 1/2. Weights within
+///   kRelativeFitError times their value of these exact ones;
 /// - a straight piece is one span of parameter length 1, with its control
 ///   points evenly spaced; an arc or an elliptical arc is split into the
 ///   fewest equal spans of at most a quarter of a turn of its parameter
@@ -205,7 +221,11 @@ struct ChainPiece {
 /// whole circle (curves.hpp), a whole ellipse (ellipse.hpp), a closed spline
 /// (isClosed()), whatever the alternative that holds it, as AutoCAD asks for
 /// open curves; then invalidValue for an empty chain, or a result with a
-/// weight ratio beyond kMaxSplineWeightRatio (input 0). Also outOfDomain
+/// weight ratio beyond kMaxSplineWeightRatio (input 0), decided on the exact
+/// weights after the scaling above: with w_max and w_min the largest and the
+/// smallest, the answer is fixed unless
+/// |w_max - kMaxSplineWeightRatio * w_min| <= kRelativeSplineBand * w_max,
+/// and free there (band). Also outOfDomain
 /// (input i) when the knots of the result would have a magnitude beyond
 /// robust::kMaxCoordinate, about the first piece whose knots go beyond it
 /// (#360, an input outside any real use: docs/CONTRATTI.md, "Buchi visibili
