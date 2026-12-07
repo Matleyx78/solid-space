@@ -119,6 +119,7 @@
 #include "solid_space/robust/point.hpp"
 #include "solid_space/robust/trigonometry.hpp"
 #include "spline_meaning.hpp"
+#include "spline_pairs_near.hpp"
 
 #include <algorithm>
 #include <array>
@@ -168,6 +169,9 @@ constexpr int kStretchSamples = 5;
 constexpr int kNearestSamples = 8;
 // Bisection steps when a crossing is located within a cluster.
 constexpr int kBisectionSteps = 200;
+// Steps of one double toward the junction for a parameter at the limit of
+// the domain, on a ray.
+constexpr int kDomainSteps = 64;
 
 // --- Numbers ----------------------------------------------------------------
 
@@ -1393,6 +1397,51 @@ void passesOf(const Context& ctx, const ExtentEnd& end, double a, double b,
             cuts.push_back(u);
         }
     }
+    // The rays of an extended spline that are not pieces of its path (a path
+    // against a straight other curve, whose rays are decided exactly): where
+    // the ray passes the line of the end, exactly.
+    if (!ctx.path.extended) {
+        return;
+    }
+    for (const bool atEnd : {false, true}) {
+        const auto kind = atEnd ? PieceKind::endRay : PieceKind::startRay;
+        if (std::any_of(ctx.path.pieces.begin(), ctx.path.pieces.end(),
+                        [kind](const auto& piece) { return piece.kind == kind; })) {
+            continue;
+        }
+        const double lo = atEnd ? std::max(a, spline.last) : a;
+        const double hi = atEnd ? b : std::min(b, spline.first);
+        if (!(lo < hi)) {
+            continue;
+        }
+        const auto& ray = atEnd ? spline.end : spline.start;
+        const auto line = rayLine(ray, end.cut);
+        if (line.k1.isZero()) {
+            continue;
+        }
+        auto num = -line.k0;
+        auto den = line.k1;
+        if (den.sign() == Sign::negative) {
+            num = -num;
+            den = -den;
+        }
+        const auto sign = num.sign();
+        if (sign != (atEnd ? Sign::positive : Sign::negative)) {
+            continue;
+        }
+        const double u = ray.parameter + quotientToDouble(num, den);
+        if (u < lo || u > hi) {
+            continue;
+        }
+        if (end.side) {
+            const auto [x, y] = pointIntervals(spline, u);
+            const auto side = certain(linearAt(*end.side, x, y));
+            if (side && *side == Sign::negative) {
+                continue;
+            }
+        }
+        cuts.push_back(u);
+    }
 }
 
 // The parts of a stretch [a, b] on the carrier that lie on the other curve.
@@ -1889,6 +1938,10 @@ struct PairStretch {
     double v0 = 0.0;
     double u1 = 0.0;
     double v1 = 0.0;
+    // The points of the two ends (beyond the domain for an end on a ray,
+    // any_curve.hpp, AnyOverlap).
+    Point2 p0;
+    Point2 p1;
 };
 
 struct Group {
@@ -1956,7 +2009,10 @@ std::pair<double, double> refinedPair(const SplineMeaning& a, const SplineMeanin
 // The spans of two splines (see the top of this file).
 void splineSpans(const SplineMeaning& a, const SplineMeaning& b, double delta,
                  std::vector<PairPoint>& points, std::vector<PairStretch>& stretches) {
-    const auto outcomes = solvePaths(pathCurveOf(a), pathCurveOf(b), kSolverFraction * delta, 0.0);
+    auto search = nearPairs(a, b, kSolverFraction * delta, delta);
+    const auto outcomes =
+        search.used ? std::move(search.outcomes)
+                    : solvePaths(pathCurveOf(a), pathCurveOf(b), kSolverFraction * delta, 0.0);
     std::vector<Group> groups;
     std::vector<const PathOutcome*> lone;
     for (const auto& outcome : outcomes) {
@@ -2036,8 +2092,9 @@ void splineSpans(const SplineMeaning& a, const SplineMeaning& b, double delta,
                 nearestOn(b, roundedPointAt(a, box.firstLower), box.secondLower, box.secondUpper);
             const auto end =
                 nearestOn(b, roundedPointAt(a, box.firstUpper), box.secondLower, box.secondUpper);
-            stretches.push_back(
-                PairStretch{box.firstLower, start.parameter, box.firstUpper, end.parameter});
+            stretches.push_back(PairStretch{box.firstLower, start.parameter, box.firstUpper,
+                                            end.parameter, roundedPointAt(a, box.firstLower),
+                                            roundedPointAt(a, box.firstUpper)});
             continue;
         }
         for (const auto* crossing : g.crossings) {
@@ -2134,6 +2191,55 @@ Found rayAgainst(const SplineEnd& end, bool atEnd, const SplineMeaning& spline, 
     return splineWithImplicit(ctx);
 }
 
+// A parameter of a spline for an end of a shared stretch at the limit of the
+// domain, on a ray: the parameter of the end, or the nearest doubles toward
+// the junction while the exact point there is beyond the domain (the
+// rounding of the parameter may cross the limit), so that pointAt() takes it.
+double withinDomain(const SplineMeaning& spline, double u) {
+    if (u >= spline.first && u <= spline.last) {
+        return u;
+    }
+    const double toward = u < spline.first ? spline.first : spline.last;
+    for (int step = 0; step < kDomainSteps && checkParameter(spline, u, 0); ++step) {
+        u = std::nextafter(u, toward);
+    }
+    return u;
+}
+
+// The shared stretches, sorted by u0 (each with u0 <= u1), with the stretches
+// that continue one another merged: a stretch of the curves and the stretches
+// of the rays that go on from it are one connected shared stretch (any_curve.hpp,
+// AnyOverlap). Two stretches continue one another when the start of the
+// second is the end of the first, within delta, and their parameters meet,
+// within the roundings, on both splines.
+std::vector<PairStretch> connected(const SplineMeaning& a, const SplineMeaning& b, double delta,
+                                   std::vector<PairStretch> stretches) {
+    const double tolA = 0x1p-40 * ((a.last - a.first) + std::fabs(a.first) + std::fabs(a.last));
+    const double tolB = 0x1p-40 * ((b.last - b.first) + std::fabs(b.first) + std::fabs(b.last));
+    std::vector<PairStretch> result;
+    for (auto& s : stretches) {
+        if (!result.empty()) {
+            auto& last = result.back();
+            const double lastLow = std::min(last.v0, last.v1);
+            const double lastHigh = std::max(last.v0, last.v1);
+            const double low = std::min(s.v0, s.v1);
+            const double high = std::max(s.v0, s.v1);
+            const bool meets = s.u0 <= last.u1 + tolA && low <= lastHigh + tolB &&
+                               lastLow <= high + tolB && distance(last.p1, s.p0) <= delta;
+            if (meets) {
+                if (s.u1 > last.u1) {
+                    last.u1 = s.u1;
+                    last.v1 = s.v1;
+                    last.p1 = s.p1;
+                }
+                continue;
+            }
+        }
+        result.push_back(std::move(s));
+    }
+    return result;
+}
+
 struct TwoSplines {
     std::vector<PairPoint> points;
     std::vector<PairStretch> stretches;
@@ -2159,7 +2265,8 @@ AnyIntersections twoSplines(const SplineMeaning& a, Extension ea, const SplineMe
             }
             for (const auto& s : found.stretches) {
                 all.stretches.push_back(PairStretch{s.from.onOther.position.parameter, s.from.u,
-                                                    s.to.onOther.position.parameter, s.to.u});
+                                                    s.to.onOther.position.parameter, s.to.u,
+                                                    s.from.point, s.to.point});
             }
         }
     }
@@ -2174,7 +2281,8 @@ AnyIntersections twoSplines(const SplineMeaning& a, Extension ea, const SplineMe
             }
             for (const auto& s : found.stretches) {
                 all.stretches.push_back(PairStretch{s.from.u, s.from.onOther.position.parameter,
-                                                    s.to.u, s.to.onOther.position.parameter});
+                                                    s.to.u, s.to.onOther.position.parameter,
+                                                    s.from.point, s.to.point});
             }
         }
     }
@@ -2206,9 +2314,18 @@ AnyIntersections twoSplines(const SplineMeaning& a, Extension ea, const SplineMe
         result.points.push_back(AnyIntersectionPoint{p.point, p.contact, splinePosition(a, p.u),
                                                      splinePosition(b, p.v)});
     }
-    // Shared stretches; two closed splines covered whole by them share all.
+    // Shared stretches, each in the direction of a; two closed splines covered
+    // whole by them share all.
+    for (auto& s : all.stretches) {
+        if (s.u0 > s.u1) {
+            std::swap(s.u0, s.u1);
+            std::swap(s.v0, s.v1);
+            std::swap(s.p0, s.p1);
+        }
+    }
     std::stable_sort(all.stretches.begin(), all.stretches.end(),
                      [](const PairStretch& p, const PairStretch& q) { return p.u0 < q.u0; });
+    all.stretches = connected(a, b, delta, std::move(all.stretches));
     if (a.closed && b.closed && !all.stretches.empty()) {
         double covered = a.first;
         for (const auto& s : all.stretches) {
@@ -2227,11 +2344,12 @@ AnyIntersections twoSplines(const SplineMeaning& a, Extension ea, const SplineMe
         }
     }
     for (const auto& s : all.stretches) {
-        const auto endOf = [&](double u, double v) {
-            return AnyOverlapEnd{roundedPointAt(a, std::clamp(u, a.first, a.last)),
-                                 splinePosition(a, u), splinePosition(b, v)};
+        const auto endOf = [&](double u, double v, Point2 point) {
+            return AnyOverlapEnd{point, splinePosition(a, withinDomain(a, u)),
+                                 splinePosition(b, withinDomain(b, v))};
         };
-        result.overlaps.push_back(AnyOverlap{false, endOf(s.u0, s.v0), endOf(s.u1, s.v1)});
+        result.overlaps.push_back(
+            AnyOverlap{false, endOf(s.u0, s.v0, s.p0), endOf(s.u1, s.v1, s.p1)});
     }
     return result;
 }
