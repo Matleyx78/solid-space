@@ -31,8 +31,8 @@ Spline lineSpline(Point2 start, Point2 end, int degree) {
     return result;
 }
 
-Spline arcSpline(Point2 center, Point2 major, Point2 minor, double start, double sweep,
-                 int degree) {
+Result<Spline> arcSpline(Point2 center, Point2 major, Point2 minor, double start, double sweep,
+                         int degree) {
     const int spans = std::max(1, static_cast<int>(std::ceil(std::fabs(sweep) / kQuarterTurn)));
     const double step = sweep / static_cast<double>(spans);
     Spline result;
@@ -67,7 +67,7 @@ Spline arcSpline(Point2 center, Point2 major, Point2 minor, double start, double
                             static_cast<double>(i) * std::fabs(step));
     }
     if (degree > 2) {
-        return elevateDegree(result, degree).value();
+        return elevateDegree(result, degree);
     }
     return result;
 }
@@ -159,8 +159,12 @@ Result<Spline> prepared(const ChainPiece& piece, int degree, std::size_t input) 
                     const Point2 center{0.5 * (start.x + end.x) - factor * dy,
                                         0.5 * (start.y + end.y) + factor * dx};
                     const double angle = robust::atan2(start.y - center.y, start.x - center.x);
-                    auto result =
+                    const auto built =
                         arcSpline(center, {radius, 0.0}, {0.0, radius}, angle, sweep, degree);
+                    if (!built.hasValue()) {
+                        return at(built.diagnosis(), input);
+                    }
+                    Spline result = built.value();
                     result.controlPoints.front() = start;
                     result.controlPoints.back() = end;
                     return result;
@@ -171,8 +175,12 @@ Result<Spline> prepared(const ChainPiece& piece, int degree, std::size_t input) 
                     const double sweep = piece.reversed ? -curve.sweep : curve.sweep;
                     const double startAngle =
                         piece.reversed ? curve.startAngle + curve.sweep : curve.startAngle;
-                    auto result = arcSpline(curve.center, {curve.radius, 0.0}, {0.0, curve.radius},
-                                            startAngle, sweep, degree);
+                    const auto built = arcSpline(curve.center, {curve.radius, 0.0},
+                                                 {0.0, curve.radius}, startAngle, sweep, degree);
+                    if (!built.hasValue()) {
+                        return at(built.diagnosis(), input);
+                    }
+                    Spline result = built.value();
                     result.controlPoints.front() = start;
                     result.controlPoints.back() = end;
                     return result;
@@ -206,7 +214,7 @@ Result<Spline> joinToSpline(std::span<const ChainPiece> pieces) {
         if (!value.hasValue()) {
             return value.diagnosis();
         }
-        parts.push_back(std::move(value.value()));
+        parts.push_back(value.value());
     }
     Spline result = std::move(parts.front());
     if (result.weights.empty()) {
