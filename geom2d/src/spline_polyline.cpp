@@ -57,20 +57,6 @@ double largestDistance(const detail::SplineMeaning& meaning, const Spline& splin
     const double dy = pb.y - pa.y;
     const double length = robust::hypot(dx, dy);
     double largest = 0.0;
-    // The Bernstein roots below give every interior extremum of the distance
-    // from the carrying line. Samples also cover stretches whose nearest
-    // point on the finite chord is one of its ends.
-    for (int sample = 0; sample <= 64; ++sample) {
-        const double parameter = a + (b - a) * static_cast<double>(sample) / 64.0;
-        const auto point = pointAt(spline, parameter).value();
-        const double squared = dx * dx + dy * dy;
-        const double along =
-            squared == 0.0
-                ? 0.0
-                : std::clamp(((point.x - pa.x) * dx + (point.y - pa.y) * dy) / squared, 0.0, 1.0);
-        largest = std::max(
-            largest, robust::hypot(point.x - (pa.x + along * dx), point.y - (pa.y + along * dy)));
-    }
     for (const auto& span : meaning.spans) {
         if (span.end <= a || span.start >= b) {
             continue;
@@ -98,21 +84,36 @@ double largestDistance(const detail::SplineMeaning& meaning, const Spline& splin
         const exact::Interval py(pa.y);
         const exact::Interval ix(dx);
         const exact::Interval iy(dy);
-        const auto numerator = ix * (y - py * w) - iy * (x - px * w);
+        const auto fromStartX = x - px * w;
+        const auto fromStartY = y - py * w;
+        const auto numerator = ix * fromStartY - iy * fromStartX;
         const auto stationary =
             detail::derivative(numerator) * w - numerator * detail::derivative(w);
+        const auto velocityX = detail::derivative(x) * w - x * detail::derivative(w);
+        const auto velocityY = detail::derivative(y) * w - y * detail::derivative(w);
+        const auto startStationary = fromStartX * velocityX + fromStartY * velocityY;
+        const auto fromEndX = x - exact::Interval(pb.x) * w;
+        const auto fromEndY = y - exact::Interval(pb.y) * w;
+        const auto endStationary = fromEndX * velocityX + fromEndY * velocityY;
         std::vector<double> candidates{lo, hi};
-        for (const auto& root : detail::roots(stationary, 0.0)) {
-            const auto narrow = detail::narrowed(stationary, root, (hi - lo) * 0x1p-40);
-            candidates.push_back(narrow.lower);
-            candidates.push_back(narrow.lower + 0.5 * (narrow.upper - narrow.lower));
-            candidates.push_back(narrow.upper);
+        for (const auto* condition : {&stationary, &startStationary, &endStationary}) {
+            for (const auto& root : detail::roots(*condition, 0.0)) {
+                const auto narrow = detail::narrowed(*condition, root, (hi - lo) * 0x1p-40);
+                candidates.push_back(narrow.lower);
+                candidates.push_back(narrow.lower + 0.5 * (narrow.upper - narrow.lower));
+                candidates.push_back(narrow.upper);
+            }
         }
         for (const double parameter : candidates) {
             const auto point = pointAt(spline, parameter).value();
+            const double squared = length * length;
+            const double along =
+                squared == 0.0
+                    ? 0.0
+                    : std::clamp(((point.x - pa.x) * dx + (point.y - pa.y) * dy) / squared, 0.0,
+                                 1.0);
             const double distance =
-                length == 0.0 ? robust::hypot(point.x - pa.x, point.y - pa.y)
-                              : std::fabs(dx * (pa.y - point.y) - (pa.x - point.x) * dy) / length;
+                robust::hypot(point.x - (pa.x + along * dx), point.y - (pa.y + along * dy));
             largest = std::max(largest, distance);
         }
     }
