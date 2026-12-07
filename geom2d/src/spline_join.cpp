@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <optional>
 #include <type_traits>
 
 namespace solid_space::geom2d {
@@ -31,8 +32,12 @@ Spline lineSpline(Point2 start, Point2 end, int degree) {
     return result;
 }
 
-Result<Spline> arcSpline(Point2 center, Point2 major, Point2 minor, double start, double sweep,
-                         int degree) {
+// The helpers below report a failure as std::optional<Diagnosis> and write
+// the spline to an out parameter: a Result built in this file and copied
+// from in the same function trips clang-analyzer, which does not model the
+// union inside std::variant (core.uninitialized.Assign, a false positive).
+std::optional<Diagnosis> arcSpline(Point2 center, Point2 major, Point2 minor, double start,
+                                   double sweep, int degree, Spline& out) {
     const int spans = std::max(1, static_cast<int>(std::ceil(std::fabs(sweep) / kQuarterTurn)));
     const double step = sweep / static_cast<double>(spans);
     Spline result;
@@ -67,9 +72,15 @@ Result<Spline> arcSpline(Point2 center, Point2 major, Point2 minor, double start
                             static_cast<double>(i) * std::fabs(step));
     }
     if (degree > 2) {
-        return elevateDegree(result, degree);
+        const auto elevated = elevateDegree(result, degree);
+        if (!elevated.hasValue()) {
+            return elevated.diagnosis();
+        }
+        out = elevated.value();
+        return std::nullopt;
     }
-    return result;
+    out = std::move(result);
+    return std::nullopt;
 }
 
 void reverseSpline(Spline& spline) {
@@ -84,9 +95,10 @@ void reverseSpline(Spline& spline) {
     }
 }
 
-Result<Spline> prepared(const ChainPiece& piece, int degree, std::size_t input) {
+std::optional<Diagnosis> prepared(const ChainPiece& piece, int degree, std::size_t input,
+                                  Spline& out) {
     return std::visit(
-        [&](const auto& curve) -> Result<Spline> {
+        [&](const auto& curve) -> std::optional<Diagnosis> {
             using T = std::decay_t<decltype(curve)>;
             if constexpr (std::is_same_v<T, Spline>) {
                 const auto closed = isClosed(curve);
@@ -103,18 +115,18 @@ Result<Spline> prepared(const ChainPiece& piece, int degree, std::size_t input) 
                 if (!clamped.hasValue()) {
                     return at(clamped.diagnosis(), input);
                 }
-                Spline result = std::move(clamped.value());
-                if (result.degree < degree) {
-                    auto elevated = elevateDegree(result, degree);
+                out = clamped.value();
+                if (out.degree < degree) {
+                    const auto elevated = elevateDegree(out, degree);
                     if (!elevated.hasValue()) {
                         return at(elevated.diagnosis(), input);
                     }
-                    result = elevated.value();
+                    out = elevated.value();
                 }
                 if (piece.reversed) {
-                    reverseSpline(result);
+                    reverseSpline(out);
                 }
-                return result;
+                return std::nullopt;
             } else if constexpr (std::is_same_v<T, Ellipse>) {
                 const auto ends = endpoints(curve);
                 if (!ends.hasValue()) {
@@ -132,9 +144,13 @@ Result<Spline> prepared(const ChainPiece& piece, int degree, std::size_t input) 
                 if (piece.reversed) {
                     sweep = -sweep;
                 }
-                return arcSpline(curve.center, curve.majorAxis, minor,
-                                 piece.reversed ? curve.endParameter : curve.startParameter, sweep,
-                                 degree);
+                if (const auto failure =
+                        arcSpline(curve.center, curve.majorAxis, minor,
+                                  piece.reversed ? curve.endParameter : curve.startParameter, sweep,
+                                  degree, out)) {
+                    return at(*failure, input);
+                }
+                return std::nullopt;
             } else {
                 const Curve plain = curve;
                 const auto ends = endpoints(plain);
@@ -144,10 +160,12 @@ Result<Spline> prepared(const ChainPiece& piece, int degree, std::size_t input) 
                 const Point2 start = piece.reversed ? ends.value().end : ends.value().start;
                 const Point2 end = piece.reversed ? ends.value().start : ends.value().end;
                 if constexpr (std::is_same_v<T, Segment>) {
-                    return lineSpline(start, end, degree);
+                    out = lineSpline(start, end, degree);
+                    return std::nullopt;
                 } else if constexpr (std::is_same_v<T, PolylineSegment>) {
                     if (curve.bulge == 0.0) {
-                        return lineSpline(start, end, degree);
+                        out = lineSpline(start, end, degree);
+                        return std::nullopt;
                     }
                     const double bulge = piece.reversed ? -curve.bulge : curve.bulge;
                     const double dx = end.x - start.x;
@@ -159,15 +177,13 @@ Result<Spline> prepared(const ChainPiece& piece, int degree, std::size_t input) 
                     const Point2 center{0.5 * (start.x + end.x) - factor * dy,
                                         0.5 * (start.y + end.y) + factor * dx};
                     const double angle = robust::atan2(start.y - center.y, start.x - center.x);
-                    const auto built =
-                        arcSpline(center, {radius, 0.0}, {0.0, radius}, angle, sweep, degree);
-                    if (!built.hasValue()) {
-                        return at(built.diagnosis(), input);
+                    if (const auto failure = arcSpline(center, {radius, 0.0}, {0.0, radius}, angle,
+                                                       sweep, degree, out)) {
+                        return at(*failure, input);
                     }
-                    Spline result = built.value();
-                    result.controlPoints.front() = start;
-                    result.controlPoints.back() = end;
-                    return result;
+                    out.controlPoints.front() = start;
+                    out.controlPoints.back() = end;
+                    return std::nullopt;
                 } else {
                     if (std::fabs(curve.sweep) >= kFullTurn) {
                         return Diagnosis{DiagnosisCode::invalidValue, input, "the piece is closed"};
@@ -175,15 +191,14 @@ Result<Spline> prepared(const ChainPiece& piece, int degree, std::size_t input) 
                     const double sweep = piece.reversed ? -curve.sweep : curve.sweep;
                     const double startAngle =
                         piece.reversed ? curve.startAngle + curve.sweep : curve.startAngle;
-                    const auto built = arcSpline(curve.center, {curve.radius, 0.0},
-                                                 {0.0, curve.radius}, startAngle, sweep, degree);
-                    if (!built.hasValue()) {
-                        return at(built.diagnosis(), input);
+                    if (const auto failure =
+                            arcSpline(curve.center, {curve.radius, 0.0}, {0.0, curve.radius},
+                                      startAngle, sweep, degree, out)) {
+                        return at(*failure, input);
                     }
-                    Spline result = built.value();
-                    result.controlPoints.front() = start;
-                    result.controlPoints.back() = end;
-                    return result;
+                    out.controlPoints.front() = start;
+                    out.controlPoints.back() = end;
+                    return std::nullopt;
                 }
             }
         },
@@ -207,14 +222,11 @@ Result<Spline> joinToSpline(std::span<const ChainPiece> pieces) {
         const auto* spline = std::get_if<Spline>(&piece.curve);
         rational = rational || spline == nullptr || !spline->weights.empty();
     }
-    std::vector<Spline> parts;
-    parts.reserve(pieces.size());
+    std::vector<Spline> parts(pieces.size());
     for (std::size_t i = 0; i < pieces.size(); ++i) {
-        auto value = prepared(pieces[i], degree, i);
-        if (!value.hasValue()) {
-            return value.diagnosis();
+        if (const auto failure = prepared(pieces[i], degree, i, parts[i])) {
+            return *failure;
         }
-        parts.push_back(value.value());
     }
     Spline result = std::move(parts.front());
     if (result.weights.empty()) {

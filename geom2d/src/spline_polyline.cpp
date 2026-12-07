@@ -24,7 +24,7 @@ Result<Polyline> toPolyline(const Spline& spline, int precision) {
     const double first = spline.knots[p];
     const double last = spline.knots[spline.controlPoints.size()];
     std::set<double> parameters;
-    for (double knot : spline.knots) {
+    for (const double knot : spline.knots) {
         if (knot >= first && knot <= last) {
             parameters.insert(knot);
         }
@@ -69,7 +69,7 @@ Result<Polyline> toPolyline(const Spline& spline, int precision) {
         }
     }
     Polyline result;
-    for (double parameter : parameters) {
+    for (const double parameter : parameters) {
         const auto point = pointAt(spline, parameter);
         if (!point.hasValue()) {
             return point.diagnosis();
