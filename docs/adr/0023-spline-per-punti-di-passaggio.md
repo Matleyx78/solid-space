@@ -20,6 +20,14 @@
   cambia la curva: il primo pezzo comincia con peso 1, ogni altro con il peso
   finale del precedente; anche le linee e le spline non razionali ricevono il
   fattore. Il punto 6 si legge così.
+- **Corretto:** 2026-12-07 — spline non agganciate in `joinToSpline` (#475):
+  ogni spline della catena entra nella sua forma agganciata, la stessa curva
+  sui nodi del suo intervallo utile con gli estremi ripetuti grado + 1 volte,
+  senza i nodi esterni e i controlli inutilizzati; nodi interni e molteplicità
+  restano. L'elevazione, i nodi spostati o specchiati e il riscalamento dei
+  pesi di #468 valgono su questa forma; lo specchio è rispetto agli estremi
+  dell'intervallo utile e il primo pezzo, se è una spline, comincia dal suo
+  inizio utile. Il punto 6 si legge così.
 - **Richiesta:** #326 — da Tecnigrafo: tappa 0.8.2, Matleyx78/tecnigrafo#1079
 - **Esito:** 3 pezzo nostro
 - **Tappa:** 0.4, per Tecnigrafo 0.8.2 (scheda da scrivere all'apertura)
@@ -175,10 +183,13 @@ nella issue #326; blocca PT14, PT15 e PT21 della 0.8.2 di Tecnigrafo.
 6. **`joinToSpline`** unisce una catena già ordinata come AutoCAD: grado il più
    alto (almeno 3), razionale appena entra una curva che non è una spline,
    linee in un intervallo di parametro 1, archi e archi d'ellisse in tratti di
-   al più un quarto di giro, spline con i nodi spostati, giunzioni con il nodo
+   al più un quarto di giro, spline prese nella loro forma agganciata
+   all'intervallo utile (#475) con i nodi spostati (specchiati rispetto agli
+   estremi dell'intervallo utile se invertite), giunzioni con il nodo
    ripetuto `grado` volte e un solo punto di controllo comune, con i pesi di
    ogni pezzo riscalati da un fattore positivo suo perché il peso iniziale
-   sia 1 nel primo pezzo e quello finale del precedente negli altri (#468).
+   sia 1 nel primo pezzo e quello finale del precedente negli altri (#468),
+   sui pesi della forma agganciata.
    Aperta anche quando la catena si chiude, senza dati
    di passaggio. Nessuna tolleranza: l'inizio di ogni pezzo è sostituito dalla
    fine del precedente.
