@@ -512,6 +512,88 @@ constexpr auto kCrossingDeadline = std::chrono::seconds(60);
 constexpr auto kSeparatedDeadline = std::chrono::seconds(60);
 #endif
 
+TEST(AnyFillet, CertifiedTransverseSplineCellsReturnPromptly) {
+    struct Case {
+        geom2d::Spline first;
+        geom2d::Spline second;
+        Point2 firstPick;
+        Point2 secondPick;
+        double radius;
+        bool outcomeIsFixed;
+    };
+
+    const std::vector<Case> cases{{{2,
+                                    {0, 0, 0, 1.0 / 3, 2.0 / 3, 1, 1, 1},
+                                    {{0x1.5922181bcda04p+2, 0x1.bed5fe577775bp-2},
+                                     {0x1.638b8e8853631p+1, 0x1.e8e216b0f2c1cp+2},
+                                     {0x1.18b20211df26ap+2, 0x1.350687d4bbe28p+2},
+                                     {0x1.5416b1ffa408p+0, 0x1.1453d66fe32b5p+1},
+                                     {0x1.0be3d68c62d41p+1, 0x1.8b0e2b2ad9728p+2}},
+                                    {}},
+                                   {2,
+                                    {0, 0, 0, 1.0 / 3, 2.0 / 3, 1, 1, 1},
+                                    {{0x1.592248f36d6e9p+2, 0x1.bedf898db96adp-2},
+                                     {0x1.638a33b121e2bp+1, 0x1.e8e25eb1894c9p+2},
+                                     {0x1.18b1ab5f6d409p+2, 0x1.35070175f1de7p+2},
+                                     {0x1.5416a0c149f08p+0, 0x1.14540cff9ab39p+1},
+                                     {0x1.0be2d630fe9ccp+1, 0x1.8b0e5e098242fp+2}},
+                                    {}},
+                                   {3.1714998433229327, 5.0324570325975522},
+                                   {2.5894324343263362, 4.7234076535512024},
+                                   0.99177076996611269,
+                                   true},
+                                  {{3,
+                                    {0, 0, 0, 0, 0.5, 1, 1, 1, 1},
+                                    {{0x1.5fc6a55618f03p+2, 0x1.0d8af810ecb52p+2},
+                                     {0x1.20f044f14de06p+2, 0x1.5c28e34f60f4bp+2},
+                                     {0x1.52d1440d71316p+2, 0x1.de2b9fbde67fbp+2},
+                                     {0x1.073a8c66b3274p+1, 0x1.9501c6735ff09p+0},
+                                     {0x1.0a2aa7c0b52b7p+2, 0x1.a872df1775819p+0}},
+                                    {}},
+                                   {3,
+                                    {0, 0, 0, 0, 0.5, 1, 1, 1, 1},
+                                    {{0x1.5fc6a76b4a34fp+2, 0x1.0d8afad338c14p+2},
+                                     {0x1.20f0464898936p+2, 0x1.5c28e579e4068p+2},
+                                     {0x1.52d1442ab0c13p+2, 0x1.de2ba260e5564p+2},
+                                     {0x1.073a93be1b2a8p+1, 0x1.9501c92d57f04p+0},
+                                     {0x1.0a2aab60ab99bp+2, 0x1.a872e6e57b9dcp+0}},
+                                    {}},
+                                   {7.7475725426782196, 2.6283292612310101},
+                                   {7.3830405892336186, 1.942598922187956},
+                                   0.30042054730686724,
+                                   false},
+                                  {{2,
+                                    {0, 0, 0, 1.0 / 3, 2.0 / 3, 1, 1, 1},
+                                    {{0x1.7c4ee21bbc253p+2, 0x1.0c283b0c30b4dp+0},
+                                     {0x1.02bf478c02b94p+2, 0x1.4f1aa7c3471d6p-2},
+                                     {0x1.774ceca303444p-1, 0x1.6fbfd59058f7p+2},
+                                     {0x1.0a7e2e192b121p+2, 0x1.8a35c8b6ea866p+0},
+                                     {0x1.63f5c97c89901p+0, 0x1.44e66af320388p+2}},
+                                    {}},
+                                   {2,
+                                    {0, 0, 0, 1.0 / 3, 2.0 / 3, 1, 1, 1},
+                                    {{0x1.7c4ee142a3c66p+2, 0x1.0c2819fc33c8bp+0},
+                                     {0x1.02bf4581a5689p+2, 0x1.4f1a55d4127e9p-2},
+                                     {0x1.774d24160e3bfp-1, 0x1.6fbfd5ec499afp+2},
+                                     {0x1.0a7e2e10c5a08p+2, 0x1.8a35b36deda14p+0},
+                                     {0x1.63f5e0c6f7d58p+0, 0x1.44e66a38679c1p+2}},
+                                    {}},
+                                   {5.8098713064201029, 5.7223927104718291},
+                                   {3.1669132003418694, 7.9493745630833805},
+                                   0.80200008031320791,
+                                   false}};
+
+    for (const auto& item : cases) {
+        const FilletDeadline deadline(kSeparatedDeadline);
+        const auto answer = geom2d::fillet(AnyCurve{item.first}, item.firstPick,
+                                           AnyCurve{item.second}, item.secondPick, item.radius);
+        ASSERT_TRUE(answer.hasValue());
+        if (item.outcomeIsFixed) {
+            EXPECT_EQ(answer.value().outcome, geom2d::TangencyOutcome::found);
+        }
+    }
+}
+
 TEST(AnyFillet, SmallAngleCrossingsDoNotEnumerateBandCells) {
     const geom2d::Spline parabola{2, {0, 0, 0, 1, 1, 1}, {{0, 0}, {4, 4}, {8, 0}}, {}};
     for (const double angle : {1e-3, 1e-4, 1e-5}) {

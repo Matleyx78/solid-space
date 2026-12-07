@@ -657,6 +657,8 @@ struct Candidate {
     Point2 center;
     double firstCurvature = 0.0;
     double secondCurvature = 0.0;
+    double firstInternal = 0.0;
+    double secondInternal = 0.0;
 };
 
 bool accepts(const Piece& piece, double u) {
@@ -691,10 +693,14 @@ Candidate candidateAt(const Piece& first, const Piece& second, int firstSide, in
         v = nextV;
     }
     return {
-        first.at(u), second.at(v),
+        first.at(u),
+        second.at(v),
         scale(add(offsetAt(first, u, firstSide, radius), offsetAt(second, v, secondSide, radius)),
               0.5),
-        first.signedCurvature(u), second.signedCurvature(v)};
+        first.signedCurvature(u),
+        second.signedCurvature(v),
+        u,
+        v};
 }
 
 bool circleIsOnSide(const Jet& contact, Point2 center, double curvature, int requestedSide,
@@ -1224,6 +1230,7 @@ std::optional<std::pair<double, double>> nearbyOffsetGraphs(const detail::PathCu
 // overlaps anywhere in the domains, including a short part of either curve.
 struct OffsetSearch {
     std::optional<std::pair<double, double>> near;
+    std::vector<std::pair<double, double>> direct;
     std::vector<detail::PathBox> isolated;
 };
 
@@ -1293,6 +1300,20 @@ OffsetSearch offsetPathsShareBand(const Piece& firstPiece, const Piece& secondPi
             continue;
         }
         if (decision == GraphDecision::transverse) {
+            // The graph proof has certified at most one crossing in this
+            // cell. Passing an almost-tangent crossing to PS4 makes it
+            // subdivide towards machine precision; refine the proposal now
+            // and bypass PS4 only when its residual proves it is a candidate.
+            const double rootU = std::midpoint(box.firstLower, box.firstUpper);
+            const double rootV = std::midpoint(box.secondLower, box.secondUpper);
+            const auto candidate =
+                candidateAt(firstPiece, secondPiece, firstSide, secondSide, radius, rootU, rootV);
+            const Point2 ca = offsetAt(firstPiece, candidate.firstInternal, firstSide, radius);
+            const Point2 cb = offsetAt(secondPiece, candidate.secondInternal, secondSide, radius);
+            if (length(subtract(ca, cb)) <= delta) {
+                result.direct.emplace_back(candidate.firstInternal, candidate.secondInternal);
+                return result;
+            }
             result.isolated.push_back(box);
             continue;
         }
@@ -1301,11 +1322,11 @@ OffsetSearch offsetPathsShareBand(const Piece& firstPiece, const Piece& secondPi
         const bool splitFirst = u != box.firstLower && u != box.firstUpper;
         const bool splitSecond = v != box.secondLower && v != box.secondUpper;
         if (splitFirst && (!splitSecond || a.x.radius + a.y.radius > b.x.radius + b.y.radius)) {
-            pending.push_back({u, box.firstUpper, box.secondLower, box.secondUpper});
-            pending.push_back({box.firstLower, u, box.secondLower, box.secondUpper});
+            pending.push_front({u, box.firstUpper, box.secondLower, box.secondUpper});
+            pending.push_front({box.firstLower, u, box.secondLower, box.secondUpper});
         } else if (splitSecond) {
-            pending.push_back({box.firstLower, box.firstUpper, v, box.secondUpper});
-            pending.push_back({box.firstLower, box.firstUpper, box.secondLower, v});
+            pending.push_front({box.firstLower, box.firstUpper, v, box.secondUpper});
+            pending.push_front({box.firstLower, box.firstUpper, box.secondLower, v});
         } else {
             result.isolated.push_back(box);
         }
@@ -1406,8 +1427,21 @@ Candidates findCandidates(const AnyCurve& firstCurve, const AnyCurve& secondCurv
             }
             const auto a = offsetPath(first, u0, u1, firstSide, radius);
             const auto b = offsetPath(second, v0, v1, secondSide, radius);
+            const auto& search = searches[searchIndex++];
+            for (const auto& [u, v] : search.direct) {
+                auto candidate = candidateAt(first, second, firstSide, secondSide, radius, u, v);
+                const Point2 ca = offsetAt(first, candidate.firstInternal, firstSide, radius);
+                const Point2 cb = offsetAt(second, candidate.secondInternal, secondSide, radius);
+                if (length(subtract(ca, cb)) <= delta &&
+                    circleIsOnSide(candidate.onFirst, candidate.center, candidate.firstCurvature,
+                                   firstSide, radius, delta) &&
+                    circleIsOnSide(candidate.onSecond, candidate.center, candidate.secondCurvature,
+                                   secondSide, radius, delta)) {
+                    result.values.push_back(candidate);
+                }
+            }
             std::vector<detail::PathOutcome> outcomes;
-            for (const auto& cell : searches[searchIndex++].isolated) {
+            for (const auto& cell : search.isolated) {
                 auto localA = a;
                 auto localB = b;
                 localA.start = cell.firstLower;
