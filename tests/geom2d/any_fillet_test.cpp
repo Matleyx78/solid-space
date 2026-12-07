@@ -567,10 +567,13 @@ TEST(AnyFillet, TransverseQuadraticCrossingSurvivesADivergingMidpointNewton) {
                                  {0x1.d53022748a182p+2, 0x1.7d3adc7523e09p+2},
                                  {0x1.823c9caaa0d9ap+2, 0x1.30a2c4897a62ep+1}},
                                 {}};
+    // This exact review fixture is not an approximation of 1/sqrt(pi).
+    // NOLINTNEXTLINE(modernize-use-std-numbers)
+    constexpr double kRadius = 0.56376211664321507;
     const FilletDeadline deadline(kBracketedTransverseDeadline);
     const auto answer =
         geom2d::fillet(AnyCurve{first}, {2.1807070268521791, 3.2438733396882107}, AnyCurve{second},
-                       {4.079570416412639, 5.9386910906639354}, 0.56376211664321507);
+                       {4.079570416412639, 5.9386910906639354}, kRadius);
     ASSERT_TRUE(answer.hasValue());
     ASSERT_EQ(answer.value().outcome, geom2d::TangencyOutcome::found);
     // The independently refined centre is compared within the header's
