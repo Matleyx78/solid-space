@@ -1,0 +1,130 @@
+{
+  "versione": 1,
+  "id": "intersezione-spline-rs18-identiche-prolungate",
+  "componente": "geom2d",
+  "descrizione": "#466, RS18 — Due parabole identiche prolungate: un solo tratto fra i limiti del dominio sulle semirette.",
+  "ingresso": {
+    "operazione": "anyIntersect",
+    "prima": {
+      "spline": {
+        "grado": 2,
+        "nodi": [
+          0,
+          0,
+          0,
+          1,
+          1,
+          1
+        ],
+        "punti_di_controllo": [
+          [
+            0,
+            0
+          ],
+          [
+            5,
+            10
+          ],
+          [
+            10,
+            0
+          ]
+        ]
+      }
+    },
+    "prolunga_prima": "extended",
+    "seconda": {
+      "spline": {
+        "grado": 2,
+        "nodi": [
+          0,
+          0,
+          0,
+          1,
+          1,
+          1
+        ],
+        "punti_di_controllo": [
+          [
+            0,
+            0
+          ],
+          [
+            5,
+            10
+          ],
+          [
+            10,
+            0
+          ]
+        ]
+      }
+    },
+    "prolunga_seconda": "extended"
+  },
+  "atteso": {
+    "punti": [],
+    "sovrapposizioni": [
+      {
+        "intera": false,
+        "da": {
+          "punto": [
+            {
+              "valore": -562949953421312.0,
+              "tolleranza": 64.0
+            },
+            {
+              "valore": -1125899906842624.0,
+              "tolleranza": 64.0
+            }
+          ],
+          "sulla_prima": {
+            "parametro": {
+              "valore": -56294995342131.2,
+              "tolleranza": 3.203125
+            },
+            "posizione": "beforeStart"
+          },
+          "sulla_seconda": {
+            "parametro": {
+              "valore": -56294995342131.2,
+              "tolleranza": 3.203125
+            },
+            "posizione": "beforeStart"
+          }
+        },
+        "a": {
+          "punto": [
+            {
+              "valore": 562949953421322.0,
+              "tolleranza": 64.0
+            },
+            {
+              "valore": -1125899906842624.0,
+              "tolleranza": 64.0
+            }
+          ],
+          "sulla_prima": {
+            "parametro": {
+              "valore": 56294995342132.2,
+              "tolleranza": 3.203125
+            },
+            "posizione": "afterEnd"
+          },
+          "sulla_seconda": {
+            "parametro": {
+              "valore": 56294995342132.2,
+              "tolleranza": 3.203125
+            },
+            "posizione": "afterEnd"
+          }
+        }
+      }
+    ],
+    "omessi_fuori_dominio": "0"
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Con M=2^50, le semirette sono (10u,20u) per u≤0 e (10+10(u−1),−20(u−1)) per u≥1. La prima coordinata che raggiunge ±M è y=−M: estremi (−M/2,−M), u=−M/20 e (10+M/2,−M), u=1+M/20, su entrambe. Il tratto connesso comprende semiretta, parabola, semiretta e deve essere uno, intera=false (AnyOverlap per le semirette). N al punto è M, E=M·2^-44=64; |dy/du|=20 propaga l’errore dei parametri in E/20. Calcoli indipendenti da solid-space: frazioni esatte dei double e Decimal a 110 cifre; le tolleranze includono l’arrotondamento del centro JSON e sono arrotondate per eccesso."
+  }
+}
