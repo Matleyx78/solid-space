@@ -732,9 +732,8 @@ bool offsetCanLieOnSide(const Piece& piece, int side, double radius, double lo, 
         interval(static_cast<double>(piece.orientation)) * squared(bound(piece.w, lo, hi)) *
         exact::quotient(hx * bound(piece.dhy, lo, hi) - hy * bound(piece.dhx, lo, hi),
                         speedSquared * speed);
-    const auto local = interval(1.0) -
-                       interval(static_cast<double>(side * piece.normalMultiplier) * radius) *
-                           curvature;
+    const auto distance = interval(static_cast<double>(side * piece.normalMultiplier) * radius);
+    const auto local = interval(1.0) - distance * curvature;
     const auto sign = exact::certainSign(local + interval(delta / std::max(radius, 1.0)));
     return !sign || (*sign == robust::Sign::positive) == (piece.normalMultiplier > 0);
 }
@@ -1150,10 +1149,9 @@ GraphDecision offsetGraphDecision(const Piece& firstPiece, const Piece& secondPi
         Interval derivative{};
         for (std::size_t i = 1; i < kGraphOrder; ++i) {
             gap = gap + (ac.at(i) - bc.at(i)) * powersS.at(i) - bc.at(i) * differences.at(i);
-            derivative =
-                derivative + interval(static_cast<double>(i)) *
-                                 ((ac.at(i) - bc.at(i)) * powersS.at(i - 1) -
-                                  bc.at(i) * differences.at(i - 1));
+            const auto derivativeTerm =
+                (ac.at(i) - bc.at(i)) * powersS.at(i - 1) - bc.at(i) * differences.at(i - 1);
+            derivative = derivative + interval(static_cast<double>(i)) * derivativeTerm;
         }
         gap = gap + ar.at(kGraphOrder) * powersS.at(kGraphOrder) -
               br.at(kGraphOrder) * powersT.at(kGraphOrder);
