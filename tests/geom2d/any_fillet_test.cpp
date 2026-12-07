@@ -538,6 +538,71 @@ TEST(AnyFillet, ATransverseCellDoesNotHideTheNearestCandidate) {
     }
 }
 
+// These cases search all offset branches and repeatedly subtract almost
+// equal algebraic anchors. Keep a hard limit in every configuration, with
+// room for unoptimized and instrumented interval arithmetic.
+#ifdef NDEBUG
+constexpr auto kBracketedTransverseDeadline = std::chrono::seconds(kAddressSanitizer ? 300 : 20);
+#else
+constexpr auto kBracketedTransverseDeadline = std::chrono::seconds(kAddressSanitizer ? 300 : 120);
+#endif
+
+// Exact inputs and the independent centre are from the round-six review.
+// These crossings used to leave a certified cell in the midpoint Newton
+// iteration, then spend more than 600/300 seconds enumerating PS4 cells.
+TEST(AnyFillet, TransverseQuadraticCrossingSurvivesADivergingMidpointNewton) {
+    const geom2d::Spline first{2,
+                               {0, 0, 0, 1.0 / 3, 2.0 / 3, 1, 1, 1},
+                               {{0x1.c5dffe7de9292p+2, 0x1.ff2d6f97e1df7p+2},
+                                {0x1.9cb864f794f31p+2, 0x1.f481ab44d409ap+2},
+                                {0x1.03488d194914ep+1, 0x1.1a48352adf463p+1},
+                                {0x1.d5301404544aap+2, 0x1.7d3ae0580e17ep+2},
+                                {0x1.823c8b33e0703p+2, 0x1.30a2ce80a6ea3p+1}},
+                               {}};
+    const geom2d::Spline second{2,
+                                {0, 0, 0, 1.0 / 3, 2.0 / 3, 1, 1, 1},
+                                {{0x1.c5e00b366efeep+2, 0x1.ff2d6b8127bd1p+2},
+                                 {0x1.9cb871d435ee8p+2, 0x1.f481a6a2d9e3fp+2},
+                                 {0x1.0348b0526cce2p+1, 0x1.1a48246b481bap+1},
+                                 {0x1.d53022748a182p+2, 0x1.7d3adc7523e09p+2},
+                                 {0x1.823c9caaa0d9ap+2, 0x1.30a2c4897a62ep+1}},
+                                {}};
+    const FilletDeadline deadline(kBracketedTransverseDeadline);
+    const auto answer =
+        geom2d::fillet(AnyCurve{first}, {2.1807070268521791, 3.2438733396882107}, AnyCurve{second},
+                       {4.079570416412639, 5.9386910906639354}, 0.56376211664321507);
+    ASSERT_TRUE(answer.hasValue());
+    ASSERT_EQ(answer.value().outcome, geom2d::TangencyOutcome::found);
+    // The independently refined centre is compared within the header's
+    // construction error, kRelativeNearestError times the input magnitude.
+    const double error = geom2d::kRelativeNearestError * 8.0;
+    nearPoint(answer.value().center, {3.506529816718235, 3.8556003445261187}, error);
+}
+
+TEST(AnyFillet, TransverseCubicCrossingSurvivesADivergingMidpointNewton) {
+    const geom2d::Spline first{3,
+                               {0, 0, 0, 0, 0.5, 1, 1, 1, 1},
+                               {{0x1.e590ecc38f17ap+2, 0x1.ed974eb451fb8p+1},
+                                {0x1.1e20db9aa12d2p+2, 0x1.916155f839496p-1},
+                                {0x1.f8dcbe311562ap+1, 0x1.1e8b153fa37cdp+1},
+                                {0x1.81a923c6a7e9fp+2, 0x1.39e4c8deee297p-4},
+                                {0x1.5b1660de9059fp-1, 0x1.77bd911f6ce89p+0}},
+                               {}};
+    const geom2d::Spline second{3,
+                                {0, 0, 0, 0, 0.5, 1, 1, 1, 1},
+                                {{0x1.e590edd73fd0dp+2, 0x1.ed974f2025c6p+1},
+                                 {0x1.1e20dfb9770c7p+2, 0x1.91613ef524788p-1},
+                                 {0x1.f8dcc38ceb3e9p+1, 0x1.1e8b0e73cf0a5p+1},
+                                 {0x1.81a92898df208p+2, 0x1.39e473608a7p-4},
+                                 {0x1.5b167c69ed4ddp-1, 0x1.77bd76964971cp+0}},
+                                {}};
+    const FilletDeadline deadline(kBracketedTransverseDeadline);
+    const auto answer =
+        geom2d::fillet(AnyCurve{first}, {4.5944970019588931, 6.6884757186890562}, AnyCurve{second},
+                       {0.62592280802183398, 7.6109472513079739}, 0.85656580132354287);
+    ASSERT_TRUE(answer.hasValue());
+}
+
 TEST(AnyFillet, CertifiedTransverseSplineCellsReturnPromptly) {
     struct Case {
         geom2d::Spline first;

@@ -670,6 +670,19 @@ Point2 offsetAt(const Piece& piece, double u, int side, double radius) {
     return {value.x.centre, value.y.centre};
 }
 
+Candidate candidateFromParameters(const Piece& first, const Piece& second, int firstSide,
+                                  int secondSide, double radius, double u, double v) {
+    return {
+        first.at(u),
+        second.at(v),
+        scale(add(offsetAt(first, u, firstSide, radius), offsetAt(second, v, secondSide, radius)),
+              0.5),
+        first.signedCurvature(u),
+        second.signedCurvature(v),
+        u,
+        v};
+}
+
 Candidate candidateAt(const Piece& first, const Piece& second, int firstSide, int secondSide,
                       double radius, double u, double v) {
     // Refine only inside a box returned by PS4; Newton never enumerates roots.
@@ -692,15 +705,7 @@ Candidate candidateAt(const Piece& first, const Piece& second, int firstSide, in
         u = nextU;
         v = nextV;
     }
-    return {
-        first.at(u),
-        second.at(v),
-        scale(add(offsetAt(first, u, firstSide, radius), offsetAt(second, v, secondSide, radius)),
-              0.5),
-        first.signedCurvature(u),
-        second.signedCurvature(v),
-        u,
-        v};
+    return candidateFromParameters(first, second, firstSide, secondSide, radius, u, v);
 }
 
 bool circleIsOnSide(const Jet& contact, Point2 center, double curvature, int requestedSide,
@@ -1052,7 +1057,7 @@ enum class GraphDecision : std::uint8_t { unknown, separated, transverse };
 // before evaluating retains the correlation of two almost identical graphs.
 // Taylor's theorem bounds the order-eight remainder independently for each
 // graph. A nonzero gap excludes every root in the cell. A nonzero derivative
-// leaves isolated intersections to PS4 without looking for a near stretch.
+// permits a bracketed search without looking for a near stretch.
 GraphDecision offsetGraphDecision(const Piece& firstPiece, const Piece& secondPiece, int firstSide,
                                   int secondSide, double radius, const detail::PathCurve& first,
                                   const detail::PathCurve& second, const detail::PathBox& box,
@@ -1180,6 +1185,137 @@ GraphDecision offsetGraphDecision(const Piece& firstPiece, const Piece& secondPi
         return classify(*exactSeparation);
     }
     return GraphDecision::unknown;
+}
+
+// A transverse certificate makes both projections invertible and the gap
+// strictly monotone. Solve that one-dimensional problem inside the cell;
+// neither a failed Newton proposal nor an empty cell is work for PS4.
+std::optional<std::pair<double, double>> transverseOffsetRoot(const detail::PathCurve& first,
+                                                              const detail::PathCurve& second,
+                                                              const detail::PathBox& box,
+                                                              const OffsetDifference& refine) {
+    const auto anchor = first.evaluate(std::midpoint(box.firstLower, box.firstUpper));
+    const double component = std::max(std::fabs(anchor.dx.centre), std::fabs(anchor.dy.centre));
+    const auto ex = interval(anchor.dx.centre / component);
+    const auto ey = interval(anchor.dy.centre / component);
+    const auto along = [ex, ey](const detail::PointIntervals& p) {
+        return ex * p.x + ey * p.y;
+    };
+    const auto velocity = [ex, ey](const detail::PathEnclosure& p) {
+        return ex * p.dx + ey * p.dy;
+    };
+    const auto difference = [&](double u, double v) {
+        const auto a = first.evaluate(u);
+        const auto b = second.evaluate(v);
+        return detail::PointIntervals{a.x - b.x, a.y - b.y};
+    };
+    const auto preciseDifference = [&](double u, double v) {
+        const auto exact = refine(u, v);
+        return exact ? *exact : difference(u, v);
+    };
+
+    struct Projection {
+        double parameter;
+        double lower;
+        double upper;
+    };
+
+    // residual is target minus projection. Interval Newton contracts a
+    // bracket with the mean-value theorem; bisection guarantees progress.
+    const auto invert = [&](const detail::PathCurve& path, double lo, double hi,
+                            const auto& residual) {
+        const auto speed = velocity(path.enclose(lo, hi));
+        const bool increasing = speed.centre > 0.0;
+        const auto before = [&](Interval gap) {
+            return increasing ? gap.centre + gap.radius < 0.0 : gap.centre - gap.radius > 0.0;
+        };
+        if (before(residual(lo))) {
+            return Projection{lo, lo, lo};
+        }
+        if (before(-residual(hi))) {
+            return Projection{hi, hi, hi};
+        }
+        while (true) {
+            const double mid = std::midpoint(lo, hi);
+            if (mid == lo || mid == hi) {
+                return Projection{mid, lo, hi};
+            }
+            const auto correction = exact::quotient(residual(mid), speed);
+            const auto root = interval(mid) + correction;
+            const double nextLo =
+                std::max(lo, std::nextafter(root.centre - root.radius,
+                                            -std::numeric_limits<double>::infinity()));
+            const double nextHi = std::min(
+                hi,
+                std::nextafter(root.centre + root.radius, std::numeric_limits<double>::infinity()));
+            if (nextLo <= nextHi && nextHi - nextLo < (hi - lo) * 0.5) {
+                lo = nextLo;
+                hi = nextHi;
+            } else if (before(residual(mid))) {
+                hi = mid;
+            } else if (before(-residual(mid))) {
+                lo = mid;
+            } else {
+                // The anchor enclosure limits further inversion. Keep its
+                // parameter uncertainty for the corrected gap below.
+                return Projection{mid, nextLo, nextHi};
+            }
+        }
+    };
+    const auto matchSecond = [&](double u) {
+        return invert(second, box.secondLower, box.secondUpper,
+                      [&](double v) { return along(difference(u, v)); });
+    };
+    const auto matchFirst = [&](double v) {
+        return invert(first, box.firstLower, box.firstUpper,
+                      [&](double u) { return -along(difference(u, v)); });
+    };
+    // Clamp each endpoint to the common projection, including opposite
+    // traversal directions and cells whose projection intervals are disjoint.
+    double lo = matchFirst(matchSecond(box.firstLower).parameter).parameter;
+    double hi = matchFirst(matchSecond(box.firstUpper).parameter).parameter;
+    const auto gapAt = [&](double u) {
+        const auto v = matchSecond(u);
+        const auto b = second.enclose(v.lower, v.upper);
+        const auto slope = exact::quotient(ex * b.dy - ey * b.dx, velocity(b));
+        // Correct the projection mismatch with an enclosed slope. Projection
+        // inversion needs only ordinary enclosures: their uncertainty is
+        // retained here. Subtract exact anchors only if the gap needs it.
+        const auto correctedGap = [&](const detail::PointIntervals& d) {
+            return ex * d.y - ey * d.x - slope * along(d);
+        };
+        auto gap = correctedGap(difference(u, v.parameter));
+        if (!exact::certainSign(gap)) {
+            gap = correctedGap(preciseDifference(u, v.parameter));
+        }
+        return std::pair{gap, v.parameter};
+    };
+    const auto [lowGap, lowV] = gapAt(lo);
+    const auto [highGap, highV] = gapAt(hi);
+    const auto lowSign = exact::certainSign(lowGap);
+    const auto highSign = exact::certainSign(highGap);
+    if (!lowSign) {
+        return std::pair{lo, lowV};
+    }
+    if (!highSign) {
+        return std::pair{hi, highV};
+    }
+    if (lowSign == highSign) {
+        return std::nullopt;
+    }
+    while (true) {
+        const double u = std::midpoint(lo, hi);
+        const auto [gap, v] = gapAt(u);
+        const auto sign = exact::certainSign(gap);
+        if (!sign || u == lo || u == hi) {
+            return std::pair{u, v};
+        }
+        if (sign == lowSign) {
+            lo = u;
+        } else {
+            hi = u;
+        }
+    }
 }
 
 // Compare the loci as graphs along a common tangent direction, not at
@@ -1373,24 +1509,13 @@ OffsetSearch offsetPathsShareBand(const Piece& firstPiece, const Piece& secondPi
             continue;
         }
         if (decision == GraphDecision::transverse) {
-            // The graph proof has certified at most one crossing in this
-            // cell. Passing an almost-tangent crossing to PS4 makes it
-            // subdivide towards machine precision; refine the proposal now
-            // and bypass PS4 only when its residual proves it is a candidate.
-            const double rootU = std::midpoint(box.firstLower, box.firstUpper);
-            const double rootV = std::midpoint(box.secondLower, box.secondUpper);
-            const auto candidate =
-                candidateAt(firstPiece, secondPiece, firstSide, secondSide, radius, rootU, rootV);
-            const Point2 ca = offsetAt(firstPiece, candidate.firstInternal, firstSide, radius);
-            const Point2 cb = offsetAt(secondPiece, candidate.secondInternal, secondSide, radius);
-            if (length(subtract(ca, cb)) <= delta) {
-                result.direct.emplace_back(candidate.firstInternal, candidate.secondInternal);
-                // Other cells can contain a closer candidate or a continuum.
-                continue;
+            if (const auto root = transverseOffsetRoot(first, second, box, refine)) {
+                result.direct.push_back(*root);
             }
-            result.isolated.push_back(box);
+            // Other cells can contain a closer candidate or a continuum.
             continue;
         }
+
         const double u = std::midpoint(box.firstLower, box.firstUpper);
         const double v = std::midpoint(box.secondLower, box.secondUpper);
         const bool splitFirst = u != box.firstLower && u != box.firstUpper;
@@ -1503,7 +1628,8 @@ Candidates findCandidates(const AnyCurve& firstCurve, const AnyCurve& secondCurv
             const auto b = offsetPath(second, v0, v1, secondSide, radius);
             const auto& search = searches[searchIndex++];
             for (const auto& [u, v] : search.direct) {
-                auto candidate = candidateAt(first, second, firstSide, secondSide, radius, u, v);
+                auto candidate =
+                    candidateFromParameters(first, second, firstSide, secondSide, radius, u, v);
                 const Point2 ca = offsetAt(first, candidate.firstInternal, firstSide, radius);
                 const Point2 cb = offsetAt(second, candidate.secondInternal, secondSide, radius);
                 if (length(subtract(ca, cb)) <= delta &&
@@ -1563,7 +1689,8 @@ Candidates findCandidates(const AnyCurve& firstCurve, const AnyCurve& secondCurv
                     std::clamp(std::midpoint(box.secondLower, box.secondUpper), v0, v1);
                 // An indivisible parameter is read at that double (#337).
                 // Unresolved cells are never reclassified as near stretches.
-                auto candidate = candidateAt(first, second, firstSide, secondSide, radius, u, v);
+                auto candidate =
+                    candidateFromParameters(first, second, firstSide, secondSide, radius, u, v);
                 const Point2 ca = offsetAt(first, u, firstSide, radius);
                 const Point2 cb = offsetAt(second, v, secondSide, radius);
                 if (outcome.kind == detail::PathOutcomeKind::unresolved &&
