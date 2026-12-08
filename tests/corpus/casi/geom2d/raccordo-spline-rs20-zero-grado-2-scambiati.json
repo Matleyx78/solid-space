@@ -1,0 +1,148 @@
+{
+  "versione": 1,
+  "id": "raccordo-spline-rs20-zero-grado-2-scambiati",
+  "componente": "geom2d",
+  "descrizione": "#486, RS20 (#487), PS20 (#488): Raggio zero al giunto; ingressi scambiati e parti tenute scambiate.",
+  "ingresso": {
+    "operazione": "anyFillet",
+    "prima": {
+      "spline": {
+        "grado": 2,
+        "nodi": [
+          0,
+          0,
+          0,
+          1,
+          1,
+          1
+        ],
+        "punti_di_controllo": [
+          [
+            10,
+            0
+          ],
+          [
+            13,
+            5
+          ],
+          [
+            20,
+            3
+          ]
+        ]
+      }
+    },
+    "punto_prima": [
+      14,
+      3
+    ],
+    "seconda": {
+      "spline": {
+        "grado": 2,
+        "nodi": [
+          0,
+          0,
+          0,
+          1,
+          1,
+          1
+        ],
+        "punti_di_controllo": [
+          [
+            0,
+            0
+          ],
+          [
+            5,
+            10
+          ],
+          [
+            10,
+            0
+          ]
+        ]
+      }
+    },
+    "punto_seconda": [
+      5,
+      5
+    ],
+    "raggio": 0
+  },
+  "atteso": {
+    "esito": "found",
+    "centro": [
+      {
+        "valore": 10.0,
+        "tolleranza": 4.547473508864641e-12
+      },
+      {
+        "valore": 0.0,
+        "tolleranza": 4.547473508864641e-12
+      }
+    ],
+    "raggio": "0",
+    "sulla_prima": {
+      "punto": [
+        {
+          "valore": 10.0,
+          "tolleranza": 4.547473508864641e-12
+        },
+        {
+          "valore": 0.0,
+          "tolleranza": 4.547473508864641e-12
+        }
+      ],
+      "sulla_curva": {
+        "parametro": {
+          "valore": 0.0,
+          "tolleranza": 1.1368683772161603e-12
+        }
+      }
+    },
+    "sulla_seconda": {
+      "punto": [
+        {
+          "valore": 10.0,
+          "tolleranza": 4.547473508864641e-12
+        },
+        {
+          "valore": 0.0,
+          "tolleranza": 4.547473508864641e-12
+        }
+      ],
+      "sulla_curva": {
+        "parametro": {
+          "valore": 1.0,
+          "tolleranza": 1.1368683772161603e-12
+        }
+      }
+    },
+    "parte_prima": "toEnd",
+    "parte_seconda": "fromStart",
+    "semicerchio": false,
+    "arco": {
+      "arco": {
+        "centro": [
+          {
+            "valore": 10.0,
+            "tolleranza": 4.547473508864641e-12
+          },
+          {
+            "valore": 0.0,
+            "tolleranza": 4.547473508864641e-12
+          }
+        ],
+        "raggio": "0",
+        "angolo_iniziale": "0",
+        "ampiezza": "0"
+      }
+    },
+    "bulge": "0",
+    "sulle_curve": true
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Sui domini [0,1], A(u)=(10u,20u(1-u)) e B(v)=(10+6v+4v^2,10v-7v^2). I loro intervalli x si incontrano solo a 10: u=1, v=0, P=(10,0). Le semirette iniziali sono A(u)=(10u,20u), u<=0, e B(v)=(10+6v,10v), v<=0: 20u=10v e 10u=10+6v danno u=-5, v=-10, P=(-50,-100). Le rette tangenti al giunto hanno direzioni (10,-20) e (6,10), determinante 220 non nullo; sulle semirette iniziali il determinante è -20 non nullo. Entrambi sono incroci. Completezza: A è in 0<=x<=10,y>=0, B in 10<=x<=20,y>=0; la semiretta iniziale di A ha x<=0,y<=0, quella finale x>=10,y<=0; la semiretta iniziale di B ha x<=10,y<=0, quella finale x>=20. Queste separazioni escludono tutti gli incontri semiretta-curva tranne il giunto. Fra le quattro coppie di semirette: iniziali il punto lontano; finale A/iniziale B solo il giunto; iniziale A/finale B impossibile per x; finali: (10,0)+s(5,-10)=(20,3)+t(7,-2) implica t=-23/12<0, quindi nessun incontro. Nessun tratto o punto fuori dominio. Ordine lungo A: u=-5, poi 1. N=20. Al punto lontano E=100*2^-44: le forme a=y-2x e b=3y-5x+50 hanno |a|<3E, |b|<6E; dx=b-3a, dy=2b-5a danno errori <15E e <27E (si usa 33E per y). A ha dx/du=10 e B dx/dv=6: includendo E del punto al parametro, |du|<16E/10<2E, |dv|<16E/6<3E. Al giunto E=20*2^-44; i normali (2,1),(-5,3) hanno determinante 11: gli errori lineari sono <15E/11 e <27E/11; le correzioni quadratiche sono di ordine E^2 e inferiori a E/100, perciò 4E per coordinata è conservativo. Con dx/du=10 e dx/dv>=6 vicino al giunto, l'errore dei parametri è <5E/10 e <5E/6: si usa E per entrambi. Regola 2: candidati (10,0) e (-50,-100). Con scelte (5,5) e (14,3), i punteggi esatti sono (25+25)+(16+9)=75 e (3025+11025)+(4096+10609)=28755. Il divario 28680 è molto maggiore della fascia 8e(D+e): D<122 ed e<=100*2^-44 danno una fascia <6e-9, anche usando l'errore più grande del candidato lontano. Viene scelto (10,0), found. A(1/2)=(5,5), quindi la prima tiene fromStart. Per la seconda la distanza quadrata dal pick al giunto è 25, ma B(1/4)=(47/4,33/16) dà 1521/256<6: il punto nearest non è il giunto, né può essergli entro delta (il divario è >19). Ogni suo parametro diverso da 0 è dopo il giunto, quindi toEnd. Centro e tangenze sono (10,0), parametri 1 e 0; si usano 4E per le coordinate ed E per i parametri al giunto, come sopra. Raggio, angolo iniziale, ampiezza e bulge sono 0 esatti; semicerchio=false. Nessuna Location imposta agli estremi. Scambiando curve e scelte la somma dei quadrati resta invariata; punti, parametri e parti tenute si scambiano. Non si richiede un'identità di bit fra i due fillet. Valori ricavati senza eseguire solid-space. E = 2^-44 * max(N, |p|), con N massimo delle coordinate assolute dei controlli (i nodi non contano); kRelativeNearestError = kRelativeSplineBand = 2^-44. Le coordinate costruite sono approssimate, mai imposte al bit. Il parametro deve dare un punto entro E dal punto restituito (AnyPosition): il suo errore include anche quello del punto. Ogni tolleranza comprende lo scarto del double scritto dal razionale esatto ed è arrotondata per eccesso. Non si impone Location vicino agli estremi. "
+  }
+}

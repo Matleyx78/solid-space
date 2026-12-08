@@ -10,8 +10,9 @@
   il resto sono documenti
 - **Contratto:** usa tutte le intestazioni della tappa; non ne cambia nessuna
 - **Dipende da:** PS5 (#376), PS9 (#388), PS11 (#394), PS12 (#397), PS13
-  (#400), PS15 (#405), PS16 (#408), PS18 (#470), PS19 (#484): gli ultimi
-  pacchetti di ogni catena, così ogni funzione pubblica della tappa è unita
+  (#400), PS15 (#405), PS16 (#408), PS18 (#470), PS19 (#484), PS20
+  (#488): gli ultimi pacchetti di ogni catena, così ogni funzione pubblica della
+  tappa è unita
 - **Sblocca in Tecnigrafo:** niente
 - **Componente:** prove (`tests/prestazioni/`) e documenti
 - **Da leggere:** il punto «Prestazioni» degli ADR
