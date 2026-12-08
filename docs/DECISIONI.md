@@ -1106,3 +1106,17 @@ i rimandi ai documenti che cambia.
   cambia che cosa si controlla: stessi test, stessi file analizzati, stesse
   regole, e clang-tidy mostra gli errori di tutti i file invece di fermarsi al
   primo. I limiti di tempo scritti nei test restano gli stessi.
+
+- **2026-12-08 — Due spline con un estremo in comune.** Per la
+  [issue #486](https://github.com/Matleyx78/solid-space/issues/486), trovata
+  valutando la #482, il responsabile sceglie che `intersect` di due spline dia
+  **un punto** anche dove il contratto lascia il risultato libero: quando una
+  spline non prolungata finisce nel punto comune, o le tangenti lì sono uguali.
+  È la risposta che una spline dà già con un segmento, un arco o un arco
+  d'ellisse. Il contatto è `crossing` con tangenti diverse e `touching` con la
+  stessa tangente; un punto che sta su un tratto in comune non si ripete. Il
+  contratto non cambia: la scelta la fissano i test di
+  [PS20](tappe/0.4/PS20-spline-estremo-in-comune.md), non l'archivio dei casi.
+  Dove le spline, come prese, si attraversano, il punto era già fissato da
+  `any_curve.hpp`, e PS20 corregge il codice. La decisione autorizza RS20 (#487)
+  e PS20 (#488) nella [tappa 0.4](tappe/0.4-spline-e-curve-libere.md).
