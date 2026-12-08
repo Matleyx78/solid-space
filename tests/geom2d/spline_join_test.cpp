@@ -213,5 +213,24 @@ TEST(SplineJoin, ReducesLargeEllipseParametersWithoutAccumulatedError) {
     EXPECT_EQ(joined.value().knots[joined.value().controlPoints.size()], sweep);
 }
 
+TEST(SplineJoin, NormalizesEllipseSweepAcrossOppositeParameterSigns) {
+    const Ellipse ellipse{{0, 0}, {1, 0}, 0.5, 6.0, -6.0};
+    const double expectedSweep = -12.0 + 2.0 * kFullTurn;
+    for (const bool reversed : {false, true}) {
+        const auto joined = joinToSpline(std::vector<ChainPiece>{{ellipse, reversed}});
+        ASSERT_TRUE(joined.hasValue());
+        const Spline& spline = joined.value();
+        EXPECT_EQ(spline.knots[spline.controlPoints.size()], expectedSweep);
+        for (int sample = 0; sample <= 64; ++sample) {
+            const double parameter = expectedSweep * static_cast<double>(sample) / 64.0;
+            const auto point = pointAt(spline, parameter);
+            ASSERT_TRUE(point.hasValue());
+            const auto closest = nearest(ellipse, point.value());
+            ASSERT_TRUE(closest.hasValue());
+            EXPECT_LE(closest.value().distance, kRelativeFitError);
+        }
+    }
+}
+
 }  // namespace
 }  // namespace solid_space::geom2d

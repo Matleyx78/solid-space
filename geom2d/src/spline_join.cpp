@@ -138,7 +138,7 @@ std::optional<Diagnosis> prepared(const ChainPiece& piece, int degree, std::size
                 const auto ends = endpoints(curve);
                 double sweep = std::fmod(curve.endParameter, kFullTurn) -
                                std::fmod(curve.startParameter, kFullTurn);
-                if (sweep <= 0.0) {
+                while (sweep <= 0.0) {
                     sweep += kFullTurn;
                 }
                 if (sweep > kFullTurn) {
