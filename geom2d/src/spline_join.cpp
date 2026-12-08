@@ -136,11 +136,12 @@ std::optional<Diagnosis> prepared(const ChainPiece& piece, int degree, std::size
                     return meaning.diagnosis();
                 }
                 const auto ends = endpoints(curve);
-                double sweep = curve.endParameter - curve.startParameter;
-                while (sweep <= 0.0) {
+                double sweep = std::fmod(curve.endParameter, kFullTurn) -
+                               std::fmod(curve.startParameter, kFullTurn);
+                if (sweep <= 0.0) {
                     sweep += kFullTurn;
                 }
-                while (sweep > kFullTurn) {
+                if (sweep > kFullTurn) {
                     sweep -= kFullTurn;
                 }
                 if (meaning.value().unitArc.span == detail::ArcSpan::whole) {
@@ -293,8 +294,9 @@ Result<Spline> joinToSpline(std::span<const ChainPiece> pieces) {
         result.weights.clear();
     } else {
         const auto [minimum, maximum] = std::ranges::minmax_element(result.weights);
-        if (*maximum > kMaxSplineWeightRatio * *minimum &&
-            *maximum - kMaxSplineWeightRatio * *minimum > kRelativeSplineBand * *maximum) {
+        if (!std::isfinite(*maximum) ||
+            (*maximum > kMaxSplineWeightRatio * *minimum &&
+             *maximum - kMaxSplineWeightRatio * *minimum > kRelativeSplineBand * *maximum)) {
             return Diagnosis{DiagnosisCode::invalidValue, 0,
                              "the largest weight is more than kMaxSplineWeightRatio times the "
                              "smallest"};
