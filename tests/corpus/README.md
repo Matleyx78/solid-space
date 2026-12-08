@@ -363,6 +363,7 @@ esito 1 e nessun nuovo risultato pubblicato; opzioni incompatibili danno esito 2
 `obbligatori.txt`, generato insieme alla tabella, elenca gli stessi identificativi
 nello stesso ordine, uno per riga. Il programma non lo legge. Il job di P3
 confronta la completezza dei risultati con questo elenco e poi confronta i file
-dei tre sistemi byte per byte. `corpus_generator_tests` prova il generatore;
+dei tre sistemi byte per byte. `corpus_generator_tests` prova il generatore e gli
+argomenti del programma, senza eseguire l'archivio;
 `solid_space_corpus_value_test` prova valori, dati del piano e modo risultati
 con una tabella artificiale, senza modificare i riferimenti dell'archivio.
