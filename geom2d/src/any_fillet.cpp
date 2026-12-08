@@ -168,6 +168,53 @@ BernsteinPolynomial removeEndZeros(BernsteinPolynomial p, int startOrder, int en
     return p;
 }
 
+// The same polynomial in the Bernstein basis of a wider interval [lower,
+// upper] (ADR 0025, point 2 of PS19). Its coefficients are the blossom of
+// the polynomial at lower and upper: de Casteljau's algorithm with the
+// fractions of the two ends, outside [0, 1]. Interval arithmetic keeps each
+// coefficient an enclosure of the exact one.
+BernsteinPolynomial extended(const BernsteinPolynomial& p, double lower, double upper) {
+    const Interval width = interval(p.upper()) - interval(p.lower());
+    const Interval atLower = exact::quotient(interval(lower) - interval(p.lower()), width);
+    const Interval atUpper = exact::quotient(interval(upper) - interval(p.lower()), width);
+    const std::size_t n = p.degree();
+    std::vector<Interval> coefficients;
+    coefficients.reserve(n + 1);
+    for (std::size_t j = 0; j <= n; ++j) {
+        std::vector<Interval> work(p.coefficients().begin(), p.coefficients().end());
+        for (std::size_t level = 1; level <= n; ++level) {
+            const Interval s = level + j <= n ? atLower : atUpper;
+            const Interval complement = interval(1.0) - s;
+            for (std::size_t i = 0; i + level <= n; ++i) {
+                work[i] = (complement * work[i]) + (s * work[i + 1]);
+            }
+        }
+        coefficients.push_back(work[0]);
+    }
+    return {lower, upper, std::move(coefficients)};
+}
+
+// The polynomials of a piece of curve, as Piece keeps them.
+struct PiecePolynomials {
+    BernsteinPolynomial x;
+    BernsteinPolynomial y;
+    BernsteinPolynomial w;
+    BernsteinPolynomial vx;
+    BernsteinPolynomial vy;
+    BernsteinPolynomial hx;
+    BernsteinPolynomial hy;
+    BernsteinPolynomial dhx;
+    BernsteinPolynomial dhy;
+};
+
+// How far a piece of a spline or a quarter of an ellipse is evaluable
+// beyond each end of its search domain, as a fraction of the domain (ADR
+// 0025, "Controprova"). PS4 certifies a crossing at an end of a domain only
+// with an isolation box that reaches beyond it (curve_pair.hpp, "The ends of
+// the domains"); without it a centre at a knot, at an end of a spline or at
+// a vertex of an ellipse divides its cells down to the doubles.
+constexpr double kEvaluableBeyond = 1.0 / 64.0;
+
 struct Piece {
     BernsteinPolynomial x;
     BernsteinPolynomial y;
@@ -187,6 +234,17 @@ struct Piece {
     int normalMultiplier = 1;
     std::function<Jet(double, Point2, Point2)> locate;
     std::function<std::pair<detail::ExactPoint, detail::ExactVector>(double)> exactJet;
+    // The same polynomials on [lower - kEvaluableBeyond (upper - lower),
+    // upper + kEvaluableBeyond (upper - lower)], used only for intervals that
+    // leave [lower, upper]: inside it every enclosure is computed as before,
+    // bit for bit. hx and hy are widened after their known zeros at the ends
+    // are removed, so beyond a stationary end they keep the direction of the
+    // last tangent (see "Stationary ends").
+    std::shared_ptr<const PiecePolynomials> wide;
+    // The velocity vanishes at that end of the piece (a spline whose first
+    // control points, or last, are the same point): see "Stationary ends".
+    bool stationaryStart = false;
+    bool stationaryEnd = false;
 
     Piece(BernsteinPolynomial px, BernsteinPolynomial py, BernsteinPolynomial weight,
           int startOrder = 1, int endOrder = 1)
@@ -200,7 +258,23 @@ struct Piece {
           dhx(detail::derivative(hx)),
           dhy(detail::derivative(hy)),
           lower(x.lower()),
-          upper(x.upper()) {}
+          upper(x.upper()),
+          stationaryStart(startOrder > 1),
+          stationaryEnd(endOrder > 1) {
+        const double reach = (upper - lower) * kEvaluableBeyond;
+        const double from = lower - reach;
+        const double to = upper + reach;
+        wide = std::make_shared<const PiecePolynomials>(PiecePolynomials{
+            extended(x, from, to), extended(y, from, to), extended(w, from, to),
+            extended(vx, from, to), extended(vy, from, to), extended(hx, from, to),
+            extended(hy, from, to), extended(dhx, from, to), extended(dhy, from, to)});
+    }
+
+    // Where the polynomials of the piece are valid: [lower, upper], or the
+    // wider interval of wide.
+    [[nodiscard]] double lowerLimit() const { return wide ? wide->x.lower() : lower; }
+
+    [[nodiscard]] double upperLimit() const { return wide ? wide->x.upper() : upper; }
 
     [[nodiscard]] OffsetEnclosure enclose(double lo, double hi, int side, double radius) const {
         Interval bx;
@@ -221,15 +295,20 @@ struct Piece {
             nx = -exact::quotient(dy, speed);
             ny = exact::quotient(dx, speed);
         } else {
-            const Interval weight = bound(w, lo, hi);
-            bx = exact::quotient(bound(x, lo, hi), weight);
-            by = exact::quotient(bound(y, lo, hi), weight);
-            dx = exact::quotient(bound(vx, lo, hi), squared(weight));
-            dy = exact::quotient(bound(vy, lo, hi), squared(weight));
-            const Interval ax = bound(hx, lo, hi);
-            const Interval ay = bound(hy, lo, hi);
-            const Interval dax = bound(dhx, lo, hi);
-            const Interval day = bound(dhy, lo, hi);
+            const bool beyondDomain = wide && (lo < lower || hi > upper);
+            const auto on = [&](BernsteinPolynomial PiecePolynomials::*member,
+                                const BernsteinPolynomial& own) {
+                return bound(beyondDomain ? (*wide).*member : own, lo, hi);
+            };
+            const Interval weight = on(&PiecePolynomials::w, w);
+            bx = exact::quotient(on(&PiecePolynomials::x, x), weight);
+            by = exact::quotient(on(&PiecePolynomials::y, y), weight);
+            dx = exact::quotient(on(&PiecePolynomials::vx, vx), squared(weight));
+            dy = exact::quotient(on(&PiecePolynomials::vy, vy), squared(weight));
+            const Interval ax = on(&PiecePolynomials::hx, hx);
+            const Interval ay = on(&PiecePolynomials::hy, hy);
+            const Interval dax = on(&PiecePolynomials::dhx, dhx);
+            const Interval day = on(&PiecePolynomials::dhy, dhy);
             const Interval speed = exact::squareRoot(squared(ax) + squared(ay));
             nx = -exact::quotient(ay, speed);
             ny = exact::quotient(ax, speed);
@@ -278,6 +357,7 @@ Piece linePiece(detail::PointIntervals from, detail::PointIntervals velocity) {
                 polynomial(0.0, 1.0, {from.y, from.y + velocity.y}),
                 polynomial(0.0, 1.0, {interval(1.0)}));
     piece.linear = true;
+    piece.wide = nullptr;  // A line is evaluable everywhere.
     return piece;
 }
 
@@ -755,7 +835,13 @@ std::pair<double, double> clipped(const Piece& line, const Piece& other, double 
                         interval(dot(base.tangent, base.tangent)));
     // A centre is radius from the other piece; projection onto the line
     // changes by at most radius/|direction|. The line's own normal is orthogonal.
-    const double margin = radius / length(base.tangent);
+    // That bound is reached: a straight piece perpendicular to the line puts
+    // every centre exactly at an end of the tract, where PS4 cannot certify
+    // it and divides its cells down to the doubles (ADR 0025, point 1). An
+    // eighth of the radius more keeps every centre inside the tract. The
+    // ends of a ray of a spline stay its true ends: there the tract is
+    // evaluable beyond them instead (offsetPath).
+    const double margin = (radius + (radius / 8.0)) / length(base.tangent);
     return {std::max(line.lower, projection.centre - projection.radius - margin),
             std::min(line.upper, projection.centre + projection.radius + margin)};
 }
@@ -784,12 +870,22 @@ void regularBreaks(const Piece& piece, double lo, double hi, std::vector<double>
     std::ranges::sort(breaks);
 }
 
+// The locus of the centres on one side of a piece, searched on [lo, hi].
+// Beyond it the locus stays evaluable (PairCurve::lowerLimit and
+// upperLimit): a line everywhere, so a fraction of the tract on each side;
+// a piece of a spline or a quarter of an ellipse on its wider polynomials.
 detail::PathCurve offsetPath(const Piece& piece, double lo, double hi, int side, double radius) {
     detail::PathCurve path;
     path.start = lo;
     path.end = hi;
-    path.lowerLimit = lo;
-    path.upperLimit = hi;
+    if (piece.linear) {
+        const double reach = (hi - lo) * kEvaluableBeyond;
+        path.lowerLimit = lo - reach;
+        path.upperLimit = hi + reach;
+    } else {
+        path.lowerLimit = std::min(lo, piece.lowerLimit());
+        path.upperLimit = std::max(hi, piece.upperLimit());
+    }
     if (!piece.linear) {
         regularBreaks(piece, lo, hi, path.breaks);
     }
@@ -1533,6 +1629,334 @@ OffsetSearch offsetPathsShareBand(const Piece& firstPiece, const Piece& secondPi
     return result;
 }
 
+// Stationary ends (ADR 0025, point 3 of PS19). Where the velocity of a
+// spline vanishes at an end of a piece, its locus of centres L may be
+// stationary there too: when the first two nonzero derivatives of the spline
+// are parallel there (a straight spline, for one), the normal does not turn
+// and L moves away from its end point E as a power of the parameter. Beyond
+// the end the polynomial turns back, so L folds onto itself at E. No
+// isolation box certifies a centre at the fold, the graph tests of
+// offsetPathsShareBand cannot tell the sign of the velocity near it, and the
+// envelopes of the locus near E are wider than delta, so they divide the
+// cells next to the end down to the subnormal doubles. (Where L has a
+// certain velocity at E, the curvature of the spline turns the normal, the
+// locus is regular there and the ordinary search certifies its centres as
+// at any other end.)
+//
+// The search therefore cuts off, at such an end, the stretch along which L
+// stays within reach = kStationaryReach delta of E, by the mean value
+// theorem (its length times a bound of the velocity of L there), halving
+// from the middle of the piece: a few tens of steps. On the rest of the
+// piece L has a certain velocity, and at the cut it is already several
+// delta away from E (at least reach / 4 for a fold of order 2), so the
+// ordinary search can tell the cells near the cut apart from a locus that
+// passes through E. The cut stretch is decided apart (stationaryCandidates).
+constexpr double kStationaryReach = 64.0;
+
+double stationaryCut(const detail::PathCurve& path, double end, double other, double reach) {
+    const auto at = path.evaluate(end);
+    if (exact::certainSign(at.dx) || exact::certainSign(at.dy)) {
+        return end;  // A regular locus: nothing to cut.
+    }
+    double cut = std::midpoint(end, other);
+    while (cut != end) {
+        const auto box = end < cut ? path.enclose(end, cut) : path.enclose(cut, end);
+        const double speed = std::max(upperMagnitude(box.dx), upperMagnitude(box.dy));
+        // 2 > sqrt(2) covers both coordinates and the rounding of the product.
+        if (2.0 * std::fabs(cut - end) * speed <= reach) {
+            return cut;
+        }
+        cut = std::midpoint(end, cut);
+    }
+    return end;
+}
+
+// The domains searched for one pair of pieces: [u0, u1] x [v0, v1] whole
+// (a line clipped to the other piece), and the part [mainU0, mainU1] x
+// [mainV0, mainV1] left to the ordinary search after the stationary ends
+// are cut off.
+struct SearchRanges {
+    double u0 = 0.0;
+    double u1 = 0.0;
+    double v0 = 0.0;
+    double v1 = 0.0;
+    double mainU0 = 0.0;
+    double mainU1 = 0.0;
+    double mainV0 = 0.0;
+    double mainV1 = 0.0;
+};
+
+SearchRanges searchRanges(const Piece& first, const Piece& second, int firstSide, int secondSide,
+                          double radius, double delta) {
+    SearchRanges ranges;
+    std::tie(ranges.u0, ranges.u1) =
+        first.linear ? clipped(first, second, radius) : std::pair{first.lower, first.upper};
+    std::tie(ranges.v0, ranges.v1) =
+        second.linear ? clipped(second, first, radius) : std::pair{second.lower, second.upper};
+    ranges.mainU0 = ranges.u0;
+    ranges.mainU1 = ranges.u1;
+    ranges.mainV0 = ranges.v0;
+    ranges.mainV1 = ranges.v1;
+    if (ranges.u0 >= ranges.u1 || ranges.v0 >= ranges.v1) {
+        return ranges;
+    }
+    const double reach = delta * kStationaryReach;
+    const auto cut = [reach, radius](const Piece& piece, int side, double lo, double hi,
+                                     double& mainLo, double& mainHi) {
+        if (piece.linear || (!piece.stationaryStart && !piece.stationaryEnd)) {
+            return;
+        }
+        const auto path = offsetPath(piece, lo, hi, side, radius);
+        if (piece.stationaryStart) {
+            mainLo = stationaryCut(path, lo, hi, reach);
+        }
+        if (piece.stationaryEnd) {
+            mainHi = stationaryCut(path, hi, lo, reach);
+        }
+    };
+    cut(first, firstSide, ranges.u0, ranges.u1, ranges.mainU0, ranges.mainU1);
+    cut(second, secondSide, ranges.v0, ranges.v1, ranges.mainV0, ranges.mainV1);
+    return ranges;
+}
+
+// The cells cut off at the stationary ends: each cut stretch of one piece
+// against the whole domain of the other, and the rest of the first piece
+// against each cut stretch of the second, so that with the main part they
+// cover [u0, u1] x [v0, v1]. Each cell says which of its two sides is a cut
+// stretch, and the parameter of its stationary end.
+struct StationaryCell {
+    detail::PathBox box;
+    bool onFirst = true;
+    double end = 0.0;
+};
+
+std::vector<StationaryCell> stationaryCells(const SearchRanges& ranges) {
+    std::vector<StationaryCell> cells;
+    if (ranges.u0 < ranges.mainU0) {
+        cells.push_back({{ranges.u0, ranges.mainU0, ranges.v0, ranges.v1}, true, ranges.u0});
+    }
+    if (ranges.mainU1 < ranges.u1) {
+        cells.push_back({{ranges.mainU1, ranges.u1, ranges.v0, ranges.v1}, true, ranges.u1});
+    }
+    if (ranges.mainU0 < ranges.mainU1) {
+        if (ranges.v0 < ranges.mainV0) {
+            cells.push_back(
+                {{ranges.mainU0, ranges.mainU1, ranges.v0, ranges.mainV0}, false, ranges.v0});
+        }
+        if (ranges.mainV1 < ranges.v1) {
+            cells.push_back(
+                {{ranges.mainU0, ranges.mainU1, ranges.mainV1, ranges.v1}, false, ranges.v1});
+        }
+    }
+    return cells;
+}
+
+// A cell cut off at a stationary end (see "Stationary ends"). The cut
+// stretch of the still locus L lies within reach of its end E, so it meets
+// the other, moving, locus M only where M passes within reach of E.
+//
+// The passages. M is divided, depth first, lower half first: a part whose
+// box is certainly farther than reach + delta from E is discarded; a part
+// along which M moves less than reach is a leaf. Touching leaves make one
+// passage of M near E, seen at its middle.
+//
+// The crossing in a passage. Along the cut stretch L moves away from E in
+// one direction (the fold), shorter than reach, so the side of M on which
+// L(u) lies changes once where L crosses M; a second change would need M to
+// turn back within reach of E, with a radius of curvature of the order of
+// reach, where the two loci stay within the band of each other. The side is
+// the sign of the cross product of the tangent of M with the difference of
+// the two offsets at u and at the foot of L(u) on M (a few Newton steps),
+// computed on the intervals and, when they cannot tell it, on the exact
+// difference (exactOffsetDifference), so it is right whenever the two loci
+// are farther apart than a few units in the last place of their difference.
+// Equal sides at the two ends of the stretch: no crossing there (the loci
+// may still come within delta of each other at an end, where the contract
+// leaves the candidate free). Otherwise bisection on u, down to the doubles
+// or to a difference within delta / 16, gives the crossing: the candidate at
+// u and at the foot, with the midpoint of the two offsets as its centre. A
+// difference within delta / 4 already at the stationary end is the candidate
+// there. The same centre found by the neighbouring piece, ray or passage is
+// one candidate (uniqueCandidates).
+void stationaryCandidates(const Piece& first, const Piece& second, int firstSide, int secondSide,
+                          double radius, double delta, const StationaryCell& cell,
+                          std::vector<Candidate>& values) {
+    const bool atFirst = cell.onFirst;
+    const Piece& still = atFirst ? first : second;
+    const Piece& moving = atFirst ? second : first;
+    const int stillSide = atFirst ? firstSide : secondSide;
+    const int movingSide = atFirst ? secondSide : firstSide;
+    const double end = cell.end;
+    const double stillLo = atFirst ? cell.box.firstLower : cell.box.secondLower;
+    const double stillHi = atFirst ? cell.box.firstUpper : cell.box.secondUpper;
+    const double cut = end == stillLo ? stillHi : stillLo;
+    const double lo = atFirst ? cell.box.secondLower : cell.box.firstLower;
+    const double hi = atFirst ? cell.box.secondUpper : cell.box.firstUpper;
+    const auto anchor = still.enclose(end, end, stillSide, radius).path;
+    const auto path = offsetPath(moving, lo, hi, movingSide, radius);
+    const double reach = delta * kStationaryReach;
+
+    // The passages of M near E, as intervals of its parameter.
+    std::vector<std::pair<double, double>> passages;
+    std::vector<std::pair<double, double>> pending{{lo, hi}};
+    while (!pending.empty()) {
+        const auto [lower, upper] = pending.back();
+        pending.pop_back();
+        const auto box = path.enclose(lower, upper);
+        const auto x = box.x - anchor.x;
+        const auto y = box.y - anchor.y;
+        if (std::fabs(x.centre) - x.radius > reach + delta ||
+            std::fabs(y.centre) - y.radius > reach + delta) {
+            continue;
+        }
+        const double middle = std::midpoint(lower, upper);
+        const double speed = std::max(upperMagnitude(box.dx), upperMagnitude(box.dy));
+        if (2.0 * (upper - lower) * speed > reach && middle != lower && middle != upper) {
+            pending.emplace_back(middle, upper);
+            pending.emplace_back(lower, middle);
+            continue;
+        }
+        if (!passages.empty() && passages.back().second == lower) {
+            passages.back().second = upper;
+        } else {
+            passages.emplace_back(lower, upper);
+        }
+    }
+
+    const auto stillAt = [&](double t) {
+        return still.enclose(t, t, stillSide, radius).path;
+    };
+    const auto movingAt = [&](double t) {
+        return moving.enclose(t, t, movingSide, radius).path;
+    };
+    for (const auto& passage : passages) {
+        const double lower = passage.first;
+        const double upper = passage.second;
+        // The foot on M of the point of L at t, and the signed side of it.
+        const auto foot = [&](double t) {
+            const auto p = stillAt(t);
+            double s = std::midpoint(lower, upper);
+            for (int iteration = 0; iteration < 8; ++iteration) {
+                const auto q = movingAt(s);
+                const Point2 tangent{q.dx.centre, q.dy.centre};
+                const double squaredSpeed = dot(tangent, tangent);
+                if (!(squaredSpeed > 0.0)) {
+                    break;
+                }
+                const double next = std::clamp(
+                    s + (dot(subtract({p.x.centre, p.y.centre}, {q.x.centre, q.y.centre}),
+                             tangent) /
+                         squaredSpeed),
+                    lo, hi);
+                if (!std::isfinite(next) || next == s) {
+                    break;
+                }
+                s = next;
+            }
+            return s;
+        };
+
+        struct Side {
+            double other = 0.0;
+            int sign = 0;
+            double gap = 0.0;
+        };
+
+        const auto sideAt = [&](double t) {
+            const double s = foot(t);
+            const auto q = movingAt(s);
+            const auto ex = interval(q.dx.centre);
+            const auto ey = interval(q.dy.centre);
+            const auto p = stillAt(t);
+            const auto across = (ex * (p.y - q.y)) - (ey * (p.x - q.x));
+            Side side{s, 0, length({p.x.centre - q.x.centre, p.y.centre - q.y.centre})};
+            if (const auto sign = exact::certainSign(across)) {
+                side.sign = *sign == robust::Sign::positive ? 1 : -1;
+                return side;
+            }
+            const double u = atFirst ? t : s;
+            const double v = atFirst ? s : t;
+            if (const auto gap =
+                    exactOffsetDifference(first, second, firstSide, secondSide, radius, u, v)) {
+                // The exact difference is first minus second; turn it into
+                // still minus moving.
+                const Point2 d = atFirst ? Point2{gap->x.centre, gap->y.centre}
+                                         : Point2{-gap->x.centre, -gap->y.centre};
+                side.gap = length(d);
+                side.sign = signOf(cross({q.dx.centre, q.dy.centre}, d));
+            }
+            return side;
+        };
+        const auto accept = [&](double t, double s) {
+            const double u = atFirst ? t : s;
+            const double v = atFirst ? s : t;
+            const auto candidate =
+                candidateFromParameters(first, second, firstSide, secondSide, radius, u, v);
+            if (circleIsOnSide(candidate.onFirst, candidate.center, candidate.firstCurvature,
+                               firstSide, radius, delta) &&
+                circleIsOnSide(candidate.onSecond, candidate.center, candidate.secondCurvature,
+                               secondSide, radius, delta)) {
+                values.push_back(candidate);
+            }
+        };
+        const auto atEnd = sideAt(end);
+        if (atEnd.gap <= delta / 4.0 || atEnd.sign == 0) {
+            accept(end, atEnd.other);
+            continue;
+        }
+        const auto atCut = sideAt(cut);
+        if (atCut.sign == atEnd.sign) {
+            continue;
+        }
+        double near = end;
+        double far = cut;
+        Side found = atCut;
+        double at = cut;
+        while (true) {
+            const double middle = std::midpoint(near, far);
+            if (middle == near || middle == far) {
+                break;
+            }
+            const auto side = sideAt(middle);
+            at = middle;
+            found = side;
+            if (side.sign == 0 || side.gap <= delta / 16.0) {
+                break;
+            }
+            if (side.sign == atEnd.sign) {
+                near = middle;
+            } else {
+                far = middle;
+            }
+        }
+        accept(at, found.other);
+    }
+}
+
+// The same crossing of the loci found twice: at a knot by the two pieces
+// that meet there, at the end of a spline by its last piece and its ray, at
+// a vertex of an ellipse by its two quarters (their loci are evaluable
+// across the shared end, offsetPath), or at a stationary end by two
+// passages. It is one candidate (PS19): the first in the order of the
+// candidates, among those whose centre and points of tangency all lie
+// within delta of its own. Two distinct exact candidates that close have
+// scores within the band of tangentCircleNear(), where the choice is free.
+void uniqueCandidates(std::vector<Candidate>& values, double delta) {
+    std::vector<Candidate> kept;
+    kept.reserve(values.size());
+    for (const auto& candidate : values) {
+        const bool seen = std::ranges::any_of(kept, [&](const Candidate& other) {
+            return length(subtract(candidate.center, other.center)) <= delta &&
+                   length(subtract(candidate.onFirst.point, other.onFirst.point)) <= delta &&
+                   length(subtract(candidate.onSecond.point, other.onSecond.point)) <= delta;
+        });
+        if (!seen) {
+            kept.push_back(candidate);
+        }
+    }
+    values = std::move(kept);
+}
+
 Candidates findCandidates(const AnyCurve& firstCurve, const AnyCurve& secondCurve, int firstSide,
                           int secondSide, double radius, double delta) {
     const auto firstPieces = piecesOf(firstCurve, firstSide, radius);
@@ -1547,10 +1971,11 @@ Candidates findCandidates(const AnyCurve& firstCurve, const AnyCurve& secondCurv
             if (first.linear && second.linear) {
                 continue;
             }
-            const auto [u0, u1] =
-                first.linear ? clipped(first, second, radius) : std::pair{first.lower, first.upper};
-            const auto [v0, v1] = second.linear ? clipped(second, first, radius)
-                                                : std::pair{second.lower, second.upper};
+            const auto ranges = searchRanges(first, second, firstSide, secondSide, radius, delta);
+            const double u0 = ranges.mainU0;
+            const double u1 = ranges.mainU1;
+            const double v0 = ranges.mainV0;
+            const double v1 = ranges.mainV1;
             if (u0 >= u1 || v0 >= v1) {
                 continue;
             }
@@ -1617,10 +2042,18 @@ Candidates findCandidates(const AnyCurve& firstCurve, const AnyCurve& secondCurv
                 }
                 continue;
             }
-            const auto [u0, u1] =
-                first.linear ? clipped(first, second, radius) : std::pair{first.lower, first.upper};
-            const auto [v0, v1] = second.linear ? clipped(second, first, radius)
-                                                : std::pair{second.lower, second.upper};
+            const auto ranges = searchRanges(first, second, firstSide, secondSide, radius, delta);
+            if (ranges.u0 >= ranges.u1 || ranges.v0 >= ranges.v1) {
+                continue;
+            }
+            for (const auto& cell : stationaryCells(ranges)) {
+                stationaryCandidates(first, second, firstSide, secondSide, radius, delta, cell,
+                                     result.values);
+            }
+            const double u0 = ranges.mainU0;
+            const double u1 = ranges.mainU1;
+            const double v0 = ranges.mainV0;
+            const double v1 = ranges.mainV1;
             if (u0 >= u1 || v0 >= v1) {
                 continue;
             }
@@ -1696,6 +2129,19 @@ Candidates findCandidates(const AnyCurve& firstCurve, const AnyCurve& secondCurv
                     length(subtract(ca, cb)) > delta) {
                     continue;
                 }
+                // A box that reaches beyond the domain searched (its loci are
+                // evaluable there, offsetPath) may hold a crossing just
+                // beyond the end of the piece: there the next piece, the ray
+                // or the next quarter holds it. It is a candidate of this
+                // piece only when the two loci meet within delta at the end
+                // (curve_pair.hpp, "The ends of the domains").
+                if ((box.firstLower < u0 || box.firstUpper > u1 || box.secondLower < v0 ||
+                     box.secondUpper > v1) &&
+                    length(subtract(
+                        offsetAt(first, candidate.firstInternal, firstSide, radius),
+                        offsetAt(second, candidate.secondInternal, secondSide, radius))) > delta) {
+                    continue;
+                }
                 if (circleIsOnSide(candidate.onFirst, candidate.center, candidate.firstCurvature,
                                    firstSide, radius, delta) &&
                     circleIsOnSide(candidate.onSecond, candidate.center, candidate.secondCurvature,
@@ -1711,6 +2157,7 @@ Candidates findCandidates(const AnyCurve& firstCurve, const AnyCurve& secondCurv
                                                    b.onSecond.position.parameter, b.center.x,
                                                    b.center.y};
     });
+    uniqueCandidates(result.values, delta);
     return result;
 }
 
@@ -1865,6 +2312,70 @@ std::optional<Result<AnyFillet>> linearSplineFillet(const AnyCurve& first, Point
 std::optional<KeptPart> cornerPart(const AnyCurve& curve, Point2 pick,
                                    const AnyTangencyPoint& corner, double delta);
 
+// Inside the band, the end wins (ADR 0025, point 3). A point of tangency
+// within delta of an end of an open spline is read at that end, atStart or
+// atEnd with the parameter of the end, whether the search found it on the
+// ray, on the last piece, or exactly there: the contract leaves the
+// location free within delta of an end (AnyPosition), and the fillet that
+// consumes exactly the whole spline is then found instead of radiusTooLarge
+// (rule 5 turns back only beforeStart or afterEnd). Only a point found
+// near that end in the parameter, on its ray or on the first (last) piece,
+// moves: a spline that passes again near its own end elsewhere keeps its
+// parameter there. The point itself is not moved.
+//
+// The same free choice for the other curve where rule 5 can turn back, a
+// segment or a straight piece of polyline (turnsBack): its location is free
+// within delta of an end too, and a fillet that consumes it exactly, as two
+// segments do with tangency.hpp, is found. Without it the end of the
+// segment of #482, moved far from the origin, falls a few units in the last
+// place beyond the end and the fillet that consumes the spline turns into
+// radiusTooLarge (PS19, "Test richiesti"). Arcs and ellipses never turn
+// back: their locations stay as found.
+void endWins(const AnyCurve& curve, AnyTangencyPoint& tangency, double delta) {
+    Point2 start;
+    Point2 end;
+    double first = 0.0;
+    double last = 0.0;
+    auto& position = tangency.position;
+    bool nearStart =
+        position.location == Location::beforeStart || position.location == Location::atStart;
+    bool nearEnd = position.location == Location::afterEnd || position.location == Location::atEnd;
+    if (const auto* spline = std::get_if<Spline>(&curve)) {
+        const auto meaning = detail::checkedSpline(*spline, 0).value();
+        if (meaning.closed) {
+            return;
+        }
+        start = meaning.start.rounded;
+        end = meaning.end.rounded;
+        first = meaning.first;
+        last = meaning.last;
+        nearStart = nearStart || (position.location == Location::inside &&
+                                  position.parameter <= meaning.spans.front().end);
+        nearEnd = nearEnd || (position.location == Location::inside &&
+                              position.parameter >= meaning.spans.back().start);
+    } else if (std::holds_alternative<Segment>(curve) ||
+               (std::holds_alternative<PolylineSegment>(curve) &&
+                std::get<PolylineSegment>(curve).bulge == 0.0)) {
+        // Stations from 0 at the start, as CurvePosition.
+        const auto meaning = detail::meaningOf(asCurve(curve));
+        const auto& line = std::get<detail::LineMeaning>(meaning.support);
+        start = line.start;
+        end = line.end;
+        last = length(subtract(end, start));
+        nearStart = nearStart || position.location == Location::inside;
+        nearEnd = nearEnd || position.location == Location::inside;
+    } else {
+        return;
+    }
+    const double toStart = length(subtract(tangency.point, start));
+    const double toEnd = length(subtract(tangency.point, end));
+    if (nearStart && toStart <= delta && (!nearEnd || toEnd >= toStart)) {
+        position = {Location::atStart, first};
+    } else if (nearEnd && toEnd <= delta) {
+        position = {Location::atEnd, last};
+    }
+}
+
 Result<AnyFillet> positiveFillet(const AnyCurve& first, Point2 pickFirst, const AnyCurve& second,
                                  Point2 pickSecond, double radius, double delta) {
     const int firstSide = shownSide(first, pickSecond, delta);
@@ -1916,6 +2427,8 @@ Result<AnyFillet> positiveFillet(const AnyCurve& first, Point2 pickFirst, const 
     result.radius = radius;
     result.onFirst = {chosen->onFirst.point, chosen->onFirst.position};
     result.onSecond = {chosen->onSecond.point, chosen->onSecond.position};
+    endWins(first, result.onFirst, delta);
+    endWins(second, result.onSecond, delta);
     result.arc = {chosen->center, radius, robust::atan2(r1.y, r1.x), direction * angle};
     const auto quarter = robust::sinCos(result.arc.sweep * 0.25);
     result.bulge = quarter.sine / quarter.cosine;
