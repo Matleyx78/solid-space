@@ -123,18 +123,20 @@ class GeneratorTest(unittest.TestCase):
         self.assertEqual((self.output / 'obbligatori.txt').read_bytes(), b'')
 
     @unittest.skipUnless(EXECUTABLE, 'CMake supplies the real corpus executable')
-    def test_real_program_arguments_and_empty_results(self):
+    def test_real_program_arguments(self):
+        # Only the arguments of the real program, without running the archive:
+        # its cases run one by one under ctest and once in corpus_results, and
+        # value_test.cpp checks the results file with a small table. A whole run
+        # takes minutes with the sanitizers, and grows with the archive.
         result_file = self.root / 'results.txt'
-        command = [EXECUTABLE, '--ss-results=' + str(result_file)]
-        self.assertEqual(subprocess.run(command, capture_output=True).returncode, 0)
-        lines = result_file.read_bytes().splitlines()
-        self.assertEqual(lines[0], f'# casi: {len(lines) - 1}'.encode())
-        self.assertEqual(subprocess.run(command, capture_output=True).returncode, 0)
-        self.assertEqual(subprocess.run(command + ['--gtest_filter=*'],
+        results = '--ss-results=' + str(result_file)
+        self.assertEqual(subprocess.run([EXECUTABLE, results, '--gtest_filter=*'],
                                         capture_output=True).returncode, 2)
-        result_file.unlink()
-        subprocess.run([EXECUTABLE], check=True, capture_output=True, cwd=self.root)
         self.assertFalse(result_file.exists())
+        run = subprocess.run([EXECUTABLE, '--gtest_filter=CorpusInfrastructure.*'], check=True,
+                             capture_output=True, cwd=self.root)
+        self.assertIn(b'CorpusInfrastructure.UniqueOperations', run.stdout)
+        self.assertEqual(list(self.root.glob('*.txt*')), [])
 
 
 if __name__ == '__main__':

@@ -1120,3 +1120,14 @@ i rimandi ai documenti che cambia.
   Dove le spline, come prese, si attraversano, il punto era già fissato da
   `any_curve.hpp`, e PS20 corregge il codice. La decisione autorizza RS20 (#487)
   e PS20 (#488) nella [tappa 0.4](tappe/0.4-spline-e-curve-libere.md).
+
+- **2026-12-08 — `corpus_generator_tests` non esegue più l'archivio.** Eccezione
+  a tappa aperta, dichiarata dal responsabile: il job con ASan della pull request
+  #480 è fallito due volte di fila perché quel test ha superato il suo limite di
+  tempo. Per provare gli argomenti di `solid_space_corpus_test` eseguiva tre
+  volte l'intero archivio dei casi, che cresce a ogni pacchetto di riferimenti.
+  Ora prova solo gli argomenti. Non si perde copertura: ogni caso resta un test a
+  sé, `corpus_results` esegue l'archivio una volta con `--ss-results`, e il file
+  dei risultati (intestazione, ordine, riscrittura, errori, opzioni incompatibili)
+  lo prova `value_test.cpp` con una tabella piccola. I limiti di tempo non
+  cambiano.
