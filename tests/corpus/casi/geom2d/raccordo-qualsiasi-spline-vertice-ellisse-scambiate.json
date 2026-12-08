@@ -108,7 +108,7 @@
         }
       }
     },
-    "parte_prima": "toEnd",
+    "parte_prima": "fromStart",
     "parte_seconda": "toEnd",
     "semicerchio": false,
     "arco": {

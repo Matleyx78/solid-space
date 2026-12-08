@@ -117,10 +117,6 @@
           }
         ],
         "raggio": "10",
-        "angolo_iniziale": {
-          "valore": 3.141592653589793,
-          "tolleranza": 2.5e-13
-        },
         "ampiezza": {
           "valore": 1.5707963267948966,
           "tolleranza": 5e-13
