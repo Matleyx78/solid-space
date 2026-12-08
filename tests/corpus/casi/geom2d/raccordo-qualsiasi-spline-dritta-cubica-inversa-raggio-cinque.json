@@ -1,0 +1,141 @@
+{
+  "versione": 1,
+  "id": "raccordo-qualsiasi-spline-dritta-cubica-inversa-raggio-cinque",
+  "componente": "geom2d",
+  "descrizione": "Spline cubica dritta inversa con raggio 5 (#483, ADR 0025).",
+  "ingresso": {
+    "operazione": "anyFillet",
+    "prima": {
+      "spline": {
+        "grado": 3,
+        "nodi": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1
+        ],
+        "punti_di_controllo": [
+          [
+            20,
+            0
+          ],
+          [
+            14,
+            0
+          ],
+          [
+            6,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "punto_prima": [
+      15,
+      0
+    ],
+    "seconda": {
+      "segmento": {
+        "inizio": [
+          5,
+          0
+        ],
+        "fine": [
+          5,
+          20
+        ]
+      }
+    },
+    "punto_seconda": [
+      5,
+      16
+    ],
+    "raggio": 5
+  },
+  "atteso": {
+    "esito": "found",
+    "centro": [
+      {
+        "valore": 10,
+        "tolleranza": 1.2e-12
+      },
+      {
+        "valore": 5,
+        "tolleranza": 1.2e-12
+      }
+    ],
+    "raggio": "5",
+    "sulla_prima": {
+      "punto": [
+        {
+          "valore": 10,
+          "tolleranza": 1.2e-12
+        },
+        {
+          "valore": 0,
+          "tolleranza": 1.2e-12
+        }
+      ],
+      "sulla_curva": {
+        "posizione": "inside",
+        "parametro": {
+          "valore": 0.5,
+          "tolleranza": 1.2e-13
+        }
+      }
+    },
+    "sulla_seconda": {
+      "punto": [
+        {
+          "valore": 5,
+          "tolleranza": 1.2e-12
+        },
+        {
+          "valore": 5,
+          "tolleranza": 1.2e-12
+        }
+      ],
+      "sulla_curva": {
+        "posizione": "inside"
+      }
+    },
+    "parte_prima": "fromStart",
+    "parte_seconda": "toEnd",
+    "semicerchio": false,
+    "arco": {
+      "arco": {
+        "centro": [
+          {
+            "valore": 10,
+            "tolleranza": 1.2e-12
+          },
+          {
+            "valore": 5,
+            "tolleranza": 1.2e-12
+          }
+        ],
+        "raggio": "5",
+        "angolo_iniziale": {
+          "valore": -1.5707963267948966,
+          "tolleranza": 2.5e-13
+        },
+        "ampiezza": {
+          "valore": -1.5707963267948966,
+          "tolleranza": 5e-13
+        }
+      }
+    }
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Valori attesi indipendenti da solid-space, ricavati a mano dai polinomi B-spline e dalle normali esatte. Il luogo dei centri sul lato scelto della spline incontra la parallela al segmento nel solo centro scritto; sottraendo dal centro dieci volte le normali unitarie si ottengono i punti di tangenza. Gli altri candidati sono esclusi dal segno del lato e dal confronto esatto dei tratti. L'arco e' quello corto, orientato dalla prima alla seconda tangenza. Le tolleranze sono kRelativeNearestError * max(N, |p|), arrotondate per eccesso; le decisioni distano piu' di delta dai confini. Nessun valore e' stato ottenuto eseguendo solid-space."
+  }
+}
