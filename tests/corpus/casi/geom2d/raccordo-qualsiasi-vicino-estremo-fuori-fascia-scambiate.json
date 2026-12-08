@@ -1,0 +1,129 @@
+{
+  "versione": 1,
+  "id": "raccordo-qualsiasi-vicino-estremo-fuori-fascia-scambiate",
+  "componente": "geom2d",
+  "descrizione": "Tangenza vicina all’estremo ma fuori dalla fascia delta Ingressi scambiati. (#483, ADR 0025).",
+  "ingresso": {
+    "operazione": "anyFillet",
+    "prima": {
+      "segmento": {
+        "inizio": [
+          0,
+          0
+        ],
+        "fine": [
+          0,
+          10
+        ]
+      }
+    },
+    "punto_prima": [
+      0,
+      8
+    ],
+    "seconda": {
+      "spline": {
+        "grado": 1,
+        "nodi": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "punti_di_controllo": [
+          [
+            10,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "punto_seconda": [
+      8,
+      0
+    ],
+    "raggio": 9.9
+  },
+  "atteso": {
+    "esito": "found",
+    "centro": [
+      {
+        "valore": 9.9,
+        "tolleranza": 1.2e-12
+      },
+      {
+        "valore": 9.9,
+        "tolleranza": 1.2e-12
+      }
+    ],
+    "raggio": "5573204538870989/562949953421312",
+    "sulla_prima": {
+      "punto": [
+        {
+          "valore": 0,
+          "tolleranza": 1.2e-12
+        },
+        {
+          "valore": 9.9,
+          "tolleranza": 1.2e-12
+        }
+      ],
+      "sulla_curva": {
+        "posizione": "inside"
+      }
+    },
+    "sulla_seconda": {
+      "punto": [
+        {
+          "valore": 9.9,
+          "tolleranza": 1.2e-12
+        },
+        {
+          "valore": 0,
+          "tolleranza": 1.2e-12
+        }
+      ],
+      "sulla_curva": {
+        "posizione": "inside",
+        "parametro": {
+          "valore": 0.01,
+          "tolleranza": 1.3e-13
+        }
+      }
+    },
+    "parte_prima": "toEnd",
+    "parte_seconda": "fromStart",
+    "semicerchio": false,
+    "arco": {
+      "arco": {
+        "centro": [
+          {
+            "valore": 9.9,
+            "tolleranza": 1.2e-12
+          },
+          {
+            "valore": 9.9,
+            "tolleranza": 1.2e-12
+          }
+        ],
+        "raggio": "5573204538870989/562949953421312",
+        "angolo_iniziale": {
+          "valore": -3.131592986903128,
+          "tolleranza": 2.5e-13
+        },
+        "ampiezza": {
+          "valore": 1.5707963267948966,
+          "tolleranza": 5e-13
+        }
+      }
+    }
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Valori attesi indipendenti da solid-space, ricavati a mano dai polinomi B-spline e dalle normali esatte. Il luogo dei centri sul lato scelto della spline incontra la parallela al segmento nel solo centro scritto; sottraendo dal centro dieci volte le normali unitarie si ottengono i punti di tangenza. Gli altri candidati sono esclusi dal segno del lato e dal confronto esatto dei tratti. L'arco e' quello corto, orientato dalla prima alla seconda tangenza. Le tolleranze sono kRelativeNearestError * max(N, |p|), arrotondate per eccesso; le decisioni distano piu' di delta dai confini. Nessun valore e' stato ottenuto eseguendo solid-space."
+  }
+}

@@ -1,0 +1,142 @@
+{
+  "versione": 1,
+  "id": "raccordo-qualsiasi-spline-vertice-ellisse-scambiate",
+  "componente": "geom2d",
+  "descrizione": "Tangenza di una spline al vertice sinistro di un’ellisse Ingressi scambiati. (#483, ADR 0025).",
+  "ingresso": {
+    "operazione": "anyFillet",
+    "prima": {
+      "ellisse": {
+        "centro": [
+          23,
+          10
+        ],
+        "asse_maggiore": [
+          3,
+          0
+        ],
+        "rapporto": 0.5,
+        "parametro_iniziale": 0,
+        "parametro_finale": 6.283185307179586
+      }
+    },
+    "punto_prima": [
+      20,
+      10.2
+    ],
+    "seconda": {
+      "spline": {
+        "grado": 2,
+        "nodi": [
+          0,
+          0,
+          0,
+          1,
+          1,
+          1
+        ],
+        "punti_di_controllo": [
+          [
+            20,
+            -2
+          ],
+          [
+            10,
+            2
+          ],
+          [
+            0,
+            -2
+          ]
+        ]
+      }
+    },
+    "punto_seconda": [
+      9,
+      0
+    ],
+    "raggio": 10
+  },
+  "atteso": {
+    "esito": "found",
+    "centro": [
+      {
+        "valore": 10,
+        "tolleranza": 1.2e-12
+      },
+      {
+        "valore": 10,
+        "tolleranza": 1.2e-12
+      }
+    ],
+    "raggio": "10",
+    "sulla_prima": {
+      "punto": [
+        {
+          "valore": 20,
+          "tolleranza": 1.2e-12
+        },
+        {
+          "valore": 10,
+          "tolleranza": 1.2e-12
+        }
+      ],
+      "sulla_curva": {
+        "posizione": "inside",
+        "parametro": {
+          "valore": 3.141592653589793,
+          "tolleranza": 2.5e-13
+        }
+      }
+    },
+    "sulla_seconda": {
+      "punto": [
+        {
+          "valore": 10,
+          "tolleranza": 1.2e-12
+        },
+        {
+          "valore": 0,
+          "tolleranza": 1.2e-12
+        }
+      ],
+      "sulla_curva": {
+        "posizione": "inside",
+        "parametro": {
+          "valore": 0.5,
+          "tolleranza": 1.2e-13
+        }
+      }
+    },
+    "parte_prima": "toEnd",
+    "parte_seconda": "toEnd",
+    "semicerchio": false,
+    "arco": {
+      "arco": {
+        "centro": [
+          {
+            "valore": 10,
+            "tolleranza": 1.2e-12
+          },
+          {
+            "valore": 10,
+            "tolleranza": 1.2e-12
+          }
+        ],
+        "raggio": "10",
+        "angolo_iniziale": {
+          "valore": 0.0,
+          "tolleranza": 2.5e-13
+        },
+        "ampiezza": {
+          "valore": -1.5707963267948966,
+          "tolleranza": 5e-13
+        }
+      }
+    }
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Valori attesi indipendenti da solid-space, ricavati a mano dai polinomi B-spline e dalle normali esatte. Il luogo dei centri sul lato scelto della spline incontra la parallela al segmento nel solo centro scritto; sottraendo dal centro dieci volte le normali unitarie si ottengono i punti di tangenza. Gli altri candidati sono esclusi dal segno del lato e dal confronto esatto dei tratti. L'arco e' quello corto, orientato dalla prima alla seconda tangenza. Le tolleranze sono kRelativeNearestError * max(N, |p|), arrotondate per eccesso; le decisioni distano piu' di delta dai confini. Nessun valore e' stato ottenuto eseguendo solid-space."
+  }
+}
