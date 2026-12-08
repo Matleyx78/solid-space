@@ -1,0 +1,125 @@
+{
+  "versione": 1,
+  "id": "intersezione-spline-rs20-anello-due-giunti",
+  "componente": "geom2d",
+  "descrizione": "#486, RS20 (#487), PS20 (#488): Anello di due quadratiche: due incroci distinti agli estremi.",
+  "ingresso": {
+    "operazione": "anyIntersect",
+    "prima": {
+      "spline": {
+        "grado": 2,
+        "nodi": [
+          0,
+          0,
+          0,
+          1,
+          1,
+          1
+        ],
+        "punti_di_controllo": [
+          [
+            0,
+            0
+          ],
+          [
+            5,
+            10
+          ],
+          [
+            10,
+            0
+          ]
+        ]
+      }
+    },
+    "prolunga_prima": "extended",
+    "seconda": {
+      "spline": {
+        "grado": 2,
+        "nodi": [
+          0,
+          0,
+          0,
+          1,
+          1,
+          1
+        ],
+        "punti_di_controllo": [
+          [
+            10,
+            0
+          ],
+          [
+            5,
+            -6
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "prolunga_seconda": "extended"
+  },
+  "atteso": {
+    "punti": [
+      {
+        "punto": [
+          {
+            "valore": 0.0,
+            "tolleranza": 2.2737367544323206e-12
+          },
+          {
+            "valore": 0.0,
+            "tolleranza": 2.2737367544323206e-12
+          }
+        ],
+        "contatto": "crossing",
+        "sulla_prima": {
+          "parametro": {
+            "valore": 0.0,
+            "tolleranza": 5.684341886080801e-13
+          }
+        },
+        "sulla_seconda": {
+          "parametro": {
+            "valore": 1.0,
+            "tolleranza": 5.684341886080801e-13
+          }
+        }
+      },
+      {
+        "punto": [
+          {
+            "valore": 10.0,
+            "tolleranza": 2.2737367544323206e-12
+          },
+          {
+            "valore": 0.0,
+            "tolleranza": 2.2737367544323206e-12
+          }
+        ],
+        "contatto": "crossing",
+        "sulla_prima": {
+          "parametro": {
+            "valore": 1.0,
+            "tolleranza": 5.684341886080801e-13
+          }
+        },
+        "sulla_seconda": {
+          "parametro": {
+            "valore": 0.0,
+            "tolleranza": 5.684341886080801e-13
+          }
+        }
+      }
+    ],
+    "sovrapposizioni": [],
+    "omessi_fuori_dominio": "0"
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "A(u)=(10u,20u(1-u)), B(v)=(10-10v,-12v(1-v)). Per 0<u,v<1 le y hanno segno opposto: gli unici punti comuni sui domini sono (0,0), (u,v)=(0,1), e (10,0), (u,v)=(1,0). Le semirette di A stanno in x<0,y<0 e x>10,y<0; quelle di B in x>10,y>0 e x<0,y>0. Nessuna interseca il dominio dell'altra (che ha 0<=x<=10) o una semiretta dell'altra, salvo i due giunti. Nessun tratto o punto fuori dominio. Le tangenti ai giunti hanno pendenze 2 e -6/5, oppure -2 e 6/5: le rette sono diverse e le curve prolungate si attraversano. I due passaggi restano distinti, ordinati per u=0,1. N=10, E=10*2^-44. I normali (-2,1),(6,5) (con i segni cambiati all'altro giunto) hanno determinante di modulo 16. Usando norme <3 e <8, gli errori lineari sono <23E/16 e <34E/16; le correzioni quadratiche sono <E/100. Si usa 4E per coordinata. Poiché |dx/du|=|dx/dv|=10 anche sulle semirette, 5E/10<E copre i parametri, includendo il punto al parametro. Valori ricavati senza eseguire solid-space. E = 2^-44 * max(N, |p|), con N massimo delle coordinate assolute dei controlli (i nodi non contano); kRelativeNearestError = kRelativeSplineBand = 2^-44. Le coordinate costruite sono approssimate, mai imposte al bit. Il parametro deve dare un punto entro E dal punto restituito (AnyPosition): il suo errore include anche quello del punto. Ogni tolleranza comprende lo scarto del double scritto dal razionale esatto ed è arrotondata per eccesso. Non si impone Location vicino agli estremi. "
+  }
+}
