@@ -1,0 +1,127 @@
+{
+  "versione": 1,
+  "id": "intersezione-spline-rs20-grado-2-angolo",
+  "componente": "geom2d",
+  "descrizione": "#486, RS20 (#487), PS20 (#488): Giunto fra quadratiche prolungate e incrocio delle semirette iniziali.",
+  "ingresso": {
+    "operazione": "anyIntersect",
+    "prima": {
+      "spline": {
+        "grado": 2,
+        "nodi": [
+          0,
+          0,
+          0,
+          1,
+          1,
+          1
+        ],
+        "punti_di_controllo": [
+          [
+            0,
+            0
+          ],
+          [
+            5,
+            10
+          ],
+          [
+            10,
+            0
+          ]
+        ]
+      }
+    },
+    "prolunga_prima": "extended",
+    "seconda": {
+      "spline": {
+        "grado": 2,
+        "nodi": [
+          0,
+          0,
+          0,
+          1,
+          1,
+          1
+        ],
+        "punti_di_controllo": [
+          [
+            10,
+            0
+          ],
+          [
+            13,
+            5
+          ],
+          [
+            20,
+            3
+          ]
+        ]
+      }
+    },
+    "prolunga_seconda": "extended"
+  },
+  "atteso": {
+    "punti": [
+      {
+        "punto": [
+          {
+            "valore": -50.0,
+            "tolleranza": 8.526512829121202e-11
+          },
+          {
+            "valore": -100.0,
+            "tolleranza": 1.8758328224066645e-10
+          }
+        ],
+        "contatto": "crossing",
+        "sulla_prima": {
+          "parametro": {
+            "valore": -5.0,
+            "tolleranza": 1.1368683772161603e-11
+          },
+          "posizione": "beforeStart"
+        },
+        "sulla_seconda": {
+          "parametro": {
+            "valore": -10.0,
+            "tolleranza": 1.7053025658242404e-11
+          },
+          "posizione": "beforeStart"
+        }
+      },
+      {
+        "punto": [
+          {
+            "valore": 10.0,
+            "tolleranza": 4.547473508864641e-12
+          },
+          {
+            "valore": 0.0,
+            "tolleranza": 4.547473508864641e-12
+          }
+        ],
+        "contatto": "crossing",
+        "sulla_prima": {
+          "parametro": {
+            "valore": 1.0,
+            "tolleranza": 1.1368683772161603e-12
+          }
+        },
+        "sulla_seconda": {
+          "parametro": {
+            "valore": 0.0,
+            "tolleranza": 1.1368683772161603e-12
+          }
+        }
+      }
+    ],
+    "sovrapposizioni": [],
+    "omessi_fuori_dominio": "0"
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Sui domini [0,1], A(u)=(10u,20u(1-u)) e B(v)=(10+6v+4v^2,10v-7v^2). I loro intervalli x si incontrano solo a 10: u=1, v=0, P=(10,0). Le semirette iniziali sono A(u)=(10u,20u), u<=0, e B(v)=(10+6v,10v), v<=0: 20u=10v e 10u=10+6v danno u=-5, v=-10, P=(-50,-100). Le rette tangenti al giunto hanno direzioni (10,-20) e (6,10), determinante 220 non nullo; sulle semirette iniziali il determinante è -20 non nullo. Entrambi sono incroci. Completezza: A è in 0<=x<=10,y>=0, B in 10<=x<=20,y>=0; la semiretta iniziale di A ha x<=0,y<=0, quella finale x>=10,y<=0; la semiretta iniziale di B ha x<=10,y<=0, quella finale x>=20. Queste separazioni escludono tutti gli incontri semiretta-curva tranne il giunto. Fra le quattro coppie di semirette: iniziali il punto lontano; finale A/iniziale B solo il giunto; iniziale A/finale B impossibile per x; finali: (10,0)+s(5,-10)=(20,3)+t(7,-2) implica t=-23/12<0, quindi nessun incontro. Nessun tratto o punto fuori dominio. Ordine lungo A: u=-5, poi 1. N=20. Al punto lontano E=100*2^-44: le forme a=y-2x e b=3y-5x+50 hanno |a|<3E, |b|<6E; dx=b-3a, dy=2b-5a danno errori <15E e <27E (si usa 33E per y). A ha dx/du=10 e B dx/dv=6: includendo E del punto al parametro, |du|<16E/10<2E, |dv|<16E/6<3E. Al giunto E=20*2^-44; i normali (2,1),(-5,3) hanno determinante 11: gli errori lineari sono <15E/11 e <27E/11; le correzioni quadratiche sono di ordine E^2 e inferiori a E/100, perciò 4E per coordinata è conservativo. Con dx/du=10 e dx/dv>=6 vicino al giunto, l'errore dei parametri è <5E/10 e <5E/6: si usa E per entrambi. Valori ricavati senza eseguire solid-space. E = 2^-44 * max(N, |p|), con N massimo delle coordinate assolute dei controlli (i nodi non contano); kRelativeNearestError = kRelativeSplineBand = 2^-44. Le coordinate costruite sono approssimate, mai imposte al bit. Il parametro deve dare un punto entro E dal punto restituito (AnyPosition): il suo errore include anche quello del punto. Ogni tolleranza comprende lo scarto del double scritto dal razionale esatto ed è arrotondata per eccesso. Non si impone Location vicino agli estremi. "
+  }
+}
