@@ -108,7 +108,21 @@
 // the second at the two ends of the group decides the parity of the crossings
 // in it, as the sign of f above; a corner of either spline within
 // kTinyFraction * delta of the other is a touching point when the parity is
-// even and there is no certified crossing. The shared stretches of the spans
+// even and there is no certified crossing. An end of an open spline whose
+// point lies on the other gives a side of zero, so the parity decides nothing
+// there (#486): in a group that gave no point, an end of either spline (with
+// its parameter in the box of the group) within kTinyFraction * delta of the
+// other spline is a common point, as with a segment (the decision of
+// 2026-12-08, DECISIONI.md, "Due spline con un estremo in comune"): the pair
+// of the two ends when both ends meet, otherwise the end and its nearest point
+// on the other, at the first parameter of a closed spline when that point is
+// its seam (one passage, #354). Its contact is touching when a one-sided
+// tangent line of one spline there (at an end the direction of its ray, so
+// also at a stationary end, #336) is one of the other, within the roundings,
+// and crossing otherwise. Such a point is dropped when its parameters lie
+// within those of a connected shared stretch (below): two splines in a row on
+// one line, or a cusp whose rays lie on the same ray, have the stretch and no
+// point at its end. The shared stretches of the spans
 // and of the rays, each in the direction of the first spline and in its
 // order, are merged where one goes on from the other (the start of the second
 // within delta of the end of the first, and their parameters meeting within
@@ -1953,6 +1967,9 @@ struct PairPoint {
     double v = 0.0;
     Point2 point;
     Contact contact = Contact::crossing;
+    // A common point at an end of a spline (#486): dropped when it lies on a
+    // shared stretch.
+    bool atEnd = false;
 };
 
 struct PairStretch {
@@ -2026,6 +2043,104 @@ std::pair<double, double> refinedPair(const SplineMeaning& a, const SplineMeanin
         }
     }
     return {bestU, bestV};
+}
+
+// The one-sided tangents of a spline at u, nonzero (the derivatives in
+// doubles): the direction of the ray at an end of an open spline (also at a
+// stationary end, #336); at the seam of a closed spline, the direction in which
+// it leaves its start and the one in which it arrives at its end; otherwise the
+// derivatives of the spans on the two sides of u.
+std::vector<Point2> tangentsAt(const SplineMeaning& spline, double u) {
+    std::vector<Point2> result;
+    const auto add = [&result](Point2 t) {
+        if (t.x != 0.0 || t.y != 0.0) {
+            result.push_back(t);
+        }
+    };
+    const bool atStart = u <= spline.first;
+    const bool atEnd = u >= spline.last;
+    if (!spline.closed && (atStart || atEnd)) {
+        add(approxOf(atStart ? spline.start.velocity : spline.end.velocity));
+        return result;
+    }
+    const double before = spline.closed && atStart ? spline.last : u;
+    const double after = spline.closed && atEnd ? spline.first : u;
+    const auto left = derivativesAt(spline, before, 1, SpanSide::before);
+    const auto right = derivativesAt(spline, after, 1, SpanSide::after);
+    add(Point2{left[1].x.centre, left[1].y.centre});
+    add(Point2{right[1].x.centre, right[1].y.centre});
+    return result;
+}
+
+// The contact at a common point of two splines at an end of one of them, by the
+// decision of 2026-12-08 (#486): touching when a one-sided tangent line of one
+// is one of the other (within the roundings), crossing otherwise.
+Contact endContact(const SplineMeaning& a, double u, const SplineMeaning& b, double v) {
+    for (const auto& s : tangentsAt(a, u)) {
+        for (const auto& t : tangentsAt(b, v)) {
+            const double cross = (s.x * t.y) - (s.y * t.x);
+            if (std::fabs(cross) <= 0x1p-30 * norm(s.x, s.y) * norm(t.x, t.y)) {
+                return Contact::touching;
+            }
+        }
+    }
+    return Contact::crossing;
+}
+
+// The parameter of a point of a closed spline at its seam (within tiny of its
+// start) is its first parameter: one passage (#354).
+double atSeam(const SplineMeaning& spline, double u, double tiny) {
+    if (spline.closed && distance(roundedPointAt(spline, u), spline.start.rounded) <= tiny) {
+        return spline.first;
+    }
+    return u;
+}
+
+// A common point of two splines at an end of an open spline, in a group of
+// near zones that gave no point (#486): the end, within tiny of the other
+// spline, of a or of b whose parameter lies in the box of the group. An end
+// on an end is the pair of the two ends. At such an end the side of the first
+// spline is zero, so the parity of the group decides nothing.
+std::optional<PairPoint> endOfGroup(const SplineMeaning& a, const SplineMeaning& b,
+                                    const PathBox& box, double tiny) {
+    const auto endsOf = [](const SplineMeaning& s, double lo, double hi) {
+        std::vector<const SplineEnd*> ends;
+        if (!s.closed) {
+            for (const auto* end : {&s.start, &s.end}) {
+                if (end->parameter >= lo && end->parameter <= hi) {
+                    ends.push_back(end);
+                }
+            }
+        }
+        return ends;
+    };
+    const auto endsA = endsOf(a, box.firstLower, box.firstUpper);
+    const auto endsB = endsOf(b, box.secondLower, box.secondUpper);
+    for (const auto* ea : endsA) {
+        for (const auto* eb : endsB) {
+            if (distance(ea->rounded, eb->rounded) <= tiny) {
+                return PairPoint{ea->parameter, eb->parameter, roundedPointAt(a, ea->parameter),
+                                 endContact(a, ea->parameter, b, eb->parameter), true};
+            }
+        }
+    }
+    for (const auto* ea : endsA) {
+        const auto near = nearestOn(b, ea->rounded, box.secondLower, box.secondUpper);
+        if (near.distance <= tiny) {
+            const double v = atSeam(b, near.parameter, tiny);
+            return PairPoint{ea->parameter, v, roundedPointAt(a, ea->parameter),
+                             endContact(a, ea->parameter, b, v), true};
+        }
+    }
+    for (const auto* eb : endsB) {
+        const auto near = nearestOn(a, eb->rounded, box.firstLower, box.firstUpper);
+        if (near.distance <= tiny) {
+            const double u = atSeam(a, near.parameter, tiny);
+            return PairPoint{u, eb->parameter, roundedPointAt(a, u),
+                             endContact(a, u, b, eb->parameter), true};
+        }
+    }
+    return std::nullopt;
 }
 
 // The spans of two splines (see the top of this file).
@@ -2169,6 +2284,11 @@ void splineSpans(const SplineMeaning& a, const SplineMeaning& b, double delta,
                 points.push_back(PairPoint{near.parameter, corner.parameter,
                                            roundedPointAt(a, near.parameter), Contact::touching});
                 touched = true;
+            }
+        }
+        if (!touched) {
+            if (const auto end = endOfGroup(a, b, box, tiny)) {
+                points.push_back(*end);
             }
         }
     }
@@ -2325,6 +2445,30 @@ AnyIntersections twoSplines(const SplineMeaning& a, Extension ea, const SplineMe
             points.push_back(p);
         }
     }
+    // Shared stretches, each in the direction of a.
+    for (auto& s : all.stretches) {
+        if (s.u0 > s.u1) {
+            std::swap(s.u0, s.u1);
+            std::swap(s.v0, s.v1);
+            std::swap(s.p0, s.p1);
+        }
+    }
+    std::stable_sort(all.stretches.begin(), all.stretches.end(),
+                     [](const PairStretch& p, const PairStretch& q) { return p.u0 < q.u0; });
+    all.stretches = connected(a, b, delta, all.stretches);
+    // A common point at an end of a spline that lies on a shared stretch (its
+    // end, or inside it) is not repeated in points (any_curve.hpp,
+    // AnyOverlap): its parameters on both splines within those of the stretch,
+    // up to the roundings.
+    const double tolA = 0x1p-40 * ((a.last - a.first) + std::fabs(a.first) + std::fabs(a.last));
+    const double tolB = 0x1p-40 * ((b.last - b.first) + std::fabs(b.first) + std::fabs(b.last));
+    const auto onStretch = [&](const PairPoint& p) {
+        return std::any_of(all.stretches.begin(), all.stretches.end(), [&](const PairStretch& s) {
+            return p.u >= s.u0 - tolA && p.u <= s.u1 + tolA && p.v >= std::min(s.v0, s.v1) - tolB &&
+                   p.v <= std::max(s.v0, s.v1) + tolB;
+        });
+    };
+    std::erase_if(points, [&](const PairPoint& p) { return p.atEnd && onStretch(p); });
     AnyIntersections result;
     result.omittedBeyondDomain = all.omitted;
     for (const auto& p : points) {
@@ -2336,18 +2480,7 @@ AnyIntersections twoSplines(const SplineMeaning& a, Extension ea, const SplineMe
         result.points.push_back(AnyIntersectionPoint{p.point, p.contact, splinePosition(a, p.u),
                                                      splinePosition(b, p.v)});
     }
-    // Shared stretches, each in the direction of a; two closed splines covered
-    // whole by them share all.
-    for (auto& s : all.stretches) {
-        if (s.u0 > s.u1) {
-            std::swap(s.u0, s.u1);
-            std::swap(s.v0, s.v1);
-            std::swap(s.p0, s.p1);
-        }
-    }
-    std::stable_sort(all.stretches.begin(), all.stretches.end(),
-                     [](const PairStretch& p, const PairStretch& q) { return p.u0 < q.u0; });
-    all.stretches = connected(a, b, delta, all.stretches);
+    // Two closed splines covered whole by the shared stretches share all.
     if (a.closed && b.closed && !all.stretches.empty()) {
         double covered = a.first;
         for (const auto& s : all.stretches) {
