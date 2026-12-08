@@ -1097,3 +1097,37 @@ i rimandi ai documenti che cambia.
   l'esempio e il verso inverso) e una riga in «Modifiche al piano» della
   [tappa 0.4](tappe/0.4-spline-e-curve-libere.md); la correzione si rivede
   con la lista di [CONTRATTI.md](CONTRATTI.md) prima del merge.
+
+- **2026-12-07 — Test e clang-tidy in parallelo nella CI.** Eccezione a tappa
+  aperta, dichiarata dal responsabile: la CI di una pull request era arrivata
+  a un'ora e mezza, e un job con ASan era stato interrotto al limite di 90
+  minuti. `scripts/controlla.sh` eseguiva i test e clang-tidy uno alla volta;
+  ora ne esegue uno per processore (`SS_JOBS` per cambiare il numero). Non
+  cambia che cosa si controlla: stessi test, stessi file analizzati, stesse
+  regole, e clang-tidy mostra gli errori di tutti i file invece di fermarsi al
+  primo. I limiti di tempo scritti nei test restano gli stessi.
+
+- **2026-12-08 — Due spline con un estremo in comune.** Per la
+  [issue #486](https://github.com/Matleyx78/solid-space/issues/486), trovata
+  valutando la #482, il responsabile sceglie che `intersect` di due spline dia
+  **un punto** anche dove il contratto lascia il risultato libero: quando una
+  spline non prolungata finisce nel punto comune, o le tangenti lì sono uguali.
+  È la risposta che una spline dà già con un segmento, un arco o un arco
+  d'ellisse. Il contatto è `crossing` con tangenti diverse e `touching` con la
+  stessa tangente; un punto che sta su un tratto in comune non si ripete. Il
+  contratto non cambia: la scelta la fissano i test di
+  [PS20](tappe/0.4/PS20-spline-estremo-in-comune.md), non l'archivio dei casi.
+  Dove le spline, come prese, si attraversano, il punto era già fissato da
+  `any_curve.hpp`, e PS20 corregge il codice. La decisione autorizza RS20 (#487)
+  e PS20 (#488) nella [tappa 0.4](tappe/0.4-spline-e-curve-libere.md).
+
+- **2026-12-08 — `corpus_generator_tests` non esegue più l'archivio.** Eccezione
+  a tappa aperta, dichiarata dal responsabile: il job con ASan della pull request
+  #480 è fallito due volte di fila perché quel test ha superato il suo limite di
+  tempo. Per provare gli argomenti di `solid_space_corpus_test` eseguiva tre
+  volte l'intero archivio dei casi, che cresce a ogni pacchetto di riferimenti.
+  Ora prova solo gli argomenti. Non si perde copertura: ogni caso resta un test a
+  sé, `corpus_results` esegue l'archivio una volta con `--ss-results`, e il file
+  dei risultati (intestazione, ordine, riscrittura, errori, opzioni incompatibili)
+  lo prova `value_test.cpp` con una tabella piccola. I limiti di tempo non
+  cambiano.

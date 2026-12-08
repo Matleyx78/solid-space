@@ -1,0 +1,89 @@
+{
+  "versione": 1,
+  "id": "intersezione-spline-rs20-estremo-su-interno",
+  "componente": "geom2d",
+  "descrizione": "#486, RS20 (#487), PS20 (#488): Estremo della prima sull'interno della seconda; seconda extended.",
+  "ingresso": {
+    "operazione": "anyIntersect",
+    "prima": {
+      "spline": {
+        "grado": 1,
+        "nodi": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "punti_di_controllo": [
+          [
+            0,
+            0
+          ],
+          [
+            10,
+            0
+          ]
+        ]
+      }
+    },
+    "prolunga_prima": "extended",
+    "seconda": {
+      "spline": {
+        "grado": 1,
+        "nodi": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "punti_di_controllo": [
+          [
+            10,
+            -5
+          ],
+          [
+            10,
+            10
+          ]
+        ]
+      }
+    },
+    "prolunga_seconda": "extended"
+  },
+  "atteso": {
+    "punti": [
+      {
+        "punto": [
+          {
+            "valore": 10.0,
+            "tolleranza": 8.526512829121202e-13
+          },
+          {
+            "valore": 0.0,
+            "tolleranza": 8.526512829121202e-13
+          }
+        ],
+        "contatto": "crossing",
+        "sulla_prima": {
+          "parametro": {
+            "valore": 1.0,
+            "tolleranza": 1.7053025658242404e-13
+          }
+        },
+        "sulla_seconda": {
+          "parametro": {
+            "valore": 0.3333333333333333,
+            "tolleranza": 1.1371459329723168e-13
+          },
+          "posizione": "inside"
+        }
+      }
+    ],
+    "sovrapposizioni": [],
+    "omessi_fuori_dominio": "0"
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "A(u)=(10u,0), B(v)=(10,-5+15v). L'unica soluzione è P=(10,0), u=1, v=1/3. Le rette sono perpendicolari; il punto è interno a B, lontano 5 e 10 dai suoi estremi. Il prolungamento di A attraversa B anche se B non è prolungata. Non ci sono altre soluzioni, tratti o punti fuori dominio. N=10; |dx|,|dy|<=E a meno della variazione relativa di E sotto 2^-43: si usa 3E/2. Includendo il punto al parametro, si usano 3E/10 e 3E/15 per i parametri. Si lascia libera Location su A e si verifica inside su B. Valori ricavati senza eseguire solid-space. E = 2^-44 * max(N, |p|), con N massimo delle coordinate assolute dei controlli (i nodi non contano); kRelativeNearestError = kRelativeSplineBand = 2^-44. Le coordinate costruite sono approssimate, mai imposte al bit. Il parametro deve dare un punto entro E dal punto restituito (AnyPosition): il suo errore include anche quello del punto. Ogni tolleranza comprende lo scarto del double scritto dal razionale esatto ed è arrotondata per eccesso. Non si impone Location vicino agli estremi. "
+  }
+}

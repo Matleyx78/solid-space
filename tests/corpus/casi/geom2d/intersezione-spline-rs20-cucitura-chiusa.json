@@ -1,0 +1,131 @@
+{
+  "versione": 1,
+  "id": "intersezione-spline-rs20-cucitura-chiusa",
+  "componente": "geom2d",
+  "descrizione": "#486, RS20 (#487), PS20 (#488): Estremo sulla cucitura con spigolo: un solo passaggio e il secondo incrocio interno.",
+  "ingresso": {
+    "operazione": "anyIntersect",
+    "prima": {
+      "spline": {
+        "grado": 2,
+        "nodi": [
+          0,
+          0,
+          0,
+          1,
+          2,
+          3,
+          3,
+          3
+        ],
+        "punti_di_controllo": [
+          [
+            10,
+            0
+          ],
+          [
+            14,
+            6
+          ],
+          [
+            20,
+            0
+          ],
+          [
+            14,
+            -6
+          ],
+          [
+            10,
+            0
+          ]
+        ]
+      }
+    },
+    "prolunga_prima": "extended",
+    "seconda": {
+      "spline": {
+        "grado": 1,
+        "nodi": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "punti_di_controllo": [
+          [
+            0,
+            0
+          ],
+          [
+            10,
+            0
+          ]
+        ]
+      }
+    },
+    "prolunga_seconda": "extended"
+  },
+  "atteso": {
+    "punti": [
+      {
+        "punto": [
+          {
+            "valore": 10.0,
+            "tolleranza": 4.547473508864641e-12
+          },
+          {
+            "valore": 0.0,
+            "tolleranza": 4.547473508864641e-12
+          }
+        ],
+        "contatto": "crossing",
+        "sulla_prima": {
+          "parametro": {
+            "valore": 0.0,
+            "tolleranza": 1.1368683772161603e-12
+          }
+        },
+        "sulla_seconda": {
+          "parametro": {
+            "valore": 1.0,
+            "tolleranza": 1.1368683772161603e-12
+          }
+        }
+      },
+      {
+        "punto": [
+          {
+            "valore": 18.5,
+            "tolleranza": 4.547473508864641e-12
+          },
+          {
+            "valore": 0.0,
+            "tolleranza": 4.547473508864641e-12
+          }
+        ],
+        "contatto": "crossing",
+        "sulla_prima": {
+          "parametro": {
+            "valore": 1.5,
+            "tolleranza": 1.1368683772161603e-12
+          },
+          "posizione": "inside"
+        },
+        "sulla_seconda": {
+          "parametro": {
+            "valore": 1.85,
+            "tolleranza": 1.1369571950581304e-12
+          },
+          "posizione": "afterEnd"
+        }
+      }
+    ],
+    "sovrapposizioni": [],
+    "omessi_fuori_dominio": "0"
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "La prima spline è chiusa: il suo prolungamento è se stessa. Dalla ricorrenza esatta di Cox-de Boor, sulle tre campate con t=u, u-1, u-2 rispettivamente: C0=(10+8t-t^2,12t-9t^2), C1=(17+6t-6t^2,3-6t), C2=(17-6t-t^2,-3-6t+9t^2). Per 0<=t<=1, y0=3t(4-3t) si annulla solo a t=0; y1=3-6t solo a t=1/2; y2=3(t-1)(3t+1) solo a t=1. La seconda spline prolungata L(v)=(10v,0) incontra quindi C in (10,0), u=0 equivalente a u=3, v=1, e (37/2,0), u=3/2, v=37/20. La cucitura è un solo passaggio (#354), rappresentato da u=0; nessun terzo punto, tratto o punto fuori dominio. Alla cucitura le tangenti sono (-8,12) e (8,12), entrambe diverse dall'orizzontale, e i rami stanno sui lati opposti di y=0: crossing. A u=3/2 la tangente è (0,-6): crossing. N=20, E=20*2^-44. La retta impone |dy|<=E; le pendenze locali dx/dy sono 2/3 alla cucitura e 0 al punto interno, con correzioni quadratiche <E/100. 4E per coordinata copre entrambi. Vicino alla cucitura |dx/du| è circa 8, alla radice interna |dy/du|=6: includendo il punto al parametro, |du|<5E/6<E (cucitura normalizzata a 0). Su L, |dv|<5E/10<E. Non si vincola Location vicino al giunto; inside e afterEnd al secondo incrocio sono fuori dalla fascia. Valori ricavati senza eseguire solid-space. E = 2^-44 * max(N, |p|), con N massimo delle coordinate assolute dei controlli (i nodi non contano); kRelativeNearestError = kRelativeSplineBand = 2^-44. Le coordinate costruite sono approssimate, mai imposte al bit. Il parametro deve dare un punto entro E dal punto restituito (AnyPosition): il suo errore include anche quello del punto. Ogni tolleranza comprende lo scarto del double scritto dal razionale esatto ed è arrotondata per eccesso. Non si impone Location vicino agli estremi. "
+  }
+}
