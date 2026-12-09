@@ -70,6 +70,12 @@ geom2d/src/local_order.*, winding.*            ordine intorno a un punto e parit
 geom2d/src/arrangement.*                       arrangiamento delle curve (0.3)
 geom2d/src/region_parts.*                      parti di una curva in una regione (0.3)
 geom2d/src/ellipse_meaning.*, ellipse_conic.hpp significato esatto dell’ellisse (0.3)
+geom2d/src/spline_meaning.*                    significato della spline e valutazioni con errore garantito (0.4)
+geom2d/src/bernstein.*                         operazioni e isolamento certificato delle radici in base di Bernstein (0.4)
+geom2d/src/curve_pair.*                        risolutore certificato per coppie di curve parametriche (0.4)
+geom2d/src/any_pairs.*                         interfacce e smistamento delle intersezioni fra curve qualsiasi (0.4)
+geom2d/src/spline_feet.hpp                     candidati e classificazione dei piedi sulla spline (0.4)
+geom2d/src/cubic_approximation.*               approssimazione certificata con spline cubiche (0.4)
 tests/<componente>/                            test del componente
 tests/corpus/                                  archivio dei casi di verifica (ADR 0004)
 third_party/                                   OCCT e SolveSpace, sottomoduli fissati e non modificati
@@ -78,7 +84,7 @@ docs/                                          visione, architettura, roadmap, t
 
 Ogni componente ha la sua cartella con `CMakeLists.txt` e `src/`; le intestazioni
 pubbliche nascono con la tappa che le porta. `robust` e `geom2d` hanno realizzato
-nelle tappe 0.2 e 0.3 le intestazioni del contratto con Tecnigrafo
+nelle tappe 0.2, 0.3 e 0.4 le intestazioni del contratto con Tecnigrafo
 ([ADR 0007](adr/0007-tappe-su-richiesta.md), punto 15).
 
 ## Dipendenze esterne

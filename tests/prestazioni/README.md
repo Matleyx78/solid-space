@@ -102,3 +102,29 @@ misuri il percorso voluto; i casi geometrici indipendenti restano nel corpus.
 Le ellissi quasi tangenti e il punto vicino all'evoluta restano carichi
 separati dai casi ordinari. Nessuna misura identifica da sola il filtro o
 l'algoritmo interno usato.
+
+## Spline e curve libere (tappa 0.4)
+
+Il carico lungo è una spline cubica aperta con 32 punti di controllo, nodi
+uniformi all'interno e agganciati agli estremi. I controlli sono equidistanti
+in x con piccoli scarti diadici in y dal seme. Le coppie, gli snap di
+tangenza e il raccordo usano invece brevi spline quadratiche traslate
+dal seme. L'ellisse intera ha semiassi 10 e 5. Ogni riga usa un campione e
+16 ripetizioni, tranne il disegno (8 clic, 16 ripetizioni per clic) e il taglio,
+le parallele e il raccordo (1 campione, 3 ripetizioni per riga).
+
+| Riga | Carico misurato | Obiettivo dell'ADR |
+|---|---|---|
+| `spline nearest`, `spline meetsRectangle` | Un punto vicino e una finestra che attraversa la spline a 32 controlli | ADR 0019, punto 11: qualche decina di µs per chiamata |
+| `click on drawing: 100 splines` | Ogni clic scorre i 100 ingombri già calcolati e chiama `nearest` sul candidato che interseca l'apertura del cursore. La preparazione degli ingombri non è cronometrata | ADR 0019, punto 11: meno di 1 ms per clic sull'intero disegno |
+| `spline length`, `ellipse length`, `spline pointAtDistance`, `ellipse pointAtDistance` | Lunghezza e punto a distanza 13 dall'inizio sulla spline lunga e sull'ellisse | ADR 0020, punto 7: qualche decina di µs per chiamata |
+| `intersect spline/segment`, `intersect spline/spline` | Una coppia non degenere per tipo, con attraversamento e senza prolungamenti | ADR 0021, punto 10: qualche decina di µs per coppia |
+| `intersectAlong spline / 10 circles` | Dieci bordi circolari di raggio 1, con centri sulla spline lunga. Arrivano in ordine inverso e producono due tagli ciascuno | ADR 0021, punto 10: meno di 1 ms per tutti i bordi |
+| `offsetCurve ellipse`, `offsetCurve spline` | Parallela a distanza +1 dell'ellisse e della spline lunga. Verifica l'esito `done` con pezzi presenti | ADR 0022, punto 10: qualche ms per parallela |
+| `fillet spline/segment` | Raccordo di raggio 1 tra una spline quadratica e un segmento verticale, con verifica dell'esito `found` | ADR 0022, punto 10: qualche ms per raccordo |
+| `spline tangentsFrom`, `spline perpendicularFeet` | Punto esterno sopra la spline quadratica, con soluzioni isolate | ADR 0022, punto 10: qualche decina di µs per chiamata |
+| `fitSpline tolerance 0`, `fitSpline tolerance 0.25` | Gli stessi 32 punti di passaggio diadici con le due tolleranze | ADR 0023, punto 9: qualche decina di µs a tolleranza 0, meno di 1 ms a tolleranza diversa da 0 |
+
+Anche per queste righe gli obiettivi sono indicativi e non cambiano l'esito
+del banco o della CI. La soglia della 0.4 è riportata accanto alla propria
+misura, non confluisce nella riga finale sui due gruppi di snap precedenti.

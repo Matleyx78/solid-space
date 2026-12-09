@@ -1,11 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 The solid-space authors
 
+#include "solid_space/geom2d/any_curve.hpp"
+#include "solid_space/geom2d/any_tangency.hpp"
+#include "solid_space/geom2d/arc_length.hpp"
 #include "solid_space/geom2d/boundary.hpp"
 #include "solid_space/geom2d/clipping.hpp"
 #include "solid_space/geom2d/ellipse.hpp"
+#include "solid_space/geom2d/free_offset.hpp"
 #include "solid_space/geom2d/intersection.hpp"
 #include "solid_space/geom2d/offset.hpp"
+#include "solid_space/geom2d/spline.hpp"
+#include "solid_space/geom2d/spline_fit.hpp"
 #include "solid_space/geom2d/tangency.hpp"
 #include "solid_space/robust/elementary.hpp"
 #include "solid_space/robust/tolerance.hpp"
@@ -526,6 +532,298 @@ void measureElementary(Generator& generator, Report& report) {
             report);
 }
 
+constexpr std::size_t kSplineControls = 32;
+constexpr std::string_view kSelectionGoal = "ADR 0019.11: a few tens of us";
+constexpr std::string_view kLengthGoal = "ADR 0020.7: a few tens of us";
+constexpr std::string_view kIntersectionGoal = "ADR 0021.10: a few tens of us";
+constexpr std::string_view kCommandGoal = "ADR 0022.10: a few ms";
+constexpr std::string_view kSplineSnapGoal = "ADR 0022.10: a few tens of us";
+
+[[nodiscard]] double pointChecksum(geom::Point2 point) {
+    return point.x + point.y;
+}
+
+[[nodiscard]] std::vector<geom::Point2> drawingPoints(geom::Point2 origin, Generator& generator) {
+    constexpr double kSpacing = 4.0;
+    constexpr double kHeightScale = 1.0 / 128.0;
+    std::vector<geom::Point2> points;
+    points.reserve(kSplineControls);
+    for (std::size_t index = 0; index < kSplineControls; ++index) {
+        points.push_back({origin.x + kSpacing * static_cast<double>(index),
+                          origin.y + kHeightScale * generator.coordinate()});
+    }
+    return points;
+}
+
+[[nodiscard]] geom::Spline drawingSpline(geom::Point2 origin, Generator& generator) {
+    geom::Spline spline;
+    spline.controlPoints = drawingPoints(origin, generator);
+    const auto clamp = static_cast<std::size_t>(spline.degree) + 1;
+    const auto end = spline.controlPoints.size() - clamp + 1;
+    spline.knots.insert(spline.knots.end(), clamp, 0.0);
+    for (std::size_t index = 1; index < end; ++index) {
+        spline.knots.push_back(static_cast<double>(index));
+    }
+    spline.knots.insert(spline.knots.end(), clamp, static_cast<double>(end));
+    return spline;
+}
+
+[[nodiscard]] geom::Point2 translated(geom::Point2 origin, double x, double y) {
+    return {origin.x + x, origin.y + y};
+}
+
+[[nodiscard]] geom::Spline quadraticArch(geom::Point2 origin) {
+    return {
+        2, {0, 0, 0, 1, 1, 1}, {origin, translated(origin, 4, 4), translated(origin, 8, 0)}, {}};
+}
+
+[[nodiscard]] Observation observeNearest(const geom::Result<geom::SplineNearest>& result) {
+    if (!result.hasValue()) {
+        return {};
+    }
+    const auto& value = result.value();
+    return {std::isfinite(value.distance) && value.distance >= 0.0,
+            pointChecksum(value.point) + value.distance};
+}
+
+void measureSplineSelection(Generator& generator, const geom::Spline& spline, geom::Point2 origin,
+                            Report& report) {
+    constexpr double kPickStation = 61.0;
+    constexpr double kAperture = 2.0;
+    const geom::Point2 pick{origin.x + kPickStation, origin.y + 1.0};
+    const auto nearest = [&](std::size_t) {
+        return observeNearest(geom::nearest(spline, pick));
+    };
+    measure("spline nearest", kSelectionGoal, 1, kPairRepetitions, nearest, report);
+    const auto crossing = [&](std::size_t) {
+        const auto result = geom::meetsRectangle(spline, {pick.x - kAperture, pick.y - kAperture},
+                                                 {pick.x + kAperture, pick.y + kAperture});
+        return Observation{result.hasValue() && result.value(), 1.0};
+    };
+    measure("spline meetsRectangle", kSelectionGoal, 1, kPairRepetitions, crossing, report);
+
+    // Keep the drawing's AABBs in a cache, as an editor would. Time the scan
+    // and the surviving nearest calls, not the creation of the cache.
+    struct Entity {
+        geom::Spline spline;
+        geom::AxisBox box;
+    };
+
+    constexpr std::size_t kDrawingSize = 100;
+    constexpr double kRowSpacing = 16.0;
+    std::vector<Entity> drawing;
+    for (std::size_t index = 0; index < kDrawingSize; ++index) {
+        auto entity = drawingSpline({origin.x, origin.y + kRowSpacing * static_cast<double>(index)},
+                                    generator);
+        const auto box = geom::bounds(entity);
+        if (!box.hasValue()) {
+            report.valid = false;
+            return;
+        }
+        drawing.push_back({std::move(entity), box.value()});
+    }
+    constexpr std::array<std::size_t, kSamples> kPickRows{0, 7, 23, 38, 51, 66, 82, 99};
+    const auto click = [&](std::size_t sample) {
+        const geom::Point2 cursor{pick.x,
+                                  pick.y + kRowSpacing * static_cast<double>(kPickRows.at(sample))};
+        Observation batch{true, 0.0};
+        std::size_t candidates = 0;
+        for (const auto& entity : drawing) {
+            const auto& box = entity.box;
+            if (cursor.x + kAperture < box.min.x || box.max.x < cursor.x - kAperture ||
+                cursor.y + kAperture < box.min.y || box.max.y < cursor.y - kAperture) {
+                continue;
+            }
+            const auto observation = observeNearest(geom::nearest(entity.spline, cursor));
+            batch.valid = batch.valid && observation.valid;
+            batch.checksum += observation.checksum;
+            ++candidates;
+        }
+        batch.valid = batch.valid && candidates == 1;
+        return batch;
+    };
+    measure("click on drawing: 100 splines", "ADR 0019.11: < 1000 us/click", kPickRows.size(),
+            kPairRepetitions, click, report);
+}
+
+template <typename CurveType>
+void measureCurveLength(std::string_view name, const CurveType& curve, Report& report) {
+    const auto length = [&](std::size_t) {
+        const auto result = geom::length(curve);
+        return result.hasValue()
+                   ? Observation{std::isfinite(result.value()) && result.value() > 0.0,
+                                 result.value()}
+                   : Observation{};
+    };
+    const auto station = [&](std::size_t) {
+        constexpr double kDistance = 13.0;  // Interior to both measured curves.
+        const auto result = geom::pointAtDistance(curve, geom::MeasuredFrom::start, kDistance);
+        return result.hasValue() ? Observation{true, pointChecksum(result.value().point)}
+                                 : Observation{};
+    };
+    measure(std::string(name) + " length", kLengthGoal, 1, kPairRepetitions, length, report);
+    measure(std::string(name) + " pointAtDistance", kLengthGoal, 1, kPairRepetitions, station,
+            report);
+}
+
+void measureSplineIntersections(const geom::Spline& spline, geom::Point2 origin, Report& report) {
+    const auto p = [origin](double x, double y) {
+        return translated(origin, x, y);
+    };
+    const geom::AnyCurve parabola = quadraticArch(origin);
+    const geom::AnyCurve line = geom::Segment{p(3, -2), p(3, 5)};
+    const geom::AnyCurve other =
+        geom::Spline{2, {0, 0, 0, 1, 1, 1}, {p(2, -2), p(4, 0), p(6, 5)}, {}};
+    constexpr auto kExtension = geom::Extension::none;
+    const auto pair = [&](const geom::AnyCurve& curve) {
+        const auto result = geom::intersect(parabola, kExtension, curve, kExtension);
+        if (!result.hasValue()) {
+            return Observation{};
+        }
+        const auto& value = result.value();
+        if (value.points.size() != 1 || !value.overlaps.empty() || value.omittedBeyondDomain != 0) {
+            return Observation{};
+        }
+        return observe(result);
+    };
+    measure(
+        "intersect spline/segment", kIntersectionGoal, 1, kPairRepetitions,
+        [&](std::size_t) { return pair(line); }, report);
+    measure(
+        "intersect spline/spline", kIntersectionGoal, 1, kPairRepetitions,
+        [&](std::size_t) { return pair(other); }, report);
+
+    const geom::AnyCurve host = spline;
+    std::vector<geom::AnyCurve> cutters;
+    constexpr std::size_t kCutterCount = 10;
+    constexpr double kParameterStep = 2.5;
+    constexpr double kCutterRadius = 1.0;
+    // In reverse host order; the centres sit on the curve, so each circle
+    // crosses it twice. Centre evaluation is not part of the measured cut.
+    for (std::size_t index = kCutterCount; index > 0; --index) {
+        const auto center = geom::pointAt(spline, kParameterStep * static_cast<double>(index));
+        if (!center.hasValue()) {
+            report.valid = false;
+            return;
+        }
+        cutters.emplace_back(geom::Circle{center.value(), kCutterRadius});
+    }
+    const auto along = [&](std::size_t) {
+        const auto result = geom::intersectAlong(host, kExtension, cutters, kExtension);
+        if (!result.hasValue()) {
+            return Observation{};
+        }
+        const auto& value = result.value();
+        const bool valid = value.skipped.empty() && value.overlaps.empty() &&
+                           value.omittedBeyondDomain == 0 &&
+                           value.cuts.size() == 2 * cutters.size();
+        double checksum = 0.0;
+        for (const auto& cut : value.cuts) {
+            checksum += pointChecksum(cut.point) + cut.onHost.parameter;
+        }
+        return Observation{valid, checksum};
+    };
+    measure("intersectAlong spline / 10 circles", "ADR 0021.10: < 1000 us/call", 1,
+            kLargeRepetitions, along, report);
+}
+
+template <typename CurveType>
+void measureCurveOffset(std::string_view name, const CurveType& curve, Report& report) {
+    const auto offset = [&](std::size_t) {
+        constexpr double kOffsetDistance = 1.0;
+        const auto result = geom::offsetCurve(curve, kOffsetDistance);
+        if (!result.hasValue()) {
+            return Observation{};
+        }
+        const auto& value = result.value();
+        double checksum = 0.0;
+        for (const auto& piece : value.pieces) {
+            if (piece.controlPoints.empty()) {
+                return Observation{};
+            }
+            checksum += static_cast<double>(piece.controlPoints.size()) +
+                        pointChecksum(piece.controlPoints.front());
+        }
+        return Observation{value.outcome == geom::OffsetOutcome::done && !value.pieces.empty(),
+                           checksum};
+    };
+    measure(name, kCommandGoal, 1, kLargeRepetitions, offset, report);
+}
+
+[[nodiscard]] Observation observeSplineSolutions(
+    const geom::Result<geom::SplineSolutions>& result) {
+    if (!result.hasValue()) {
+        return {};
+    }
+    const auto& value = result.value();
+    double checksum = 0.0;
+    for (const auto& point : value.points) {
+        checksum += pointChecksum(point.point);
+    }
+    return {!value.points.empty() && value.stretches.empty(), checksum};
+}
+
+void measureSplineTangency(geom::Point2 origin, Report& report) {
+    const auto p = [origin](double x, double y) {
+        return translated(origin, x, y);
+    };
+    const auto spline = quadraticArch(origin);
+    const geom::Point2 cursor = p(4, 3);
+    const auto tangents = [&](std::size_t) {
+        return observeSplineSolutions(geom::tangentsFrom(cursor, spline));
+    };
+    const auto feet = [&](std::size_t) {
+        return observeSplineSolutions(geom::perpendicularFeet(cursor, spline));
+    };
+    measure("spline tangentsFrom", kSplineSnapGoal, 1, kPairRepetitions, tangents, report);
+    measure("spline perpendicularFeet", kSplineSnapGoal, 1, kPairRepetitions, feet, report);
+
+    const geom::AnyCurve first = spline;
+    const geom::AnyCurve second = geom::Segment{p(5, -4), p(5, 6)};
+    const auto fillet = [&](std::size_t) {
+        const auto result = geom::fillet(first, p(1, 0.875), second, p(5, 5), 1.0);
+        if (!result.hasValue() || result.value().outcome != geom::TangencyOutcome::found) {
+            return Observation{};
+        }
+        return Observation{true, pointChecksum(result.value().center)};
+    };
+    measure("fillet spline/segment", kCommandGoal, 1, kLargeRepetitions, fillet, report);
+}
+
+void measureSplineFit(Generator& generator, geom::Point2 origin, Report& report) {
+    // Use equally spaced abscissae and seeded, small dyadic ordinate changes.
+    geom::FitData fit;
+    fit.points = drawingPoints(origin, generator);
+    const auto operation = [&](std::size_t) {
+        const auto result = geom::fitSpline(fit);
+        if (!result.hasValue() || result.value().controlPoints.empty()) {
+            return Observation{};
+        }
+        const auto& points = result.value().controlPoints;
+        return Observation{
+            true, static_cast<double>(points.size()) + pointChecksum(points.at(points.size() / 2))};
+    };
+    measure("fitSpline tolerance 0", "ADR 0023.9: a few tens of us", 1, kPairRepetitions, operation,
+            report);
+    fit.tolerance = 0.25;
+    measure("fitSpline tolerance 0.25", "ADR 0023.9: < 1000 us/call", 1, kPairRepetitions,
+            operation, report);
+}
+
+void measureFreeCurves(Generator& generator, Report& report) {
+    const geom::Point2 origin{generator.coordinate(), generator.coordinate()};
+    const auto spline = drawingSpline(origin, generator);
+    const geom::Ellipse ellipse{origin, {10.0, 0.0}, 0.5};
+    measureSplineSelection(generator, spline, origin, report);
+    measureCurveLength("spline", spline, report);
+    measureCurveLength("ellipse", ellipse, report);
+    measureSplineIntersections(spline, origin, report);
+    measureCurveOffset("offsetCurve ellipse", ellipse, report);
+    measureCurveOffset("offsetCurve spline", spline, report);
+    measureSplineTangency(origin, report);
+    measureSplineFit(generator, origin, report);
+}
+
 int run() {
     Generator generator;
     Report report;
@@ -545,6 +843,7 @@ int run() {
     measureNesting(generator, report);
     measureEllipses(generator, report);
     measureElementary(generator, report);
+    measureFreeCurves(generator, report);
     std::cout << "\nChecksum: " << report.checksum << "\nSnap objective: "
               << (report.snapGoalMet ? "met" : "EXCEEDED (report; no automatic failure)") << '\n';
     if (!report.valid) {
