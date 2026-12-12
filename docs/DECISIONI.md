@@ -1210,8 +1210,9 @@ i rimandi ai documenti che cambia.
       pacchetto avviabile non partito, ore tolte al percorso critico,
       interventi del responsabile evitati). Il responsabile legge la quota
       settimanale ogni mercoledì mattina e la scrive nella issue «Uso
-      settimanale degli abbonamenti», che la misura raccoglie a ogni
-      chiusura;
+      settimanale degli abbonamenti»
+      ([Tecnigrafo#1204](https://github.com/Matleyx78/tecnigrafo/issues/1204)),
+      che la misura raccoglie a ogni chiusura;
   - **rimandato:** il lavoro di riserva avviato da solo (#1197, pista 2), fino
     alla macchina locale;
   - **macchina locale** ([Tecnigrafo#1174](https://github.com/Matleyx78/tecnigrafo/issues/1174),
