@@ -914,13 +914,17 @@ std::vector<PairOutcome> Search::outcomes() const {
         if (stretch) {
             PairOutcome outcome;
             outcome.kind = PairOutcomeKind::nearStretch;
+            // The first zone is read from the leaves, not from outcome.zones:
+            // the group is not empty (skipped above), but after inlining GCC 14
+            // cannot prove that zones is, and warns of a null dereference.
+            const ParameterBox& firstZone = m_leaves[near[group.front()]].cell;
+            outcome.box = firstZone;
+            outcome.isolation = firstZone;
+            outcome.last = firstZone;
+            outcome.zones.reserve(group.size());
             for (const std::size_t k : group) {
-                outcome.zones.push_back(m_leaves[near[k]].cell);
-            }
-            outcome.box = outcome.zones.front();
-            outcome.isolation = outcome.box;
-            outcome.last = outcome.zones.front();
-            for (const ParameterBox& zone : outcome.zones) {
+                const ParameterBox& zone = m_leaves[near[k]].cell;
+                outcome.zones.push_back(zone);
                 const ParameterBox& last = outcome.last;
                 if (zone.first.upper > last.first.upper ||
                     (zone.first.upper == last.first.upper &&
