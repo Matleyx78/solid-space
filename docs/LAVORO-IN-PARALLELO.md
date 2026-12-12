@@ -118,6 +118,13 @@ dice, per ogni pacchetto:
   (valori, esiti, diagnosi), la prova a secco elenca i casi o i riferimenti di
   Tecnigrafo che ne dipendono e dice quando e come Tecnigrafo li aggiorna con
   il sottomodulo: il legame si vede solo dopo l'aggiornamento del sottomodulo.
+- **Percorso critico di Tecnigrafo in testa.** Vanno in testa, con la fascia
+  forte, i PS che sbloccano riferimenti o pacchetti di Tecnigrafo sul suo
+  percorso critico, e il piano dice quando li aspetta (onda o data
+  indicativa). Nella 0.4 l'attesa di PS11 e PS12 ha tenuto fermo il percorso
+  critico di Tecnigrafo circa 98 ore
+  ([Tecnigrafo#1197](https://github.com/Matleyx78/tecnigrafo/issues/1197);
+  [DECISIONI.md](DECISIONI.md), 2026-12-12).
 - **Pacchetti trasversali in testa.** Un pacchetto che cambia ciò che tutti i
   casi o tutti i rapporti contengono va **in testa** all'ordine; in coda solo
   con un motivo scritto nel piano e l'elenco dei casi da aggiornare; mai in

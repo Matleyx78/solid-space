@@ -103,8 +103,8 @@ nel contratto"). Allora, oltre a ciò che chiede il file del tuo lavoro:
 1. aggiungi l'etichetta `decisione` alla issue e, se c'è, alla pull request;
 2. scrivi **un solo** commento (nella pull request se c'è, altrimenti nella
    issue) che comincia con «Serve una decisione del responsabile», con il
-   problema, le scelte possibili e, come ultima riga, quella da copiare,
-   **senza la chiocciola**, e **dove** scriverla. Se proponi una correzione
+   problema, le scelte possibili, **una riga da copiare per scelta**, **senza
+   la chiocciola**, e **dove** scriverla. Se proponi una correzione
    concreta (un dato, un valore, un caso riscritto), la riga la contiene già
    scritta per intero, così chi corregge applica il dato esatto invece di
    interpretarlo. Se chiede di cambiare dei file, la riga finisce sempre con
@@ -129,6 +129,14 @@ nel contratto"). Allora, oltre a ciò che chiede il file del tuo lavoro:
 3. se il commento è nella pull request, scrivi nella issue «Serve una
    decisione del responsabile: vedi la pull request #<numero>»;
 4. togli `AA-Presa in carico` e termina, senza aspettare la CI.
+
+**Effetto pratico.** Una [decisione] su un numero o una geometria dice in una
+riga «Effetto pratico:» che cosa cambia in un disegno vero (che cosa si vede,
+il file salvato, l'esito di un comando, le entità). Sotto epsilon (ADR 0009),
+nella fascia di una soglia (ADR 0013, punto 4) o fuori dall'uso reale
+([CONTRATTI.md](../CONTRATTI.md), «Buchi visibili e no») non è una decisione:
+applica la regola e scrivila come nota non bloccante
+([DECISIONI.md](../DECISIONI.md), 2026-12-12).
 
 ## Buco nel contratto
 
@@ -160,8 +168,8 @@ Al merge la issue `contratto` si chiude e il pacchetto riparte.
 
 ### Fermate senza decisione
 
-Due fermate non chiedono niente al responsabile, quindi **non** mettono
-`decisione` ([DECISIONI.md](../DECISIONI.md), 2026-11-21):
+Tre fermate non chiedono niente al responsabile, quindi **non** mettono
+`decisione` ([DECISIONI.md](../DECISIONI.md), 2026-11-21 e 2026-12-12):
 
 - **CI da approvare:** `scripts/ci-attendi.sh` esce con 6, dopo aver scritto
   una volta «CI da approvare» nella pull request. Basta che il responsabile
@@ -172,7 +180,10 @@ Due fermate non chiedono niente al responsabile, quindi **non** mettono
   `.github/workflows/main-rosso.yml`). È il motivo estraneo del nucleo:
   scrivilo nella pull request con il rimando alla issue, non proporre una
   correzione di `main`, togli `AA-Presa in carico` e termina. Riprende chi
-  aggiorna la pull request con `main` dopo la correzione.
+  aggiorna la pull request con `main` dopo la correzione;
+- **macchina non assegnata:** un job annullato con l'annotazione «not
+  acquired» (macOS): scrivilo nella pull request, togli `AA-Presa in carico`
+  e termina.
 
 Una pull request **in conflitto con `main`**, invece, non è una fermata:
 GitHub non avvia la CI, e `scripts/ci-attendi.sh` esce con 7. Aggiorna la pull
@@ -242,6 +253,12 @@ Alla fine, in quest'ordine:
   `scripts/passa.sh <esecutore> <numero> correzioni <N>`;
 - altrimenti (solo [facoltativa] o nessuna segnalazione): etichetta `pronta`.
 
+Prima di `pronta` guarda una volta, senza aspettare: se la CI dell'ultimo
+commit non è finita e verde, scrivi la [bloccante] «CI non finita» e passa
+con `scripts/passa.sh <esecutore> <numero> correzioni <N>`; se la issue di
+`Closes #N` porta `decisione`, scrivilo nel verbale e fermati senza `pronta`
+([DECISIONI.md](../DECISIONI.md), 2026-12-12).
+
 Poi togli `AA-Presa in carico` e fermati. Non fare commit.
 
 Per una pull request con **Revisione del contratto: da fare** il verbale è
@@ -267,7 +284,9 @@ riga «Smistamento del giro N», e per ogni punto:
   risolto; il punto diventa una **[bloccante]**, o una **[fascia]** se la
   regola è la fascia;
 - **nessuna regola**: resta **[decisione]**, con l'esempio e le scelte
-  possibili.
+  possibili;
+- una [decisione] numerica senza «Effetto pratico:», o sotto soglia, diventa
+  l'applicazione della regola.
 
 Poi:
 
@@ -318,6 +337,12 @@ l'etichetta e, come ultima cosa,
 `scripts/passa.sh <revisore> <numero> revisione <N+1>`. Se il giro aveva solo
 [fascia], la fascia non chiede un altro giro ([revisione.md](revisione.md),
 «La fascia»): con la CI verde metti invece l'etichetta `pronta`.
+
+Se l'unica [bloccante] è «CI non finita», aspetta la CI: verde, metti tu
+`pronta`; rossa, correggi e passa al giro N+1. Se non correggi **tutte** le
+[bloccante], non passare: pubblica, commenta «Lavoro non completato» con
+quelle rimaste, togli l'etichetta e termina senza `decisione`; non consuma un
+giro ([DECISIONI.md](../DECISIONI.md), 2026-12-12).
 
 ## Dopo il merge
 
