@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 The solid-space authors
+# Adapted from Tecnigrafo .github/workflows/liberati.yml (pull request #1205)
+#
+# Starts every hour the free issues of the open stage (scripts/liberati.py
+# --tutte), within the limit of 8 open chains: also the ones whose last
+# dependency was closed in another repository, that no merge here frees
+# (Tecnigrafo#1197, pistes 4 and 10; docs/DECISIONI.md, 2026-12-12).
+# "Dopo il merge" starts it at the merge of the opening of a stage too.
+# scripts/avvia.sh checks the dependencies again.
+name: Liberati
+
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  avvia:
+    concurrency:
+      group: liberati
+      cancel-in-progress: false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Start the free issues
+        env:
+          GH_TOKEN_UTENTE: ${{ secrets.RELAY_PAT }}
+        run: |
+          freed="$(GH_TOKEN="$GH_TOKEN_UTENTE" python3 scripts/liberati.py --tutte)"
+          echo "Free: $freed"
+          for n in $(jq -r '.avvia[]' <<<"$freed"); do
+            bash scripts/avvia.sh "$n" "Le issue che aspettava sono chiuse."
+          done
+          beyond="$(jq -r '[.oltre[] | "#\(.)"] | join(", ")' <<<"$freed")"
+          [ -z "$beyond" ] || echo "Beyond the limit of open chains: $beyond"

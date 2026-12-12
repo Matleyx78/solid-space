@@ -285,5 +285,33 @@ class Controlli(unittest.TestCase):
         self.assertEqual([r["id"] for r in sentinella.controlli(runs)], [2])
 
 
+class DaChat(unittest.TestCase):
+    # Tecnigrafo#1143, strada B: after «Lavoro non completato» the owner
+    # starts the executor from the chat, with the model and effort he chooses.
+
+    def c(self, body, when="2026-12-12T10:00:00Z"):
+        return {"login": "Matleyx78", "body": body, "created_at": when}
+
+    def test_last_comment_decides(self):
+        self.assertTrue(sentinella.incompleto([self.c("Giro di revisione: 2"),
+                                               self.c("**Lavoro non completato**: restano 2")]))
+        self.assertFalse(sentinella.incompleto([self.c("Lavoro non completato"),
+                                                self.c("Revisione di Claude")]))
+        self.assertFalse(sentinella.incompleto([]))
+
+    def test_round_and_message(self):
+        self.assertEqual(sentinella.giro([self.c("Giro di revisione: 1"),
+                                          self.c("Giro di revisione: 2")]), 2)
+        text = sentinella.messaggio_chat("Matleyx78/solid-space", 456, "feat/ps15", "claude", 2)
+        self.assertNotIn("@", text)
+        self.assertIn("scripts/passa.sh claude 456 revisione 3", text)
+
+    def test_executor(self):
+        self.assertEqual(sentinella.executor_of({"agente:claude-2", "pacchetto"}), "claude")
+        self.assertEqual(sentinella.executor_of({"agente:codex"}), "codex")
+        self.assertIsNone(sentinella.executor_of({"agente:codex", "agente:claude"}))
+        self.assertIn("avvia-da-chat", sentinella.STOP_LABELS)
+
+
 if __name__ == "__main__":
     unittest.main()

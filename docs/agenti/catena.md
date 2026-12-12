@@ -342,7 +342,12 @@ Se l'unica [bloccante] è «CI non finita», aspetta la CI: verde, metti tu
 `pronta`; rossa, correggi e passa al giro N+1. Se non correggi **tutte** le
 [bloccante], non passare: pubblica, commenta «Lavoro non completato» con
 quelle rimaste, togli l'etichetta e termina senza `decisione`; non consuma un
-giro ([DECISIONI.md](../DECISIONI.md), 2026-12-12).
+giro ([DECISIONI.md](../DECISIONI.md), 2026-12-12). La sentinella mette poi
+`avvia-da-chat`, e il responsabile ti riavvia dalla chat: quando riprendi,
+togli `avvia-da-chat`.
+
+`scripts/passa.sh … revisione` rifiuta (esce con 4) se la CI dell'ultimo
+commit non è finita e verde: aspettala con `scripts/ci-attendi.sh` e ripeti.
 
 ## Dopo il merge
 
@@ -359,6 +364,15 @@ sono esempi e non contano, nemmeno per `Closes #N` (`scripts/catena.py`).
 L'avvio non toglie `decisione`: la toglie l'agente quando prende in carico.
 Ogni agente legge l'AGENTS.md del suo ramo: una pull request nata prima di un
 cambio di queste regole va aggiornata su `main` prima di entrare nella catena.
+
+Poi avvia anche le **issue che il merge libera** (`scripts/liberati.py`, come
+in Tecnigrafo): quelle aperte con un'etichetta `agente:` che hanno fra le
+issue delle righe «Dipende da» o «Riferimenti» una che la pull request chiude,
+e ora le hanno tutte chiuse, se non sono prese in carico, non hanno un
+commento di avvio e nessuna pull request aperta le nomina, **al più 8** catene
+aperte. Ogni ora, e al merge dell'apertura di una tappa, il workflow
+*Liberati* (`.github/workflows/liberati.yml`) avvia nello stesso modo tutte le
+issue libere della tappa aperta ([DECISIONI.md](../DECISIONI.md), 2026-12-12).
 
 ## Sentinella
 
@@ -382,3 +396,8 @@ o una correzione del contratto (il revisore è l'altro rispetto all'etichetta
 tutti gli altri casi, per esempio la chiusura della tappa, resta `ferma`. Come avvio o
 decisione conta solo un commento dell'account del responsabile, che è anche
 quello degli agenti; i commenti di altri account non contano.
+
+Su una pull request il cui ultimo commento è «Lavoro non completato» mette
+subito `avvia-da-chat`, con il messaggio da incollare nella chat
+dell'esecutore; come `decisione`, aspetta il responsabile e non diventa
+`ferma` ([DECISIONI.md](../DECISIONI.md), 2026-12-12).

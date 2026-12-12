@@ -13,6 +13,11 @@
 #     scripts/passa.sh <claude|codex> <pr> analisi
 #     scripts/passa.sh <claude|codex> <pr> smistamento
 #
+# "revisione" is refused (exit 4) while the CI of the last commit of the pull
+# request is not finished and green: a review of a commit whose CI then turns
+# red is a round wasted (Tecnigrafo#1143; docs/DECISIONI.md, 2026-12-12).
+# Wait with scripts/ci-attendi.sh, then hand over again.
+#
 # "smistamento" goes to the executor: before the label decisione, the other
 # agent checks the [decisione] of the last review against the rules already
 # written (docs/agenti/catena.md, "Smistamento"; docs/DECISIONI.md,
@@ -68,6 +73,16 @@ token="${GH_TOKEN_UTENTE:-${GH_TOKEN:-$(gh auth token 2>/dev/null || true)}}"
 if [ -z "$token" ]; then
   echo "no token: set GH_TOKEN_UTENTE or GH_TOKEN, or run gh auth login" >&2
   exit 1
+fi
+
+if [ "$kind" = revisione ]; then
+  if ! missing="$(GH_TOKEN="$token" GITHUB_REPOSITORY="$repo" \
+      python3 "$(dirname "$0")/unisci.py" --controlli "$pr")"; then
+    echo "pull request #$pr: the CI of the last commit is not finished and green" \
+      "(${missing:-unknown}): not handed over. Wait with scripts/ci-attendi.sh $pr," \
+      "then run this command again." >&2
+    exit 4
+  fi
 fi
 
 target="$pr"
