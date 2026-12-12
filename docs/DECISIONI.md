@@ -1131,3 +1131,137 @@ i rimandi ai documenti che cambia.
   dei risultati (intestazione, ordine, riscrittura, errori, opzioni incompatibili)
   lo prova `value_test.cpp` con una tabella piccola. I limiti di tempo non
   cambiano.
+
+- **2026-12-12 — Proposte di metodo della 0.8.2 e della 0.4, e perdite di
+  tempo.** Voce comune ai due repository. Nella pausa dopo la 0.8.2 di
+  Tecnigrafo e la 0.4 di solid-space il responsabile decide, una per una, le
+  proposte di [Tecnigrafo#1143](https://github.com/Matleyx78/tecnigrafo/issues/1143)
+  e di [solid-space#443](https://github.com/Matleyx78/solid-space/issues/443) e
+  le piste dell'analisi delle perdite di tempo
+  ([Tecnigrafo#1197](https://github.com/Matleyx78/tecnigrafo/issues/1197):
+  148 ore ferme nella 0.8.2, quasi sempre in attesa del responsabile). Come il
+  2026-11-28, per repository una pull request di soli documenti e una di
+  codice e CI:
+  - **regole, nella pull request di documenti**
+    ([agenti/catena.md](agenti/catena.md)):
+    - **CI non finita** (#1143, punti 2 e 4): prima di `pronta` il revisore
+      guarda una volta la CI dell'ultimo commit e la issue di `Closes #N`.
+      CI non finita o rossa: [bloccante] «CI non finita» e correzioni; se è
+      l'unica, l'esecutore aspetta la CI e mette lui `pronta`. Issue con
+      `decisione`: niente `pronta`. Scartato il punto 3 (la sentinella che
+      toglie `pronta`);
+    - **Lavoro non completato** (#1143, Codex con il modello di serie): chi
+      non corregge tutte le [bloccante] non passa alla revisione, commenta
+      «Lavoro non completato» e termina senza `decisione`; non consuma un
+      giro;
+    - **macchina non assegnata** (#1143, macOS, punto 3): un job annullato
+      con «not acquired» è la terza fermata senza `decisione`;
+    - **una riga da copiare per scelta** in ogni [decisione], così si
+      risponde anche dal telefono. Scartate le decisioni a orari fissi
+      (#1197, pista 6): sulle decisioni vere non avrebbero anticipato nessuna
+      risposta;
+    - **Effetto pratico** (Tecnigrafo#1174, R9 e D12): una [decisione] su un
+      numero o una geometria dice che cosa cambia in un disegno vero; sotto
+      la tolleranza, nella fascia o fuori dall'uso reale non è una decisione,
+      e lo smistamento la rimanda come applicazione della regola. La fascia
+      non si allarga finché casi veri non lo chiedono;
+    - **percorso critico** (#1197, pista 3): nel piano della gemella i PS che
+      sbloccano il percorso critico di Tecnigrafo vanno in testa, con la
+      fascia forte, e le issue che li aspettano dicono quando
+      ([LAVORO-IN-PARALLELO.md](LAVORO-IN-PARALLELO.md));
+    - **riferimenti** (#1143, 9 dicembre): chi scrive i riferimenti rilegge
+      i valori attesi contro le regole scritte e lo dichiara (in Tecnigrafo
+      c'era già, con `docs/verifica/domande.md` aggiunto alla lista);
+  - **nella pull request di codice e CI**, con i documenti che descrivono
+    script e workflow:
+    - `scripts/passa.sh` rifiuta il passaggio in revisione se la CI
+      dell'ultimo commit non è finita e verde (#1143, punto 1);
+      `scripts/unisci.py` non unisce se la issue di `Closes` porta
+      `decisione` (punto 4);
+    - **Codex** (#1143, strada B): si prova sempre con la menzione; dopo un
+      «Lavoro non completato» la catena mette `avvia-da-chat` con il
+      messaggio pronto e il responsabile lo avvia dalla chat, con modello e
+      impegno scelti. Scartati il dot, Codex in GitHub Actions con il piano
+      Pro e lo scambio dei ruoli con Claude; la soluzione vera è la macchina
+      locale;
+    - **macOS** (#1143, punti 1 e 2): rilancio automatico, al massimo due
+      volte per commit, dei job annullati con «not acquired»; `unisci.py`
+      aspetta invece di rifiutare e, se la pull request è indietro rispetto a
+      `main`, la aggiorna subito; la sentinella non mette `ferma` durante un
+      rilancio. Scartato macOS fuori dalle pull request (punto 4);
+    - **merge automatico** (#1197, pista 1b): ogni ora `unisci.py` unisce,
+      senza etichetta, le pull request `pronta` con tutti i controlli verdi,
+      con i controlli di oggi (revisione, `decisione` anche sulla issue,
+      «main rosso», aggiornamento con `main`). Il responsabile legge dopo il
+      merge; `AAA-UNISCI` resta per unire subito;
+    - **pacchetti liberati** (solid-space#443, Catena 7; #1197, piste 4 e
+      10): `scripts/liberati.py` anche in solid-space; nei due repository
+      gira anche ogni ora e all'apertura della tappa, e non avvia una issue
+      che aspetta un PS finché il sottomodulo di Tecnigrafo su `main` non lo
+      contiene;
+    - **riferimenti** (#1143, 9 dicembre, solo Tecnigrafo): lettura a secco
+      dei casi in attesa e controllo di forma del rapporto atteso in CI. In
+      solid-space `valida_corpus.py` controlla già la forma dei casi in
+      attesa;
+    - **misura** (#1197): lo script della issue entra in
+      `scripts/misura_pacchetti.py` di Tecnigrafo, senza doppi conteggi fra
+      issue e pull request né `decisione` rimaste su issue chiuse, con la
+      categoria «attesa della gemella» e tre misure distinte (ore con un
+      pacchetto avviabile non partito, ore tolte al percorso critico,
+      interventi del responsabile evitati). Il responsabile legge la quota
+      settimanale ogni mercoledì mattina e la scrive nella issue «Uso
+      settimanale degli abbonamenti»
+      ([Tecnigrafo#1204](https://github.com/Matleyx78/tecnigrafo/issues/1204)),
+      che la misura raccoglie a ogni chiusura;
+  - **rimandato:** il lavoro di riserva avviato da solo (#1197, pista 2), fino
+    alla macchina locale;
+  - **macchina locale** ([Tecnigrafo#1174](https://github.com/Matleyx78/tecnigrafo/issues/1174),
+    [solid-space#476](https://github.com/Matleyx78/solid-space/issues/476)):
+    confermate D3–D8; D2 segue il merge automatico; D11 senza scambio dei
+    ruoli (un tentativo con impegno più alto, poi arresto con il quesito), e
+    quindi D13 cade; D12 come sopra. D10: prove F0–F3 subito in
+    `prova-orchestratore` e, passata la F3, pilota su una catena dei
+    repository veri anche a tappa aperta, come eccezione, con ADR e regole
+    scritti prima. La macchina è la priorità. Nella
+    [Tecnigrafo#1165](https://github.com/Matleyx78/tecnigrafo/issues/1165)
+    le prove T3, T5, T6 e T8 non si fanno; resta la T10.
+
+- **2026-12-12 — Gemella della 0.8.5 anticipata.** Voce comune ai due
+  repository. La 0.8.3 e la 0.8.4 di Tecnigrafo (DWG) non chiedono niente a
+  solid-space, e nella 0.8.2 l'attesa della gemella è stata la perdita più
+  grossa sulla durata (circa 98 ore,
+  [Tecnigrafo#1197](https://github.com/Matleyx78/tecnigrafo/issues/1197)).
+  La gemella della 0.8.5 (richiesta
+  [solid-space#329](https://github.com/Matleyx78/solid-space/issues/329),
+  retini con lati di ellissi e spline) si apre durante la 0.8.3, avanza
+  durante le due tappe del DWG con valutazione, ADR, contratto e pacchetti, e
+  si chiude insieme alla 0.8.5. È una deroga ad «avanzano insieme» (ADR 0030
+  di Tecnigrafo) e cambia la decisione del
+  2026-12-01 nella [solid-space#324](https://github.com/Matleyx78/solid-space/issues/324),
+  che rimandava ADR e contratto alla gemella. Il suo piano scrive fra i
+  rischi le prestazioni indicative di PS17 della 0.4 e fissa gli obiettivi di
+  tempo dei retini con lati curvi.
+
+- **2026-12-12 — Prestazioni e prove della 0.4 al termine delle 0.8.x.** Voce
+  comune ai due repository. Il banco delle prestazioni di PS17 il
+  responsabile lo esegue in Release al termine di tutte le 0.8.x, insieme
+  alle prove manuali di Tecnigrafo; lo stesso per le prove manuali su Linux e
+  Windows della 0.4 di solid-space e per le sue parti dal lato di Tecnigrafo
+  (promemoria [Tecnigrafo#1072](https://github.com/Matleyx78/tecnigrafo/issues/1072)).
+  Se le prove mostrano un problema di prestazioni, si corregge con un lavoro
+  fuori tappa, in solid-space, in Tecnigrafo o in tutti e due. La correzione
+  di [solid-space#498](https://github.com/Matleyx78/solid-space/issues/498)
+  (falso `-Wnull-dereference` con GCC 14 in Release), entrata dopo il tag
+  `v0.4.0`, non porta una `v0.4.1`: Tecnigrafo compila solid-space senza gli
+  avvisi come errori, e il sottomodulo si sposta con la gemella successiva.
+
+- **2026-12-12 — Chiusura della 0.4 e pausa.** La tappa 0.4 è chiusa con il
+  tag `v0.4.0`: cambiano la [ROADMAP](ROADMAP.md), con la riga della gemella
+  della 0.8.5 (tappa 5, versione 0.5, in programma), le
+  [note di rilascio](rilasci/0.4.md) e la
+  [scheda](tappe/0.4-spline-e-curve-libere.md). Si chiude la
+  [#443](https://github.com/Matleyx78/solid-space/issues/443); restano aperte
+  la [#476](https://github.com/Matleyx78/solid-space/issues/476) (macchina
+  locale, gemella della Tecnigrafo#1174) e la richiesta
+  [#329](https://github.com/Matleyx78/solid-space/issues/329), per la gemella
+  anticipata.

@@ -30,6 +30,10 @@ lavoro").
   facce tangenti, spessori minimi.
 - Se il contratto non determina il valore atteso di un caso, non sceglierlo tu:
   fermati come dice AGENTS.md, "Quando fermarsi" («Un buco nel contratto»).
+- Prima della pull request rileggi ogni valore atteso contro il contratto (le
+  intestazioni e gli ADR della scheda) e scrivi nella pull request di averlo
+  fatto: la CI controlla la forma dei casi, non il loro significato
+  ([DECISIONI.md](../DECISIONI.md), 2026-12-12).
 - Una pull request che tocca solo casi di riferimento (o anche documenti e
   commenti) non si compila in locale: la verifica la fa la CI
   ([DECISIONI.md](../DECISIONI.md), 2026-11-03).
