@@ -20,7 +20,7 @@ operazioni di `kernel` passano a `naming` la genealogia che emettono.
 | Componente | Namespace | Contiene | Può usare |
 |---|---|---|---|
 | `robust` | `solid_space::robust` | tipi di base (`Point2`, `Result`), predicati esatti (2D, poi 3D), trigonometria e funzioni elementari deterministiche (`tan`, `acos`, `hypot`), politica delle tolleranze | solo libreria standard |
-| `geom2d` | `solid_space::geom2d` | curve del piano (segmento, arco, cerchio, segmento di polilinea, polilinea), intersezioni e lato, tangenze e raccordi, curva parallela, regola delle tolleranze sulle curve; regioni: contorno e isole da un punto, contorni annidati, curve tagliate sulla regione; ellisse e arco d'ellisse (fuori da `Curve`) | `robust` |
+| `geom2d` | `solid_space::geom2d` | curve del piano (segmento, arco, cerchio, segmento di polilinea, polilinea), intersezioni e lato, tangenze e raccordi, curva parallela, regola delle tolleranze sulle curve; regioni: contorno e isole da un punto, contorni annidati, curve tagliate sulla regione; ellisse e arco d'ellisse (fuori da `Curve`); spline del DXF, lunghezze e aree, intersezioni e tagli, tangenti, parallele e raccordi di curve qualsiasi, spline per punti di passaggio e unione in una spline | `robust` |
 | `naming` | `solid_space::naming` | `StableId`, grafo di genealogia, serializzazione | solo libreria standard |
 | `solver` | `solid_space::solver` | interfaccia del solver, motore su libslvs, diagnosi dei conflitti | `robust`, `geom2d` (quando serve), libslvs (privato) |
 | `kernel` | `solid_space::kernel` | forme opache, primitive, estrusione e rivoluzione, booleane, raccordi, controllo di validità, strategie di ripiego, STEP | `robust`, `naming`, `geom2d` (quando serve), OCCT (privato) |
@@ -120,3 +120,10 @@ nelle tappe 0.2, 0.3 e 0.4 le intestazioni del contratto con Tecnigrafo
 | [0016](adr/0016-tangente-arcocoseno-e-lunghezza-deterministici.md) | Tangente, arcocoseno e lunghezza di un vettore uguali su tutti i sistemi (richiesta #216, esito 3) | Accettato |
 | [0017](adr/0017-ellisse-nel-piano.md) | Distanza, punto più vicino e intersezioni dell'ellisse e dell'arco d'ellisse (richiesta #217, esito 3) | Accettato |
 | [0018](adr/0018-catena-degli-agenti.md) | Catena degli agenti avviata con un commento | Accettato |
+| [0019](adr/0019-spline-nel-piano.md) | La spline del DXF come curva del piano (richiesta #325, esito 3) | Accettato |
+| [0020](adr/0020-lunghezza-ellisse-e-spline.md) | Lunghezza d'arco, punto a una distanza e area di ellissi e spline (richiesta #327, esito 3) | Accettato |
+| [0021](adr/0021-intersezioni-e-tagli-con-ellissi-e-spline.md) | Intersezioni e tagli con ellissi e spline (richiesta #324, esito 3) | Accettato |
+| [0022](adr/0022-tangenti-parallele-e-raccordi-con-ellissi-e-spline.md) | Tangenti, perpendicolari, curve parallele e raccordi con ellissi e spline (richiesta #328, esito 3) | Accettato |
+| [0023](adr/0023-spline-per-punti-di-passaggio.md) | La spline per punti di passaggio come AutoCAD, e le curve unite in una spline (richiesta #326, esito 3) | Accettato |
+| [0024](adr/0024-due-spline-vicine-o-con-un-tratto-in-comune.md) | Le intersezioni di due spline vicine o con un tratto in comune (richiesta #466, esito 3) | Accettato |
+| [0025](adr/0025-raccordi-con-la-tangenza-sul-bordo.md) | I raccordi con la tangenza sul bordo di un pezzo di curva (richiesta #482, esito 3) | Accettato |
