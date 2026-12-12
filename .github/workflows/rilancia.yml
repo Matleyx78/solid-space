@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 The solid-space authors
+# Adapted from Tecnigrafo .github/workflows/rilancia.yml (pull request #1205)
+#
+# Runs again the jobs of the CI that GitHub cancelled without a machine for
+# them («not acquired», macOS), at most twice per run (scripts/rilancia.py;
+# Tecnigrafo#1143; docs/DECISIONI.md, 2026-12-12). A real failure is never run again.
+name: Rilancia
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions:
+  actions: write
+  checks: read
+  contents: read
+
+jobs:
+  rilancia:
+    if: >-
+      github.event.workflow_run.conclusion == 'cancelled' ||
+      github.event.workflow_run.conclusion == 'failure'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Run again the jobs without a machine
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.event.workflow_run.id }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+        run: python3 scripts/rilancia.py "$RUN" "$ATTEMPT"

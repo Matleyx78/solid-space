@@ -141,5 +141,56 @@ class AttesaDiTutti(unittest.TestCase):
         self.assertEqual(unisci.in_corso(runs), [])
 
 
+def run(id_, name, status="completed", conclusion="success", url=""):
+    return {"id": id_, "name": name, "status": status, "conclusion": conclusion,
+            "details_url": url}
+
+
+class StatoCi(unittest.TestCase):
+    # Tecnigrafo#1143, macOS: a job cancelled because GitHub found no machine is not a
+    # red CI; running checks are not a red CI either.
+
+    def test_green(self):
+        runs = [run(1, "Linux"), run(2, "Fuzz", conclusion="skipped")]
+        self.assertEqual(unisci.stato_ci(runs, lambda r: False), "verde")
+
+    def test_running_or_not_started(self):
+        self.assertEqual(unisci.stato_ci([run(1, "Linux", "queued", None)], lambda r: False),
+                         "in_corso")
+        # Tecnigrafo#1138: pushed a few seconds ago, nothing finished yet.
+        self.assertEqual(unisci.stato_ci([], lambda r: False), "in_corso")
+        self.assertEqual(unisci.stato_ci([run(1, "Fuzz", conclusion="skipped")], lambda r: False),
+                         "in_corso")
+
+    def test_cancelled_without_a_machine(self):
+        runs = [run(1, "Linux"), run(2, "macOS (Apple Clang, Release)", conclusion="cancelled")]
+        self.assertEqual(unisci.stato_ci(runs, lambda r: r["id"] == 2), "non_assegnati")
+        self.assertEqual(unisci.stato_ci(runs, lambda r: False), "rossi")
+
+    def test_a_real_failure_wins(self):
+        runs = [run(1, "Linux", conclusion="failure"),
+                run(2, "macOS (Apple Clang, Release)", conclusion="cancelled")]
+        self.assertEqual(unisci.stato_ci(runs, lambda r: True), "rossi")
+
+    def test_run_of_a_check(self):
+        url = "https://github.com/Matleyx78/solid-space/actions/runs/4711/job/815"
+        self.assertEqual(unisci.run_id(run(1, "macOS", url=url)), 4711)
+        self.assertIsNone(unisci.run_id(run(1, "macOS")))
+
+
+class Automatico(unittest.TestCase):
+    # Tecnigrafo#1197, pista 1b: every hour the pull requests with `pronta`, without the
+    # labels that keep them out.
+
+    def test_candidates(self):
+        def pull(n, *labels, draft=False):
+            return {"number": n, "draft": draft, "labels": [{"name": x} for x in labels]}
+        pulls = [pull(12, "pronta"), pull(10, "pronta"), pull(11),
+                 pull(13, "pronta", "ferma"), pull(14, "pronta", "decisione"),
+                 pull(15, "pronta", "AAA-UNISCI"), pull(16, "pronta", "avvia-da-chat"),
+                 pull(17, "pronta", draft=True)]
+        self.assertEqual(unisci.automatici(pulls), [10, 12])
+
+
 if __name__ == "__main__":
     unittest.main()

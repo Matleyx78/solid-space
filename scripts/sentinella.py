@@ -40,6 +40,15 @@
 # - the label `pronta` for references.
 # In every other case it labels `ferma`, as before.
 #
+# A pull request whose last comment, its linked issues included, begins with
+# «Lavoro non completato» (an executor that could not correct every
+# [bloccante], docs/agenti/catena.md, "Correzioni (esecutore)") gets, at the
+# first pass and without waiting for the threshold, the label `avvia-da-chat`
+# and a comment with the message to paste in the chat of the agent, which
+# starts it with the model and effort the owner chooses (Tecnigrafo#1143,
+# strada B; docs/DECISIONI.md, 2026-12-12). `avvia-da-chat` waits for the
+# owner like `decisione`, so it is never labelled `ferma`.
+#
 # Environment: GITHUB_TOKEN, GITHUB_REPOSITORY, SOGLIA_MINUTI (default 60),
 # DRY_RUN=1 to only print, GH_TOKEN_UTENTE (the RELAY_PAT secret: the
 # hand-over is a mention, and only the owner's mentions start an agent).
@@ -61,7 +70,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import catena  # noqa: E402
 
 API = "https://api.github.com"
-STOP_LABELS = {"pronta", "decisione", "ferma", "proposta"}
+STOP_LABELS = {"pronta", "decisione", "ferma", "proposta", "avvia-da-chat"}
+CHAT = "avvia-da-chat"
+INCOMPLETE = re.compile(r"^\s*\**\s*Lavoro non completato", re.IGNORECASE)
+ROUND = re.compile(r"Giro di revisione:\s*(\d+)")
 HELD = "AA-Presa in carico"
 STARTED = re.compile(r"Presa in carico|@claude|@codex", re.IGNORECASE)
 # A comment of the owner that starts an agent: a decision, a resume written by
@@ -188,6 +200,48 @@ def controlli(runs: list[dict]) -> list[dict]:
     return list(newest.values())
 
 
+def incompleto(comments: list[dict]) -> bool:
+    """True when the last comment (linked issues included, by time) is a
+    «Lavoro non completato»."""
+    return bool(comments) and INCOMPLETE.search(comments[-1]["body"]) is not None
+
+
+def giro(comments: list[dict]) -> int:
+    """The last review round written in the comments, 0 if none."""
+    rounds = [int(n) for c in comments for n in ROUND.findall(c["body"])]
+    return max(rounds, default=0)
+
+
+def messaggio_chat(repo: str, pr: int, branch: str, reviewer: str, round_: int) -> str:
+    """The comment with the message to paste in the chat of the executor.
+    No mention of an agent: in a comment it would start a session."""
+    if round_:
+        task = (f"Riprendi le correzioni del giro {round_} come dice docs/agenti/catena.md in "
+                f"\"Correzioni (esecutore)\": correggi le [bloccante] e le [fascia] ancora "
+                f"aperte, elencate nell'ultimo commento «Lavoro non completato»")
+        last = f"scripts/passa.sh {reviewer} {pr} revisione {round_ + 1}"
+    else:
+        task = ("Completa il lavoro che l'ultimo commento «Lavoro non completato» dice "
+                "mancante, come dice docs/agenti/catena.md in \"Fine del lavoro\"")
+        last = f"scripts/passa.sh {reviewer} {pr} revisione 1"
+    message = (f"Repository {repo}, pull request #{pr}, ramo {branch}. Prima di tutto esegui "
+               f"git fetch origin. Leggi AGENTS.md e seguilo alla lettera. Prendi in carico la "
+               f"pull request #{pr} e togli l'etichetta {CHAT}. {task}. Pubblica i commit con "
+               f"git push sullo stesso ramo, aspetta la CI come dice il nucleo e, con tutto "
+               f"verde, come ultima cosa: {last}")
+    return ("**Da avviare dalla chat** (sentinella): l'ultimo commento è «Lavoro non "
+            "completato». Avvia l'esecutore dalla chat, con il modello e l'impegno che "
+            "scegli, incollando:\n\n```text\n" + message + "\n```\n\n"
+            "(docs/agenti/catena.md, \"Correzioni (esecutore)\"; docs/DECISIONI.md, 2026-12-12)")
+
+
+def executor_of(labels: set[str]) -> str | None:
+    """The agent of the agente: labels of the linked issues, if only one."""
+    agents = {"claude" if l.startswith("agente:claude") else l.removeprefix("agente:")
+              for l in labels if l.startswith("agente:")}
+    return agents.pop() if len(agents) == 1 and agents <= {"claude", "codex"} else None
+
+
 class GitHub:
     def __init__(self, repo: str, token: str) -> None:
         self.repo, self.token = repo, token
@@ -271,6 +325,34 @@ def find(raw: list[dict], now: dt.datetime, soglia: int, gh,
     return found
 
 
+def da_chat(gh, repo: str, r: dict, labels_of: dict[int, set[str]], dry_run: bool) -> None:
+    """`avvia-da-chat` and the message, when the last comment of the chain of
+    pull request `r` is «Lavoro non completato». `r` gets the label in place,
+    so the rest of the pass leaves it alone."""
+    labels = {lab["name"] for lab in r["labels"]}
+    if labels & STOP_LABELS or HELD in labels:
+        return
+    linked = catena.collegate(r.get("body") or "")
+    comments = gh.comments(r["number"])
+    for n in linked:
+        comments += gh.comments(n)
+    comments.sort(key=lambda c: c["created_at"])
+    if not incompleto(comments):
+        return
+    linked_labels = set().union(*[labels_of.get(n, set()) for n in linked])
+    executor = executor_of(linked_labels)
+    if executor is None:
+        return
+    reviewer = "codex" if executor == "claude" else "claude"
+    branch = gh.call("GET", f"/pulls/{r['number']}")["head"]["ref"]
+    print(f"PR #{r['number']}: lavoro non completato, {CHAT}")
+    r["labels"].append({"name": CHAT})
+    if not dry_run:
+        gh.call("POST", f"/issues/{r['number']}/labels", {"labels": [CHAT]})
+        gh.call("POST", f"/issues/{r['number']}/comments",
+                {"body": messaggio_chat(repo, r["number"], branch, reviewer, giro(comments))})
+
+
 def hand_over(repo: str, number: int, reviewer: str) -> bool:
     """Write the hand-over with scripts/passa.sh, as the owner."""
     script = Path(__file__).resolve().parent / "passa.sh"
@@ -292,6 +374,10 @@ def main() -> int:
     dry_run = os.environ.get("DRY_RUN") == "1"
     now = dt.datetime.now(dt.timezone.utc)
     raw = gh.call("GET", "/issues?state=open&per_page=100")
+    labels_of = {r["number"]: {lab["name"] for lab in r["labels"]} for r in raw}
+    for r in raw:
+        if "pull_request" in r:
+            da_chat(gh, repo, r, labels_of, dry_run)
     for it, text, step in find(raw, now, soglia, gh, repo.split("/")[0]):
         kind = "PR" if it.is_pr else "issue"
         if step is not None:

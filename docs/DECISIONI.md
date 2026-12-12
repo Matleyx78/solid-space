@@ -1197,8 +1197,9 @@ i rimandi ai documenti che cambia.
     - **pacchetti liberati** (solid-space#443, Catena 7; #1197, piste 4 e
       10): `scripts/liberati.py` anche in solid-space; nei due repository
       gira anche ogni ora e all'apertura della tappa, e non avvia una issue
-      che aspetta un PS finché il sottomodulo di Tecnigrafo su `main` non lo
-      contiene;
+      che aspetta un PS finché non ha la sua riga «Sottomodulo di
+      solid-space», che il pacchetto usa per spostare il sottomodulo e che il
+      workflow orario scrive prima di avviare;
     - **riferimenti** (#1143, 9 dicembre, solo Tecnigrafo): lettura a secco
       dei casi in attesa e controllo di forma del rapporto atteso in CI. In
       solid-space `valida_corpus.py` controlla già la forma dei casi in
