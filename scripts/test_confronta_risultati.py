@@ -32,6 +32,14 @@ class ComparisonTests(unittest.TestCase):
             (directory / 'risultati.txt').write_bytes(b'# casi: 0\n')
         self.assertEqual(self.run_comparison().returncode, 0)
 
+    def test_two_systems_are_enough_and_one_is_not(self):
+        self.directories = self.directories[:2]
+        result = self.run_comparison()
+        self.assertEqual(result.returncode, 0)
+        self.assertIn('all 2 systems', result.stdout)
+        self.directories = self.directories[:1]
+        self.assertEqual(self.run_comparison().returncode, 2)
+
     def test_different_byte_reports_system_and_row(self):
         path = self.directories[1] / 'risultati.txt'
         path.write_bytes(path.read_bytes().replace(b'0x1p+0', b'0x1p+1'))

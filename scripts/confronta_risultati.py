@@ -63,14 +63,16 @@ def compare(directories):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('directories', type=Path, nargs=3)
+    parser.add_argument('directories', type=Path, nargs='+')
     args = parser.parse_args()
+    if len(args.directories) < 2:
+        parser.error('at least two system directories are needed')
     try:
         compare(args.directories)
     except ValueError as error:
         print(error, file=sys.stderr)
         return 1
-    print('ADR 0008: all three systems have complete, byte-identical corpus results.')
+    print(f'ADR 0008: all {len(args.directories)} systems have complete, byte-identical corpus results.')
     return 0
 
 
