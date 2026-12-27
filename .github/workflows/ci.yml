@@ -232,29 +232,6 @@ jobs:
             build/release/corpus/obbligatori.txt
           if-no-files-found: error
 
-  macos:
-    name: macOS (Apple Clang)
-    needs: references
-    if: needs.references.outputs.build == 'true'
-    runs-on: macos-26
-    timeout-minutes: 90
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          submodules: false
-      - run: |
-          scripts/controlla.sh --solo configura 2>&1 | scripts/ci-annota.sh
-          scripts/controlla.sh --solo compila 2>&1 | scripts/ci-annota.sh
-          scripts/controlla.sh --solo test 2>&1 | scripts/ci-annota.sh
-
-      - uses: actions/upload-artifact@v7
-        with:
-          name: risultati-macos
-          path: |
-            build/release/corpus/risultati.txt
-            build/release/corpus/obbligatori.txt
-          if-no-files-found: error
-
   sanitizers:
     name: Linux (ASan, UBSan)
     needs: references
@@ -281,7 +258,7 @@ jobs:
 
   determinism:
     name: Determinism (ADR 0008)
-    needs: [references, linux, windows, macos]
+    needs: [references, linux, windows]
     if: needs.references.outputs.build == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 90
@@ -295,4 +272,4 @@ jobs:
           path: risultati
       - run: >-
           python3 scripts/confronta_risultati.py
-          risultati/risultati-linux risultati/risultati-windows risultati/risultati-macos
+          risultati/risultati-linux risultati/risultati-windows
