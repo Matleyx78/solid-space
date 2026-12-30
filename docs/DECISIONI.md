@@ -1299,3 +1299,34 @@ i rimandi ai documenti che cambia.
   catena»; [LAVORO-IN-PARALLELO.md](LAVORO-IN-PARALLELO.md), «Le linee». Vengono
   dalla [#476](https://github.com/Matleyx78/solid-space/issues/476) e dalla
   [Tecnigrafo#1174](https://github.com/Matleyx78/tecnigrafo/issues/1174).
+
+- **2026-12-30 — Contratto dei retini con lati curvi.** La revisione
+  [#505](https://github.com/Matleyx78/solid-space/issues/505) aggiorna
+  [ADR 0026](adr/0026-regioni-con-lati-di-ellissi-e-spline.md) e
+  [any_region.hpp](../geom2d/include/solid_space/geom2d/any_region.hpp).
+  Il responsabile decide:
+
+  1. La fascia usa i soli dati coinvolti in ciascun giudizio geometrico.
+     Le curve che concorrono allo stesso vertice si considerano insieme
+     ([#506](https://github.com/Matleyx78/solid-space/issues/506)).
+  2. Un tratto esattamente condiviso conta una volta nell'arrangiamento di
+     `detectBoundary`. Nei contorni dati si conservano le percorrenze per
+     la parità. Due contorni identici danno il conflitto `same` in
+     `nestContours` e si annullano in `clipToRegion`. I tratti comuni si
+     perturbano insieme
+     ([#507](https://github.com/Matleyx78/solid-space/issues/507)).
+  3. L'occhio chiuso da un autoincrocio è un pezzo, o due se attraversa
+     l'inizio di una spline chiusa. Il pezzo che coincide con l'intera
+     spline ne conserva i `double`
+     ([#508](https://github.com/Matleyx78/solid-space/issues/508)).
+  4. Fra le percorrenze di uno stesso tratto accreditato a una spline si
+     sceglie quella che tiene insieme più tratti consecutivi nel verso del
+     contorno e rispetta la cucitura. A parità vale il parametro iniziale
+     minore in ordine esatto. Le percorrenze ridondanti si escludono dal
+     contorno restituito
+     ([#509](https://github.com/Matleyx78/solid-space/issues/509)).
+  5. Se una giunzione rettilinea implicita non rappresenta una catena di
+     collegamenti, i collegamenti si restituiscono come lati `Segment` con
+     origine di link, in ordine di percorrenza. Un collegamento singolo è
+     rappresentato dalla giunzione
+     ([#510](https://github.com/Matleyx78/solid-space/issues/510)).

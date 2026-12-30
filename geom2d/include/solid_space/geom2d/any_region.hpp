@@ -25,18 +25,24 @@
 // function; the rule at the top of curves.hpp on data of magnitude below
 // 2^-50 holds here too.
 //
-// Bands (ADR 0013, point 4; ADR 0019, point 4; ADR 0026, point 4). Let
-// delta = kRelativeSplineBand * N, with N the largest of the magnitudes of
-// the curves concerned (curves.hpp, ellipse.hpp, spline.hpp) and of the
-// absolute coordinates of the point concerned. An outcome is free where it
-// would change if some of these data were shifted by up to delta:
+// Bands (ADR 0013, point 4; ADR 0019, point 4; ADR 0026, point 4).
+// Use delta = kRelativeSplineBand * N for each geometric decision. N is the
+// largest of the magnitudes of the curves involved in that decision
+// (curves.hpp, ellipse.hpp, spline.hpp) and the absolute coordinates of the
+// points involved. Curves that meet at the same vertex are considered
+// together for one coherent decision. A distant curve that does not take
+// part in a decision cannot enlarge its band. An outcome is free where it
+// would change if some of the data involved were shifted by up to delta:
 // - in every function, the control points of a spline;
 // - in nestContours and clipToRegion, an end of a piece of a CurveLoop that
 //   is not a double of the data (see CurveLoop);
 // - in detectBoundary, the centre and the two semi-axis vectors of an
 //   ellipse, as its Arcs already move there (boundary.hpp, "Bands").
-// Curves that share a stretch exactly are shifted together: a curve drawn
-// twice counts once. Everywhere else the outcome is fixed. In particular
+// Curves that share a stretch exactly are shifted together. In
+// detectBoundary each shared stretch counts once in the arrangement. In
+// nestContours and clipToRegion every traversal of the given loops counts
+// towards parity, including repeated traversals of a shared stretch.
+// Everywhere else the outcome is fixed. In particular
 // nestContours and clipToRegion are exact about ellipses: a line tangent to
 // an ellipse touches it, for the doubles given. A free outcome is still
 // coherent (it is the outcome of the data shifted in one of those ways) and
@@ -87,7 +93,8 @@ struct CurveLoopPiece {
 /// Circle, a whole ellipse and a closed spline start and end at their start.
 ///
 /// The inside of a CurveLoop is even-odd, as for a Polyline: pieces may cross
-/// each other, or themselves.
+/// each other, or themselves. Two traversals of the same stretch cancel
+/// each other in the parity count.
 struct CurveLoop {
     std::vector<CurveLoopPiece> pieces;
 };
@@ -117,10 +124,13 @@ struct AnyRegionLoop {
     /// a CurveLoop.
     AnyLoop loop;
     /// One entry per piece, in order. For a Circle or a Polyline as in
-    /// RegionLoop. For a CurveLoop entry i is about pieces[i]: source is
-    /// always curve, and reversed says whether the loop runs against the
-    /// direction of the input curve, whatever the kind of the piece (so it is
-    /// equal to pieces[i].reversed only for an Ellipse and a Spline).
+    /// RegionLoop. For a CurveLoop entry i is about pieces[i]. A link has
+    /// source link, the two input indices and reversed false, as in
+    /// LoopPieceOrigin. An explicit spline extension has source curve and
+    /// both indices equal to the input spline's index. For source curve,
+    /// reversed says whether the loop runs against the direction of the input
+    /// curve, whatever the kind of the piece (so it is equal to
+    /// pieces[i].reversed only for an Ellipse and a Spline).
     std::vector<LoopPieceOrigin> origins;
     /// As in RegionLoop.
     std::size_t depth = 0;
@@ -175,7 +185,14 @@ struct DetectedAnyBoundary {
 ///    as extended in step 3.
 /// 5. Arrangement. As there. A spline that passes twice through a point is
 ///    split there, as two curves that meet; a stretch that it runs twice is a
-///    single piece.
+///    single stretch in the arrangement. If a stretch is credited to a
+///    spline that traverses it more than once, choose the traversal that
+///    keeps the most consecutive stretches of that spline in one piece in
+///    the direction of the loop, subject to the split at the start of a
+///    closed spline below. At a tie, compare the lower bounds of the traversal
+///    parameter intervals in exact parameter order and choose the smaller one.
+///    The returned pieces follow the chosen traversals so that a repeated
+///    traversal cannot change the parity of the loop.
 /// 6. and 7. As there.
 ///
 /// The returned loops all run counterclockwise. A loop with no stretch
@@ -184,8 +201,14 @@ struct DetectedAnyBoundary {
 /// - its pieces are the stretches of step 5 in the order of the loop,
 ///   starting with the first one that starts at or after the vertex that is
 ///   smallest in lexicographic order of (x, y);
-/// - a link is not listed: the joint between the pieces before and after it
-///   stands for it. So is the extension of an open spline, which is straight;
+/// - an implicit joint stands for a single link or spline extension between
+///   listed pieces. A chain between listed pieces may contain links, spline
+///   extensions, or both. It becomes a joint if every point of the chain is
+///   within the local delta of the straight joint between its ends. If a
+///   point lies farther away, keep the links and extensions as explicit
+///   Segment pieces in loop order, with the origins described in
+///   AnyRegionLoop. The choice is free where shifting the data within the
+///   band above changes it;
 /// - stretches of the same ellipse or spline that follow each other along
 ///   that curve, in the same direction, form one piece: a curve that ends on
 ///   it or touches it from the other side does not split it. A stretch that
@@ -204,9 +227,11 @@ struct DetectedAnyBoundary {
 ///   those of AnyPosition (any_curve.hpp) at the other vertices, and a Spline
 ///   is part() (spline.hpp) between them;
 /// - a stretch all of whose points lie within delta of one of its ends is not
-///   listed: a joint stands for it. A loop left with no piece is not returned
-///   (band). The loop that a spline closes by crossing itself is a single
-///   piece, which starts and ends at the crossing.
+///   listed: a joint stands for it. The chain rule above takes precedence for
+///   explicit links and spline extensions. A loop left with no piece is not
+///   returned (band). An eye closed by a spline crossing itself is one piece
+///   with both ends at the crossing. If it passes through the start of a
+///   closed spline, its two pieces meet at the crossing and at that start.
 ///
 /// Errors. Each piece is within kRelativeLoopError * max(M, S) of the exact
 /// stretch it stands for (region.hpp, with the same M and S), or as
@@ -241,7 +266,8 @@ struct DetectedAnyBoundary {
 /// Exact but for the bands at the top of this header: about two contours
 /// without splines and without rounded ends (whole ellipses, circles,
 /// polylines) every answer is exact, tangencies included. Two splines with
-/// exactly the same points are the same contour.
+/// exactly the same points are the same contour. Identical contours give
+/// ContourConflictKind::same.
 ///
 /// Symmetric: swapping two contours swaps their places in the result, and
 /// changes nothing else.
@@ -255,9 +281,9 @@ struct DetectedAnyBoundary {
 ///
 /// The hosts are Segments, taken as given or, with Extension::extended, as
 /// their whole lines, and checked as in clipping.hpp; curved hosts are not
-/// taken here. The region is the
-/// even-odd region of the loops kept, as in clipToRegion of clipping.hpp. The
-/// cuts, the classes and the stretches are those of its steps 1-3, exact but
+/// taken here. The kept loops define an even-odd region as in clipToRegion of
+/// clipping.hpp, so two identical loops cancel. The cuts, the classes and
+/// the stretches are those of its steps 1-3, exact but
 /// for the bands at the top of this header: a line that passes through a
 /// vertex or a joint, or that touches an ellipse, from inside to inside does
 /// not split its stretch, and an odd number of cuts never leaves a stretch

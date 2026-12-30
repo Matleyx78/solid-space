@@ -2,6 +2,10 @@
 
 - **Stato:** Accettato
 - **Data:** 2026-12-29
+- **Corretto:** 2026-12-30 — decisioni della revisione del contratto #505
+  sulla scala locale della fascia (#506), sulla parità (#507), sulla
+  cucitura (#508), sulle percorrenze multiple (#509) e sulle catene di
+  collegamenti (#510).
 - **Richiesta:** #329 — da Tecnigrafo: tappa 0.8.5 (nata nel piano della 0.8.2,
   Matleyx78/tecnigrafo#1079)
 - **Esito:** 3 pezzo nostro
@@ -97,7 +101,7 @@ I punti indicati sono esempi; i valori li scrive il pacchetto di riferimenti.
 | le righe di H1–H4 (`ANSI31`, `ANSI37`, `NET`) | `clipToRegion` con i contorni letti dal file o trovati: i tratti dentro la regione e fuori dalle isole; una riga per un vertice con un vuoto dà un tratto solo o nessuno, mai uno aperto |
 | una riga tangente a un'ellisse nei `double` dati | la tocca (esatto): il tratto non si spezza |
 | una riga tangente a una spline | nella fascia: un tratto, o due separati da un vuoto piccolissimo |
-| una spline che si incrocia da sola, punto in un occhio | `enclosed`: l'occhio, un `CurveLoop` di un pezzo che comincia e finisce nell'incrocio |
+| una spline che si incrocia da sola, punto in un occhio | `enclosed`: l'occhio, un `CurveLoop` di un pezzo con entrambi gli estremi nell'incrocio, oppure di due pezzi che si incontrano anche all'inizio della spline chiusa se l'occhio lo attraversa |
 | un contorno curvo con un vuoto più largo della tolleranza | `notEnclosed`, con gli estremi liberi, come oggi |
 
 ## Alternative considerate
@@ -117,8 +121,8 @@ I punti indicati sono esempi; i valori li scrive il pacchetto di riferimenti.
   più. La giunzione segue la regola di
   `Polyline` presa come chiusa. Se un vuoto grande è accettabile lo decide
   Tecnigrafo, che controlla già i lati alla lettura.
-- **I collegamenti come lati a sé**, come nelle polilinee di oggi: H1 avrebbe
-  tre lati invece dei due di AutoCAD, uno lungo 1,8e-14.
+- **Un lato per ogni collegamento anche quando basta una giunzione:** H1
+  avrebbe tre lati invece dei due di AutoCAD, uno lungo 1,8e-14.
 - **Un lato per ogni tratto dell'arrangiamento**, anche per ellissi e spline:
   un'altra curva che tocca l'ellisse dall'esterno la dividerebbe, e con una
   spline la divisione dipenderebbe dalla fascia.
@@ -152,16 +156,22 @@ I punti indicati sono esempi; i valori li scrive il pacchetto di riferimenti.
    quella di oggi, bit per bit. Le funzioni di oggi restano per chi le chiama
    già.
 4. **Le fasce**, larghe δ = `kRelativeSplineBand` · N come nell'ADR 0019,
-   punto 4. Un esito è libero dove cambierebbe spostando di δ:
+   punto 4. Per ogni giudizio geometrico N è il massimo delle magnitudini
+   delle sole curve coinvolte e dei valori assoluti delle coordinate dei
+   punti coinvolti. Le curve che concorrono allo stesso vertice si considerano
+   insieme per una decisione coerente. Una curva lontana e ininfluente lascia
+   la fascia com'è. Un esito è libero dove cambierebbe spostando fino a δ:
    - i punti di controllo di una spline, in tutte e tre le funzioni;
    - un estremo arrotondato di un pezzo (arco, arco d'ellisse, spline non
      agganciata), in `nestContours` e `clipToRegion`;
    - centro e semiassi di un'ellisse, in `detectBoundary`, come già gli archi.
 
    In `nestContours` e `clipToRegion` l'ellisse resta **esatta**, tangenze
-   comprese. Curve con un tratto esattamente in comune si spostano insieme: una
-   curva disegnata due volte conta una volta. Un esito libero resta coerente:
-   è quello di dati spostati così, mai un contorno aperto o un tratto infinito.
+   comprese. Curve con un tratto esattamente in comune si spostano insieme.
+   In `detectBoundary` quel tratto conta una volta nell'arrangiamento. In
+   `nestContours` e `clipToRegion` ogni percorrenza dei contorni dati conta
+   per la parità. Un esito libero resta coerente con uno spostamento ammesso
+   dei dati, con contorni chiusi e tratti finiti.
 
    La fascia dell'ellisse in `detectBoundary` è un'eccezione, decisa dal
    responsabile il 2026-12-30, alla sua decisione del 2026-12-01 nella #329
@@ -171,7 +181,13 @@ I punti indicati sono esempi; i valori li scrive il pacchetto di riferimenti.
    i collegamenti chiudono anche i due estremi della stessa curva; il
    prolungamento segue l'ellisse, o la semiretta della spline; una spline si
    divide dove si incrocia o si tocca da sola, e un suo estremo si collega
-   anche alla spline stessa.
+   anche alla spline stessa. Se un tratto è accreditato a una spline che lo
+   percorre più volte, si sceglie il passaggio che tiene insieme più tratti
+   consecutivi della spline in un pezzo nel verso del contorno, rispettando
+   il taglio all'inizio della spline chiusa (punto 6). A parità si confrontano
+   in ordine esatto gli estremi inferiori degli intervalli parametrici delle
+   percorrenze e si sceglie il minore.
+   Il pezzo segue la percorrenza scelta, preservando la parità del contorno.
 6. **I contorni restituiti.** Un contorno senza lati d'ellisse o di spline è un
    `Circle` o una `Polyline` come oggi. Gli altri sono `CurveLoop`, in senso
    antiorario, dal vertice minore:
@@ -182,15 +198,30 @@ I punti indicati sono esempi; i valori li scrive il pacchetto di riferimenti.
      un altro ha i parametri dell'ADR 0021 o viene da `part()`;
    - i tratti consecutivi della stessa ellisse o spline sono un pezzo solo; un
      tratto che passa per l'inizio di una spline chiusa ne dà due, perché
-     `part()` lì può non avere risposta (pesi oltre il dominio, #444);
-   - collegamenti e pezzi più corti della fascia non si elencano: al loro posto
-     c'è la giunzione.
+     `part()` lì può non avere risposta (pesi oltre il dominio, #444).
+     L'occhio chiuso da un autoincrocio è un pezzo con entrambi gli estremi
+     nell'incrocio, oppure due se passa per l'inizio della spline chiusa.
+     Il pezzo che coincide con tutta la spline conserva i suoi `double`;
+   - tra due pezzi elencati, una giunzione implicita rappresenta un singolo
+     collegamento o prolungamento di spline. Rappresenta anche una catena
+     di tratti consecutivi, di collegamento o di prolungamento di spline,
+     se ogni suo punto dista al più il δ locale dalla giunzione rettilinea
+     fra gli estremi della catena. Se un punto dista di più, la catena si
+     conserva come lati `Segment` espliciti in ordine di percorrenza.
+     I collegamenti hanno origine `LoopPieceSource::link`. I prolungamenti
+     hanno origine `LoopPieceSource::curve`, entrambi gli indici della spline
+     e `reversed` vero se il contorno li percorre contro il verso della spline.
+     La scelta è libera dove cambia spostando i dati entro la fascia del
+     punto 4. Una giunzione rappresenta anche un pezzo i cui punti sono tutti
+     entro δ da un estremo, salvo i collegamenti e i prolungamenti che la
+     regola della catena conserva come lati espliciti.
 7. **`nestContours`** ha le definizioni dell'ADR 0014, punto 7, con i contorni
    di ogni tipo: un'ellisse intera e una spline chiusa sono `CurveLoop` di un
-   pezzo.
+   pezzo. Due contorni identici sono in conflitto `same`.
 8. **`clipToRegion`** prende **solo ospiti diritti** (`Segment`, presi com'è o
-   come rette intere) e ha i tre passi e i due elenchi dell'ADR 0015. Dove la
-   riga incontra una spline il punto sta entro `kRelativeNearestError` · N,
+   come rette intere) e ha i tre passi e i due elenchi dell'ADR 0015. Due
+   contorni identici si annullano nella parità della regione. Dove la riga
+   incontra una spline il punto sta entro `kRelativeNearestError` · N,
    altrove valgono gli errori di oggi.
 9. **Prestazioni**, obiettivi da misurare nella tappa con il banco di prova sul
    computer del responsabile, in Release:
@@ -291,6 +322,9 @@ e di `Loop` chiamino ancora le funzioni accettate.
   7. il banco delle prestazioni e i documenti.
 
   I gruppi 2–3 e 4–5 non dipendono l'uno dall'altro e vanno in parallelo.
+- **Modifiche al piano 0.5 da registrare alla stesura.** Le schede
+  interessate recepiscono le decisioni #506–#510, con i casi della revisione
+  del contratto #505 per i riferimenti.
 - Fuori da questa richiesta: punto 11; i motivi, i tratteggi, le sfumature e la
   lettura e scrittura del DXF, che sono di Tecnigrafo.
 
