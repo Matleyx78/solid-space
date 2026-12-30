@@ -1330,3 +1330,20 @@ i rimandi ai documenti che cambia.
      origine di link, in ordine di percorrenza. Un collegamento singolo è
      rappresentato dalla giunzione
      ([#510](https://github.com/Matleyx78/solid-space/issues/510)).
+
+- **2026-12-30 — Piano della tappa 0.5.** Il responsabile approva tre scelte
+  del [piano](tappe/0.5-retini-con-lati-curvi.md), sezione 5:
+
+  1. **RS0**, un pacchetto di riferimenti solo per registrare
+     `autocad-retini-curvi` in `sorgenti.json`: eccezione a «ogni RN al suo PN»,
+     come nella 0.4. Senza, tre blocchi di riferimenti sarebbero in catena sullo
+     stesso file.
+  2. **Banco e prove manuali al termine delle 0.8.x** di Tecnigrafo, insieme a
+     quelli della 0.4 (2026-12-12): la 0.5 si chiude senza le misure, e uno
+     sforamento si corregge con un lavoro fuori tappa.
+  3. **Un secondo file di AutoCAD**, `autocad-retini-curvi-2`, per i
+     comportamenti che l'[ADR
+     0026](adr/0026-regioni-con-lati-di-ellissi-e-spline.md) dà per non provati:
+     un lato curvo toccato da fuori e una spline che si incrocia, con in più una
+     spline chiusa percorsa attraverso il suo inizio. Non blocca l'apertura della
+     tappa, e una differenza dal contratto diventa una issue.
