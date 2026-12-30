@@ -1,0 +1,155 @@
+;Tecnigrafo - autocad-retini-curvi-2, after autocad-retini-curvi
+;Hatches with curved sides, from an internal point (command line -HATCH of
+;AutoCAD 2021, accoreconsole). Millimetres. The curves stay in the file.
+;H1 (x 15 to 66): upper half of an ellipse (center 40.3,30.6, axes 24.7 and
+;  11.8) closed by a line; a line from 63.4,52.7 comes from outside and ends
+;  on the elliptical arc (_nea near 52.65,40.82). ANSI31, internal point
+;  40.3,36.2.
+;H2 (x 110 to 176): a spline from five fit points closed by three lines; a
+;  line from 128.6,58.9 comes from outside and ends on the spline (_nea near
+;  135.4,45.6). ANSI37 scale 0.8, internal point 142.7,26.3.
+;H3 (x 222 to 296): a closed spline shaped as an eight, from six fit points,
+;  start at 222.4,32.6 on the left eye. Left eye ANSI31 scale 1.5 angle 15,
+;  internal point 236.4,32.3; right eye NET, internal point 282.6,32.4.
+;H4 (x 330 to 375): a closed spline from five fit points, start at
+;  330.6,31.4, cut by the line 351.3,8.4 - 359.6,54.7. ANSI32 scale 1.2,
+;  internal point 341.2,32.7: the boundary passes through the start of the
+;  spline.
+;HPNAME, HPSCALE, HPANG, HPISLANDDETECTION go back to the values they had
+;before the recipe.
+CMDECHO
+1
+(setq tg-hp (list (getvar "HPNAME") (getvar "HPSCALE") (getvar "HPANG") (getvar "HPISLANDDETECTION")))
+;--- H1 curves: elliptical arc 0-180 and its chord
+_ELLIPSE
+_A
+_C
+_non
+40.3,30.6
+_non
+65.0,30.6
+11.8
+0
+180
+_LINE
+_non
+15.6,30.6
+_non
+65.0,30.6
+
+;--- H2 curves: spline and three lines under it
+_SPLINE
+_non
+110.4,30.2
+_non
+125.7,48.3
+_non
+145.2,40.6
+_non
+160.8,52.4
+_non
+175.3,30.2
+
+
+
+_LINE
+_non
+175.3,30.2
+_non
+175.3,15.4
+_non
+110.4,15.4
+_non
+110.4,30.2
+
+;--- H3 curve: closed spline shaped as an eight
+_SPLINE
+_non
+222.4,32.6
+_non
+240.3,44.8
+_non
+277.2,19.6
+_non
+295.6,31.8
+_non
+277.9,45.3
+_non
+240.6,19.2
+_C
+
+;--- H4 curves: closed spline and the line that cuts it
+_SPLINE
+_non
+330.6,31.4
+_non
+345.2,47.9
+_non
+368.7,44.3
+_non
+374.1,24.6
+_non
+352.8,15.2
+_C
+
+_LINE
+_non
+351.3,8.4
+_non
+359.6,54.7
+
+_ZOOM
+_E
+;--- the lines that touch H1 and H2 from outside: they end on the curve (_nea)
+_LINE
+_non
+63.4,52.7
+_nea
+52.65,40.82
+
+_LINE
+_non
+128.6,58.9
+_nea
+135.4,45.6
+
+;--- hatches from an internal point, island detection Normal
+(setvar "HPISLANDDETECTION" 0)
+(setvar "HPNAME" "ANSI31")
+(setvar "HPSCALE" 1.0)
+(setvar "HPANG" 0.0)
+_-HATCH
+_non
+40.3,36.2
+
+(setvar "HPNAME" "ANSI37")
+(setvar "HPSCALE" 0.8)
+_-HATCH
+_non
+142.7,26.3
+
+(setvar "HPNAME" "ANSI31")
+(setvar "HPSCALE" 1.5)
+(setvar "HPANG" (/ (* 15 pi) 180))
+_-HATCH
+_non
+236.4,32.3
+
+(setvar "HPNAME" "NET")
+(setvar "HPSCALE" 1.0)
+(setvar "HPANG" 0.0)
+_-HATCH
+_non
+282.6,32.4
+
+(setvar "HPNAME" "ANSI32")
+(setvar "HPSCALE" 1.2)
+_-HATCH
+_non
+341.2,32.7
+
+;--- back to the values before the recipe
+(setvar "HPNAME" (nth 0 tg-hp))
+(setvar "HPSCALE" (nth 1 tg-hp))
+(setvar "HPANG" (nth 2 tg-hp))
+(setvar "HPISLANDDETECTION" (nth 3 tg-hp))
