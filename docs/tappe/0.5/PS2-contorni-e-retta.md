@@ -91,10 +91,10 @@ diadico fra i due estremi isolati, stretti finché ce n'è uno, e il punto si va
 in forma esatta; per una spline a un `double` fuori dai due intervalli, con
 l'errore garantito. Il criterio: la risposta è certa quando il campione, con il
 suo errore, sta fuori da ogni lato; altrimenti si prende un altro parametro della
-stessa parte, in un ordine fisso e in numero limitato. Se nessuno è certo, la parte corre entro la
-fascia dell'altro contorno e la risposta lo dice, così chi chiama la tratta come
-un tratto comune. Fra contorni senza spline e senza estremi arrotondati questo
-non succede mai: la parità è esatta.
+stessa parte, in un ordine fisso e in numero limitato. Se nessuno è certo, la
+parte corre entro la fascia dell'altro contorno e la risposta lo dice, così chi
+chiama la tratta come un tratto comune. Fra contorni senza spline e senza
+estremi arrotondati questo non succede mai: la parità è esatta.
 
 La strada proposta, da confermare o cambiare con il perché nel commento:
 

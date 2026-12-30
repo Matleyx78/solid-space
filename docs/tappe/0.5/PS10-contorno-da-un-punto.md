@@ -144,9 +144,10 @@ delle issue e del primo verbale della PR #511:
   di oggi gli stessi bit; permutando le curve **senza cambiare a chi va un tratto
   condiviso** lo stesso contorno, con le origini permutate; quando cambia,
   la stessa regione e il credito alla curva che ora ha l'indice minore, anche se il
-  tipo del contorno è un altro; i contorni si chiudono e le giunzioni stanno nei limiti dichiarati;
-  `nestContours` sui contorni che non si toccano ritrova le profondità; un punto
-  dentro il contorno e fuori dalle isole sta nella regione di `clipToRegion`.
+  tipo del contorno è un altro; i contorni si chiudono e le giunzioni stanno nei
+  limiti dichiarati; `nestContours` sui contorni che non si toccano ritrova le
+  profondità; un punto dentro il contorno e fuori dalle isole sta nella regione
+  di `clipToRegion`.
 - Un limite di tempo per disegni con spline uguali, vicine e sovrapposte, e il
   tempo di 2 400 curve con un centinaio nuove, nella pull request accanto
   all'obiettivo.

@@ -47,9 +47,9 @@ geometrico. Nomi e firme li fissi tu.
   (anche uguali); per ogni vertice i versi di percorrenza che ne escono, in
   ordine antiorario.
 - **Uscita:** il gemello di un verso, il successivo lungo la faccia a sinistra, i
-  cicli (numerati e ordinati come oggi), i gruppi connessi **dei pezzi**, e i **contorni
-  semplici** di un ciclo: senza i pezzi che hanno la faccia dai due lati, divisi
-  a ogni vertice ripassato, nell'ordine di oggi (`simpleLoops`).
+  cicli (numerati e ordinati come oggi), i gruppi connessi **dei pezzi**, e i
+  **contorni semplici** di un ciclo: senza i pezzi che hanno la faccia dai due
+  lati, divisi a ogni vertice ripassato, nell'ordine di oggi (`simpleLoops`).
 - **Resta fuori** ciò che chiede geometria: quale ciclo è esterno, il verso di un
   contorno, dentro e fuori, gli ingombri.
 
