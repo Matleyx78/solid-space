@@ -1,0 +1,44 @@
+{
+  "versione": 1,
+  "id": "righe-due-ellissi-uguali-507",
+  "componente": "geom2d",
+  "descrizione": "Due contorni ellittici uguali si annullano.",
+  "ingresso": {
+    "operazione": "anyClipToRegion",
+    "ospiti": [{"segmento": {"inizio": [-20, 0], "fine": [20, 0]}}],
+    "prolunga_ospiti": "extended",
+    "regione": [
+      {
+        "lati": [
+          {
+            "ellisse": {
+              "centro": [0, 0],
+              "asse_maggiore": [10, 0],
+              "rapporto": 0.5,
+              "parametro_iniziale": 0,
+              "parametro_finale": 6.283185307179586
+            }
+          }
+        ]
+      },
+      {
+        "lati": [
+          {
+            "ellisse": {
+              "centro": [0, 0],
+              "asse_maggiore": [10, 0],
+              "rapporto": 0.5,
+              "parametro_iniziale": 0,
+              "parametro_finale": 6.283185307179586
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "atteso": {"ospiti": [{"dentro": [], "bordo": []}], "ospiti_scartati": [], "loop_scartati": []},
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Dati della #507: sulla retta y=0 ogni ellisse intera ha tagli esatti a x=-10 e x=10. Fra i due tagli la parità è la molteplicità modulo 2. La riga non condivide tratti con il bordo."
+  }
+}

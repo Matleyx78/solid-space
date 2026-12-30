@@ -1,0 +1,45 @@
+{
+  "versione": 1,
+  "id": "righe-fascia-locale-506-ellisse-lontana-scala-grande",
+  "componente": "geom2d",
+  "descrizione": "Ospite di #506 sotto il lato spline con un'ellisse lontana. Coordinate alla scala grande dell'ADR 0009.",
+  "ingresso": {
+    "operazione": "anyClipToRegion",
+    "ospiti": [{"segmento": {"inizio": [16384, 0], "fine": [147456, 0]}}],
+    "prolunga_ospiti": "none",
+    "regione": [
+      {
+        "lati": [
+          {
+            "spline": {
+              "grado": 1,
+              "nodi": [0, 0, 1, 1],
+              "punti_di_controllo": [[0, 1.6384e-07], [163840, 1.6384e-07]]
+            }
+          },
+          {"segmento": {"inizio": [163840, 1.6384e-07], "fine": [163840, 163840]}},
+          {"segmento": {"inizio": [163840, 163840], "fine": [0, 163840]}},
+          {"segmento": {"inizio": [0, 163840], "fine": [0, 1.6384e-07]}}
+        ]
+      },
+      {
+        "lati": [
+          {
+            "ellisse": {
+              "centro": [16384000, 16384000],
+              "asse_maggiore": [163840, 0],
+              "rapporto": 0.5,
+              "parametro_iniziale": 0,
+              "parametro_finale": 6.283185307179586
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "atteso": {"ospiti": [{"dentro": [], "bordo": []}], "ospiti_scartati": [], "loop_scartati": []},
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Dati della #506 con prolungamento none. Il confronto esatto double(1e-11)>10*2^-44 tiene la spline sopra l'ospite anche nella fascia. L'eventuale ellisse ha quote fra 995 e 1005 e non partecipa al giudizio locale. Coordinate, lunghezze e limiti moltiplicati per 16384, potenza di due, così si conservano anche i rapporti fra scarti in double e fascia locale."
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "versione": 1,
+  "id": "righe-h1-lungo-la-corda",
+  "componente": "geom2d",
+  "descrizione": "Ospite sulla retta della corda di H1, preso tra due punti lontani dalla giunzione.",
+  "ingresso": {
+    "operazione": "anyClipToRegion",
+    "ospiti": [{"segmento": {"inizio": [20, 30], "fine": [60, 30]}}],
+    "prolunga_ospiti": "none",
+    "regione": [
+      {
+        "lati": [
+          {
+            "ellisse": {
+              "centro": [40, 30],
+              "asse_maggiore": [25, 0],
+              "rapporto": 0.48,
+              "parametro_iniziale": 0,
+              "parametro_finale": 3.141592653589792
+            }
+          },
+          {"segmento": {"inizio": [15, 30], "fine": [65, 30]}}
+        ]
+      }
+    ]
+  },
+  "atteso": {
+    "ospiti": [
+      {
+        "dentro": [],
+        "bordo": [
+          {
+            "da": {"punto": ["20", "30"], "sull_ospite": {"posizione": "atStart", "stazione": "0"}},
+            "a": {
+              "punto": ["60", "30"],
+              "sull_ospite": {
+                "posizione": "atEnd",
+                "stazione": {"valore": 40.0, "tolleranza": 9.237055564881304e-13}
+              }
+            },
+            "lato": "left"
+          }
+        ]
+      }
+    ],
+    "ospiti_scartati": [],
+    "loop_scartati": []
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "procedimento": "HATCH 9B, semiasse orizzontale 25, semiasse verticale esatto 25*double(0.48) e corda y=30. Parametro finale dell'arco come nella prova a secco di PS3. L'ospite preso com'è è un sottotratto della corda, con la regione sopra la riga orientata verso destra. Gli estremi sono entrambi dati dell'ospite. Stazioni con decimal a 100 cifre, proiezione firmata sulla direzione unitaria. Estremi costruiti con i limiti relativi di clipping.hpp e any_region.hpp, più l'arrotondamento del riferimento a double.",
+    "sorgente": "autocad-retini-curvi"
+  }
+}
