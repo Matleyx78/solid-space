@@ -126,10 +126,11 @@ struct AnyRegionLoop {
     /// One entry per piece, in order. For a Circle or a Polyline as in
     /// RegionLoop. For a CurveLoop entry i is about pieces[i]. A link has
     /// source link, the two input indices and reversed false, as in
-    /// LoopPieceOrigin. For source curve, reversed says whether the loop
-    /// runs against the direction of the input curve, whatever the kind of
-    /// the piece (so it is equal to pieces[i].reversed only for an Ellipse
-    /// and a Spline).
+    /// LoopPieceOrigin. An explicit spline extension has source curve and
+    /// both indices equal to the input spline's index. For source curve,
+    /// reversed says whether the loop runs against the direction of the input
+    /// curve, whatever the kind of the piece (so it is equal to
+    /// pieces[i].reversed only for an Ellipse and a Spline).
     std::vector<LoopPieceOrigin> origins;
     /// As in RegionLoop.
     std::size_t depth = 0;
@@ -188,10 +189,10 @@ struct DetectedAnyBoundary {
 ///    spline that traverses it more than once, choose the traversal that
 ///    keeps the most consecutive stretches of that spline in one piece in
 ///    the direction of the loop, subject to the split at the start of a
-///    closed spline below. At a tie, choose the traversal with the smaller
-///    starting parameter in the direction of the loop, in exact parameter
-///    order. The returned pieces follow the chosen traversals so that a
-///    repeated traversal cannot change the parity of the loop.
+///    closed spline below. At a tie, compare the lower bounds of the traversal
+///    parameter intervals in exact parameter order and choose the smaller one.
+///    The returned pieces follow the chosen traversals so that a repeated
+///    traversal cannot change the parity of the loop.
 /// 6. and 7. As there.
 ///
 /// The returned loops all run counterclockwise. A loop with no stretch
@@ -200,11 +201,14 @@ struct DetectedAnyBoundary {
 /// - its pieces are the stretches of step 5 in the order of the loop,
 ///   starting with the first one that starts at or after the vertex that is
 ///   smallest in lexicographic order of (x, y);
-/// - an implicit joint stands for a single link, or for consecutive links
-///   that trace that joint. If a single straight joint cannot faithfully
-///   represent consecutive links, the links are kept as explicit Segment
-///   pieces in loop order, with link origins. An implicit joint also stands
-///   for the straight extension of an open spline;
+/// - an implicit joint stands for a single link or spline extension between
+///   listed pieces. A chain between listed pieces may contain links, spline
+///   extensions, or both. It becomes a joint if every point of the chain is
+///   within the local delta of the straight joint between its ends. If a
+///   point lies farther away, keep the links and extensions as explicit
+///   Segment pieces in loop order, with the origins described in
+///   AnyRegionLoop. The choice is free where shifting the data within the
+///   band above changes it;
 /// - stretches of the same ellipse or spline that follow each other along
 ///   that curve, in the same direction, form one piece: a curve that ends on
 ///   it or touches it from the other side does not split it. A stretch that
@@ -223,11 +227,11 @@ struct DetectedAnyBoundary {
 ///   those of AnyPosition (any_curve.hpp) at the other vertices, and a Spline
 ///   is part() (spline.hpp) between them;
 /// - a stretch all of whose points lie within delta of one of its ends is not
-///   listed: a joint stands for it. Links needed to preserve a chain as
-///   above are kept. A loop left with no piece is not returned (band). An
-///   eye closed by a spline crossing itself is one piece with both ends at
-///   the crossing. If it passes through the start of a closed spline, its
-///   two pieces meet at the crossing and at that start.
+///   listed: a joint stands for it. The chain rule above takes precedence for
+///   explicit links and spline extensions. A loop left with no piece is not
+///   returned (band). An eye closed by a spline crossing itself is one piece
+///   with both ends at the crossing. If it passes through the start of a
+///   closed spline, its two pieces meet at the crossing and at that start.
 ///
 /// Errors. Each piece is within kRelativeLoopError * max(M, S) of the exact
 /// stretch it stands for (region.hpp, with the same M and S), or as

@@ -184,8 +184,9 @@ I punti indicati sono esempi; i valori li scrive il pacchetto di riferimenti.
    anche alla spline stessa. Se un tratto è accreditato a una spline che lo
    percorre più volte, si sceglie il passaggio che tiene insieme più tratti
    consecutivi della spline in un pezzo nel verso del contorno, rispettando
-   il taglio all'inizio della spline chiusa (punto 6). A parità si sceglie
-   il parametro iniziale minore nel verso del contorno, in ordine esatto.
+   il taglio all'inizio della spline chiusa (punto 6). A parità si confrontano
+   in ordine esatto gli estremi inferiori degli intervalli parametrici delle
+   percorrenze e si sceglie il minore.
    Il pezzo segue la percorrenza scelta, preservando la parità del contorno.
 6. **I contorni restituiti.** Un contorno senza lati d'ellisse o di spline è un
    `Circle` o una `Polyline` come oggi. Gli altri sono `CurveLoop`, in senso
@@ -201,13 +202,19 @@ I punti indicati sono esempi; i valori li scrive il pacchetto di riferimenti.
      L'occhio chiuso da un autoincrocio è un pezzo con entrambi gli estremi
      nell'incrocio, oppure due se passa per l'inizio della spline chiusa.
      Il pezzo che coincide con tutta la spline conserva i suoi `double`;
-   - una giunzione implicita rappresenta un singolo collegamento o una catena
-     di collegamenti che percorre quella giunzione. Se una sola giunzione
-     rettilinea non basta a conservare la geometria della catena, i
-     collegamenti si tengono come lati `Segment` espliciti in ordine di
-     percorrenza, con origine `LoopPieceSource::link`. Una giunzione
-     rappresenta anche un pezzo i cui punti sono tutti entro δ da un estremo,
-     salvo i collegamenti necessari a conservare la catena.
+   - tra due pezzi elencati, una giunzione implicita rappresenta un singolo
+     collegamento o prolungamento di spline. Rappresenta anche una catena
+     di tratti consecutivi, di collegamento o di prolungamento di spline,
+     se ogni suo punto dista al più il δ locale dalla giunzione rettilinea
+     fra gli estremi della catena. Se un punto dista di più, la catena si
+     conserva come lati `Segment` espliciti in ordine di percorrenza.
+     I collegamenti hanno origine `LoopPieceSource::link`. I prolungamenti
+     hanno origine `LoopPieceSource::curve`, entrambi gli indici della spline
+     e `reversed` vero se il contorno li percorre contro il verso della spline.
+     La scelta è libera dove cambia spostando i dati entro la fascia del
+     punto 4. Una giunzione rappresenta anche un pezzo i cui punti sono tutti
+     entro δ da un estremo, salvo i collegamenti e i prolungamenti che la
+     regola della catena conserva come lati espliciti.
 7. **`nestContours`** ha le definizioni dell'ADR 0014, punto 7, con i contorni
    di ogni tipo: un'ellisse intera e una spline chiusa sono `CurveLoop` di un
    pezzo. Due contorni identici sono in conflitto `same`.
