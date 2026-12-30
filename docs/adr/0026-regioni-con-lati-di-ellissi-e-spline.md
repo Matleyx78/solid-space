@@ -1,6 +1,6 @@
 # ADR 0026: Regioni, contorni e righe dei retini con lati di ellissi e spline
 
-- **Stato:** Proposto
+- **Stato:** Accettato
 - **Data:** 2026-12-29
 - **Richiesta:** #329 — da Tecnigrafo: tappa 0.8.5 (nata nel piano della 0.8.2,
   Matleyx78/tecnigrafo#1079)
@@ -162,6 +162,10 @@ I punti indicati sono esempi; i valori li scrive il pacchetto di riferimenti.
    comprese. Curve con un tratto esattamente in comune si spostano insieme: una
    curva disegnata due volte conta una volta. Un esito libero resta coerente:
    è quello di dati spostati così, mai un contorno aperto o un tratto infinito.
+
+   La fascia dell'ellisse in `detectBoundary` è un'eccezione, decisa dal
+   responsabile il 2026-12-30, alla sua decisione del 2026-12-01 nella #329
+   («linee, archi, cerchi ed ellissi restano esatti»).
 5. **`detectBoundary`** ha i sette passi dell'ADR 0014, con queste aggiunte:
    l'arco d'ellisse e la spline aperta corrono fra i loro estremi arrotondati;
    i collegamenti chiudono anche i due estremi della stessa curva; il
