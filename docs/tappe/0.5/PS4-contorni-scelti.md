@@ -1,17 +1,17 @@
 # [0.5-PS4] `geom2d`: `nestContours` con lati di ellissi e spline
 
 - **Tappa:** 0.5 — [piano](../0.5-retini-con-lati-curvi.md)
-- **Issue:** #…
+- **Issue:** #524
 - **Difficoltà:** media
 - **Agente:** codex
 - **Modello e impegno:** medio; impegno alto. La revisione di Claude è mirata, in
   fascia forte, sulle tangenze esatte fra ellissi e sul conflitto `same`
 - **Impegno:** alto
-- **Riferimenti:** issue `[0.5-RS4]` (#…), agente claude, fascia forte
+- **Riferimenti:** issue `[0.5-RS4]` (#523), agente claude, fascia forte
 - **Contratto:** `geom2d/include/solid_space/geom2d/any_region.hpp`
   (`nestContours`); usa `boundary.hpp` (`ContourNesting`)
 - **Dipende da:** la revisione del contratto `[0.5-CS]` (#505, chiusa); PS1
-  (#…); PS2 (#…); RS4 (#…)
+  (#515); PS2 (#516); RS4 (#523)
 - **Sblocca in Tecnigrafo:** `-HATCH` con contorni scelti come oggetti (0.8.5),
   insieme a PS10
 - **Componente:** `geom2d`

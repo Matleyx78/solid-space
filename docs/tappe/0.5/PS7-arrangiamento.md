@@ -1,7 +1,7 @@
 # [0.5-PS7] `geom2d`: arrangiamento con ellissi e spline (interno)
 
 - **Tappa:** 0.5 — [piano](../0.5-retini-con-lati-curvi.md)
-- **Issue:** #…
+- **Issue:** #525
 - **Difficoltà:** impegnativa
 - **Agente:** claude
 - **Modello e impegno:** forte; impegno molto alto. Revisione di Codex in fascia
@@ -13,7 +13,7 @@
   («Bands»; `detectBoundary`, passi 5–7) e `boundary.hpp` (passi 5–7); non
   realizza funzioni pubbliche
 - **Dipende da:** la revisione del contratto `[0.5-CS]` (#505, chiusa); PS2
-  (#…); PS5 (#…); PS6 (#…)
+  (#516); PS5 (#520); PS6 (#521)
 - **Sblocca in Tecnigrafo:** niente direttamente; con PS10, `-HATCH` della 0.8.5
 - **Componente:** `geom2d` (interno)
 - **Da leggere:** [ADR 0026](../../adr/0026-regioni-con-lati-di-ellissi-e-spline.md)

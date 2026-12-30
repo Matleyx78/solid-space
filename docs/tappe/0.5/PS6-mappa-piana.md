@@ -1,7 +1,7 @@
 # [0.5-PS6] `geom2d`: facce e contorni semplici da una mappa piana (interno)
 
 - **Tappa:** 0.5 — [piano](../0.5-retini-con-lati-curvi.md)
-- **Issue:** #…
+- **Issue:** #521
 - **Difficoltà:** media
 - **Agente:** codex
 - **Modello e impegno:** medio; impegno medio. Revisione di Claude in fascia

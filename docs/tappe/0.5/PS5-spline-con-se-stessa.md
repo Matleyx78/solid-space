@@ -1,7 +1,7 @@
 # [0.5-PS5] `geom2d`: tratti e autoincroci di una spline (interno)
 
 - **Tappa:** 0.5 — [piano](../0.5-retini-con-lati-curvi.md)
-- **Issue:** #…
+- **Issue:** #520
 - **Difficoltà:** impegnativa
 - **Agente:** claude
 - **Modello e impegno:** forte; impegno alto. Revisione di Codex in fascia forte

@@ -1,7 +1,7 @@
 # [0.5-PS1] Formato dei casi: contorni con lati curvi
 
 - **Tappa:** 0.5 — [piano](../0.5-retini-con-lati-curvi.md)
-- **Issue:** #…
+- **Issue:** #515
 - **Difficoltà:** facile
 - **Agente:** codex
 - **Modello e impegno:** leggero; impegno medio. Revisione di Claude in fascia

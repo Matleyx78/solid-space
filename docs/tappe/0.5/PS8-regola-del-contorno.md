@@ -1,7 +1,7 @@
 # [0.5-PS8] `geom2d`: collegamenti e prolungamenti con ellissi e spline (interno)
 
 - **Tappa:** 0.5 — [piano](../0.5-retini-con-lati-curvi.md)
-- **Issue:** #…
+- **Issue:** #526
 - **Difficoltà:** media
 - **Agente:** claude
 - **Modello e impegno:** medio; impegno alto. La revisione di Codex è mirata, in
@@ -12,7 +12,7 @@
 - **Contratto:** usa `geom2d/include/solid_space/geom2d/any_region.hpp`
   (`detectBoundary`, passi 1–4) e `boundary.hpp` (passi 1–4); non realizza
   funzioni pubbliche
-- **Dipende da:** la revisione del contratto `[0.5-CS]` (#505, chiusa); PS5 (#…)
+- **Dipende da:** la revisione del contratto `[0.5-CS]` (#505, chiusa); PS5 (#520)
 - **Sblocca in Tecnigrafo:** niente direttamente; con PS10, `-HATCH` della 0.8.5
 - **Componente:** `geom2d` (interno)
 - **Da leggere:** `any_region.hpp` e `boundary.hpp`, passi 1–4;
