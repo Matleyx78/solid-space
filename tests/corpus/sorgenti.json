@@ -189,6 +189,34 @@
       "versione": "8541b026b8a33c1f6bacc37b1ee68d914daa1d60",
       "sha256": "14bacc80b72f3e5b2543c69cc487b26fce59f0ccdeabb3cd2e20073e2cea73af",
       "licenza": "CC0-1.0"
+    },
+    "autocad-retini-curvi": {
+      "nome": "autocad-retini-curvi.dxf",
+      "indirizzo": "https://raw.githubusercontent.com/Matleyx78/dxf-test-file/8541b026b8a33c1f6bacc37b1ee68d914daa1d60/autocad-retini-curvi.dxf",
+      "versione": "8541b026b8a33c1f6bacc37b1ee68d914daa1d60",
+      "sha256": "d4f6794960f8d5a8dc7ca14f0f870fcc256bf59206edc149fbb158b6d8821b35",
+      "licenza": "CC0-1.0"
+    },
+    "autocad-retini-curvi-ricetta": {
+      "nome": "autocad-retini-curvi.scr",
+      "indirizzo": "https://raw.githubusercontent.com/Matleyx78/dxf-test-file/8541b026b8a33c1f6bacc37b1ee68d914daa1d60/autocad-retini-curvi.scr",
+      "versione": "8541b026b8a33c1f6bacc37b1ee68d914daa1d60",
+      "sha256": "97c2d868579962ab865e0d11b6a9c2c4ee9139156fca0157811dc162a7c186b0",
+      "licenza": "CC0-1.0"
+    },
+    "autocad-retini-curvi-2": {
+      "nome": "autocad-retini-curvi-2.dxf",
+      "indirizzo": "https://raw.githubusercontent.com/Matleyx78/dxf-test-file/9d1e8a7a3f82fc6f5e9ec11d4f5656a2d6603664/autocad-retini-curvi-2.dxf",
+      "versione": "9d1e8a7a3f82fc6f5e9ec11d4f5656a2d6603664",
+      "sha256": "3f4180edddd77c1ec5f2e9166f0c58c696e1a3acf5d524639a08a830f98bb8ae",
+      "licenza": "CC0-1.0"
+    },
+    "autocad-retini-curvi-2-ricetta": {
+      "nome": "autocad-retini-curvi-2.scr",
+      "indirizzo": "https://raw.githubusercontent.com/Matleyx78/dxf-test-file/9d1e8a7a3f82fc6f5e9ec11d4f5656a2d6603664/autocad-retini-curvi-2.scr",
+      "versione": "9d1e8a7a3f82fc6f5e9ec11d4f5656a2d6603664",
+      "sha256": "6092dae81c5ad7d7145efcd14b7b5833f5d235557ee29ac249e56e555e531cb0",
+      "licenza": "CC0-1.0"
     }
   }
 }

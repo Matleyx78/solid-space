@@ -1,0 +1,129 @@
+;Tecnigrafo 0.8.2 (issue #921) - autocad-retini-curvi
+;Hatches with curved sides, from an internal point (command line -HATCH of
+;AutoCAD 2021, accoreconsole). H1 upper half of an ellipse closed by a line,
+;ANSI31; H2 a spline closed by a polyline, ANSI37 scale 0.8; H3 a rectangle
+;with a full ellipse as island, ANSI31 scale 1.5 angle 15; H4 a rectangle with
+;a closed spline as island, NET. Each internal point is between the outer
+;boundary and the island. HPNAME, HPSCALE, HPANG, HPISLANDDETECTION go back
+;to the values they had before the recipe.
+CMDECHO
+1
+(setq tg-hp (list (getvar "HPNAME") (getvar "HPSCALE") (getvar "HPANG") (getvar "HPISLANDDETECTION")))
+;--- H1 boundary: elliptical arc 0-180 and its chord
+_ELLIPSE
+_A
+_C
+_non
+40,30
+_non
+65,30
+12
+0
+180
+_LINE
+_non
+15,30
+_non
+65,30
+
+;--- H2 boundary: spline and a polyline under it
+_SPLINE
+_non
+110,30
+_non
+125,48
+_non
+145,40
+_non
+160,52
+_non
+175,30
+
+
+
+_PLINE
+_non
+175,30
+_non
+175,15
+_non
+110,15
+_non
+110,30
+
+;--- H3 boundary: rectangle and a full ellipse inside
+_PLINE
+_non
+210,5
+_non
+290,5
+_non
+290,60
+_non
+210,60
+_C
+_ELLIPSE
+_C
+_non
+250,32
+_non
+270,32
+9
+;--- H4 boundary: rectangle and a closed spline inside
+_PLINE
+_non
+310,5
+_non
+390,5
+_non
+390,60
+_non
+310,60
+_C
+_SPLINE
+_non
+330,20
+_non
+350,45
+_non
+375,38
+_non
+368,15
+_C
+
+_ZOOM
+_E
+;--- hatches from an internal point, island detection Normal
+(setvar "HPISLANDDETECTION" 0)
+(setvar "HPNAME" "ANSI31")
+(setvar "HPSCALE" 1.0)
+(setvar "HPANG" 0.0)
+_-HATCH
+_non
+40,36
+
+(setvar "HPNAME" "ANSI37")
+(setvar "HPSCALE" 0.8)
+_-HATCH
+_non
+140,25
+
+(setvar "HPNAME" "ANSI31")
+(setvar "HPSCALE" 1.5)
+(setvar "HPANG" (/ (* 15 pi) 180))
+_-HATCH
+_non
+220,15
+
+(setvar "HPNAME" "NET")
+(setvar "HPSCALE" 1.0)
+(setvar "HPANG" 0.0)
+_-HATCH
+_non
+315,10
+
+;--- back to the values before the recipe
+(setvar "HPNAME" (nth 0 tg-hp))
+(setvar "HPSCALE" (nth 1 tg-hp))
+(setvar "HPANG" (nth 2 tg-hp))
+(setvar "HPISLANDDETECTION" (nth 3 tg-hp))
