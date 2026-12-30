@@ -8,10 +8,9 @@
 # repository, that no merge here frees (Tecnigrafo#1197, pistes 4 and 10;
 # docs/DECISIONI.md, 2026-12-12). "Dopo il merge" starts it at the merge of the
 # opening of a stage too. scripts/avvia.sh checks the dependencies again.
-# With the machine of the chain (MOTORE_CATENA=locale; docs/adr/0027) it follows
-# the lines of work (scripts/linee.py), and "Dopo il merge" starts it at every
-# merge; but until Tecnigrafo shares the places between the two repositories
-# it starts nothing for the first time: it writes in the log what is free.
+# With the machine of the chain (MOTORE_CATENA=locale; docs/adr/0027) it starts
+# nothing, it writes in the log what is free: the same workflow of Tecnigrafo
+# chooses the first starts for the two repositories, whose places are shared.
 name: Liberati
 
 on:
@@ -51,4 +50,4 @@ jobs:
           off="$(jq -r '[(.spente // [])[] | "#\(.)"] | join(", ")' <<<"$freed")"
           [ -z "$off" ] || echo "Their line is off: $off"
           held="$(jq -r '[(.trattenute // [])[] | "#\(.)"] | join(", ")' <<<"$freed")"
-          [ -z "$held" ] || echo "First starts held until Tecnigrafo shares the places (docs/adr/0027): $held. Start them with scripts/avvia.sh"
+          [ -z "$held" ] || echo "Free, never started: $held. Liberati of Tecnigrafo chooses when they start (docs/adr/0027)"

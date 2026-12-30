@@ -421,6 +421,8 @@ Ruoli, giri, classi e verbali sono gli stessi. Cambia chi fa i passaggi:
 | avvio e passaggi | menzioni scritte da `scripts/avvia.sh` e `scripts/passa.sh` | eventi mandati alla macchina; nessuna menzione |
 | attesa della CI | l'agente, con `scripts/ci-attendi.sh` | la macchina |
 | `pronta` sulla pull request | il revisore, o l'esecutore per i riferimenti | la macchina |
+| `pronta` sulla issue della revisione del contratto | chi la fa | chi la fa |
+| segnalazione di fascia | [fascia], senza un altro giro | «[bloccante] Fascia: …», con il giro successivo |
 | `decisione` | chi si ferma | chi si ferma; la macchina, se manca dopo una revisione o uno smistamento |
 | `ferma` | la sentinella | la macchina, con il motivo, o la sentinella |
 | modello e impegno | quelli del commento; per Codex non noti | quelli scritti nel messaggio di avvio |
@@ -527,8 +529,23 @@ contando nell'esito le segnalazioni per classe. Le correzioni, il giro
 successivo e `pronta` li fa partire la macchina, anche dopo un commento
 «Ripresa dopo la decisione».
 
+**La fascia.** La macchina non conosce la classe [fascia]: scrivila come
+[bloccante], con la riga che comincia con «**[bloccante]** Fascia: …», e contala
+fra le [bloccante]. Vale anche per chi smista. L'esecutore la corregge come una
+[fascia], dichiarandola nel commento dell'intestazione
+([revisione.md](revisione.md), «La fascia»); il giro successivo la controlla.
+
 Con delle [bloccante] ancora aperte al giro 3 vale "Fermarsi per una
 decisione", con l'etichetta ed esito `decisione`.
+
+### La revisione del contratto `[X.Y-CS]`
+
+La fa un lavoro sulla issue, senza pull request: per la macchina l'esito è
+nell'etichetta della issue, che metti tu
+([CONTRATTI.md](../CONTRATTI.md), «Il verbale»). Senza buchi, `pronta` ed esito
+`finito`; con almeno un buco, `decisione` ed esito `decisione`, senza
+smistamento. Dopo la decisione la macchina ti avvia di nuovo per la pull request
+che la applica.
 
 ### Fermarsi e smistare
 
@@ -589,22 +606,20 @@ Se dopo l'analisi la CI resta rossa, la catena prende `ferma`.
 
 ### Dopo il merge e sentinella
 
-**Primi avvii.** I posti della macchina sono pochi, uno per runner, e valgono
-per Tecnigrafo e solid-space insieme. Finché Tecnigrafo non conta anche le
-catene di qui, *Dopo il merge* e *Liberati* **non avviano da soli una issue mai
-partita**, nemmeno con la riga `Avvia dopo il merge: #N`: scrivono nel log quali
-sono libere, e le avvia il responsabile con `scripts/avvia.sh` o `/riavvia`. Una
-catena già partita riprende da sola come sempre, per esempio un pacchetto che
-aspettava una correzione del contratto. La regola è una costante di
-`scripts/liberati.py` (`POSTI_IN_COMUNE`), che cambia con una pull request
-quando i posti sono in comune.
+**Primi avvii.** I posti della macchina valgono per Tecnigrafo e solid-space
+insieme, e li assegna **solo *Liberati* di Tecnigrafo**
+([Tecnigrafo#1357](https://github.com/Matleyx78/tecnigrafo/pull/1357)), che
+avvia anche le issue di qui: conta le catene aperte dei due repository e segue
+l'ordine delle linee ([LAVORO-IN-PARALLELO.md](../LAVORO-IN-PARALLELO.md), "Le
+linee"). Per questo con la macchina *Dopo il merge* e *Liberati* di qui **non
+avviano mai una issue mai partita**, nemmeno con la riga `Avvia dopo il merge:
+#N`: scrivono nel log quali sono libere. A ogni merge di qui *Dopo il merge*
+avvia *Liberati* di Tecnigrafo, che sceglie subito. Il limite è la variabile
+`LIMITE_CATENE` di Tecnigrafo; quella di qui conta solo senza la macchina.
 
-Da allora gli avvii seguono le **linee**
-([LAVORO-IN-PARALLELO.md](../LAVORO-IN-PARALLELO.md), "Le linee"), entro il
-limite della variabile di repository `LIMITE_CATENE` (8 se manca). A ogni merge
-*Dopo il merge* avvia anche *Liberati*, qui e in Tecnigrafo, perché un merge di
-qui può liberare un pacchetto di là. `scripts/avvia.sh` a mano e `/riavvia` non
-guardano né le linee né il limite: sono comandi del responsabile.
+Una catena **già partita** riprende da sola da qui, per esempio un pacchetto che
+aspettava una correzione del contratto. `scripts/avvia.sh` a mano e `/riavvia`
+non guardano né le linee né il limite: sono comandi del responsabile.
 
 La sentinella resta come rete di sicurezza, ma non fa passaggi e non mette
 `avvia-da-chat`. Mette `ferma` sulle catene senza movimento, con tempi che

@@ -7,6 +7,7 @@ labels: riferimenti
 
 **Tappa:** [X.Y](../blob/main/docs/tappe/) — **Riferimenti del pacchetto:** PN (#…)
 **Scheda del pacchetto:** `docs/tappe/X.Y/PN-<nome>.md`
+**Impegno:** basso|medio|alto|molto alto|massimo
 **Dipende da:** #…
 
 Scrivi i casi di verifica del pacchetto PN, prima che il lavoro cominci. Le regole

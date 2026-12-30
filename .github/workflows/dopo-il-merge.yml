@@ -11,14 +11,14 @@
 # an issue that still waits for another one ("Dipende da", "Riferimenti").
 # Then it starts the issues the merge has freed (scripts/liberati.py), up to
 # 8 open chains, or the repository variable LIMITE_CATENE, and lists in the
-# pull request the ones beyond the limit (docs/adr/0027). Last, it starts
-# .github/workflows/liberati.yml, which fills the places left with the other
-# free issues of the stage: at every merge with the machine of the chain,
-# otherwise only at the merge of the opening of a stage (title «Apertura della
-# tappa …»; docs/DECISIONI.md, 2026-12-12). With the machine it starts the same
-# workflow of Tecnigrafo too, because a merge here can free a package there;
-# and until Tecnigrafo shares the places between the two repositories no issue
-# starts here for the first time by itself: the log says which ones are free.
+# pull request the ones beyond the limit. At the merge of the opening of a stage
+# (title «Apertura della tappa …») it also starts .github/workflows/liberati.yml,
+# which takes every free issue of the stage (docs/DECISIONI.md, 2026-12-12).
+#
+# With the machine of the chain (MOTORE_CATENA=locale; docs/adr/0027) it resumes
+# only the chains already open, and starts Liberati of Tecnigrafo: that one
+# chooses the first starts for the two repositories, whose places are shared,
+# and a merge here can free a package there too.
 name: Dopo il merge
 
 on:
@@ -56,7 +56,7 @@ jobs:
           # Let GitHub close the issues of "Closes #N" first: the issues to
           # start may depend on them.
           sleep 20
-          # With the machine only the chains already open, for now
+          # With the machine only the chains already open
           # (scripts/liberati.py; docs/adr/0027); without it, all of them.
           numbers="$(GH_TOKEN="$GH_TOKEN_UTENTE" python3 scripts/liberati.py --ammesse $numbers)"
           for n in $numbers; do
@@ -71,28 +71,25 @@ jobs:
           beyond="$(jq -r '[.oltre[] | "#\(.)"] | join(", ")' <<<"$freed")"
           if [ -n "$beyond" ]; then
             gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" \
-              -f body="Dopo il merge: liberate anche $beyond, ma i posti ($LIMITE) sono presi, o vanno prima a una linea con la precedenza. Partono da sole quando c'è posto (*Liberati*); per non aspettare, \`scripts/avvia.sh <numero>\` (docs/agenti/catena.md, \"Dopo il merge\")." > /dev/null
+              -f body="Dopo il merge: liberate anche $beyond, ma i posti ($LIMITE) sono presi. Partono da sole quando c'è posto (*Liberati*); per non aspettare, \`scripts/avvia.sh <numero>\` (docs/agenti/catena.md, \"Dopo il merge\")." > /dev/null
           fi
           off="$(jq -r '[(.spente // [])[] | "#\(.)"] | join(", ")' <<<"$freed")"
           [ -z "$off" ] || echo "Freed, but their line is off: $off"
           held="$(jq -r '[(.trattenute // [])[] | "#\(.)"] | join(", ")' <<<"$freed")"
-          [ -z "$held" ] || echo "First starts held until Tecnigrafo shares the places (docs/adr/0027): $held. Start them with scripts/avvia.sh"
-      # The places left go to the other free issues of the stage: GitHub runs
-      # the hourly schedule of that workflow only every few hours. After the
-      # step above, so that its starts are counted, and also when it fails.
-      # Only with the machine of the chain, or at the opening of a stage: a
-      # start by mention counts as an open chain only when the agent takes the
-      # issue in charge, and Liberati would go beyond the limit.
-      - name: Fill the places left (Liberati)
+          [ -z "$held" ] || echo "Free, never started: $held. Liberati of Tecnigrafo chooses when they start (docs/adr/0027)"
+      # The merge of the opening of a stage has no "Closes" lines, so the step
+      # above finds nothing freed: every free issue of the stage starts here.
+      - name: Start the free issues of a new stage
         if: >-
-          !cancelled() && (vars.MOTORE_CATENA == 'locale' ||
-          startsWith(github.event.pull_request.title, 'Apertura della tappa '))
+          vars.MOTORE_CATENA != 'locale' &&
+          startsWith(github.event.pull_request.title, 'Apertura della tappa ')
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run liberati.yml --repo "$GITHUB_REPOSITORY" --ref main
-      # LIBERATI_TOKEN can only start the workflows of Tecnigrafo. Without it
-      # the packages freed there wait for its next run: a warning, not an error.
-      - name: Fill the places left in Tecnigrafo (Liberati)
+      # Also when a step above fails. LIBERATI_TOKEN can only start the workflows
+      # of Tecnigrafo. Without it the issues freed here and there wait for its
+      # next run: a warning, not an error.
+      - name: Fill the places of the machine (Liberati of Tecnigrafo)
         if: ${{ !cancelled() && vars.MOTORE_CATENA == 'locale' }}
         env:
           GH_TOKEN: ${{ secrets.LIBERATI_TOKEN }}

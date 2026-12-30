@@ -1277,13 +1277,23 @@ i rimandi ai documenti che cambia.
      adesso; finché `MOTORE_CATENA` manca o vale `github` la catena lavora come
      prima.
   2. **I posti sono tre in tutto**, uno per runner, per i due repository
-     insieme. Li conterà Tecnigrafo. Fino ad allora, con la macchina accesa,
-     *Dopo il merge* e *Liberati* di qui non fanno primi avvii da soli e lo
-     scrivono nel log; le catene già aperte riprendono.
+     insieme, e li assegna **solo *Liberati* di Tecnigrafo**
+     ([Tecnigrafo#1357](https://github.com/Matleyx78/tecnigrafo/pull/1357)).
+     Con la macchina accesa *Dopo il merge* e *Liberati* di qui non fanno mai
+     primi avvii, e lo scrivono nel log; le catene già aperte riprendono.
   3. **Il contratto non cambia regola:** una pull request con «Revisione del
      contratto: da fare» non si unisce senza il verbale, nemmeno con `pronta`.
+  4. **La fascia**, con la macchina, il revisore la scrive come «[bloccante]
+     Fascia: …», perché la macchina non conosce la classe [fascia]. Costa un
+     giro in più.
+  5. **La riga `**Impegno:**`** sta in ogni issue di pacchetto, riferimenti e
+     revisione, oltre a «Modello e impegno».
+  6. **La revisione del contratto `[X.Y-CS]`** finisce con `pronta` sulla issue,
+     messa da chi la fa, se non ci sono buchi; con `decisione` se ce ne sono.
+  7. **`scripts/controlla.sh`** prende i processi da `nproc`, che rispetta il
+     limite che la macchina dà a ogni lavoro, anche per la compilazione.
 
-  [ADR 0027](adr/0027-macchina-della-catena.md), proposto, che completa lo
+  [ADR 0027](adr/0027-macchina-della-catena.md), accettato, che completa lo
   [0018](adr/0018-catena-degli-agenti.md); [AGENTS.md](../AGENTS.md), «Avviato
   dalla macchina»; [agenti/catena.md](agenti/catena.md), «Con la macchina della
   catena»; [LAVORO-IN-PARALLELO.md](LAVORO-IN-PARALLELO.md), «Le linee». Vengono

@@ -1,6 +1,6 @@
 # ADR 0027: La macchina della catena anche in solid-space
 
-- **Stato:** Proposto
+- **Stato:** Accettato
 - **Data:** 2026-12-30
 - **Completa:** [ADR 0018](0018-catena-degli-agenti.md) (catena degli agenti
   avviata con un commento), che resta valido e non cambia
@@ -38,49 +38,52 @@ sola serva due repository è provato in `prova-orchestratore` dal 25 dicembre
    intitolata `[X.Y-CS]`, non si unisce mai senza il «Verbale della revisione
    del contratto», né con `pronta` né con `AAA-UNISCI`. Un buco nuovo resta una
    [decisione] del responsabile.
-6. **I posti sono in comune.** I runner sono tre per i due repository, e il
-   conto sta in Tecnigrafo, dove sta anche la issue «Linee». Finché quel conto
-   non comprende solid-space, con la macchina accesa *Dopo il merge* e
-   *Liberati* non fanno primi avvii da soli: scrivono nel log le issue libere,
-   che il responsabile avvia a mano. Le catene già aperte riprendono. Quando il
-   conto è pronto, una pull request cambia la costante `POSTI_IN_COMUNE` di
-   `scripts/liberati.py`.
+6. **I posti sono in comune, e li assegna solo Tecnigrafo.** I runner sono tre
+   per i due repository. *Liberati* di Tecnigrafo conta le catene aperte di tutti
+   e due e avvia le issue libere di tutti e due, nell'ordine della issue «Linee»
+   ([Tecnigrafo#1357](https://github.com/Matleyx78/tecnigrafo/pull/1357)). Qui,
+   con la macchina accesa, *Dopo il merge* e *Liberati* non fanno mai primi
+   avvii: scrivono nel log le issue libere. Le catene già aperte riprendono da
+   qui, e il responsabile può sempre avviare una issue a mano.
 7. **Dipendenze fra i repository.** A ogni merge di qui *Dopo il merge* avvia
-   *Liberati* di Tecnigrafo, che scrive la riga del sottomodulo e avvia il
-   pacchetto liberato (decisioni del 21 dicembre 2026,
+   *Liberati* di Tecnigrafo, che avvia le issue liberate nei due repository e
+   scrive in quelle di Tecnigrafo la riga del sottomodulo (decisioni del 21
+   dicembre 2026,
    [Tecnigrafo#1174](https://github.com/Matleyx78/tecnigrafo/issues/1174)). Usa
    il segreto `LIBERATI_TOKEN`, che può solo avviare i workflow di Tecnigrafo;
-   se manca, lo dice un avviso e il pacchetto aspetta il giro successivo.
+   se manca, lo dice un avviso e le issue aspettano il giro successivo.
 8. **Le richieste** restano fuori dalla macchina: le apre e le valuta il
    responsabile (ADR 0007).
-
-## Da decidere prima di accendere
-
-Tre punti in cui le regole di qui e la macchina non coincidono. Finché sono
-aperti `MOTORE_CATENA` resta `github`.
-
-- **La classe [fascia].** Qui una revisione può avere solo segnalazioni
-  [fascia], che tornano all'esecutore senza un altro giro
-  ([revisione.md](../agenti/revisione.md)). La macchina conta solo [bloccante],
-  [decisione] e [facoltativa]: metterebbe `pronta` senza far correggere la
-  fascia.
-- **La riga dell'impegno.** La macchina legge `**Impegno:**`; le issue di qui
-  hanno `**Modello e impegno:**`. Senza la riga che conosce, sceglie dalla
-  difficoltà, anche quando il piano dice un impegno diverso.
-- **La fine della revisione del contratto.** La revisione `[X.Y-CS]` finisce con
-  un verbale nella issue, senza pull request. La macchina la considera finita
-  solo se la issue porta `pronta`, e nessuna regola di qui dice chi la mette:
-  oggi la prenderebbe per un lavoro incompleto.
+9. **La fascia.** La macchina conosce solo [bloccante], [decisione] e
+   [facoltativa]: con sole [fascia] metterebbe `pronta` senza farle correggere.
+   Con la macchina il revisore scrive una fascia come «[bloccante] Fascia: …», e
+   la correzione passa dal giro successivo. Senza la macchina resta la classe
+   [fascia], senza un altro giro.
+10. **La riga dell'impegno.** Ogni issue di pacchetto, di riferimenti e di
+    revisione porta la riga `**Impegno:** basso|medio|alto|molto alto|massimo`,
+    che la macchina legge, oltre a «Modello e impegno». `scripts/avvia.sh` legge
+    la prima e, se manca, la seconda.
+11. **La fine della revisione del contratto.** La revisione `[X.Y-CS]` non ha
+    una pull request, e la macchina la considera finita dall'etichetta della
+    issue. Senza buchi chi la fa mette `pronta`; con almeno un buco mette
+    `decisione`, e riparte quando il responsabile ha deciso.
+12. **I processi della pre-verifica.** `scripts/controlla.sh` prende il loro
+    numero da `nproc`, che rispetta `OMP_NUM_THREADS`, e lo passa anche a
+    `cmake --build`: ogni lavoro resta entro i processori e la memoria che la
+    macchina gli dà.
 
 ## Alternative considerate
 
-- **Aspettare i posti in comune prima di portare gli script**: lascerebbe
-  solid-space senza macchina anche per le catene avviate a mano.
 - **Dividere i tre posti fra i due repository** con due valori di
   `LIMITE_CATENE`: un posto vuoto da una parte non servirebbe all'altra, e
   l'ordine delle linee non varrebbe fra i due.
-- **Contare qui le catene di Tecnigrafo**: due conti della stessa cosa in due
-  repository.
+- **Un *Liberati* per repository, che conta anche le catene dell'altro**: due
+  giri insieme prenderebbero lo stesso posto, e la precedenza fra le linee si
+  calcolerebbe due volte.
+- **Insegnare [fascia] alla macchina**: eviterebbe il giro in più, ma sarebbe una
+  classe solo per questo repository.
+- **Far leggere alla macchina «Modello e impegno»**: due forme della stessa riga
+  da tenere allineate nel supervisore.
 - **Un workflow «Linee» anche qui**: la issue è una sola e sta in Tecnigrafo,
   quindi non partirebbe mai.
 
@@ -88,8 +91,10 @@ aperti `MOTORE_CATENA` resta `github`.
 
 - Finché l'interruttore è spento non cambia chi avvia gli agenti né quando si
   unisce una pull request.
-- Con la macchina accesa e i posti non ancora in comune, il responsabile avvia a
-  mano ogni issue nuova, e deve badare lui a non superare i tre lavori fra i due
-  repository. Un lavoro in più non si perde: aspetta un runner.
+- Con la macchina accesa le issue nuove di qui partono solo se *Liberati* di
+  Tecnigrafo le conta (variabile `LIBERATI_ANCHE`, di là). Finché manca, le
+  avvia il responsabile a mano.
+- Una fascia costa un giro di revisione in più, e una fascia ancora aperta al
+  giro 3 ferma la catena per una decisione.
 - Le regole della catena hanno due varianti anche qui. Un cambio dei passaggi si
   porta nei due repository.

@@ -8,8 +8,9 @@
 # the owner (docs/agenti/catena.md, "Dopo il merge"; docs/adr/0018). The agent
 # is the one of the issue's "agente:" label (agente:claude-2 is Claude too).
 # Claude works only with Opus (docs/DECISIONI.md, 2026-12-05): the model is
-# always opus, whatever the issue says; the effort is the word after "impegno"
-# in the "**Modello e impegno:**" line of the issue
+# always opus, whatever the issue says; the effort is the one of the
+# "**Impegno:**" line of the issue, the same the machine reads, or without it the
+# word after "impegno" in the "**Modello e impegno:**" line
 # (docs/LAVORO-IN-PARALLELO.md, "Modello e impegno"), for example
 # "medio (Opus 5.5 medio); impegno alto" (medio when missing).
 #
@@ -82,8 +83,10 @@ fi
 
 case "$agent" in
   claude)
+    effort="$(grep -oiE '\*\*Impegno:\*\*[[:blank:]]*(basso|medio|alto|molto alto|massimo)\b' <<<"$body" \
+      | head -n1 | sed -E 's/^.*\*\*[[:blank:]]*//' | tr '[:upper:]' '[:lower:]' || true)"
     line="$(grep -m1 -E '\*\*Modello e impegno:\*\*' <<<"$body" | sed -E 's/.*\*\*Modello e impegno:\*\*//' || true)"
-    effort="$(grep -oE '\bimpegno[[:space:]]+(basso|medio|alto|molto alto|massimo)\b' <<<"$line" \
+    [ -n "$effort" ] || effort="$(grep -oE '\bimpegno[[:space:]]+(basso|medio|alto|molto alto|massimo)\b' <<<"$line" \
       | tail -n1 | sed -E 's/^impegno[[:space:]]+//' || true)"
     prefix="@claude [modello: opus] [impegno: ${effort:-medio}]" ;;
   codex)

@@ -170,69 +170,13 @@ class Linee(unittest.TestCase):
         out = liberati.scegli(aperte, None, [], lambda n: False, 2, posto=self.POSTI.get)
         self.assertEqual(out, {"avvia": [10], "oltre": [11], "spente": []})
 
-    def test_lines_avvia_dopo_il_merge(self):
-        # Off and never started: it waits. Off but already started: it goes on.
-        self.assertEqual(liberati.ammesse([10, 12], lambda n: False, self.POSTI.get), [10])
-        self.assertEqual(liberati.ammesse([10, 12], lambda n: n == 12, self.POSTI.get), [10, 12])
-        self.assertEqual(liberati.ammesse([10, 12], lambda n: False), [10, 12])
-
-
-class AllaMacchina(unittest.TestCase):
-    """The chains of the machine (docs/adr/0027) that no label shows yet."""
-
-    def conta(self, aperte, stati, gia=()):
-        return liberati.alla_macchina(aperte, list(gia), stati.get)
-
-    def test_job_sent_or_not_over(self):
-        aperte = [issue(n) for n in range(10, 17)]
-        stati = {10: "mandato", 11: "in-coda", 12: "avviato", 13: "attesa-ci", 14: "concluso",
-                 15: "interrotto", 16: None}
-        self.assertEqual(self.conta(aperte, stati), 4)
-
-    def test_counted_only_once(self):
-        # Held, named by a pull request, started just now: counted elsewhere.
-        aperte = [issue(10, labels=("agente:codex", "AA-Presa in carico")), issue(11), issue(12),
-                  pr(20, "Closes #11")]
-        stati = {n: "avviato" for n in (10, 11, 12)}
-        self.assertEqual(self.conta(aperte, stati, gia=[12]), 0)
-
-    def test_waiting_for_the_owner_or_no_agent(self):
-        aperte = [issue(10 + i, labels=labels) for i, labels in enumerate((
-            ("agente:codex", "ferma"), ("agente:codex", "decisione"), ("agente:codex", "pronta"),
-            ("idea",)))]
-        self.assertEqual(self.conta(aperte, {n: "avviato" for n in range(10, 14)}), 0)
-
-    def test_stopped_to_wait_for_another_issue(self):
-        # The job ended in a pull request already merged: the issue still says
-        # "avviato", but nobody works on it until #30 is closed.
-        aperte = [issue(10, "**Dipende da:** #30"), issue(30, labels=("idea",))]
-        self.assertEqual(self.conta(aperte, {10: "avviato"}), 0)
-        self.assertEqual(self.conta(aperte[:1], {10: "avviato"}), 1)
-
-    def test_stopped_to_wait_for_another_repository(self):
-        aperte = [issue(10, "**Dipende da:** Matleyx78/solid-space#7")]
-        for pronta, attese in ((False, 0), (True, 1)):
-            self.assertEqual(liberati.alla_macchina(
-                aperte, [], {10: "avviato"}.get, lambda n, p=pronta: p), attese)
-
-    def test_a_job_on_its_way_counts_even_if_the_issue_waits(self):
-        aperte = [issue(10, "**Dipende da:** #30"), issue(11, "**Dipende da:** #30"),
-                  issue(30, labels=("idea",))]
-        self.assertEqual(self.conta(aperte, {10: "mandato", 11: "in-coda"}), 2)
-
-    def test_they_take_a_place(self):
-        aperte = [issue(n, "**Dipende da:** #5") for n in (10, 11, 12, 13)]
-        out = liberati.scegli(aperte, {5}, [], lambda n: n == 10, 3, altre=1)
-        self.assertEqual(out, {"avvia": [11, 12], "oltre": [13]})
-
-
 class PrimiAvvii(unittest.TestCase):
-    """docs/adr/0027: with the machine, and until Tecnigrafo shares the
-    places, no issue starts here for the first time by itself."""
+    """docs/adr/0027: with the machine no issue starts from here for the first
+    time: Liberati of Tecnigrafo chooses for the two repositories."""
 
     LINEE = "- [x] L2 · solid-space · retini\n- [ ] L4 · solid-space · base 3D\n"
 
-    def run_main(self, *argv, motore="locale", comuni=False, commenti=None, aperte=None,
+    def run_main(self, *argv, motore="locale", commenti=None, aperte=None,
                  linee=LINEE):
         aperte = aperte if aperte is not None else [in_tappa(10), in_tappa(11), in_tappa(12)]
         calls = []
@@ -255,7 +199,6 @@ class PrimiAvvii(unittest.TestCase):
                "MOTORE_CATENA": motore, "LIMITE": "2"}
         out, err = io.StringIO(), io.StringIO()
         with mock.patch.dict(os.environ, env), mock.patch.object(liberati, "call", call), \
-                mock.patch.object(liberati, "POSTI_IN_COMUNE", comuni), \
                 contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
             code = liberati.main(["liberati.py", *argv])
         self.calls, self.err = calls, err.getvalue()
@@ -286,11 +229,18 @@ class PrimiAvvii(unittest.TestCase):
         self.assertEqual((code, out.split()), (0, ["11", "12"]))
         self.assertIn("#10", self.err)
 
-    def test_when_the_places_are_shared(self):
-        code, out = self.run_main("--tutte", comuni=True)
-        self.assertEqual((code, json.loads(out)), (0, {"avvia": [10, 11], "oltre": [12], "spente": []}))
-        code, out = self.run_main("--ammesse", "10", comuni=True)
-        self.assertEqual(out.split(), ["10"])
+    def test_line_off_only_in_the_log(self):
+        off = in_tappa(12)
+        off["labels"].append({"name": "L4"})
+        code, out = self.run_main("--tutte", aperte=[in_tappa(10), off])
+        self.assertEqual((code, json.loads(out)),
+                         (0, {"avvia": [], "oltre": [], "spente": [12], "trattenute": [10]}))
+
+    def test_lines_that_cannot_be_read_do_not_fail_the_run(self):
+        code, out = self.run_main("--tutte", linee="- [ ] broken")
+        self.assertEqual((code, json.loads(out)),
+                         (0, {"avvia": [], "oltre": [], "trattenute": [10, 11, 12]}))
+        self.assertIn("lines of work", self.err)
 
 
 if __name__ == "__main__":

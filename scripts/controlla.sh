@@ -6,8 +6,11 @@ set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 preset=${SS_PRESET:-release}
 build_dir="build${SS_BUILD_SUFFIX:-}/$preset"
-# Tests and clang-tidy run one per processor (SS_JOBS to change it).
-jobs=${SS_JOBS:-$(getconf _NPROCESSORS_ONLN 2>/dev/null || nproc 2>/dev/null || echo 2)}
+# Build, tests and clang-tidy run one job per processor (SS_JOBS to change it).
+# nproc first: it respects OMP_NUM_THREADS, with which the machine of the chain
+# gives each job its share of processors and memory (docs/adr/0027). getconf
+# counts them all, and is for macOS, which has no nproc.
+jobs=${SS_JOBS:-$(nproc 2>/dev/null || getconf _NPROCESSORS_ONLN 2>/dev/null || echo 2)}
 only=
 tidy=false
 while (($#)); do
@@ -116,7 +119,7 @@ for step in formato configura compila test tidy; do
     case "$step" in
         formato) run "$step" format ;;
         configura) run "$step" cmake --preset "$preset" ;;
-        compila) run "$step" cmake --build "$build_dir" --parallel ;;
+        compila) run "$step" cmake --build "$build_dir" --parallel "$jobs" ;;
         test) run "$step" ctest --test-dir "$build_dir" --parallel "$jobs" --output-on-failure --no-tests=error ;;
         tidy)
             if $tidy || [[ "$only" == tidy ]]; then run "$step" analyze; fi ;;

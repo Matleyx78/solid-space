@@ -127,4 +127,4 @@ nelle tappe 0.2, 0.3 e 0.4 le intestazioni del contratto con Tecnigrafo
 | [0023](adr/0023-spline-per-punti-di-passaggio.md) | La spline per punti di passaggio come AutoCAD, e le curve unite in una spline (richiesta #326, esito 3) | Accettato |
 | [0024](adr/0024-due-spline-vicine-o-con-un-tratto-in-comune.md) | Le intersezioni di due spline vicine o con un tratto in comune (richiesta #466, esito 3) | Accettato |
 | [0025](adr/0025-raccordi-con-la-tangenza-sul-bordo.md) | I raccordi con la tangenza sul bordo di un pezzo di curva (richiesta #482, esito 3) | Accettato |
-| [0027](adr/0027-macchina-della-catena.md) | La macchina della catena anche in solid-space (completa lo 0018) | Proposto |
+| [0027](adr/0027-macchina-della-catena.md) | La macchina della catena anche in solid-space (completa lo 0018) | Accettato |

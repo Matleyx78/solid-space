@@ -25,9 +25,10 @@ seguono. Le regole e lo stato sono in Tecnigrafo e qui non si copiano:
 sola per i due repository, che cambia solo il responsabile. Ogni issue di una
 tappa porta l'etichetta della sua linea.
 
-Qui le linee guidano gli avvii solo con la macchina della catena e con i posti
-in comune fra i due repository
-([ADR 0027](adr/0027-macchina-della-catena.md)); fino ad allora sono un
+Con la macchina della catena i posti sono in comune e le linee guidano gli avvii
+dei due repository: sceglie *Liberati* di Tecnigrafo, che avvia anche le issue
+di qui, e qui nessuna issue parte da sola per la prima volta
+([ADR 0027](adr/0027-macchina-della-catena.md)). Senza la macchina sono un
 promemoria.
 
 ## Come leggere i riferimenti
@@ -256,6 +257,19 @@ del piano Max lo permette, e un modello più forte fa meno giri di correzione.
 | **medio** | il lavoro segue uno schema già presente nel codice |
 | **basso** | il lavoro è meccanico: testi, elenchi, documenti |
 
+**La riga dell'impegno.** Ogni issue di pacchetto, di riferimenti e di revisione
+del contratto porta anche una riga a sé con il solo impegno, uno fra questi:
+
+```text
+**Impegno:** basso|medio|alto|molto alto|massimo
+```
+
+È quella che legge la macchina della catena; senza, sceglie l'impegno dalla
+difficoltà. «Molto alto» e «massimo» sono per i casi in cui il piano li chiede.
+La riga «Modello e impegno» resta, per chi avvia l'agente dalla chat, e dice lo
+stesso impegno. `scripts/avvia.sh` legge prima «Impegno» e, se manca, «Modello e
+impegno».
+
 Di norma: facile → leggero e basso; media → medio e medio; impegnativa →
 forte e alto. La fascia forte va a chi prende decisioni delicate: progettare
 un'interfaccia nuova, scegliere un comportamento con casi limite che nessun
@@ -367,8 +381,8 @@ ripresa dopo una decisione, partenza dopo un merge
 guida del responsabile, in Tecnigrafo:
 [GUIDA-RESPONSABILE.md](https://github.com/Matleyx78/tecnigrafo/blob/main/docs/GUIDA-RESPONSABILE.md),
 A2a. `scripts/avvia.sh <issue>` scrive lo stesso commento dal terminale, con
-modello e impegno della riga «Modello e impegno» della issue, e solo se la
-issue non aspetta altro; con `DRY_RUN=1` davanti mostra il testo senza
+l'impegno della riga «Impegno» della issue (o, se manca, della riga «Modello e
+impegno»), e solo se la issue non aspetta altro; con `DRY_RUN=1` davanti mostra il testo senza
 scriverlo.
 
 Da una chat, per esempio per scegliere il modello di Codex, il messaggio
