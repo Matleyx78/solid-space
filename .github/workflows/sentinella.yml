@@ -11,8 +11,10 @@
 # certain one (green CI, first review or `pronta` missing), it makes the
 # hand-over itself instead (docs/DECISIONI.md, 2026-11-28, Catena 2): the
 # mention goes out with RELAY_PAT, because only the owner's mentions start an
-# agent. It can also be started by hand,
-# with another threshold or as a dry run.
+# agent. It can also be started by hand, with another threshold or as a dry
+# run. With the machine of the chain (MOTORE_CATENA=locale, docs/adr/0027) it
+# takes no step, waits longer, and opens the issue «Macchina ferma» when no
+# runner of the machine is online.
 name: Sentinella
 
 on:
@@ -44,6 +46,9 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           GH_TOKEN_UTENTE: ${{ secrets.RELAY_PAT }}
+          MOTORE_CATENA: ${{ vars.MOTORE_CATENA || 'github' }}
+          MACCHINA_REPO: ${{ vars.MACCHINA_REPO }}
+          RUNNER_TOKEN: ${{ secrets.MACCHINA_RUNNER_TOKEN }}
           SOGLIA_MINUTI: ${{ inputs.soglia_minuti || '60' }}
           DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
         run: python3 scripts/sentinella.py

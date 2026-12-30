@@ -1,0 +1,49 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 The Tecnigrafo authors
+# Copyright (C) 2026 The solid-space authors
+# Adapted from Tecnigrafo commit 62575a3de45fd82d7fa7694a0232ae4a4158efcf
+#
+# With the machine of the chain (docs/adr/0027; docs/GUIDA-RESPONSABILE.md,
+# A2b): the answer of the owner to a `decisione`, a comment in the issue that
+# begins with the agent and «Decisione del responsabile:», sends the
+# resumption to the machine. Only the beginning counts: the same words quoted
+# further on start nothing. The id of the comment is the id of the job, so an
+# event that arrives twice resumes once. Without MOTORE_CATENA=locale it does
+# nothing: claude.yml and Codex answer to the mention.
+name: Decisione
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  riprendi:
+    if: |
+      vars.MOTORE_CATENA == 'locale' && github.actor == 'Matleyx78' &&
+      !github.event.issue.pull_request &&
+      (startsWith(github.event.comment.body, '@claude Decisione del responsabile:') ||
+       startsWith(github.event.comment.body, '@codex Decisione del responsabile:'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Send the resumption to the machine
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MACCHINA_DISPATCH_TOKEN: ${{ secrets.MACCHINA_DISPATCH_TOKEN }}
+          MACCHINA_REPO: ${{ vars.MACCHINA_REPO }}
+          ISSUE: ${{ github.event.issue.number }}
+          COMMENTO: ${{ github.event.comment.id }}
+          BODY: ${{ github.event.comment.body }}
+        run: |
+          # startsWith above does not look at the case, so neither does this.
+          case "${BODY,,}" in
+            @claude*) agent=claude ;;
+            *) agent=codex ;;
+          esac
+          python3 scripts/macchina.py lavoro "$ISSUE" - ripresa 0 "$agent" \
+            "Ripresa dopo la decisione del responsabile." "{\"id\": \"$ISSUE-ripresa-$COMMENTO\"}"

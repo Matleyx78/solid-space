@@ -61,10 +61,11 @@ class Avvia(unittest.TestCase):
             for tool in ("jq", "bash", "grep", "sed", "sort", "head", "tail", "tr"):
                 if shutil.which(tool):
                     (bin_dir / tool).symlink_to(shutil.which(tool))
+            (bin_dir / "python3").symlink_to(sys.executable)
             data = Path(tmp) / "issues.json"
             data.write_text(json.dumps(issues))
             env = {"PATH": str(bin_dir), "FAKE_ISSUES": str(data), "HOME": tmp,
-                   "GH_TOKEN": "fake", "DRY_RUN": "1",
+                   "GH_TOKEN": "fake", "DRY_RUN": "1", "MOTORE_CATENA": "github",
                    "GITHUB_REPOSITORY": "Matleyx78/solid-space"}
             return subprocess.run(["bash", str(SCRIPT), number], env=env,
                                   capture_output=True, text=True)

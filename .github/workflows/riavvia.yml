@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 The Tecnigrafo authors
+# Copyright (C) 2026 The solid-space authors
+# Adapted from Tecnigrafo commit 62575a3de45fd82d7fa7694a0232ae4a4158efcf
+#
+# With the machine of the chain (docs/adr/0027;
+# docs/GUIDA-RESPONSABILE.md, A2b): a comment of the owner that begins with
+# `/riavvia`, in the issue or in its pull request, takes `ferma` away and
+# sends the last job of the chain again (scripts/riavvia.py, which also
+# answers with a comment). Without MOTORE_CATENA=locale it does nothing.
+name: Riavvia
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+jobs:
+  riavvia:
+    if: |
+      vars.MOTORE_CATENA == 'locale' && github.actor == 'Matleyx78' &&
+      startsWith(github.event.comment.body, '/riavvia')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Send the job again
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MACCHINA_DISPATCH_TOKEN: ${{ secrets.MACCHINA_DISPATCH_TOKEN }}
+          MACCHINA_REPO: ${{ vars.MACCHINA_REPO }}
+          NUMERO: ${{ github.event.issue.number }}
+          BODY: ${{ github.event.comment.body }}
+        run: python3 scripts/riavvia.py

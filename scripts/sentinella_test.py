@@ -11,7 +11,9 @@
 
 from __future__ import annotations
 
+import contextlib
 import datetime as dt
+import io
 import sys
 import unittest
 from pathlib import Path
@@ -277,6 +279,21 @@ class MissingHandOver(unittest.TestCase):
         self.assertIsNone(step)
 
 
+class Titoli(unittest.TestCase):
+    """The titles of solid-space, with and without the S of the first stages."""
+
+    def test_titles(self):
+        for title in ("[0.5-RS2] Casi", "[0.5-RS15a] Casi", "[0.2-R3] Casi"):
+            self.assertTrue(sentinella.REFERENCES_TITLE.search(title), title)
+            self.assertFalse(sentinella.WORK_TITLE.search(title), title)
+        for title in ("[0.5-PS2] fix", "[0.4-PS12a] fix", "[0.2-P3] fix", "[FS1] fix", "[0.5-CS] Decisioni",
+                      "[0.3-C] Decisioni"):
+            self.assertTrue(sentinella.WORK_TITLE.search(title), title)
+            self.assertFalse(sentinella.REFERENCES_TITLE.search(title), title)
+        for title in ("docs: piano della 0.5", "[0.8.3-PT2] altro repository"):
+            self.assertFalse(sentinella.WORK_TITLE.search(title) or sentinella.REFERENCES_TITLE.search(title))
+
+
 class Controlli(unittest.TestCase):
     def test_merge_job_and_old_duplicates_do_not_count(self):
         runs = [{"id": 1, "name": "CI", "status": "completed", "conclusion": "cancelled"},
@@ -311,6 +328,87 @@ class DaChat(unittest.TestCase):
         self.assertEqual(sentinella.executor_of({"agente:codex"}), "codex")
         self.assertIsNone(sentinella.executor_of({"agente:codex", "agente:claude"}))
         self.assertIn("avvia-da-chat", sentinella.STOP_LABELS)
+
+
+def macchina_dice(stato: str, quando: str = "2026-11-14T18:30:00Z") -> dict:
+    return {"login": OWNER, "created_at": quando, "body": (
+        "**Macchina**: passo\n\n<!-- catena v1: id=7-esecuzione-g0 catena=a/b#7 pr=- "
+        f"ruolo=esecuzione giro=0 agente=codex esecutore=codex sha=- stato={stato} tentativo=1 -->")}
+
+
+class ConLaMacchina(unittest.TestCase):
+    """MOTORE_CATENA=locale (docs/adr/0027)."""
+
+    def ferma(self, idle: float, *comments: dict, **kw) -> str | None:
+        return sentinella.stuck(item(idle=idle, comments=list(comments), **kw), 60, OWNER, True)
+
+    def test_times_by_state(self):
+        for stato, minuti in (("avviato", 180), ("attesa-ci", 120), ("in-coda", 1440),
+                              ("concluso", 1440), ("interrotto", 60)):
+            with self.subTest(stato=stato):
+                self.assertIsNone(self.ferma(minuti - 1, macchina_dice(stato)))
+                text = self.ferma(minuti, macchina_dice(stato))
+                self.assertIn("Catena ferma", text)
+                self.assertIn("/riavvia", text)
+        # Older than a day still counts, or 24 hours would never be seen.
+        self.assertIsNotNone(self.ferma(48 * 60, macchina_dice("in-coda")))
+        self.assertIsNone(self.ferma(48 * 60 + 1, macchina_dice("in-coda")))
+
+    def test_job_sent_and_not_started(self):
+        sent = comment(sentinella.macchina.MANDATO)
+        self.assertIsNone(self.ferma(600, sent))
+        self.assertIsNotNone(self.ferma(1440, sent))
+
+    def test_chain_of_the_chat_keeps_the_threshold(self):
+        self.assertIsNotNone(self.ferma(60, comment("Presa in carico da Claude")))
+        self.assertIsNone(self.ferma(600, comment("Una nota")))
+
+    def test_mention_that_starts_nobody(self):
+        # scripts/passa.sh that could not read MOTORE_CATENA.
+        mention = comment("@claude Leggi AGENTS.md")
+        self.assertIsNotNone(self.ferma(60, macchina_dice("avviato", "2026-11-14T18:00:00Z"), mention))
+
+    def test_decision(self):
+        labels = {"agente:codex", "decisione"}
+        decision = comment("@codex Decisione del responsabile: sì")
+        sent = {"login": "github-actions[bot]", "body": sentinella.macchina.MANDATO,
+                "created_at": "2026-11-14T18:30:09Z"}
+        text = self.ferma(60, decision, labels=labels)      # decisione.yml did not run
+        self.assertIn("Decisione non ripresa", text)
+        self.assertIn("scrivi di nuovo la decisione", text)
+        self.assertIsNone(self.ferma(600, decision, sent, labels=labels))
+        self.assertIsNotNone(self.ferma(1440, decision, sent, labels=labels))
+        self.assertIsNone(self.ferma(1440, macchina_dice("interrotto"), labels=labels))
+
+    def test_the_machine_changes_nothing_on_github(self):
+        self.assertIsNone(stuck(item(comments=[macchina_dice("avviato")]), 60))
+        self.assertIsNone(stuck(item(idle=1500.0), 60))
+
+
+class MacchinaFerma(unittest.TestCase):
+    def passo(self, accesi, aperte=(), dry_run=False) -> list[tuple[str, str]]:
+        calls = []
+
+        class Gh:
+            def call(self, method, path, body=None):
+                calls.append((method, path))
+
+        raw = [{"number": n, "title": sentinella.FERMA_TITOLO} for n in aperte]
+        raw.append({"number": 1, "title": "altro"})
+        with contextlib.redirect_stdout(io.StringIO()):
+            sentinella.controlla_macchina(Gh(), raw, accesi, dry_run)
+        return calls
+
+    def test_opens_and_closes_the_issue(self):
+        self.assertEqual(self.passo([]), [("POST", "/issues")])
+        self.assertEqual(self.passo([], aperte=[9]), [])
+        self.assertEqual(self.passo(["m1"]), [])
+        self.assertEqual(self.passo(["m1"], aperte=[9]),
+                         [("POST", "/issues/9/comments"), ("PATCH", "/issues/9")])
+
+    def test_unknown_is_not_off(self):
+        self.assertEqual(self.passo(None), [])
+        self.assertEqual(self.passo([], dry_run=True), [])
 
 
 if __name__ == "__main__":

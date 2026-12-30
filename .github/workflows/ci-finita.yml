@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 The Tecnigrafo authors
+# Copyright (C) 2026 The solid-space authors
+# Adapted from Tecnigrafo commit 62575a3de45fd82d7fa7694a0232ae4a4158efcf
+#
+# With the machine of the chain (docs/adr/0027): tells the machine
+# that a workflow of a pull request finished, so that no agent and no runner
+# waits for the CI. The machine reads the checks from GitHub by itself
+# (scripts/ci_finita.py). Every workflow with a check on the pull requests is
+# listed: the last one to finish wakes the machine up when all are green.
+# Without MOTORE_CATENA=locale it does nothing.
+name: CI finita
+
+on:
+  # Runs the code of the default branch, never the one of the pull request.
+  workflow_run:
+    workflows: [CI, Tecnigrafo core]
+    types: [completed]
+
+permissions:
+  contents: read
+  checks: read
+
+jobs:
+  manda:
+    # Not the runs of main and of the timers, nor the pull requests of a fork:
+    # the chain has none there.
+    if: >-
+      vars.MOTORE_CATENA == 'locale' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Send the event to the machine
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MACCHINA_DISPATCH_TOKEN: ${{ secrets.MACCHINA_DISPATCH_TOKEN }}
+          MACCHINA_REPO: ${{ vars.MACCHINA_REPO }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          CONCLUSIONE: ${{ github.event.workflow_run.conclusion }}
+          EVENTO: ${{ github.event.workflow_run.event }}
+          PRS: ${{ toJSON(github.event.workflow_run.pull_requests) }}
+        run: python3 scripts/ci_finita.py
