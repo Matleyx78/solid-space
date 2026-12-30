@@ -130,7 +130,7 @@ In `atteso`, oltre alle forme di sempre:
 | posizione sulla spline o su una curva qualsiasi | `{"posizione": nome di Location, "parametro": approssimato}`; in una curva qualsiasi il valore è la stazione delle curve di base, il parametro angolare di un'ellisse o il parametro di una spline |
 | polilinea | `{"vertici": [[x, y, bulge], …], "chiusa": booleano}`, con le stesse chiavi dell'ingresso |
 | contorno a lati | `{"lati": [lato, …]}`, con le stesse chiavi delle curve in ingresso. Ogni lato è scritto con `"invertito": booleano`, anche quando è falso. I valori numerici si confrontano come esatti o approssimati |
-| contorno qualsiasi | le stesse tre forme dell'ingresso, con valori numerici esatti o approssimati |
+| contorno qualsiasi | un cerchio, una polilinea o un contorno a lati, con valori numerici esatti o approssimati. Per una polilinea `chiusa` riporta il valore di `closed`. Il contratto dei contorni restituiti richiede `true` |
 | nomi della tappa 0.4 | gli enumeratori C++ di `KnotParameterization` (`"chord"`, `"squareRoot"`, `"uniform"`), `MeasuredFrom` (`"start"`, `"end"`) e `OffsetOutcome` (`"done"`, `"vanished"`, `"failed"`) |
 | diagnosi | `{"diagnosi": {"codice": nome di DiagnosisCode, "dato": intero esatto}}` per `geom2d`; `{"diagnosi": {"codice": nome}}` per `robust`, la cui diagnosi non dice il dato. Quando la funzione intera dà una diagnosi, `atteso` ha solo questa chiave; una diagnosi dentro un elemento (per esempio un tagliente scartato da `intersectAlong`) ha la stessa forma, accanto alle altre chiavi dell'elemento |
 | conteggi e indici | interi esatti (`"0"`, `"3"`) |

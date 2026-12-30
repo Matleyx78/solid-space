@@ -259,12 +259,18 @@ TEST(CorpusAnyRegionData, ReadsAndWritesEveryContourFormIncludingEmptySides) {
     EXPECT_EQ(canonicalText(writeAnyLoop(polylineLoop)),
               canonicalText(writePolyline({{{{-0.0, 2}, 0.25}}, true})));
     EXPECT_EQ(canonicalText(writeAnyLoop(emptyLoop)), canonicalText(empty));
-    EXPECT_EQ(canonicalText(writeAnyLoop(geom2d::Polyline{{{{-0.0, 2}, 0.25}}, false})),
-              canonicalText(writeAnyLoop(polylineLoop)));
     for (const auto& loop : {circleLoop, polylineLoop, emptyLoop}) {
         const auto written = writeAnyLoop(loop);
         EXPECT_EQ(canonicalText(writeAnyLoop(readAnyLoop(written))), canonicalText(written));
     }
+}
+
+TEST(CorpusAnyRegionData, WritesFalseForUnclosedPolyline) {
+    const auto written = writeAnyLoop(geom2d::Polyline{{{{-0.0, 2}, 0.25}}, false});
+    const auto* closed = written.find("chiusa");
+    ASSERT_NE(closed, nullptr);
+    ASSERT_EQ(closed->kind(), Value::Kind::boolean);
+    EXPECT_FALSE(closed->asBoolean());
 }
 
 TEST(CorpusAnyRegionData, ReportsMalformedContourKeysAndSideIndices) {

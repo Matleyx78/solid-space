@@ -135,8 +135,7 @@ inline Value::Group writeCurveFields(const geom2d::AnyCurve& curve) {
             if constexpr (std::is_same_v<Shape, geom2d::Circle>) {
                 return writeCurve(shape);
             } else if constexpr (std::is_same_v<Shape, geom2d::Polyline>) {
-                // A loop closes the polyline regardless of the stored flag.
-                return shape.closed ? writePolyline(shape) : writePolyline({shape.vertices, true});
+                return writePolyline(shape);
             } else {
                 return writeCurveLoop(shape);
             }
