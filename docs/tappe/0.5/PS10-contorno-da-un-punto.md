@@ -1,21 +1,21 @@
 # [0.5-PS10] `geom2d`: `detectBoundary` con ellissi e spline
 
 - **Tappa:** 0.5 — [piano](../0.5-retini-con-lati-curvi.md)
-- **Issue:** #…
+- **Issue:** #531
 - **Difficoltà:** media
 - **Agente:** claude
 - **Modello e impegno:** medio; impegno alto. La revisione di Codex è mirata, in
   fascia forte, sui casi delicati di RS10a, RS10b e RS10c
 - **Impegno:** alto
-- **Riferimenti:** issue `[0.5-RS10a]` (#…), `[0.5-RS10b]` (#…) e `[0.5-RS10c]`
-  (#…), agente codex, fascia forte; `[0.5-RS10d]` (#…), agente codex, fascia
+- **Riferimenti:** issue `[0.5-RS10a]` (#527), `[0.5-RS10b]` (#528) e `[0.5-RS10c]`
+  (#529), agente codex, fascia forte; `[0.5-RS10d]` (#530), agente codex, fascia
   leggera
 - **Contratto:** `geom2d/include/solid_space/geom2d/any_region.hpp`
   (`detectBoundary`, `AnyRegionLoop`, `DetectedAnyBoundary`); usa `boundary.hpp`
   e `region.hpp`
-- **Dipende da:** la revisione del contratto `[0.5-CS]` (#505, chiusa); PS1 (#…);
-  PS3 (#…), PS4 (#…), PS7 (#…), PS8 (#…), PS9 (#…); RS10a (#…), RS10b (#…),
-  RS10c (#…), RS10d (#…)
+- **Dipende da:** la revisione del contratto `[0.5-CS]` (#505, chiusa); PS1
+  (#515); PS3 (#519), PS4 (#524), PS7 (#525), PS8 (#526), PS9 (#522); RS10a
+  (#527), RS10b (#528), RS10c (#529), RS10d (#530)
 - **Sblocca in Tecnigrafo:** `-HATCH` da un punto interno con contorni d'ellissi
   e spline (0.8.5)
 - **Componente:** `geom2d`

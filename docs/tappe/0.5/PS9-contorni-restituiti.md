@@ -1,7 +1,7 @@
 # [0.5-PS9] `geom2d`: costruzione dei contorni restituiti (interno)
 
 - **Tappa:** 0.5 — [piano](../0.5-retini-con-lati-curvi.md)
-- **Issue:** #…
+- **Issue:** #522
 - **Difficoltà:** media
 - **Agente:** claude
 - **Modello e impegno:** medio; impegno alto. La revisione di Codex è mirata, in

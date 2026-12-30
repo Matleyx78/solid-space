@@ -1,7 +1,7 @@
 # [0.5-PS3] `geom2d`: `clipToRegion` con lati di ellissi e spline
 
 - **Tappa:** 0.5 — [piano](../0.5-retini-con-lati-curvi.md)
-- **Issue:** #…
+- **Issue:** #519
 - **Difficoltà:** media
 - **Agente:** claude
 - **Modello e impegno:** forte; impegno alto: è in testa al percorso critico di
@@ -9,12 +9,12 @@
   è mirata, in fascia forte, sui vertici con giunzione, sulle tangenze e sulle
   prestazioni
 - **Impegno:** alto
-- **Riferimenti:** issue `[0.5-RS3a]` (#…), agente codex, fascia forte;
-  `[0.5-RS3b]` (#…), agente codex, fascia leggera
+- **Riferimenti:** issue `[0.5-RS3a]` (#517), agente codex, fascia forte;
+  `[0.5-RS3b]` (#518), agente codex, fascia leggera
 - **Contratto:** `geom2d/include/solid_space/geom2d/any_region.hpp`
   (`clipToRegion`, `toAnyLoop`); usa `clipping.hpp` (`RegionClipping`)
 - **Dipende da:** la revisione del contratto `[0.5-CS]` (#505, chiusa); PS1
-  (#…); PS2 (#…); RS3a (#…), RS3b (#…)
+  (#515); PS2 (#516); RS3a (#517), RS3b (#518)
 - **Sblocca in Tecnigrafo:** le righe dei retini con lati curvi (`core`) della
   0.8.5, e dietro di loro il DXF e `-HATCH`: è il primo del percorso
 - **Componente:** `geom2d`

@@ -1,7 +1,7 @@
 # [0.5-PS11] Banco delle prestazioni e stato del contratto
 
 - **Tappa:** 0.5 — [piano](../0.5-retini-con-lati-curvi.md)
-- **Issue:** #…
+- **Issue:** #532
 - **Difficoltà:** facile
 - **Agente:** codex
 - **Modello e impegno:** leggero; impegno medio. Revisione di Claude in fascia
@@ -11,7 +11,7 @@
   resto sono documenti
 - **Contratto:** usa `geom2d/include/solid_space/geom2d/any_region.hpp`; non
   cambia niente
-- **Dipende da:** PS3 (#…), PS4 (#…), PS10 (#…)
+- **Dipende da:** PS3 (#519), PS4 (#524), PS10 (#531)
 - **Sblocca in Tecnigrafo:** niente
 - **Componente:** prove (`tests/prestazioni/`) e documenti
 - **Da leggere:** [ADR 0026](../../adr/0026-regioni-con-lati-di-ellissi-e-spline.md),
