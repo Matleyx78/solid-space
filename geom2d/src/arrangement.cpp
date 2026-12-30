@@ -16,7 +16,6 @@
 #include <cstddef>
 #include <cstdint>
 #include <limits>
-#include <map>
 #include <numeric>
 #include <utility>
 #include <variant>
@@ -318,7 +317,7 @@ Box boxOf(const Carrier& carrier, Point2 start, Point2 end) {
 Arrangement::Arrangement(std::span<const ArrangementCurve> curves, std::span<const Box> boxes) {
     split(curves, boxes);
     link();
-    buildCycles();
+    buildCycleBoxes();
     buildGroups();
 }
 
@@ -636,13 +635,7 @@ Point2 Arrangement::roundedVertex(std::size_t v) const {
 }
 
 std::span<const std::size_t> Arrangement::around(std::size_t v) const {
-    return m_vertexData.at(v).darts;
-}
-
-std::size_t Arrangement::next(std::size_t dart) const {
-    const std::span<const std::size_t> darts = around(head(dart));
-    const std::size_t back = m_aroundIndex.at(twin(dart));
-    return darts[(back + darts.size() - 1) % darts.size()];
+    return m_map.around(v);
 }
 
 void Arrangement::link() {
@@ -692,37 +685,31 @@ void Arrangement::link() {
         }
     }
 
-    m_vertexData.resize(m_vertices.size());
-    m_aroundIndex.assign(2 * pieces.size(), kNone);
+    std::vector<std::vector<std::size_t>> outgoing(m_vertices.size());
     for (std::size_t v = 0; v < m_vertices.size(); ++v) {
-        VertexData& data = m_vertexData[v];
+        auto& darts = outgoing[v];
+        darts.reserve(orders[v].groupCount());
         for (std::size_t g = 0; g < orders[v].groupCount(); ++g) {
             for (const std::size_t member : orders[v].group(g)) {
                 const std::size_t dart = leaving[v][member];
                 const std::size_t piece = renumbered[pieceOf(dart)];
                 if (piece != kNone) {
-                    m_aroundIndex[2 * piece + (dart & 1U)] = data.darts.size();
-                    data.darts.push_back(2 * piece + (dart & 1U));
+                    darts.push_back(2 * piece + (dart & 1U));
                 }
             }
-            assert(data.darts.size() == g + 1 && "one kept dart per departure");
+            assert(darts.size() == g + 1 && "one kept dart per departure");
         }
-        data.order = std::move(orders[v]);
     }
+    std::vector<PlanarPiece> ends;
+    ends.reserve(pieces.size());
+    for (const ArrangementPiece& piece : pieces) {
+        ends.push_back({piece.from, piece.to});
+    }
+    m_map = PlanarMap(std::move(ends), std::move(outgoing));
     m_pieces = std::move(pieces);
 }
 
 // --- Cycles and groups -------------------------------------------------------
-
-std::span<const std::size_t> Arrangement::cycle(std::size_t c) const {
-    const std::size_t begin = m_cycleStart.at(c);
-    const std::size_t end = c + 1 < m_cycleStart.size() ? m_cycleStart[c + 1] : m_cycleDarts.size();
-    return std::span<const std::size_t>(m_cycleDarts).subspan(begin, end - begin);
-}
-
-std::size_t Arrangement::cycleOf(std::size_t dart) const {
-    return m_cycleOfDart.at(dart);
-}
 
 bool Arrangement::isHole(std::size_t c) const {
     return m_holeCycle.at(groupOfCycle(c)) == c;
@@ -756,18 +743,11 @@ Box Arrangement::pieceBox(std::size_t piece) const {
     return box;
 }
 
-void Arrangement::buildCycles() {
-    m_cycleOfDart.assign(dartCount(), kNone);
-    for (std::size_t first = 0; first < dartCount(); ++first) {
-        if (m_cycleOfDart[first] != kNone) {
-            continue;
-        }
-        const std::size_t c = m_cycleStart.size();
-        m_cycleStart.push_back(m_cycleDarts.size());
+void Arrangement::buildCycleBoxes() {
+    m_cycleBox.reserve(cycleCount());
+    for (std::size_t c = 0; c < cycleCount(); ++c) {
         Box box = emptyBox();
-        for (std::size_t dart = first; m_cycleOfDart[dart] == kNone; dart = next(dart)) {
-            m_cycleOfDart[dart] = c;
-            m_cycleDarts.push_back(dart);
+        for (const std::size_t dart : cycle(c)) {
             include(box, pieceBox(pieceOf(dart)));
         }
         m_cycleBox.push_back(box);
@@ -888,58 +868,6 @@ std::optional<std::size_t> Arrangement::faceOf(const ExactPoint& point) const {
         }
     }
     return best;
-}
-
-std::vector<std::vector<std::size_t>> Arrangement::simpleLoops(std::size_t c) const {
-    // Leaving out a piece with the face on both sides may cut the cycle into
-    // several closed walks (a bridge between two contours): each dart left
-    // goes on to the first dart left of the cycle met turning clockwise
-    // around its head, which is next() once those pieces are gone.
-    const auto left = [&](std::size_t dart) {
-        return cycleOf(dart) == c && cycleOf(twin(dart)) != c;
-    };
-    const auto following = [&](std::size_t dart) {
-        const std::span<const std::size_t> darts = around(head(dart));
-        const std::size_t back = m_aroundIndex[twin(dart)];
-        for (std::size_t turn = 1; turn <= darts.size(); ++turn) {
-            const std::size_t candidate = darts[(back + darts.size() - turn) % darts.size()];
-            if (cycleOf(candidate) != c || cycleOf(twin(candidate)) != c) {
-                assert(left(candidate) && "the face goes on along a dart of its cycle");
-                return candidate;
-            }
-        }
-        assert(false && "a dart left has a following dart");
-        return dart;
-    };
-
-    std::vector<std::vector<std::size_t>> loops;
-    std::vector<bool> visited(dartCount(), false);
-    for (const std::size_t first : cycle(c)) {
-        if (!left(first) || visited[first]) {
-            continue;
-        }
-        // One closed walk, split into simple loops at every vertex it passes
-        // again: the vertices the open path leaves, with the position of
-        // their dart.
-        std::vector<std::size_t> path;
-        std::map<std::size_t, std::size_t> open;
-        for (std::size_t dart = first; !visited[dart]; dart = following(dart)) {
-            visited[dart] = true;
-            const std::size_t from = tail(dart);
-            if (const auto found = open.find(from); found != open.end()) {
-                const std::size_t begin = found->second;
-                for (std::size_t k = begin; k < path.size(); ++k) {
-                    open.erase(tail(path[k]));
-                }
-                loops.emplace_back(path.begin() + static_cast<std::ptrdiff_t>(begin), path.end());
-                path.resize(begin);
-            }
-            open.emplace(from, path.size());
-            path.push_back(dart);
-        }
-        loops.push_back(std::move(path));
-    }
-    return loops;
 }
 
 bool Arrangement::counterclockwise(std::span<const std::size_t> loop) const {
