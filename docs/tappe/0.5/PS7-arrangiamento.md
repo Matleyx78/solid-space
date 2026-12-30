@@ -60,10 +60,16 @@ Nomi e firme li fissi tu, nel namespace `solid_space::geom2d::detail`.
   volta sola, in modo coerente ai due capi.
 
 **Le domande**, con `planar_map.hpp` per cicli, gruppi e contorni semplici e con
-la parità di PS2 (che accetta vertici con un raggio) per il resto: la faccia di un
+la parità di PS2 per il resto (i lati e i vertici si danno nella loro forma esatta
+o certificata, con l'indice del vertice, mai in `double`): la faccia di un
 punto; il ciclo esterno di un gruppo; il verso di un contorno; un contorno dentro
 un altro; il primo punto di ogni gruppo lungo la semiretta verso +x (gli estremi
 liberi del passo 5).
+
+**L'ordine dei vertici.** I vertici sono numerati per (x, y) crescente, come in
+`arrangement.hpp`: esatto fra vertici esatti, deciso qui una volta sola dove c'è
+una fascia. È l'ordine che PS9 usa per il primo vertice e PS10 per l'ordine dei
+contorni: nessuno dei due lo ricalcola dalle coordinate arrotondate.
 
 **Il punto da non sbagliare.** Le decisioni fra sole linee, archi, cerchi e pezzi
 di polilinea restano quelle di oggi **anche in un disegno che contiene

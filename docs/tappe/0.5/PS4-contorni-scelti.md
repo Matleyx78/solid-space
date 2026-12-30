@@ -43,7 +43,9 @@ Realizzare, senza cambiarla:
 - **Altrimenti**, per ogni coppia con gli ingombri che si toccano: i punti e i
   tratti comuni dei loro lati (`intersectPair`, giunzioni comprese) dividono
   ciascun contorno in parti; di ogni parte che non corre sull'altro contorno si
-  decide dentro o fuori con la parità di PS2. Da lì le definizioni di
+  decide dentro o fuori con la parità di PS2, dandole **la parte aperta** (il lato
+  e i due contatti nella forma esatta di `PairIntersection`, o i loro intervalli)
+  e mai un punto arrotondato. Da lì le definizioni di
   `boundary.hpp`: racchiude, `crossing`, `same`, né l'uno né l'altro. Senza
   contatti basta un punto per contorno.
 - **Esatto fra contorni senza spline e senza estremi arrotondati** (ellissi
@@ -86,7 +88,8 @@ una ventina di casi, copre almeno:
 - due spline con un tratto in comune; una spline tangente (nella fascia: solo
   ciò che è fissato);
 - un contorno che si incrocia (l'interno è pari-dispari); uno chiuso da una
-  giunzione lunga che attraversa l'altro;
+  giunzione lunga che attraversa l'altro; due ellissi con due contatti esatti
+  distinti che si arrotondano allo stesso `double`;
 - scarti in mezzo ai buoni, con indice, diagnosi e profondità assente; elenco
   vuoto; un caso della 0.3 ripetuto con lo stesso risultato.
 

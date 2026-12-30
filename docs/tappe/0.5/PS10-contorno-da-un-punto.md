@@ -93,15 +93,25 @@ una fascia, il caso scrive `esito`, `prove` e le chiavi fissate, non i pezzi.
 - isole curve dentro isole curve; un'isola tangente al contorno; un contorno con
   un ponte;
 - curve doppie: due spline uguali, due archi della stessa ellisse, una spline
-  sul segmento (credito all'indice minore; un tratto solo);
+  sul segmento (credito all'indice minore; un tratto solo). Un rettangolo con un
+  lato dato due volte, come segmento e come spline dritta, **nei due ordini**: con
+  il segmento prima il contorno è una `Polyline`, con la spline prima un
+  `CurveLoop`; la regione è la stessa (`prove`) e l'origine del lato è l'indice
+  minore;
 - tangenze fra ellisse e linea e fra due ellissi, nella fascia: solo `esito` e
   `prove`.
 
 **RS10c** (fascia forte), le decisioni #508–#510 e gli autoincroci, con i dati
 delle issue e del primo verbale della PR #511:
 
-- la spline a otto, nei due occhi e fuori; una razionale, il cui occhio passa per
-  la cucitura (il caso della #444); la «6» e la goccia;
+- la spline a otto della #508, nei due occhi e fuori; la «6» e la goccia;
+- **la stessa a otto, razionale**, con i pesi `[4095, 1, 1, 4095, 1]`: passa per
+  (0, 0) ai parametri esatti 4095/4096 e 2 + 1/4096, e il punto (−1,5; 0) sta
+  nell'occhio che passa per la cucitura. I pesi dei due tratti, scalati per
+  condividere quello della cucitura, stanno in un rapporto di circa 2²³, oltre
+  `kMaxSplineWeightRatio` (2²⁰): in un pezzo solo `part()` darebbe `outOfDomain`
+  (la regola della #444, il cui esempio non ha autoincroci). Due pezzi, come nella
+  #508;
 - una spline chiusa percorsa attraverso il suo inizio (due pezzi) e intera (un
   pezzo, con i suoi `double`);
 - le percorrenze ripetute: il triangolo, il quadrato percorso due volte (con
@@ -131,8 +141,10 @@ delle issue e del primo verbale della PR #511:
 ## Test richiesti
 
 - `any_boundary_test.cpp`, su dati generati in modo deterministico: con sole curve
-  di oggi gli stessi bit; permutando le curve lo stesso contorno, con le origini
-  permutate; i contorni si chiudono e le giunzioni stanno nei limiti dichiarati;
+  di oggi gli stessi bit; permutando le curve **senza cambiare a chi va un tratto
+  condiviso** lo stesso contorno, con le origini permutate; quando cambia,
+  la stessa regione e il credito alla curva che ora ha l'indice minore, anche se il
+  tipo del contorno è un altro; i contorni si chiudono e le giunzioni stanno nei limiti dichiarati;
   `nestContours` sui contorni che non si toccano ritrova le profondità; un punto
   dentro il contorno e fuori dalle isole sta nella regione di `clipToRegion`.
 - Un limite di tempo per disegni con spline uguali, vicine e sovrapposte, e il

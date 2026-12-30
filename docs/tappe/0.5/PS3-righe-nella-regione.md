@@ -4,8 +4,10 @@
 - **Issue:** #…
 - **Difficoltà:** media
 - **Agente:** claude
-- **Modello e impegno:** medio; impegno alto. La revisione di Codex è mirata, in
-  fascia forte, sui vertici con giunzione, sulle tangenze e sulle prestazioni
+- **Modello e impegno:** forte; impegno alto: è in testa al percorso critico di
+  Tecnigrafo (LAVORO-IN-PARALLELO.md, «Preparare il piano»). La revisione di Codex
+  è mirata, in fascia forte, sui vertici con giunzione, sulle tangenze e sulle
+  prestazioni
 - **Impegno:** alto
 - **Riferimenti:** issue `[0.5-RS3a]` (#…), agente codex, fascia forte;
   `[0.5-RS3b]` (#…), agente codex, fascia leggera
@@ -74,7 +76,7 @@ caso senza quella chiave confronta i tratti come sono. L'operazione chiama
 sempre anche ogni ospite da solo e fa fallire il caso se i bit cambiano; con
 soli `cerchio` e polilinee confronta anche con `clipToRegion` della 0.3.
 
-**RS3a** (fascia forte; decisioni con `fractions`, punti con `decimal` o
+**RS3a** (fascia forte, dopo RS0; decisioni con `fractions`, punti con `decimal` o
 `mpmath`) copre almeno, alle scale dell'ADR 0009:
 
 - H1: la riga per il vertice (15; 30) a 120°, a 45° e lungo la corda; una riga
@@ -126,6 +128,11 @@ soli `cerchio` e polilinee confronta anche con `clipToRegion` della 0.3.
   famiglia di 256; la somma dei tratti di molte righe parallele, per il passo,
   approssima l'area della regione; permutare i contorni, invertirli o cambiare
   il primo pezzo non cambia le decisioni.
+- Un **limite di tempo** sulla funzione pubblica, come in
+  `spline_pairs_near_test.cpp`, distinto dall'obiettivo qui sotto: una famiglia di
+  righe su una regione con due contorni di spline uguali, con due spline vicine (a
+  2δ e a 10⁻⁶) e con due sovrapposte in parte; una riga lungo una spline dritta e
+  una a 2δ da lei. Ogni chiamata termina, con tratti disgiunti e in ordine.
 - Il tempo di 256 righe su dieci lati curvi, misurato in Release, va nella pull
   request accanto all'obiettivo; non fa fallire la CI.
 - I casi di RS3a e RS3b passano.

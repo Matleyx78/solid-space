@@ -47,7 +47,7 @@ geometrico. Nomi e firme li fissi tu.
   (anche uguali); per ogni vertice i versi di percorrenza che ne escono, in
   ordine antiorario.
 - **Uscita:** il gemello di un verso, il successivo lungo la faccia a sinistra, i
-  cicli (numerati e ordinati come oggi), i gruppi connessi, e i **contorni
+  cicli (numerati e ordinati come oggi), i gruppi connessi **dei pezzi**, e i **contorni
   semplici** di un ciclo: senza i pezzi che hanno la faccia dai due lati, divisi
   a ogni vertice ripassato, nell'ordine di oggi (`simpleLoops`).
 - **Resta fuori** ciò che chiede geometria: quale ciclo è esterno, il verso di un
@@ -55,6 +55,13 @@ geometrico. Nomi e firme li fissi tu.
 
 Poi `Arrangement` usa `planar_map` al posto del suo codice. La sua interfaccia,
 i numeri di vertici, pezzi, versi e cicli e ogni risultato restano gli stessi.
+
+**I gruppi di `Arrangement` restano i suoi.** Oggi nascono dalle curve, prima che i
+tratti comuni vadano a una curva sola, e sono numerati per la curva di indice
+minore; una curva senza più pezzi ha ancora il suo gruppo. La mappa vede solo
+pezzi e vertici, quindi non può ricostruire quella numerazione: `Arrangement`
+tiene il suo calcolo (`m_groupOfCurve`, `m_holeCycle`), e i gruppi della mappa
+servono a PS7.
 
 ## Regole della tappa che valgono qui
 
@@ -74,11 +81,18 @@ i numeri di vertici, pezzi, versi e cicli e ogni risultato restano gli stessi.
   una faccia; un cerchio con un solo vertice (pezzo da un vertice a se stesso);
   un gruppo di un solo segmento; la relazione di Eulero su griglie generate.
 - `arrangement_test.cpp`, `boundary_test.cpp` e i casi del corpus passano senza
-  modifiche.
+  modifiche. Non basta: il confronto con `atteso` ammette tolleranze e chiavi
+  omesse.
+- **Il confronto prima e dopo, bit per bit:** `solid_space_corpus_test
+  --ss-results=…` sul commit di partenza e sul ramo, con lo stesso preset, sistema e
+  compilatore; i due `risultati.txt` sono identici byte per byte (`cmp`). La pull
+  request riporta i due commit, il preset e lo SHA-256 dei due file.
+- Un test con curve doppie in cui una curva resta senza pezzi: `groupCount()` e
+  `groupOfCurve()` come prima.
 
 ## Fatto quando
 
 - `planar_map.hpp` dà cicli, gruppi e contorni semplici, e `arrangement.cpp` non
   ha più una copia di quel codice.
-- I risultati di tutti i casi obbligatori sono gli stessi, bit per bit.
+- I `risultati.txt` di prima e dopo sono identici, byte per byte.
 - La CI è verde.

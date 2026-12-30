@@ -55,19 +55,46 @@ l'intestazione li documenta, con le prove accanto al codice.
 - la **sequenza dei lati** nel verso del contorno: ogni pezzo con il suo verso,
   e le **giunzioni** come segmenti fra estremi diversi, compresa quella che
   chiude un pezzo solo. Gli estremi sono quelli di `endpoints()`;
-- i **vertici**, condivisi dai due lati che vi si incontrano: un punto in
-  `double` con un raggio, zero per i dati (e per i contorni letti così come
-  sono), positivo per i vertici che PS7 costruisce con un riquadro;
+- i **vertici**, condivisi dai due lati che vi si incontrano. Un vertice ha
+  un'**identità** (un indice) e una posizione in una di due forme: esatta
+  (`ExactPoint`; i `double` dei dati e di `endpoints()` lo sono) o un riquadro
+  certificato, per i vertici che PS7 costruisce. Due vertici diversi restano
+  diversi anche se si arrotondano allo stesso `double`: nessuna decisione li
+  confronta per coordinate arrotondate;
 - l'ingombro di ogni lato, che lo contiene.
 
 Le percorrenze ripetute restano tutte: due lati uguali si annullano nella
 parità (#507).
 
+La sequenza si costruisce anche **senza un `AnyLoop`**: PS7 dà direttamente i
+lati di un contorno di pezzi (curva, tratto di parametri con gli estremi esatti o
+in intervalli certificati, verso) e i loro vertici, senza passare da `double`.
+
 **`line_parity.hpp`, la retta.** Dato un ospite diritto e una regione di
 contorni già controllati: i **tagli** nell'ordine esatto lungo l'ospite e la
 **classe** di ogni parte aperta fra due tagli (dentro, fuori, bordo a sinistra o
-a destra), come `RegionParts`. In più, la parità di un punto che non sta su
-nessun lato, con la stessa macchina.
+a destra), come `RegionParts`.
+
+**La parità di un campione**, con la stessa macchina, senza mai arrotondarlo. Il
+campione si dà in una di tre forme:
+
+- un punto in `double` (il punto indicato);
+- un punto esatto (`ExactPoint`), o un vertice con il suo riquadro;
+- una **parte aperta di un lato**: la curva e i due parametri fra cui sta, esatti
+  (anche una radice della forma razionale di un'ellisse, `EllipseRoot`) o in
+  intervalli certificati. È la forma di PS4, che giudica una parte fra due
+  contatti.
+
+Per una parte aperta il punto lo sceglie questo strumento, a un parametro
+**strettamente** fra i due: per una linea, un cerchio o un'ellisse con un numero
+diadico fra i due estremi isolati, stretti finché ce n'è uno, e il punto si valuta
+in forma esatta; per una spline a un `double` fuori dai due intervalli, con
+l'errore garantito. Il criterio: la risposta è certa quando il campione, con il
+suo errore, sta fuori da ogni lato; altrimenti si prende un altro parametro della
+stessa parte, in un ordine fisso e in numero limitato. Se nessuno è certo, la parte corre entro la
+fascia dell'altro contorno e la risposta lo dice, così chi chiama la tratta come
+un tratto comune. Fra contorni senza spline e senza estremi arrotondati questo
+non succede mai: la parità è esatta.
 
 La strada proposta, da confermare o cambiare con il perché nel commento:
 
@@ -121,6 +148,10 @@ end»).
   si incrocia, su due contorni uguali (nessuna parte dentro); una spline
   tangente (uno o due tratti, mai aperti); i dati della #506, con e senza
   l'ellisse lontana.
+- Il campione nelle tre forme: una parte d'ellisse fra due contatti esatti che si
+  arrotondano allo stesso `double`; un contorno con due vertici distinti e gli
+  stessi `double`; una parte di spline entro la fascia di un altro contorno (la
+  risposta lo dice, in tempo).
 - Le proprietà su dati generati in modo deterministico: fuori da ogni ingombro
   la parità è «fuori»; ruotare il primo lato, invertire il verso o permutare i
   contorni non cambia le decisioni non libere; con soli `Circle` e `Polyline`,

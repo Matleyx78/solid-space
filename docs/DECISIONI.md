@@ -1336,8 +1336,8 @@ i rimandi ai documenti che cambia.
 
   1. **RS0**, un pacchetto di riferimenti solo per registrare
      `autocad-retini-curvi` in `sorgenti.json`: eccezione a «ogni RN al suo PN»,
-     come nella 0.4. Senza, tre blocchi di riferimenti sarebbero in catena sullo
-     stesso file.
+     come nella 0.4. Senza, quattro blocchi di riferimenti sarebbero in catena
+     sullo stesso file.
   2. **Banco e prove manuali al termine delle 0.8.x** di Tecnigrafo, insieme a
      quelli della 0.4 (2026-12-12): la 0.5 si chiude senza le misure, e uno
      sforamento si corregge con un lavoro fuori tappa.

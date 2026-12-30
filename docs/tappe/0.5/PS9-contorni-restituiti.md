@@ -47,9 +47,18 @@ tu, nel namespace `solid_space::geom2d::detail`.
 
 **Ingresso**, definito qui: i tratti in senso antiorario, ciascuno con la fonte
 (curva, collegamento o prolungamento), gli indici, il tratto di parametri, il
-verso, i due vertici con il loro punto e il loro errore; per un tratto che una
+verso, i due vertici; per un tratto che una
 spline percorre più volte, tutte le percorrenze in ordine esatto di parametro. Più
-le curve date. Nessun tipo di PS7: i test costruiscono l'ingresso a mano.
+le curve date. Un vertice porta il suo **posto nell'ordine per (x, y)**, già
+deciso da PS7, il punto arrotondato con il suo errore, e la forma esatta quando
+c'è. Nessun tipo di PS7: i test costruiscono l'ingresso a mano.
+
+**Il vertice minore** si sceglie con quel posto, mai con le coordinate
+arrotondate, anche in un contorno che mescola curve di oggi e nuove. Resta da
+confrontare solo il punto di mezzo di un tratto circolare oltre mezzo giro, che
+non è un vertice dell'arrangiamento: con la forma esatta e la torre di radici
+(`exact/tower.hpp`), come fa `boundary.cpp`, oppure, contro un vertice senza forma
+esatta, con la fascia.
 
 **Uscita**, nell'ordine in cui l'intestazione la descrive:
 
@@ -102,7 +111,9 @@ com'è.
   - la catena di due collegamenti della #510 e i due prolungamenti consecutivi
     della #511 (segmenti espliciti, con le origini giuste); l'angolo con tre
     estremi entro δ (una giunzione);
-  - contorni senza curve nuove, uguali a quelli di `detectBoundary` di oggi.
+  - contorni senza curve nuove, uguali a quelli di `detectBoundary` di oggi;
+  - due vertici distinti con gli stessi `double`: comincia da quello con il posto
+    minore, in un contorno misto e in una polilinea.
 - Le proprietà: la fine di ogni pezzo e l'inizio del successivo distano quanto la
   loro giunzione può; ruotare la sequenza d'ingresso non cambia il risultato.
 
