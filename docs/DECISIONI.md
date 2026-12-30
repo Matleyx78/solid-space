@@ -1266,3 +1266,36 @@ i rimandi ai documenti che cambia.
   locale, gemella della Tecnigrafo#1174) e la richiesta
   [#329](https://github.com/Matleyx78/solid-space/issues/329), per la gemella
   anticipata.
+
+- **2026-12-30 — La macchina della catena anche in solid-space, spenta.** La
+  macchina che avvia gli agenti lavora in Tecnigrafo dal 2026-12-26
+  ([ADR 0063 di Tecnigrafo](https://github.com/Matleyx78/tecnigrafo/blob/main/docs/adr/0063-macchina-della-catena.md)),
+  e servirà anche questo repository, con le linee da L1 a L6. Il responsabile
+  decide:
+
+  1. **Prima si prepara, poi si accende.** Script, workflow e regole arrivano
+     adesso; finché `MOTORE_CATENA` manca o vale `github` la catena lavora come
+     prima.
+  2. **I posti sono tre in tutto**, uno per runner, per i due repository
+     insieme, e li assegna **solo *Liberati* di Tecnigrafo**
+     ([Tecnigrafo#1357](https://github.com/Matleyx78/tecnigrafo/pull/1357)).
+     Con la macchina accesa *Dopo il merge* e *Liberati* di qui non fanno mai
+     primi avvii, e lo scrivono nel log; le catene già aperte riprendono.
+  3. **Il contratto non cambia regola:** una pull request con «Revisione del
+     contratto: da fare» non si unisce senza il verbale, nemmeno con `pronta`.
+  4. **La fascia**, con la macchina, il revisore la scrive come «[bloccante]
+     Fascia: …», perché la macchina non conosce la classe [fascia]. Costa un
+     giro in più.
+  5. **La riga `**Impegno:**`** sta in ogni issue di pacchetto, riferimenti e
+     revisione, oltre a «Modello e impegno».
+  6. **La revisione del contratto `[X.Y-CS]`** finisce con `pronta` sulla issue,
+     messa da chi la fa, se non ci sono buchi; con `decisione` se ce ne sono.
+  7. **`scripts/controlla.sh`** prende i processi da `nproc`, che rispetta il
+     limite che la macchina dà a ogni lavoro, anche per la compilazione.
+
+  [ADR 0027](adr/0027-macchina-della-catena.md), accettato, che completa lo
+  [0018](adr/0018-catena-degli-agenti.md); [AGENTS.md](../AGENTS.md), «Avviato
+  dalla macchina»; [agenti/catena.md](agenti/catena.md), «Con la macchina della
+  catena»; [LAVORO-IN-PARALLELO.md](LAVORO-IN-PARALLELO.md), «Le linee». Vengono
+  dalla [#476](https://github.com/Matleyx78/solid-space/issues/476) e dalla
+  [Tecnigrafo#1174](https://github.com/Matleyx78/tecnigrafo/issues/1174).

@@ -4,7 +4,9 @@ Da leggere ogni volta che lavori a una issue o a una pull request, comunque
 tu sia stato avviato: da un commento su GitHub o dalla chat. Il passaggio
 finale ("Fine del lavoro") vale nei due casi, perché anche chi parte dalla
 chat lascia il lavoro alla catena ([DECISIONI.md](../DECISIONI.md),
-2026-11-28). Da leggere anche quando il messaggio cita questo file, un giro di
+2026-11-28). Se invece ti ha avviato la **macchina della catena**, leggi anche
+"Con la macchina della catena", in fondo: dice che cosa cambia nelle altre
+sezioni. Da leggere anche quando il messaggio cita questo file, un giro di
 revisione o una «Decisione del responsabile» ([AGENTS.md](../../AGENTS.md),
 "Se ... leggi anche ...").
 Vale insieme al nucleo e ai file del lavoro che fai: qui c'è solo **come il
@@ -17,11 +19,13 @@ quando trova un'etichetta:
 
 | Etichetta | Che cosa vuol dire | Chi la mette |
 |---|---|---|
-| `pronta` | lettura finale, DCO e merge | l'ultimo agente della catena |
+| `pronta` | lettura finale, DCO e merge | l'ultimo agente della catena, o la macchina |
 | `decisione` | serve una sua decisione, che scrive **nella issue** | chi si ferma ("Fermarsi per una decisione") |
-| `ferma` | la catena si è interrotta senza dirlo | la sentinella ("Sentinella") |
+| `ferma` | la catena si è interrotta | la sentinella ("Sentinella") o la macchina, che scrive il motivo |
 
-Non togliere mai `ferma` né `pronta`: le toglie il responsabile.
+Non togliere mai `ferma` né `pronta`: le toglie il responsabile. `pronta` la
+toglie anche il comando del merge, quando rimanda all'esecutore una pull
+request in conflitto con `main` ("Con la macchina della catena").
 
 ## Ruoli
 
@@ -226,7 +230,9 @@ con «Revisione di <nome dell'agente>», con la riga «Giro di revisione: N». N
 il numero dei commenti della pull request che contengono «Giro di revisione:»,
 più uno. Dal giro 2 rivedi **solo i commit di correzione** e le segnalazioni
 del giro prima. Che cosa blocca e che cosa no lo dice
-[revisione.md](revisione.md); ogni segnalazione comincia con la sua classe:
+[revisione.md](revisione.md); ogni segnalazione sta su una riga sua, che
+**comincia** con la sua classe (la macchina conta quelle righe: non cominciarne
+una con una classe per dire che non ce ne sono):
 
 - **[bloccante]**: un errore vero o una regola persa: la issue o la scheda non
   è soddisfatta, un test manca o è sbagliato, una regola dei documenti degli
@@ -401,3 +407,224 @@ Su una pull request il cui ultimo commento è «Lavoro non completato» mette
 subito `avvia-da-chat`, con il messaggio da incollare nella chat
 dell'esecutore; come `decisione`, aspetta il responsabile e non diventa
 `ferma` ([DECISIONI.md](../DECISIONI.md), 2026-12-12).
+
+## Con la macchina della catena
+
+Vale quando la variabile di repository `MOTORE_CATENA` è `locale`
+([ADR 0027](../adr/0027-macchina-della-catena.md)). Con `github`, o senza la
+variabile, vale solo il resto di questo file.
+
+Ruoli, giri, classi e verbali sono gli stessi. Cambia chi fa i passaggi:
+
+| Passo | Con `github` | Con la macchina |
+|---|---|---|
+| avvio e passaggi | menzioni scritte da `scripts/avvia.sh` e `scripts/passa.sh` | eventi mandati alla macchina; nessuna menzione |
+| attesa della CI | l'agente, con `scripts/ci-attendi.sh` | la macchina |
+| `pronta` sulla pull request | il revisore, o l'esecutore per i riferimenti | la macchina |
+| `pronta` sulla issue della revisione del contratto | chi la fa | chi la fa |
+| segnalazione di fascia | [fascia], senza un altro giro | «[bloccante] Fascia: …», con il giro successivo |
+| `decisione` | chi si ferma | chi si ferma; la macchina, se manca dopo una revisione o uno smistamento |
+| `ferma` | la sentinella | la macchina, con il motivo, o la sentinella |
+| modello e impegno | quelli del commento; per Codex non noti | quelli scritti nel messaggio di avvio |
+
+La macchina scrive ogni passo in un commento «**Macchina**: …»: non
+modificarlo e non imitarlo. Lo stesso vale per «**Mandato alla macchina**: …»,
+che gli script scrivono quando le mandano un lavoro: finché non parte, è
+l'unica traccia che la catena è avviata.
+
+Quello che segue è per **chi è avviato dalla macchina**. Chi parte dalla
+**chat** segue le regole di sempre, compresi l'attesa della CI e il passaggio
+finale: con la macchina accesa, `scripts/passa.sh` consegna il lavoro a lei.
+
+Il clone è solo tuo, uno per issue, e la macchina te lo prepara sul ramo giusto.
+**Non impostare `SS_BUILD_SUFFIX`**: fra un lavoro e l'altro si conserva solo la
+cartella `build/`. Niente `sudo`, installazioni o file fuori dal clone.
+
+### L'esito
+
+L'ultima risposta è solo l'esito strutturato. Lo stato è:
+
+- `finito`: hai fatto ciò che il messaggio chiedeva, e il lavoro è pubblicato.
+  Per un revisore vuol dire che il verbale è scritto, anche con delle
+  [bloccante];
+- `decisione`: ti sei fermato per una decisione;
+- `incompleto`: non hai finito; nel motivo scrivi che cosa manca;
+- `errore`: non hai potuto cominciare o lavorare.
+
+La macchina confronta l'esito con GitHub: un commit non pubblicato, un verbale
+non scritto o una pull request non aperta valgono come lavoro incompleto. Un
+lavoro incompleto ha **un solo** altro tentativo, con un impegno più alto; poi
+la catena prende `ferma`.
+
+### Presa in carico rimasta
+
+La macchina tiene un solo lavoro per catena. Se trovi già `AA-Presa in carico`,
+confronta l'ultimo commento «Presa in carico da …» con il commento
+«**Macchina**: avvio …» del tuo lavoro:
+
+- la presa in carico è **di prima**: è rimasta da un tentativo interrotto (una
+  caduta, la quota). Commenta «Presa in carico da <nome dell'agente>: ripresa
+  dopo un'interruzione» e riparti da ciò che è pubblicato;
+- è **di dopo**: ci lavora qualcun altro. Non toccarla e finisci con esito
+  `errore`.
+
+### Pubblicare (esecutore)
+
+Prima di **ogni** `git push`:
+
+1. esegui la pre-verifica che il messaggio indica, e pubblica solo se passa. Si
+   salta se tocchi solo documenti, commenti o casi di riferimento. Se fallisce
+   **solo** nei casi della issue «main rosso» aperta, pubblica e scrivilo nella
+   pull request;
+2. controlla i conflitti con `main`, perché su una pull request in conflitto la
+   CI non parte e la catena resterebbe ad aspettarla:
+
+   ```sh
+   git fetch origin main
+   git merge-tree --write-tree --name-only HEAD origin/main
+   ```
+
+   Il secondo comando non cambia niente: esce con 0 se non ci sono conflitti,
+   con 1 se ce ne sono, e ne elenca i file. In quel caso aggiorna il ramo come
+   dice [comandi.md](comandi.md) per l'uscita 7 di `scripts/ci-attendi.sh`, e
+   ripeti la pre-verifica.
+
+Poi apri tu la pull request, se non c'è, togli `AA-Presa in carico` e finisci.
+Vale per pacchetti, riferimenti e correzioni del contratto: non aspettare la CI
+e non mettere `pronta`. La macchina manda la pull request in revisione, senza
+aspettare la CI, o mette `pronta` con la CI verde se è di riferimenti.
+
+**Lavoro incompleto.** Il tentativo successivo riparte da ciò che è
+**pubblicato**: quello che resta solo nel tuo clone va perso. Prima di finire
+con esito `incompleto` pubblica quindi ciò che hai fatto anche se la pre-verifica
+non passa, senza aprire la pull request se non c'è ancora, e scrivi in un
+commento il nome del ramo e che cosa manca. Non parte nessuna revisione.
+
+**CI rossa.** La macchina ti avvia di nuovo con il commit e i controlli
+falliti, al più tre volte. Leggi gli errori con `scripts/ci-errori.sh`,
+correggi sullo stesso ramo e pubblica come sopra. Se la CI fallisce solo nei
+casi della issue «main rosso»: se `main` è già corretto, aggiorna il ramo;
+altrimenti scrivilo nella pull request e finisci con esito `incompleto` e il
+motivo «main rosso». I job annullati per mancanza di macchine non li rilanci
+tu.
+
+**Correzioni.** Una [bloccante] fuori dal codice (titolo o descrizione della
+pull request, etichette) si corregge **senza commit**, nemmeno vuoto: scrivi nel
+commento che cosa hai cambiato. Se non correggi tutte le [bloccante], commenta
+«Lavoro non completato» con quelle rimaste e finisci con esito `incompleto`: non
+serve `avvia-da-chat`, e non consuma un giro.
+
+### Rivedere (revisore)
+
+La macchina ti avvia con la CI finita oppure, se il messaggio lo dice, mentre
+è ancora in corso ([ADR 0027](../adr/0027-macchina-della-catena.md)): in tutti e
+due i casi non controllarla e non aspettarla, e la [bloccante] «CI non finita» non
+serve. `pronta` la mette la macchina, solo con la CI verde; se la CI è rossa
+manda prima l'esecutore a correggerla, e la correzione si rivede nel giro
+dopo. Scrivi il verbale come in "Revisione (revisore)", con il giro che dice il
+messaggio; per una pull request con **Revisione del contratto: da fare** serve
+sempre anche il **Verbale della revisione del contratto**, senza il quale il
+comando del merge non unisce. Togli `AA-Presa in carico` e finisci
+contando nell'esito le segnalazioni per classe. Le correzioni, il giro
+successivo e `pronta` li fa partire la macchina, anche dopo un commento
+«Ripresa dopo la decisione».
+
+**La fascia.** La macchina non conosce la classe [fascia]: scrivila come
+[bloccante], con la riga che comincia con «**[bloccante]** Fascia: …», e contala
+fra le [bloccante]. Vale anche per chi smista. L'esecutore la corregge come una
+[fascia], dichiarandola nel commento dell'intestazione
+([revisione.md](revisione.md), «La fascia»); il giro successivo la controlla.
+
+Con delle [bloccante] ancora aperte al giro 3 vale "Fermarsi per una
+decisione", con l'etichetta ed esito `decisione`.
+
+### La revisione del contratto `[X.Y-CS]`
+
+La fa un lavoro sulla issue, senza pull request: per la macchina l'esito è
+nell'etichetta della issue, che metti tu
+([CONTRATTI.md](../CONTRATTI.md), «Il verbale»). Senza buchi, `pronta` ed esito
+`finito`; con almeno un buco, `decisione` ed esito `decisione`, senza
+smistamento. Dopo la decisione la macchina ti avvia di nuovo per la pull request
+che la applica.
+
+### Fermarsi e smistare
+
+Il messaggio dice se lo smistamento è attivo per il tuo lavoro:
+
+- **smistamento attivo**, e ti fermi per almeno una [decisione]: scrivi il
+  commento con ogni punto su una riga che comincia con **[decisione]**, **non**
+  mettere l'etichetta `decisione`, togli `AA-Presa in carico` e finisci con
+  esito `decisione`. L'altro agente lo avvia la macchina;
+- **niente smistamento**, o ti fermi per un altro motivo (un caso di
+  riferimento sbagliato, un buco nel contratto, un cambiamento che servirebbe
+  in Tecnigrafo, il tuo stesso modello, il giro 3): "Fermarsi per una decisione", punti 1–4, con
+  l'etichetta, ed esito `decisione`.
+
+Per ogni catena c'è al più uno smistamento per una fermata dell'esecutore e uno
+in revisione, nessuno al giro 3.
+
+**Chi smista** segue "Smistamento", con ogni punto del suo commento su una riga
+che comincia con la sua classe. Poi:
+
+- se resta almeno una [decisione], la riga da copiare porta il nome
+  dell'**esecutore** e la sua issue, chiunque tu sia, perché è lui che riprende;
+  metti `decisione` e non correggere niente. L'esecutore, alla ripresa, applica
+  la decisione, le [bloccante] nate dallo smistamento e quelle del giro;
+- se non ne resta nessuna, l'esecutore corregge subito e pubblica; il revisore
+  invece finisce senza commit e senza `scripts/avvia.sh`: l'esecutore lo fa
+  ripartire la macchina.
+
+### Conflitto con `main`
+
+Una pull request che GitHub non può aggiornare con `main`, perché è in
+conflitto, il comando del merge la rimanda all'esecutore
+([ADR 0027](../adr/0027-macchina-della-catena.md)): toglie `pronta`, se c'è, e la
+macchina ti avvia con una ripresa che dice «Nessuna decisione nuova: la pull
+request è in conflitto con main». Può arrivare prima di `pronta`, mentre la
+pull request aspetta la sua CI: il conflitto nasce al merge di un'altra, e non
+serve aspettare. Non c'è una decisione da applicare né `decisione` da
+togliere. Unisci `origin/main` nel ramo con un merge, mai con un rebase,
+risolvi i conflitti tenendo le modifiche di tutte e due le parti (negli
+elenchi, le righe degli altri pacchetti restano), ripeti la pre-verifica e
+pubblica. Non cambiare altro. Nel commento scrivi i file in conflitto e come li
+hai risolti: il revisore rivede solo quello, in un giro nuovo. Se un conflitto
+non si risolve senza scegliere fra due comportamenti, vale "Fermarsi per una
+decisione".
+
+### Analisi di una CI rossa
+
+Dopo tre correzioni il revisore scrive l'analisi, come in "Analisi di una CI
+rossa (revisore)":
+
+- **caso diretto**, se il messaggio lo permette: una riga che **comincia** con
+  «Caso diretto:» e il motivo, senza `decisione`, ed esito `finito`.
+  L'esecutore ha un solo altro tentativo;
+- **altrimenti** l'etichetta `decisione`, la riga da copiare per l'esecutore ed
+  esito `decisione`. Non scrivere la riga «Caso diretto:».
+
+Se dopo l'analisi la CI resta rossa, la catena prende `ferma`.
+
+### Dopo il merge e sentinella
+
+**Primi avvii.** I posti della macchina valgono per Tecnigrafo e solid-space
+insieme, e li assegna **solo *Liberati* di Tecnigrafo**
+([Tecnigrafo#1357](https://github.com/Matleyx78/tecnigrafo/pull/1357)), che
+avvia anche le issue di qui: conta le catene aperte dei due repository e segue
+l'ordine delle linee ([LAVORO-IN-PARALLELO.md](../LAVORO-IN-PARALLELO.md), "Le
+linee"). Per questo con la macchina *Dopo il merge* e *Liberati* di qui **non
+avviano mai una issue mai partita**, nemmeno con la riga `Avvia dopo il merge:
+#N`: scrivono nel log quali sono libere. A ogni merge di qui *Dopo il merge*
+avvia *Liberati* di Tecnigrafo, che sceglie subito. Il limite è la variabile
+`LIMITE_CATENE` di Tecnigrafo; quella di qui conta solo senza la macchina.
+
+Una catena **già partita** riprende da sola da qui, per esempio un pacchetto che
+aspettava una correzione del contratto. `scripts/avvia.sh` a mano e `/riavvia`
+non guardano né le linee né il limite: sono comandi del responsabile.
+
+La sentinella resta come rete di sicurezza, ma non fa passaggi e non mette
+`avvia-da-chat`. Mette `ferma` sulle catene senza movimento, con tempi che
+dipendono dall'ultimo passo scritto: 180 minuti per un lavoro in corso, 120 in
+attesa della CI, 24 ore per un lavoro in coda, o mandato e non ancora partito,
+perché può aspettare la quota. Una decisione o una menzione che nessun lavoro
+ha seguito resta a 60 minuti. Apre la issue «Macchina ferma» se la macchina non
+risponde.

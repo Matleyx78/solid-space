@@ -118,6 +118,29 @@ i valori costruiti con una tolleranza dichiarata. Un esito che dipende solo dal
 `double` che una costruzione sceglie entro il suo errore è libero dentro la sua
 fascia (ADR 0013, punto 4), e nessun caso lo impone.
 
+## Avviato dalla macchina
+
+Solo se il messaggio dice che ti ha avviato la **macchina della catena** (e
+nell'ambiente c'è `CATENA_LAVORO=1`). Tutto il resto del nucleo vale uguale;
+queste righe prevalgono dove lo contraddicono, e i dettagli sono in
+[catena.md](docs/agenti/catena.md), "Con la macchina della catena":
+
+- **niente passaggi**: non usare `scripts/passa.sh` né `scripts/avvia.sh`. Il
+  passaggio lo fa la macchina, dal tuo esito e da GitHub;
+- **niente attesa della CI**: non usare `scripts/ci-attendi.sh`. Prima di ogni
+  `git push` esegui la **pre-verifica** che il messaggio indica e pubblica solo
+  se passa, salvo che tocchi solo documenti, commenti o casi di riferimento, o
+  che il lavoro resti incompleto;
+- **conflitti**: prima di ogni `git push` controlla che il ramo non sia in
+  conflitto con `main`, altrimenti la CI non parte;
+- **`AA-Presa in carico` già presente**: se è di prima del commento
+  «**Macchina**: avvio …» che ti riguarda, è rimasta da un tentativo
+  interrotto: riprendi il lavoro;
+- **`pronta`**: non metterla mai su una pull request, la mette la macchina;
+- alla fine togli `AA-Presa in carico` e rispondi **solo** con l'esito
+  strutturato (JSON) che il messaggio chiede, con lo SHA completo dell'ultimo
+  commit pubblicato.
+
 ## Prima di dichiarare il lavoro finito
 
 - [ ] I test richiesti passano, o la pull request dice quali no e perché. Se
@@ -163,6 +186,6 @@ Vale ogni riga che corrisponde.
 | tocchi `*/include/solid_space/` o `docs/CONTRATTI.md`; la scheda ha **Contratto:** o intestazioni in **Da leggere**; etichetta `contratto` | [contratto.md](docs/agenti/contratto.md) |
 | apri o aggiorni una pull request; lanci o tocchi `scripts/`; tocchi `CMake*`, `cmake/`, `.github/` | [comandi.md](docs/agenti/comandi.md) |
 | ramo `docs/chiusura-X.Y`; il messaggio chiede la chiusura; tocchi `docs/rilasci/` | [chiusura.md](docs/agenti/chiusura.md) |
-| lavori a una issue o a una pull request, comunque tu sia stato avviato (commento su GitHub o chat); il messaggio cita `docs/agenti/catena.md`, un giro di revisione o una «Decisione del responsabile» | [catena.md](docs/agenti/catena.md) |
+| lavori a una issue o a una pull request, comunque tu sia stato avviato (commento su GitHub, chat o macchina); il messaggio cita `docs/agenti/catena.md`, un giro di revisione o una «Decisione del responsabile» | [catena.md](docs/agenti/catena.md) |
 | leggi o commenti un repository diverso da solid-space | [altro-repository.md](docs/agenti/altro-repository.md) |
 | il messaggio del responsabile è «SITUAZIONE GENERALE» | [situazione-generale.md](https://github.com/Matleyx78/tecnigrafo/blob/main/docs/agenti/situazione-generale.md) di Tecnigrafo |

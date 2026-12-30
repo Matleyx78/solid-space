@@ -25,6 +25,9 @@
 # the checkout gets RELAY_PAT as well (docs/DECISIONI.md, 2026-11-21 and
 # 2026-11-26).
 #
+# With the repository variable MOTORE_CATENA on "locale" the machine of the
+# chain starts the agents, and this workflow starts nobody (docs/adr/0027).
+#
 # What the job installs and which commands Claude may run are decided by the
 # owner (docs/agenti/comandi.md, "Gli ambienti della catena").
 name: Claude
@@ -42,7 +45,7 @@ on:
 jobs:
   claude:
     if: |
-      github.actor == 'Matleyx78' && (
+      vars.MOTORE_CATENA != 'locale' && github.actor == 'Matleyx78' && (
       (github.event_name == 'issue_comment' && contains(github.event.comment.body, '@claude')) ||
       (github.event_name == 'pull_request_review_comment' && contains(github.event.comment.body, '@claude')) ||
       (github.event_name == 'pull_request_review' && contains(github.event.review.body, '@claude')) ||
@@ -61,6 +64,9 @@ jobs:
     env:
       GH_TOKEN: ${{ secrets.RELAY_PAT }}
       GH_TOKEN_UTENTE: ${{ secrets.RELAY_PAT }}
+      # Read by scripts/passa.sh: without it the script asks GitHub, and the
+      # token may not be allowed to read the variables.
+      MOTORE_CATENA: ${{ vars.MOTORE_CATENA || 'github' }}
       # The job token, for what the personal token cannot read: the error
       # annotations of scripts/ci-errori.sh (checks: read above).
       GH_TOKEN_LETTURA: ${{ github.token }}

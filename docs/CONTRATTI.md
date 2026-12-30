@@ -84,8 +84,9 @@ di lavoro che le realizza o le usa: quelle issue lo citano in «Dipende da».
   ([AGENTS.md](../AGENTS.md), condizione 5).
 - **Il verbale.** Nella issue `[X.Y-C]`, un commento con la lista spuntata per
   ogni funzione e i numeri delle issue aperte. Se non ci sono buchi, la pull
-  request del punto seguente non serve: lo dice il verbale e il responsabile
-  chiude la issue.
+  request del punto seguente non serve: lo dice il verbale, chi ha fatto la
+  revisione mette `pronta` sulla issue `[X.Y-C]` e il responsabile la chiude. Se
+  ci sono buchi mette invece `decisione`.
 - **Le decisioni.** Il responsabile decide ogni buco nella sua issue. Poi lo
   stesso agente, in una nuova sessione, apre **una** pull request che le
   applica: i commenti (e le dichiarazioni, se è stato deciso) delle

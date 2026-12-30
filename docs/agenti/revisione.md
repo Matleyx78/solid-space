@@ -31,6 +31,11 @@ un'altra soglia del contratto si chiude dichiarando la fascia
 - l'autore scrive la fascia nella stessa pull request, nel commento
   dell'intestazione, senza un altro giro di revisione.
 
+Se ti ha avviato la macchina della catena, il revisore la scrive invece come
+«**[bloccante]** Fascia: …», e la correzione passa dal giro successivo
+([catena.md](catena.md), «Rivedere (revisore)» in «Con la macchina della
+catena»).
+
 Vale anche dentro una revisione con la lista: un caso così non è un buco nuovo.
 
 ## A che cosa serve la revisione

@@ -7,7 +7,8 @@ labels: pacchetto
 
 **Tappa:** [X.Y](../blob/main/docs/tappe/) — **Pacchetto:** PN
 **Scheda:** `docs/tappe/X.Y/PN-<nome>.md`
-**Difficoltà:** facile | media | impegnativa — **Modello e impegno:** leggero | medio | forte; basso | medio | alto
+**Difficoltà:** facile | media | impegnativa — **Modello e impegno:** leggero | medio | forte; impegno basso | medio | alto
+**Impegno:** basso|medio|alto|molto alto|massimo
 **Dipende da:** #…
 **Riferimenti:** #… (issue `[X.Y-RN]`) | non servono
 

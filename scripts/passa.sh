@@ -27,6 +27,13 @@
 # secret), otherwise GH_TOKEN (Codex, whose token already belongs to the
 # owner), otherwise the one of `gh auth login` (the owner in a terminal).
 #
+# With the repository variable MOTORE_CATENA on "locale" the hand-over goes to
+# the machine of the chain (scripts/macchina.py; docs/adr/0027) and no mention
+# is written. The machine works on the chain of an issue, so the pull request
+# must name one, and the agent must be the one of that role. RIAVVIO=1 asks for
+# a new attempt of a job already done. In an agent started by the machine
+# (CATENA_LAVORO=1) the script does nothing.
+#
 # On a pull request, any review-like request to Codex starts its built-in code
 # review instead of a task. Review, analysis and triage requests for Codex therefore go
 # to an issue: the one the pull request closes or, for a pull request that
@@ -58,6 +65,11 @@ case "$kind" in
   *) usage ;;
 esac
 
+if [ "${CATENA_LAVORO:-}" = 1 ]; then
+  echo "started by the machine of the chain, which makes the hand-overs: nothing to do" >&2
+  exit 0
+fi
+
 case "$kind" in
   revisione)
     task="Rivedi questa pull request come dice docs/agenti/catena.md in \"Revisione (revisore)\" (giro $round)." ;;
@@ -83,6 +95,51 @@ if [ "$kind" = revisione ]; then
       "then run this command again." >&2
     exit 4
   fi
+fi
+
+if [ "$(GH_TOKEN="$token" GITHUB_REPOSITORY="$repo" \
+    python3 "$(dirname "$0")/macchina.py" motore)" = locale ]; then
+  export GH_TOKEN="$token" GITHUB_REPOSITORY="$repo"
+  number="$pr" issue="$pr"
+  if [ "$kind" = smistamento ] && ! gh api "repos/$repo/pulls/$pr" --jq .number > /dev/null 2>&1; then
+    number=-
+  else
+    issue="$(gh api "repos/$repo/pulls/$pr" --jq '.body // ""' \
+      | python3 "$(dirname "$0")/catena.py" collegata)"
+    if [ -z "$issue" ]; then
+      echo "pull request #$pr names no issue (Closes #N or Avvia dopo il merge: #N):" \
+        "the machine cannot work on it, the owner reviews it" >&2
+      exit 1
+    fi
+  fi
+  executor="$(gh api "repos/$repo/issues/$issue" --jq '.labels[].name' \
+    | grep -m1 '^agente:' | sed -E 's/^agente://; s/^claude-2$/claude/' || true)"
+  # Reviews and analyses belong to the other agent, corrections to the
+  # executor; a triage to the one who did not write the [decisione]: round 0
+  # after a stop of the executor, the round of the last report after a review.
+  case "$kind" in
+    revisione|analisi) [ "$agent" != "$executor" ] || wrong=1 ;;
+    correzioni) [ "$agent" = "$executor" ] || wrong=1 ;;
+    smistamento)
+      if [ "$agent" = "$executor" ]; then
+        [ -n "$round" ] || round="$(gh api --paginate "repos/$repo/issues/$pr/comments?per_page=100" \
+          --jq '.[].body' | grep -oE 'Giro di revisione:[[:space:]]*[0-9]+' | tail -n 1 \
+          | grep -oE '[0-9]+$' || true)"
+        [ -n "$round" ] || { echo "#$pr has no review report: a stop of $executor goes to the" \
+          "other agent" >&2; exit 1; }
+      else
+        round=0
+      fi ;;
+  esac
+  if [ -z "$executor" ] || [ -n "${wrong:-}" ]; then
+    echo "$kind of #$pr is not for $agent: the executor of issue #$issue is" \
+      "${executor:-unknown (no agente: label)}" >&2
+    exit 1
+  fi
+  options='{}'
+  if [ "${RIAVVIO:-}" = 1 ]; then options='{"riavvio": 1}'; fi
+  exec python3 "$(dirname "$0")/macchina.py" lavoro "$issue" "$number" "$kind" "${round:-0}" \
+    "$agent" "Passaggio con scripts/passa.sh." "$options"
 fi
 
 target="$pr"

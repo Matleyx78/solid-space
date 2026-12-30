@@ -14,6 +14,23 @@ solid-space è un progetto autonomo: tutto ciò che serve per lavorarci sta in
 questo repository. Con Tecnigrafo condivide il metodo, non i file (vedi
 [GOVERNANCE.md](../GOVERNANCE.md), "Rapporto con Tecnigrafo").
 
+## Le linee
+
+Il lavoro dei due progetti si divide in **linee**, da `L1` a `L6`: sei in tutto,
+per Tecnigrafo e solid-space insieme. Una linea è una fila di tappe che si
+seguono. Le regole e lo stato sono in Tecnigrafo e qui non si copiano:
+[LAVORO-IN-PARALLELO.md di Tecnigrafo](https://github.com/Matleyx78/tecnigrafo/blob/main/docs/LAVORO-IN-PARALLELO.md),
+"Le linee", e la issue «Linee»
+([Tecnigrafo#1347](https://github.com/Matleyx78/tecnigrafo/issues/1347)), una
+sola per i due repository, che cambia solo il responsabile. Ogni issue di una
+tappa porta l'etichetta della sua linea.
+
+Con la macchina della catena i posti sono in comune e le linee guidano gli avvii
+dei due repository: sceglie *Liberati* di Tecnigrafo, che avvia anche le issue
+di qui, e qui nessuna issue parte da sola per la prima volta
+([ADR 0027](adr/0027-macchina-della-catena.md)). Senza la macchina sono un
+promemoria.
+
 ## Come leggere i riferimenti
 
 GitHub usa **una sola numerazione** per issue e pull request: ogni elemento nuovo,
@@ -240,6 +257,19 @@ del piano Max lo permette, e un modello più forte fa meno giri di correzione.
 | **medio** | il lavoro segue uno schema già presente nel codice |
 | **basso** | il lavoro è meccanico: testi, elenchi, documenti |
 
+**La riga dell'impegno.** Ogni issue di pacchetto, di riferimenti e di revisione
+del contratto porta anche una riga a sé con il solo impegno, uno fra questi:
+
+```text
+**Impegno:** basso|medio|alto|molto alto|massimo
+```
+
+È quella che legge la macchina della catena; senza, sceglie l'impegno dalla
+difficoltà. «Molto alto» e «massimo» sono per i casi in cui il piano li chiede.
+La riga «Modello e impegno» resta, per chi avvia l'agente dalla chat, e dice lo
+stesso impegno. `scripts/avvia.sh` legge prima «Impegno» e, se manca, «Modello e
+impegno».
+
 Di norma: facile → leggero e basso; media → medio e medio; impegnativa →
 forte e alto. La fascia forte va a chi prende decisioni delicate: progettare
 un'interfaccia nuova, scegliere un comportamento con casi limite che nessun
@@ -261,13 +291,14 @@ sopra ([DECISIONI.md](DECISIONI.md), 2026-11-21).
 All'apertura si creano, nel milestone `vX.Y`:
 
 - una issue `[X.Y-PN]` per ogni pacchetto, con le etichette `tappa-X.Y`,
-  `pacchetto`, la difficoltà e `agente:…` secondo il piano;
+  `pacchetto`, la difficoltà, la linea (`L1`–`L6`) e `agente:…` secondo il
+  piano;
 - una issue `[X.Y-RN]` per ogni pacchetto che ha riferimenti, con le etichette
-  `tappa-X.Y`, `riferimenti`, la difficoltà e `agente:…` di chi li scrive. La
-  issue del lavoro la cita nella riga "Dipende da";
+  `tappa-X.Y`, `riferimenti`, la difficoltà, la linea e `agente:…` di chi li
+  scrive. La issue del lavoro la cita nella riga "Dipende da";
 - se la tappa realizza intestazioni del contratto, la issue `[X.Y-C]` della
   revisione, con le etichette `tappa-X.Y`, `pacchetto`, `contratto`,
-  `impegnativa` e `agente:…` di chi la fa, se non esiste già (di
+  `impegnativa`, la linea e `agente:…` di chi la fa, se non esiste già (di
   norma si crea prima, appena gli ADR sono accettati: [CONTRATTI.md](CONTRATTI.md),
   «Quando»). Le issue di riferimenti e di lavoro che realizzano o usano quelle
   intestazioni la citano in «Dipende da».
@@ -282,7 +313,8 @@ e ne riporta modello e impegno, così l'agente parte da lì.
 
 Le etichette del progetto sono `idea`, `pacchetto`, `riferimenti`, `contratto`,
 `richiesta`, `proposta`, `tappa-X.Y`, `facile`, `media`, `impegnativa`,
-`agente:claude`, `agente:codex` e `AA-Presa in carico` (sezione 5);
+`agente:claude`, `agente:codex`, le linee da `L1` a `L6` e `AA-Presa in carico`
+(sezione 5);
 `agente:gemini`, `agente:gemini-argon` e `agente:copilot` restano, ma non si
 assegnano.
 `agente:claude-2` non è più su nessuna issue aperta e si può eliminare.
@@ -349,8 +381,8 @@ ripresa dopo una decisione, partenza dopo un merge
 guida del responsabile, in Tecnigrafo:
 [GUIDA-RESPONSABILE.md](https://github.com/Matleyx78/tecnigrafo/blob/main/docs/GUIDA-RESPONSABILE.md),
 A2a. `scripts/avvia.sh <issue>` scrive lo stesso commento dal terminale, con
-modello e impegno della riga «Modello e impegno» della issue, e solo se la
-issue non aspetta altro; con `DRY_RUN=1` davanti mostra il testo senza
+l'impegno della riga «Impegno» della issue (o, se manca, della riga «Modello e
+impegno»), e solo se la issue non aspetta altro; con `DRY_RUN=1` davanti mostra il testo senza
 scriverlo.
 
 Da una chat, per esempio per scegliere il modello di Codex, il messaggio

@@ -3,11 +3,14 @@
 # Adapted from Tecnigrafo .github/workflows/liberati.yml (pull request #1205)
 #
 # Starts every hour the free issues of the open stage (scripts/liberati.py
-# --tutte), within the limit of 8 open chains: also the ones whose last
-# dependency was closed in another repository, that no merge here frees
-# (Tecnigrafo#1197, pistes 4 and 10; docs/DECISIONI.md, 2026-12-12).
-# "Dopo il merge" starts it at the merge of the opening of a stage too.
-# scripts/avvia.sh checks the dependencies again.
+# --tutte), within the limit of 8 open chains, or the repository variable
+# LIMITE_CATENE: also the ones whose last dependency was closed in another
+# repository, that no merge here frees (Tecnigrafo#1197, pistes 4 and 10;
+# docs/DECISIONI.md, 2026-12-12). "Dopo il merge" starts it at the merge of the
+# opening of a stage too. scripts/avvia.sh checks the dependencies again.
+# With the machine of the chain (MOTORE_CATENA=locale; docs/adr/0027) it starts
+# nothing, it writes in the log what is free: the same workflow of Tecnigrafo
+# chooses the first starts for the two repositories, whose places are shared.
 name: Liberati
 
 on:
@@ -31,6 +34,11 @@ jobs:
       - name: Start the free issues
         env:
           GH_TOKEN_UTENTE: ${{ secrets.RELAY_PAT }}
+          # With MOTORE_CATENA=locale the starts go to the machine of the chain.
+          MOTORE_CATENA: ${{ vars.MOTORE_CATENA || 'github' }}
+          MACCHINA_DISPATCH_TOKEN: ${{ secrets.MACCHINA_DISPATCH_TOKEN }}
+          MACCHINA_REPO: ${{ vars.MACCHINA_REPO }}
+          LIMITE: ${{ vars.LIMITE_CATENE || '8' }}
         run: |
           freed="$(GH_TOKEN="$GH_TOKEN_UTENTE" python3 scripts/liberati.py --tutte)"
           echo "Free: $freed"
@@ -39,3 +47,7 @@ jobs:
           done
           beyond="$(jq -r '[.oltre[] | "#\(.)"] | join(", ")' <<<"$freed")"
           [ -z "$beyond" ] || echo "Beyond the limit of open chains: $beyond"
+          off="$(jq -r '[(.spente // [])[] | "#\(.)"] | join(", ")' <<<"$freed")"
+          [ -z "$off" ] || echo "Their line is off: $off"
+          held="$(jq -r '[(.trattenute // [])[] | "#\(.)"] | join(", ")' <<<"$freed")"
+          [ -z "$held" ] || echo "Free, never started: $held. Liberati of Tecnigrafo chooses when they start (docs/adr/0027)"

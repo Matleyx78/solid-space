@@ -61,10 +61,11 @@ class Avvia(unittest.TestCase):
             for tool in ("jq", "bash", "grep", "sed", "sort", "head", "tail", "tr"):
                 if shutil.which(tool):
                     (bin_dir / tool).symlink_to(shutil.which(tool))
+            (bin_dir / "python3").symlink_to(sys.executable)
             data = Path(tmp) / "issues.json"
             data.write_text(json.dumps(issues))
             env = {"PATH": str(bin_dir), "FAKE_ISSUES": str(data), "HOME": tmp,
-                   "GH_TOKEN": "fake", "DRY_RUN": "1",
+                   "GH_TOKEN": "fake", "DRY_RUN": "1", "MOTORE_CATENA": "github",
                    "GITHUB_REPOSITORY": "Matleyx78/solid-space"}
             return subprocess.run(["bash", str(SCRIPT), number], env=env,
                                   capture_output=True, text=True)
@@ -106,6 +107,20 @@ class Avvia(unittest.TestCase):
         done = self.run_script(issues)
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertIn("[modello: opus] [impegno: medio]", done.stdout)
+
+    def test_effort_line_of_the_machine(self):
+        # "**Impegno:**" is the line the machine reads: here it wins over the
+        # "**Modello e impegno:**" line, wherever it is, and is enough alone.
+        for body, effort in ((PS7 + "**Impegno:** basso\n", "basso"),
+                             ("- **Impegno:** molto alto\n" + PS7, "molto alto"),
+                             ("**Impegno:** Massimo\n", "massimo"),
+                             (PS7 + "**Impegno:** da decidere\n", "alto")):
+            with self.subTest(effort=effort):
+                issues = self.closed("247", "252", "253")
+                issues["250"] = issue(["agente:claude"], body)
+                done = self.run_script(issues)
+                self.assertEqual(done.returncode, 0, done.stderr)
+                self.assertIn(f"[modello: opus] [impegno: {effort}]", done.stdout)
 
     def test_codex(self):
         issues = self.closed("247", "252", "253")

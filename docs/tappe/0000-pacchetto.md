@@ -18,6 +18,9 @@ test, documenti e casi di riferimento non contano).
 - **Agente:** claude | codex
 - **Modello e impegno:** leggero | medio | forte; impegno basso | medio | alto
   (tabella in LAVORO-IN-PARALLELO.md)
+- **Impegno:** basso | medio | alto | molto alto | massimo (uno solo, lo stesso
+  della riga sopra). Va anche nella issue del pacchetto e in quella dei suoi
+  riferimenti, in una riga a sé: la legge la macchina della catena
 - **Riferimenti:** issue `[X.Y-RN]` (#…), agente … | non servono: motivo
 - **Contratto:** le intestazioni pubbliche del contratto che il pacchetto
   realizza o usa (`<componente>/include/solid_space/<componente>/…`), oppure
