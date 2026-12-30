@@ -114,6 +114,8 @@ In `ingresso`:
 | dati di passaggio | `{"punti": [punto, …], "nodi": "chord", "tangente_iniziale": punto, "tangente_finale": punto, "chiusa": booleano, "tolleranza": n}`; per `nodi` valgono anche `"squareRoot"` e `"uniform"`. Le tangenti sono facoltative, `chiusa` è falso e `tolleranza` è 0 se mancano |
 | estremo da cui misurare | `"start"` oppure `"end"` |
 | polilinea | `{"vertici": [[x, y, bulge], …], "chiusa": true}`; il bulge è quello del segmento che parte dal vertice |
+| contorno a lati | `{"lati": [lato, …]}`; ogni lato ha una sola chiave di curva qualsiasi, compreso `cerchio`, con `"invertito": booleano` accanto alla chiave della curva (falso se manca). L'elenco può essere vuoto |
+| contorno qualsiasi | un cerchio `{"cerchio": {"centro": punto, "raggio": n}}`, una polilinea con `"chiusa": true` o un contorno a lati |
 | prolungamento | `"none"` oppure `"extended"` |
 | unità del disegno | `"unita_in_metri"`: numero (0.001 per i millimetri) |
 
@@ -127,6 +129,8 @@ In `atteso`, oltre alle forme di sempre:
 | spline | `{"grado": intero esatto, "nodi": [approssimato, …], "punti_di_controllo": [punto, …], "pesi": [approssimato, …]}`; per una spline non razionale `pesi` è la lista vuota |
 | posizione sulla spline o su una curva qualsiasi | `{"posizione": nome di Location, "parametro": approssimato}`; in una curva qualsiasi il valore è la stazione delle curve di base, il parametro angolare di un'ellisse o il parametro di una spline |
 | polilinea | `{"vertici": [[x, y, bulge], …], "chiusa": booleano}`, con le stesse chiavi dell'ingresso |
+| contorno a lati | `{"lati": [lato, …]}`, con le stesse chiavi delle curve in ingresso. Ogni lato è scritto con `"invertito": booleano`, anche quando è falso. I valori numerici si confrontano come esatti o approssimati |
+| contorno qualsiasi | le stesse tre forme dell'ingresso, con valori numerici esatti o approssimati |
 | nomi della tappa 0.4 | gli enumeratori C++ di `KnotParameterization` (`"chord"`, `"squareRoot"`, `"uniform"`), `MeasuredFrom` (`"start"`, `"end"`) e `OffsetOutcome` (`"done"`, `"vanished"`, `"failed"`) |
 | diagnosi | `{"diagnosi": {"codice": nome di DiagnosisCode, "dato": intero esatto}}` per `geom2d`; `{"diagnosi": {"codice": nome}}` per `robust`, la cui diagnosi non dice il dato. Quando la funzione intera dà una diagnosi, `atteso` ha solo questa chiave; una diagnosi dentro un elemento (per esempio un tagliente scartato da `intersectAlong`) ha la stessa forma, accanto alle altre chiavi dell'elemento |
 | conteggi e indici | interi esatti (`"0"`, `"3"`) |

@@ -4,6 +4,7 @@
 #include "value.hpp"
 
 #include "any_curve_data.hpp"
+#include "any_region_data.hpp"
 #include "operations.hpp"
 #include "plane_data.hpp"
 #include "spline_data.hpp"
@@ -186,6 +187,114 @@ Value::Group splineFields(Value degree = Value::number(1)) {
                                   Value::text("0x1.0000000000001p+0"),
                                   Value::text("0x1.0000000000001p+0")})},
             {"punti_di_controllo", Value::list({writePoint({0, 0}), writePoint({2, 1})})}};
+}
+
+TEST(CorpusAnyRegionData, ReadsAndWritesEverySideInOrderWithExactDoubles) {
+    constexpr double kNextAfterOne = 0x1.0000000000001p+0;
+    const auto start = Value::list({Value::text("-0x0p+0"), Value::text("0x1.0000000000001p+0")});
+    const auto segment = Value::group({{"inizio", start}, {"fine", writePoint({2, 3})}});
+    const auto arc = writeCurve(geom2d::Arc{{1, 2}, 3, 0.5, 1.5});
+    const auto circle = writeCurve(geom2d::Circle{{1, 2}, 3});
+    const auto piece = writeCurve(geom2d::PolylineSegment{{1, 2}, {3, 4}, 0.25});
+    auto ellipse = ellipseData().asGroup();
+    ellipse.back().second = Value::text("0x1.0000000000001p+0");
+    const auto inputSpline = Value::group(splineFields(Value::text("0x1p+0")));
+    const auto input = Value::group(
+        {{"lati", Value::list({Value::group({{"segmento", segment}}), arc, circle, piece,
+                               Value::group({{"invertito", Value::boolean(true)},
+                                             {"ellisse", Value::group(std::move(ellipse))}}),
+                               Value::group({{"spline", inputSpline}})})}});
+
+    const auto expectedEllipse = Value::group({{"centro", writePoint({1, 2})},
+                                               {"asse_maggiore", writePoint({3, 0})},
+                                               {"rapporto", Value::number(0.5)},
+                                               {"parametro_iniziale", Value::number(1)},
+                                               {"parametro_finale", Value::number(kNextAfterOne)}});
+    const geom2d::Spline spline{1, {-0.0, 0, kNextAfterOne, kNextAfterOne}, {{0, 0}, {2, 1}}, {}};
+    const std::array expectedCurves = {writeCurve(geom2d::Segment{{-0.0, kNextAfterOne}, {2, 3}}),
+                                       arc,
+                                       circle,
+                                       piece,
+                                       Value::group({{"ellisse", expectedEllipse}}),
+                                       Value::group({{"spline", writeSpline(spline)}})};
+
+    const auto loop = readCurveLoop(input);
+    ASSERT_EQ(loop.pieces.size(), expectedCurves.size());
+    const auto written = writeCurveLoop(loop);
+    const auto* writtenSides = written.find("lati");
+    ASSERT_NE(writtenSides, nullptr);
+    const auto& sides = writtenSides->asList();
+    ASSERT_EQ(sides.size(), expectedCurves.size());
+    for (std::size_t i = 0; i < expectedCurves.size(); ++i) {
+        SCOPED_TRACE(i);
+        const auto& expected = expectedCurves.at(i);
+        EXPECT_EQ(canonicalText(writeAnyCurve(loop.pieces[i].curve)), canonicalText(expected));
+        const bool reversed = expected.find("ellisse") != nullptr;
+        EXPECT_EQ(loop.pieces[i].reversed, reversed);
+        auto fields = expected.asGroup();
+        fields.emplace_back("invertito", Value::boolean(reversed));
+        EXPECT_EQ(canonicalText(sides[i]), canonicalText(Value::group(std::move(fields))));
+    }
+    EXPECT_EQ(canonicalText(writeCurveLoop(readCurveLoop(written))), canonicalText(written));
+}
+
+TEST(CorpusAnyRegionData, ReadsAndWritesEveryContourFormIncludingEmptySides) {
+    const auto circle = Value::group(
+        {{"cerchio",
+          Value::group({{"centro", writePoint({-0.0, 2})}, {"raggio", Value::text("0x1.8p+1")}})}});
+    const auto vertex =
+        Value::list({Value::text("-0x0p+0"), Value::number(2), Value::text("0x1p-2")});
+    const auto polyline =
+        Value::group({{"vertici", Value::list({vertex})}, {"chiusa", Value::boolean(true)}});
+    const auto empty = Value::group({{"lati", Value::list({})}});
+    const auto circleLoop = readAnyLoop(circle);
+    const auto polylineLoop = readAnyLoop(polyline);
+    const auto emptyLoop = readAnyLoop(empty);
+    EXPECT_TRUE(std::holds_alternative<geom2d::Circle>(circleLoop));
+    EXPECT_TRUE(std::holds_alternative<geom2d::Polyline>(polylineLoop));
+    ASSERT_TRUE(std::holds_alternative<geom2d::CurveLoop>(emptyLoop));
+    EXPECT_TRUE(std::get<geom2d::CurveLoop>(emptyLoop).pieces.empty());
+    EXPECT_EQ(canonicalText(writeAnyLoop(circleLoop)),
+              canonicalText(writeCurve(geom2d::Circle{{-0.0, 2}, 3})));
+    EXPECT_EQ(canonicalText(writeAnyLoop(polylineLoop)),
+              canonicalText(writePolyline({{{{-0.0, 2}, 0.25}}, true})));
+    EXPECT_EQ(canonicalText(writeAnyLoop(emptyLoop)), canonicalText(empty));
+    EXPECT_EQ(canonicalText(writeAnyLoop(geom2d::Polyline{{{{-0.0, 2}, 0.25}}, false})),
+              canonicalText(writeAnyLoop(polylineLoop)));
+    for (const auto& loop : {circleLoop, polylineLoop, emptyLoop}) {
+        const auto written = writeAnyLoop(loop);
+        EXPECT_EQ(canonicalText(writeAnyLoop(readAnyLoop(written))), canonicalText(written));
+    }
+}
+
+TEST(CorpusAnyRegionData, ReportsMalformedContourKeysAndSideIndices) {
+    const auto segment = writeCurve(geom2d::Segment{{0, 0}, {1, 2}});
+    const auto badSide = [&](Value::Group fields, std::string_view path) {
+        const auto input =
+            Value::group({{"lati", Value::list({segment, Value::group(std::move(fields))})}});
+        expectMalformed([&] { static_cast<void>(readCurveLoop(input, "bordo")); }, path);
+    };
+    const auto circle = writeCurve(geom2d::Circle{{1, 2}, 3});
+    badSide({segment.asGroup().front(), circle.asGroup().front()}, "bordo.lati[1].cerchio");
+    badSide({{"invertito", Value::boolean(false)}}, "bordo.lati[1]");
+    badSide({{"sconosciuta", Value::boolean(false)}}, "bordo.lati[1].sconosciuta");
+    badSide({segment.asGroup().front(), {"invertito", Value::number(1)}},
+            "bordo.lati[1].invertito");
+    expectMalformed(
+        [] { static_cast<void>(readCurveLoop(Value::group({{"lati", Value::boolean(false)}}))); },
+        "contorno.lati");
+    expectMalformed(
+        [&] {
+            static_cast<void>(
+                readAnyLoop(Value::group({circle.asGroup().front(), {"lati", Value::list({})}})));
+        },
+        "contorno.cerchio");
+    expectMalformed(
+        [] {
+            static_cast<void>(readAnyLoop(
+                Value::group({{"vertici", Value::list({})}, {"chiusa", Value::boolean(false)}})));
+        },
+        "contorno.chiusa");
 }
 
 TEST(CorpusSplineData, ReadsEllipseAndReportsBadEllipseFields) {
