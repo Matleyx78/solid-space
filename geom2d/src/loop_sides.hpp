@@ -6,9 +6,9 @@
 // A closed loop with sides of any kind, as the decisions about regions read it
 // (any_region.hpp, CurveLoop and "Checking a loop"; ADR 0026, Decisione, points
 // 2 and 4). Internal to geom2d: nothing here is part of the public contract.
-// Stage 0.5, package PS2; line_parity.hpp decides on these loops, and PS3
-// (clipToRegion), PS4 (nestContours) and PS7 (the arrangement) use both headers
-// without changing them.
+// Stage 0.5, package PS2; line_parity.hpp (package PS12) decides on these loops,
+// and PS3 (clipToRegion), PS4 (nestContours) and PS7 (the arrangement) use both
+// headers without changing them.
 //
 // What is here:
 // - checkedLoopSides(): the checks of "Checking a loop" and the sequence of the
