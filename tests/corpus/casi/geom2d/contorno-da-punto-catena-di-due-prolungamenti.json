@@ -1,0 +1,62 @@
+{
+  "versione": 1,
+  "id": "contorno-da-punto-catena-di-due-prolungamenti",
+  "componente": "geom2d",
+  "descrizione": "I due prolungamenti di spline del giro 1 della #511 conservano la punta del contorno.",
+  "ingresso": {
+    "operazione": "anyDetectBoundary",
+    "punto": [1, -5],
+    "curve": [
+      {
+        "spline": {
+          "grado": 1,
+          "nodi": [0, 0, 1, 2, 2],
+          "punti_di_controllo": [[-10, 0], [-1, -1], [-7e-07, -7e-07]]
+        }
+      },
+      {
+        "spline": {
+          "grado": 1,
+          "nodi": [0, 0, 1, 2, 2],
+          "punti_di_controllo": [[10, 0], [1, -1], [7e-07, -7e-07]]
+        }
+      },
+      {
+        "segmento": {
+          "inizio": [0, -2],
+          "fine": [0, 2]
+        }
+      },
+      {
+        "segmento": {
+          "inizio": [-10, 0],
+          "fine": [-10, -10]
+        }
+      },
+      {
+        "segmento": {
+          "inizio": [-10, -10],
+          "fine": [10, -10]
+        }
+      },
+      {
+        "segmento": {
+          "inizio": [10, -10],
+          "fine": [10, 0]
+        }
+      }
+    ],
+    "unita_in_metri": 0.001,
+    "prove": [[1, -5], [1.75e-07, -3.5e-07], [1e-06, -3.5e-07]]
+  },
+  "atteso": {
+    "esito": "enclosed",
+    "estremi_liberi": [],
+    "scartate": [],
+    "prove": [true, true, false]
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Gli estremi e1 ed e2 distano 1,4e-6, oltre epsilon. Le semirette lungo y = x e y = −x incontrano la verticale in O, a distanza √2·7e-7 < epsilon. Il giro antiorario risale dal lato destro e compie e2→O→e1. A y = −3,5e-7 la sezione interna è |x| < 3,5e-7. La corda e2→e1 eliminerebbe questa sezione. Entro δ i due incontri con la verticale possono separarsi e introdurre un tratto corto. I punti di prova distano dai lati molto più di δ."
+  }
+}

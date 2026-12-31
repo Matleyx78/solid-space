@@ -1,0 +1,76 @@
+{
+  "versione": 1,
+  "id": "contorno-da-punto-spline-percorrenze-continuita",
+  "componente": "geom2d",
+  "descrizione": "Triangolo della #509, con il lato AB percorso tre volte.",
+  "ingresso": {
+    "operazione": "anyDetectBoundary",
+    "punto": [8, 2],
+    "curve": [
+      {
+        "spline": {
+          "grado": 1,
+          "nodi": [0, 0, 1, 2, 3, 4, 4],
+          "punti_di_controllo": [[0, 0], [10, 0], [0, 0], [10, 0], [10, 10]]
+        }
+      },
+      {
+        "segmento": {
+          "inizio": [10, 10],
+          "fine": [0, 0]
+        }
+      }
+    ],
+    "unita_in_metri": 0.001,
+    "prove": [[8, 2], [2, 8], [11, 2]]
+  },
+  "atteso": {
+    "esito": "enclosed",
+    "loop": [
+      {
+        "loop": {
+          "lati": [
+            {
+              "spline": {
+                "grado": "1",
+                "nodi": ["2", "2", "3", "4", "4"],
+                "punti_di_controllo": [["0", "0"], ["10", "0"], ["10", "10"]],
+                "pesi": []
+              },
+              "invertito": false
+            },
+            {
+              "segmento": {
+                "inizio": ["10", "10"],
+                "fine": ["0", "0"]
+              },
+              "invertito": false
+            }
+          ]
+        },
+        "origini": [
+          {
+            "fonte": "curve",
+            "curva": "0",
+            "altra_curva": "0",
+            "invertito": false
+          },
+          {
+            "fonte": "curve",
+            "curva": "1",
+            "altra_curva": "1",
+            "invertito": false
+          }
+        ],
+        "profondita": "0"
+      }
+    ],
+    "estremi_liberi": [],
+    "scartate": [],
+    "prove": [true, false, false]
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Il contorno antiorario è A→B→C→A. La campata BC è [3, 4]. Fra [0, 1], [1, 2] e [2, 3], solo [2, 3] continua in [3, 4] nel verso del contorno. L'unione agganciata A→B→C ha nodi [2, 2, 3, 4, 4]. La faccia ha 0 < y < x < 10."
+  }
+}
