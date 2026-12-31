@@ -517,6 +517,19 @@ public:
         return reduced(minus(at(u), p), stepAt(u), {0.0, 0.0});
     }
 
+    // A point with its motion for one step of its parameter, or zero.
+    struct Foot {
+        Point2 point;
+        Point2 step;
+    };
+
+    [[nodiscard]] Foot footAt(double u) const { return {at(u), stepAt(u)}; }
+
+    // The same distance as gap(u, v).
+    [[nodiscard]] static double gap(const Foot& a, const Foot& b) {
+        return reduced(minus(a.point, b.point), a.step, b.step);
+    }
+
     // The parameters where the stretches meet, in order.
     void setCuts(const std::vector<MonotoneStretch>& stretches) {
         m_cuts.clear();
@@ -742,6 +755,14 @@ public:
     // samples, then Newton steps within the stretch.
     [[nodiscard]] Nearest nearest(Point2 p, double lo, double hi) const {
         Nearest best{lo, distance(at(lo), p)};
+        // An end that is exactly the point needs no search, which is at its
+        // slowest where the curve stops there.
+        if (best.distance == 0.0) {
+            return best;
+        }
+        if (distance(at(hi), p) == 0.0) {
+            return {hi, 0.0};
+        }
         const auto bounds = dividedAtCuts(lo, hi);
         for (std::size_t i = 0; i + 1 < bounds.size(); ++i) {
             const auto here = nearestOnStretch(p, bounds[i], bounds[i + 1]);
@@ -2382,9 +2403,9 @@ bool nearSamePlace(const std::vector<Bezier>& arc, Point2 p, double most) {
     const Point2 way{static_cast<double>(directionOf(chord.x)),
                      static_cast<double>(directionOf(chord.y))};
     const double place = dot(way, p);
-    const auto& part = *std::partition_point(
-        arc.begin(), std::prev(arc.end()),
-        [&](const Bezier& before) { return dot(way, before.to) < place; });
+    const auto& part =
+        *std::partition_point(arc.begin(), std::prev(arc.end()),
+                              [&](const Bezier& before) { return dot(way, before.to) < place; });
     const double start = dot(way, part.from);
     const double length = dot(way, part.to) - start;
     double lo = 0.0;
@@ -2403,7 +2424,9 @@ bool nearSamePlace(const std::vector<Bezier>& arc, Point2 p, double most) {
         }
         (beyond > 0.0 ? hi : lo) = t;
         double next = t - (beyond / dot(way, slope));
-        if (!(lo < next && next < hi)) {
+        // Not inside also when the slope is zero.
+        const bool inside = lo < next && next < hi;
+        if (!inside) {
             next = middleOf(lo, hi);
         }
         if (next == lo || next == hi) {
@@ -2997,11 +3020,11 @@ public:
             samples.push_back(track.at(all[i]));
         }
         for (const auto& member : members) {
-            std::vector<Point2> feet;
+            std::vector<Track::Foot> feet;
             for (const auto& p : samples) {
                 const auto foot =
                     track.nearest(p, breaks[member.interval], breaks[member.interval + 1]);
-                feet.push_back(track.at(foot.parameter));
+                feet.push_back(track.footAt(foot.parameter));
             }
             m_feet.push_back(std::move(feet));
         }
@@ -3011,13 +3034,13 @@ public:
     [[nodiscard]] double between(std::size_t i, std::size_t j) const {
         double most = 0.0;
         for (std::size_t k = 0; k < m_feet[i].size(); ++k) {
-            most = std::max(most, distance(m_feet[i][k], m_feet[j][k]));
+            most = std::max(most, Track::gap(m_feet[i][k], m_feet[j][k]));
         }
         return most;
     }
 
 private:
-    std::vector<std::vector<Point2>> m_feet;
+    std::vector<std::vector<Track::Foot>> m_feet;
 };
 
 // The intervals that the pieces relate to each other, in order, divided in

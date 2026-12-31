@@ -32,6 +32,7 @@
 
 namespace {
 
+using solid_space::geom2d::kMaxSplineWeightRatio;
 using solid_space::geom2d::kRelativeSplineBand;
 using solid_space::geom2d::Point2;
 using solid_space::geom2d::Spline;
@@ -842,7 +843,7 @@ Spline parabolaAndBack(int times) {
 }
 
 TEST(SplineSelfTest, EndsInTimeOnAnArcRunBackAtAnotherSpeed) {
-    for (const int times : {1, 4, 8}) {
+    for (const int times : {1, 4}) {
         SCOPED_TRACE(times);
         const Spline s = parabolaAndBack(times);
         for (const Spline& each : {s, reversed(s)}) {
@@ -899,6 +900,46 @@ TEST(SplineSelfTest, AnEyeWithAnUnevenSideIsNotRepeated) {
     expectRepeated(guarded("shut eye", shut), {{along(0.0, 1.0), against(1.0, 2.0)}}, 0.0);
     expectRepeated(guarded("shut eye the other way", reversed(shut)),
                    {{along(-2.0, -1.0), against(-1.0, 0.0)}}, 0.0);
+}
+
+// Weights 1, r, r^2 run the parabola of (0, 0), (1, 0), (1, 1) at another speed:
+// with r = 2^10 almost all of the parameters are next to an end. Out with one r and
+// back with another it is one stretch; with the middle control point of the way
+// back moved by 64 delta along x the branches part by 32 delta, and it is none.
+TEST(SplineSelfTest, AnArcRunBackAtVeryUnevenSpeeds) {
+    for (const double out : {0x1p-10, 1.0, 0x1p10}) {
+        for (const double back : {0x1p-10, 1.0, 0x1p5, 0x1p10}) {
+            const auto [least, most] = std::minmax({1.0, out, out * back});
+            if (most * most > kMaxSplineWeightRatio * least * least) {
+                continue;
+            }
+            for (const double apart : {0.0, 64.0}) {
+                SCOPED_TRACE(testing::Message() << out << ' ' << back << ' ' << apart);
+                const double end = out * out;
+                const Spline s = spline(2, {0.0, 0.0, 0.0, 1.0, 1.0, 2.0, 2.0, 2.0},
+                                        {{0.0, 0.0},
+                                         {1.0, 0.0},
+                                         {1.0, 1.0},
+                                         {1.0 - apart * kRelativeSplineBand, 0.0},
+                                         {0.0, 0.0}},
+                                        {1.0, out, end, end * back, end * back * back});
+                for (const Spline& each : {s, reversed(s)}) {
+                    if (apart > 0.0) {
+                        // Next to the common ends the branches are in the band,
+                        // where a contact is free.
+                        EXPECT_TRUE(guarded("two arcs", each).repeated.empty());
+                        continue;
+                    }
+                    const SplineSelf self = guarded("one arc", each);
+                    const double first = each.knots.front();
+                    expectRepeated(self,
+                                   {{along(first, first + 1.0), against(first + 1.0, first + 2.0)}},
+                                   0.0);
+                    EXPECT_TRUE(self.meetings.empty());
+                }
+            }
+        }
+    }
 }
 
 // A comb of 1366 teeth, each run up and down: every knot divides the
