@@ -1,0 +1,201 @@
+{
+  "versione": 1,
+  "id": "taglio-qualsiasi-scarti-indicizzati",
+  "componente": "geom2d",
+  "descrizione": "Ospiti e contorni non validi fra dati buoni. Le sei alternative dei lati, l’ordine del primo errore e i contorni degeneri.",
+  "ingresso": {
+    "operazione": "anyClipToRegion",
+    "ospiti": [
+      {"segmento": {"inizio": [-1, 5], "fine": [13, 5]}},
+      {"segmento": {"inizio": ["nan", 0], "fine": [1, 1]}},
+      {"segmento": {"inizio": [0, 0], "fine": [2251799813685248, 1]}},
+      {"segmento": {"inizio": [3, 3], "fine": [3, 3]}},
+      {"segmento": {"inizio": [-1, 2], "fine": [13, 2]}}
+    ],
+    "prolunga_ospiti": "extended",
+    "regione": [
+      {"vertici": [[0, 0, 0], [12, 0, 0], [12, 10, 0], [0, 10, 0]], "chiusa": true},
+      {
+        "lati": [
+          {"segmento": {"inizio": [1, 1], "fine": [1, 1]}},
+          {"segmento": {"inizio": ["nan", 0], "fine": [1, 1]}},
+          {
+            "arco": {
+              "centro": [1125899906842624, 0],
+              "raggio": 8,
+              "angolo_iniziale": 3.141592653589793,
+              "ampiezza": 1
+            }
+          }
+        ]
+      },
+      {
+        "lati": [
+          {
+            "arco": {
+              "centro": [1125899906842624, 0],
+              "raggio": 8,
+              "angolo_iniziale": 3.141592653589793,
+              "ampiezza": 1
+            }
+          },
+          {"segmento": {"inizio": ["nan", 0], "fine": [1, 1]}}
+        ]
+      },
+      {"lati": [{"cerchio": {"centro": [4, 4], "raggio": -2}}]},
+      {"lati": [{"pezzo": {"inizio": [1, 1], "fine": [2, 1], "bulge": "inf"}}]},
+      {
+        "lati": [
+          {
+            "ellisse": {
+              "centro": [0, 1125899906842624],
+              "asse_maggiore": [0, 4],
+              "rapporto": 0.5,
+              "parametro_iniziale": 3.141592653589793,
+              "parametro_finale": 4
+            }
+          }
+        ]
+      },
+      {
+        "lati": [
+          {
+            "spline": {
+              "grado": 1,
+              "nodi": [0, 0, 1, 1],
+              "punti_di_controllo": [[1, 1], [2, 2]],
+              "pesi": [1, 0]
+            }
+          }
+        ]
+      },
+      {"lati": []},
+      {
+        "lati": [
+          {"segmento": {"inizio": [3, 3], "fine": [3, 3]}},
+          {"cerchio": {"centro": [3, 3], "raggio": 0}},
+          {"spline": {"grado": 1, "nodi": [0, 0, 1, 1], "punti_di_controllo": [[3, 3], [3, 3]]}}
+        ]
+      },
+      {"cerchio": {"centro": [2, 2], "raggio": -1}},
+      {"vertici": [[0, 0, 0], [1, "nan", 0], [1, 1, 0]], "chiusa": true},
+      {
+        "lati": [
+          {
+            "ellisse": {
+              "centro": [6, 5],
+              "asse_maggiore": [2, 0],
+              "rapporto": 0.5,
+              "parametro_iniziale": 0,
+              "parametro_finale": 6.283185307179586
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "atteso": {
+    "ospiti": [
+      {
+        "dentro": [
+          {
+            "da": {
+              "punto": [
+                {"valore": 0.0, "tolleranza": 4.618527782440652e-14},
+                {"valore": 5.0, "tolleranza": 4.618527782440652e-14}
+              ],
+              "sull_ospite": {
+                "posizione": "inside",
+                "stazione": {"valore": 1.0, "tolleranza": 1.8474111129762607e-13}
+              }
+            },
+            "a": {
+              "punto": [
+                {"valore": 4.0, "tolleranza": 4.618527782440652e-14},
+                {"valore": 5.0, "tolleranza": 4.618527782440652e-14}
+              ],
+              "sull_ospite": {
+                "posizione": "inside",
+                "stazione": {"valore": 5.0, "tolleranza": 1.8474111129762607e-13}
+              }
+            }
+          },
+          {
+            "da": {
+              "punto": [
+                {"valore": 8.0, "tolleranza": 4.618527782440652e-14},
+                {"valore": 5.0, "tolleranza": 4.618527782440652e-14}
+              ],
+              "sull_ospite": {
+                "posizione": "inside",
+                "stazione": {"valore": 9.0, "tolleranza": 1.8474111129762607e-13}
+              }
+            },
+            "a": {
+              "punto": [
+                {"valore": 12.0, "tolleranza": 4.618527782440652e-14},
+                {"valore": 5.0, "tolleranza": 4.618527782440652e-14}
+              ],
+              "sull_ospite": {
+                "posizione": "inside",
+                "stazione": {"valore": 13.0, "tolleranza": 1.8474111129762607e-13}
+              }
+            }
+          }
+        ],
+        "bordo": []
+      },
+      {"dentro": [], "bordo": []},
+      {"dentro": [], "bordo": []},
+      {"dentro": [], "bordo": []},
+      {
+        "dentro": [
+          {
+            "da": {
+              "punto": [
+                {"valore": 0.0, "tolleranza": 4.618527782440652e-14},
+                {"valore": 2.0, "tolleranza": 4.618527782440652e-14}
+              ],
+              "sull_ospite": {
+                "posizione": "inside",
+                "stazione": {"valore": 1.0, "tolleranza": 1.8474111129762607e-13}
+              }
+            },
+            "a": {
+              "punto": [
+                {"valore": 12.0, "tolleranza": 4.618527782440652e-14},
+                {"valore": 2.0, "tolleranza": 4.618527782440652e-14}
+              ],
+              "sull_ospite": {
+                "posizione": "inside",
+                "stazione": {"valore": 13.0, "tolleranza": 1.8474111129762607e-13}
+              }
+            }
+          }
+        ],
+        "bordo": []
+      }
+    ],
+    "ospiti_scartati": [
+      {"indice": "1", "diagnosi": {"codice": "invalidValue", "dato": "1"}},
+      {"indice": "2", "diagnosi": {"codice": "outOfDomain", "dato": "2"}},
+      {"indice": "3", "diagnosi": {"codice": "degenerateCurve", "dato": "3"}}
+    ],
+    "loop_scartati": [
+      {"indice": "1", "diagnosi": {"codice": "invalidValue", "dato": "1"}},
+      {"indice": "2", "diagnosi": {"codice": "outOfDomain", "dato": "2"}},
+      {"indice": "3", "diagnosi": {"codice": "invalidValue", "dato": "3"}},
+      {"indice": "4", "diagnosi": {"codice": "invalidValue", "dato": "4"}},
+      {"indice": "5", "diagnosi": {"codice": "outOfDomain", "dato": "5"}},
+      {"indice": "6", "diagnosi": {"codice": "invalidValue", "dato": "6"}},
+      {"indice": "7", "diagnosi": {"codice": "degenerateCurve", "dato": "7"}},
+      {"indice": "8", "diagnosi": {"codice": "degenerateCurve", "dato": "8"}},
+      {"indice": "9", "diagnosi": {"codice": "invalidValue", "dato": "9"}},
+      {"indice": "10", "diagnosi": {"codice": "invalidValue", "dato": "10"}}
+    ]
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Indici a partire da zero. Tra gli ospiti, NaN, coordinata 2^51 e segmento puntiforme danno i tre scarti nell’ordine. Nei contorni a lati, il segmento puntiforme viene tolto prima di trovare il NaN del lato successivo (loop 1). Nel loop 2 decide invece l’arco prima del NaN: il suo cerchio portante arriva a x=2^50+8. Nei loop 3 e 4 il raggio è negativo e il bulge infinito. Nel loop 5 l’ellisse portante arriva a y=2^50+4. Nel loop 6 un peso è zero. Ai loop 7 e 8 non resta alcun lato. Il cerchio 9 ha raggio negativo e il loop 10 una coordinata NaN. Restano il rettangolo e l’isola di semiassi 2 e 1: a y=5 i tagli sono x=0,4,8,12 e a y=2 sono x=0,12. Le stazioni sono x+1, tutte interne.  Tolleranze 13·2^-48 per le coordinate e 13·2^-46 per le stazioni, arrotondate per eccesso."
+  }
+}
