@@ -1,0 +1,33 @@
+{
+  "versione": 1,
+  "id": "contorno-da-punto-regola-segmenti-un-double-oltre-epsilon-mm",
+  "componente": "geom2d",
+  "descrizione": "Con una spline lontana, un double oltre epsilon lascia i lati aperti.",
+  "ingresso": {
+    "operazione": "anyDetectBoundary",
+    "punto": [4, 2],
+    "curve": [
+      {"segmento": {"inizio": [0, 0], "fine": [8, 0]}},
+      {"segmento": {"inizio": [8, "0x1.0c6f7a0b5ed8ep-20"], "fine": [8, 4]}},
+      {"segmento": {"inizio": [8, 4], "fine": [0, 4]}},
+      {"segmento": {"inizio": [0, 4], "fine": [0, 0]}},
+      {
+        "spline": {"grado": 1, "nodi": [0, 0, 1, 1], "punti_di_controllo": [[268435456, 268435456], [268435460, 268435458]]}
+      }
+    ],
+    "unita_in_metri": 0.001
+  },
+  "atteso": {
+    "esito": "notEnclosed",
+    "loop": [],
+    "estremi_liberi": [
+      {"curva": "0", "all_inizio": false, "punto": ["8", "0"]},
+      {"curva": "1", "all_inizio": true, "punto": ["8", "2361183241434823/2361183241434822606848"]}
+    ],
+    "scartate": []
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Il confronto esatto è fra g² ed epsilon², con M = 8 ed epsilon = 0x1.0c6f7a0b5ed8dp-20. Il raggio verso +x incontra il lato destro. La spline a quota 2^28 è estranea alla decisione. g è il successore di epsilon, quindi non si crea un collegamento. Il prolungamento verticale richiederebbe la stessa distanza, mentre quello orizzontale non incontra il segmento. I due estremi vengono dal gruppo dei quattro lati."
+  }
+}

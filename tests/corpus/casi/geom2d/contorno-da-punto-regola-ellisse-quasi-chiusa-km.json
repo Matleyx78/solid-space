@@ -1,0 +1,53 @@
+{
+  "versione": 1,
+  "id": "contorno-da-punto-regola-ellisse-quasi-chiusa-km",
+  "componente": "geom2d",
+  "descrizione": "Un arco d'ellisse con un piccolo varco prima del giro intero si chiude su se stesso.",
+  "ingresso": {
+    "operazione": "anyDetectBoundary",
+    "punto": [100000, 0],
+    "curve": [
+      {
+        "ellisse": {
+          "centro": [100000, 0],
+          "asse_maggiore": [4, 0],
+          "rapporto": 0.5,
+          "parametro_iniziale": 0,
+          "parametro_finale": 6.283185304337415
+        }
+      }
+    ],
+    "unita_in_metri": 1000,
+    "prove": [[100000, 0], [100000, 3]]
+  },
+  "atteso": {
+    "esito": "enclosed",
+    "loop": [
+      {
+        "loop": {
+          "lati": [
+            {
+              "ellisse": {
+                "centro": ["100000", "0"],
+                "asse_maggiore": ["4", "0"],
+                "rapporto": "1/2",
+                "parametro_iniziale": "0",
+                "parametro_finale": "884279718603555/140737488355328"
+              },
+              "invertito": false
+            }
+          ]
+        },
+        "origini": [{"fonte": "curve", "curva": "0", "altra_curva": "0", "invertito": false}],
+        "profondita": "0"
+      }
+    ],
+    "estremi_liberi": [],
+    "scartate": [],
+    "prove": [true, false]
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Il parametro finale è kFullTurn - epsilon/8 arrotondato a double. Per un angolo mancante h, la corda ha componenti 4(1 - cos h) e 2 sin h. La sua lunghezza è prossima a epsilon/4 e resta sotto epsilon anche con l'errore dei due estremi e spostando i semiassi entro delta. Il centro resta dentro e il punto a quota 3 resta sopra l'ellisse. Il collegamento è la giunzione del solo lato: l'arco dato, percorso nel verso antiorario con tutti i suoi double."
+  }
+}

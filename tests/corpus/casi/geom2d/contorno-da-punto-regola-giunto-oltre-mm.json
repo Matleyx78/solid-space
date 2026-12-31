@@ -1,0 +1,42 @@
+{
+  "versione": 1,
+  "id": "contorno-da-punto-regola-giunto-oltre-mm",
+  "componente": "geom2d",
+  "descrizione": "Il giunto di destra tra l'arco d'ellisse e la spline rimane aperto.",
+  "ingresso": {
+    "operazione": "anyDetectBoundary",
+    "punto": [0, 1],
+    "curve": [
+      {
+        "ellisse": {
+          "centro": [0, 0],
+          "asse_maggiore": [4, 0],
+          "rapporto": 0.5,
+          "parametro_iniziale": 0,
+          "parametro_finale": 3.141592653589793
+        }
+      },
+      {
+        "spline": {
+          "grado": 1,
+          "nodi": [0, 0, 1, 2, 2],
+          "punti_di_controllo": [[-4, 0], [0, -2], [4, "-0x1.0c6f880b5ed8dp-20"]]
+        }
+      }
+    ],
+    "unita_in_metri": 0.001
+  },
+  "atteso": {
+    "esito": "notEnclosed",
+    "loop": [],
+    "estremi_liberi": [
+      {"curva": "0", "all_inizio": true, "punto": [{"valore": 4, "tolleranza": 1.4210854715202004e-14}, {"valore": 0, "tolleranza": 1.4210854715202004e-14}]},
+      {"curva": "1", "all_inizio": false, "punto": ["4", "-4722370240966029/4722366482869645213696"]}
+    ],
+    "scartate": []
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Il pavimento 1 nm domina: epsilon = 0x1.0c6f7a0b5ed8dp-20 mm. A destra il divario verticale supera epsilon di 3,5 delta. A sinistra 2 sin(kHalfTurn) è entro 3·10^-16 da zero e il gruppo è connesso. A destra l'arco sta sopra il termine della spline. Anche spostando centro, semiassi e controlli entro delta, il divario supera epsilon. Il raggio verso +x taglia l'arco e trova nel gruppo l'inizio dell'ellisse e la fine agganciata ai controlli della spline. Per le coordinate costruite in t = 0 vale l'errore 2^-48·max(M, coordinate del punto)."
+  }
+}

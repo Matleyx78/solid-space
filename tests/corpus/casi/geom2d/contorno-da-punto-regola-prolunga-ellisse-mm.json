@@ -1,0 +1,29 @@
+{
+  "versione": 1,
+  "id": "contorno-da-punto-regola-prolunga-ellisse-mm",
+  "componente": "geom2d",
+  "descrizione": "Il prolungamento dell'arco d'ellisse incontra l'interno del segmento.",
+  "ingresso": {
+    "operazione": "anyDetectBoundary",
+    "punto": [0, 1],
+    "curve": [
+      {
+        "ellisse": {
+          "centro": [0, 0],
+          "asse_maggiore": [4, 0],
+          "rapporto": 0.5,
+          "parametro_iniziale": -0.5235987755982988,
+          "parametro_finale": 3.141592528589793
+        }
+      },
+      {"segmento": {"inizio": [-6, 0], "fine": [6, 0]}}
+    ],
+    "unita_in_metri": 0.001,
+    "prove": [[0, 1], [0, -1], [0, 3]]
+  },
+  "atteso": {"esito": "enclosed", "estremi_liberi": [], "scartate": [], "prove": [true, false, false]},
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "L'arco attraversa y = 0 a destra in t = 0. A sinistra termina poco prima di pi, con quota 2 sin(pi - t) prossima a epsilon/4. Il primo incontro oltre quella fine è (-4, 0) nelle coordinate locali: lo scarto in x è di ordine epsilon². Il segmento arriva a x locali ±6, quindi i suoi estremi non si collegano all'arco. Anche muovendo centro e semiassi nella fascia, l'incontro resta entro epsilon dalla fine oppure è già sull'arco. La faccia superiore contiene il punto a quota 1, ma non quello a quota -1 né quello sopra quota 2."
+  }
+}
