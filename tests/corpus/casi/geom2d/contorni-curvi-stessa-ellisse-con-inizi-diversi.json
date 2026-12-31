@@ -1,0 +1,65 @@
+{
+  "versione": 1,
+  "id": "contorni-curvi-stessa-ellisse-con-inizi-diversi",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #329, ADR 0026, punto 7: la stessa ellisse intera con tre inizi diversi (parametro 0, parametro 1,25, asse opposto): same a due a due; ognuna conta per la profondità del cerchio interno (4 con il rettangolo).",
+  "ingresso": {
+    "operazione": "anyNestContours",
+    "contorni": [
+      {
+        "lati": [
+          {
+            "ellisse": {
+              "centro": [3, 2],
+              "asse_maggiore": [12, 5],
+              "rapporto": 0.5,
+              "parametro_iniziale": 0,
+              "parametro_finale": 6.283185307179586
+            }
+          }
+        ]
+      },
+      {"vertici": [[-20, -20, 0], [20, -20, 0], [20, 20, 0], [-20, 20, 0]], "chiusa": true},
+      {
+        "lati": [
+          {
+            "ellisse": {
+              "centro": [3, 2],
+              "asse_maggiore": [12, 5],
+              "rapporto": 0.5,
+              "parametro_iniziale": 1.25,
+              "parametro_finale": 1.25
+            }
+          }
+        ]
+      },
+      {
+        "lati": [
+          {
+            "ellisse": {
+              "centro": [3, 2],
+              "asse_maggiore": [-12, -5],
+              "rapporto": 0.5,
+              "parametro_iniziale": 0,
+              "parametro_finale": 0
+            }
+          }
+        ]
+      },
+      {"cerchio": {"centro": [3, 2], "raggio": 1}}
+    ]
+  },
+  "atteso": {
+    "profondita": ["1", "0", "1", "1", "4"],
+    "conflitti": [
+      {"primo": "0", "secondo": "2", "tipo": "same"},
+      {"primo": "0", "secondo": "3", "tipo": "same"},
+      {"primo": "2", "secondo": "3", "tipo": "same"}
+    ],
+    "scartati": []
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Un'ellisse intera è lo stesso insieme di punti qualunque sia il parametro iniziale, e con l'asse maggiore opposto. I conflitti same non aggiungono profondità. Oracolo indipendente (mai solid-space), con fractions di Python. Ogni lato è una curva razionale del parametro (ellissi e cerchi con (1-s^2)/(1+s^2) e 2s/(1+s^2), con b = rapporto*(-a.y, a.x) esatto; spline in archi di Bézier). Per ogni coppia A, B i lati di B si tagliano dove si annulla l'equazione implicita di ogni lato di A (risultante di Bezout, radici isolate esattamente) e negli estremi dei lati di A; ogni parte aperta di B si giudica in un parametro razionale strettamente fra due tagli: su A, oppure dentro o fuori con la parità esatta. Da lì racchiude, same e crossing come in boundary.hpp."
+  }
+}

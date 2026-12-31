@@ -1,0 +1,104 @@
+{
+  "versione": 1,
+  "id": "contorni-curvi-spline-con-un-tratto-in-comune-traslato",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #329, ADR 0026, punto 4: spline chiuse che corrono lungo un tratto dello stesso arco di spline: da dentro (profondità 1), da fuori, e passando da dentro a fuori lungo il tratto (crossing). Coordinate intorno a 1e5 (ADR 0009).",
+  "ingresso": {
+    "operazione": "anyNestContours",
+    "contorni": [
+      {
+        "lati": [
+          {
+            "spline": {
+              "grado": 2,
+              "nodi": [0, 0, 0, 1, 1, 1],
+              "punti_di_controllo": [[100000, 200000], [100008, 199992], [100016, 200000]]
+            }
+          },
+          {"segmento": {"inizio": [100016, 200000], "fine": [100016, 200016]}},
+          {"segmento": {"inizio": [100016, 200016], "fine": [100000, 200016]}}
+        ]
+      },
+      {
+        "lati": [
+          {
+            "spline": {
+              "grado": 2,
+              "nodi": [0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 5],
+              "punti_di_controllo": [
+                [100008, 200008],
+                [100006, 200008],
+                [100004, 200008],
+                [100004, 200002.5],
+                [100004, 199997],
+                [100008, 199995],
+                [100012, 199997],
+                [100012, 200002.5],
+                [100012, 200008],
+                [100010, 200008],
+                [100008, 200008]
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "lati": [
+          {
+            "spline": {
+              "grado": 2,
+              "nodi": [0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 5],
+              "punti_di_controllo": [
+                [100008, 199988],
+                [100006, 199988],
+                [100004, 199988],
+                [100004, 199992.5],
+                [100004, 199997],
+                [100008, 199995],
+                [100012, 199997],
+                [100012, 199992.5],
+                [100012, 199988],
+                [100010, 199988],
+                [100008, 199988]
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "lati": [
+          {
+            "spline": {
+              "grado": 2,
+              "nodi": [0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 6],
+              "punti_di_controllo": [
+                [100004, 199986],
+                [99998, 199986],
+                [99992, 199986],
+                [99994, 199995],
+                [99996, 200004],
+                [100000, 200000.5],
+                [100004, 199997],
+                [100008, 199995],
+                [100012, 199997],
+                [100014, 199991.5],
+                [100016, 199986],
+                [100010, 199986],
+                [100004, 199986]
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "atteso": {
+    "profondita": ["0", "1", "1", "0"],
+    "conflitti": [{"primo": "0", "secondo": "3", "tipo": "crossing"}],
+    "scartati": []
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Il primo contorno ha l'arco di parabola (0, 0), (8, -8), (16, 0); gli altri il suo tratto fra i parametri 1/4 e 3/4, di controlli (4, -3), (8, -5), (12, -3), esatti (de Casteljau). Il tratto comune si sposta insieme (any_region.hpp, «Bands»). Agli estremi del tratto gli altri lati, che partono dallo stesso punto di controllo, si staccano di traverso, e gli inizi delle spline chiuse sono lontani dal tratto: nessuno spostamento entro delta cambia la risposta. Il quarto contorno racchiude il terzo. Dati traslati di (100000, 200000), senza arrotondamenti; un double di distanza è preso alle coordinate traslate. Oracolo indipendente (mai solid-space), con fractions di Python. Ogni lato è una curva razionale del parametro (ellissi e cerchi con (1-s^2)/(1+s^2) e 2s/(1+s^2), con b = rapporto*(-a.y, a.x) esatto; spline in archi di Bézier). Per ogni coppia A, B i lati di B si tagliano dove si annulla l'equazione implicita di ogni lato di A (risultante di Bezout, radici isolate esattamente) e negli estremi dei lati di A; ogni parte aperta di B si giudica in un parametro razionale strettamente fra due tagli: su A, oppure dentro o fuori con la parità esatta. Da lì racchiude, same e crossing come in boundary.hpp."
+  }
+}

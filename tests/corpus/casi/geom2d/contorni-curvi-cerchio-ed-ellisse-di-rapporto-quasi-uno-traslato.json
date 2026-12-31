@@ -1,0 +1,30 @@
+{
+  "versione": 1,
+  "id": "contorni-curvi-cerchio-ed-ellisse-di-rapporto-quasi-uno-traslato",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #329, ADR 0026, punto 4: un'ellisse con il rapporto un double sotto 1 e il cerchio con lo stesso raggio, come polilinea con i vertici nei due punti di tangenza: non sono same, l'ellisse ha profondità 1. Coordinate intorno a 1e5 (ADR 0009).",
+  "ingresso": {
+    "operazione": "anyNestContours",
+    "contorni": [
+      {"vertici": [[99997, 199996, 1], [100003, 200004, 1]], "chiusa": true},
+      {
+        "lati": [
+          {
+            "ellisse": {
+              "centro": [100000, 200000],
+              "asse_maggiore": [3, 4],
+              "rapporto": "0x1.fffffffffffffp-1",
+              "parametro_iniziale": 0,
+              "parametro_finale": 6.283185307179586
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "atteso": {"profondita": ["0", "1"], "conflitti": [], "scartati": []},
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "|(3, 4)| = 5: l'ellisse tocca il cerchio solo nei due estremi dell'asse maggiore, che sono i vertici della polilinea, e per il resto sta dentro, a meno di 6e-16. Dati traslati di (100000, 200000), senza arrotondamenti; un double di distanza è preso alle coordinate traslate. Oracolo indipendente (mai solid-space), con fractions di Python. Ogni lato è una curva razionale del parametro (ellissi e cerchi con (1-s^2)/(1+s^2) e 2s/(1+s^2), con b = rapporto*(-a.y, a.x) esatto; spline in archi di Bézier). Per ogni coppia A, B i lati di B si tagliano dove si annulla l'equazione implicita di ogni lato di A (risultante di Bezout, radici isolate esattamente) e negli estremi dei lati di A; ogni parte aperta di B si giudica in un parametro razionale strettamente fra due tagli: su A, oppure dentro o fuori con la parità esatta. Da lì racchiude, same e crossing come in boundary.hpp."
+  }
+}

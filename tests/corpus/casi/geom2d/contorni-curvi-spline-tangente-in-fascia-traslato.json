@@ -1,0 +1,41 @@
+{
+  "versione": 1,
+  "id": "contorni-curvi-spline-tangente-in-fascia-traslato",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #329, ADR 0013, punto 4: una spline chiusa tangente da dentro al lato di un rettangolo sta nella fascia: profondità e conflitto sono liberi; è fissato solo che nessun contorno si scarta, e che la risposta non dipende dall'ordine (la controlla l'operazione). Coordinate intorno a 1e5 (ADR 0009).",
+  "ingresso": {
+    "operazione": "anyNestContours",
+    "contorni": [
+      {
+        "vertici": [[100000, 200000, 0], [100016, 200000, 0], [100016, 200016, 0], [100000, 200016, 0]],
+        "chiusa": true
+      },
+      {
+        "lati": [
+          {
+            "spline": {
+              "grado": 2,
+              "nodi": [0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 4],
+              "punti_di_controllo": [
+                [100013, 200008],
+                [100013, 200013],
+                [100008, 200013],
+                [100003, 200013],
+                [100003, 200008],
+                [100003, 200000],
+                [100008, 200000],
+                [100013, 200000],
+                [100013, 200008]
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "atteso": {"scartati": []},
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "La spline tocca y = 0 in x = 8: spostandola di delta verso il basso attraversa il lato (crossing), verso l'alto resta dentro (profondità 1). Nessuna delle due risposte si impone. I dati dei due contorni passano tutti i controlli, quindi l'elenco degli scartati è vuoto."
+  }
+}

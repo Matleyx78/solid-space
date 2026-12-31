@@ -1,0 +1,97 @@
+{
+  "versione": 1,
+  "id": "contorni-curvi-spline-a-otto-traslato",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #329, ADR 0026, punto 2: una spline chiusa a otto in un rettangolo: un'ellisse in ciascun occhio ha profondità 2, una sopra l'incrocio 1, una a cavallo dell'incrocio è in conflitto crossing. Coordinate intorno a 1e5 (ADR 0009).",
+  "ingresso": {
+    "operazione": "anyNestContours",
+    "contorni": [
+      {
+        "vertici": [[99990, 199994, 0], [100010, 199994, 0], [100010, 200006, 0], [99990, 200006, 0]],
+        "chiusa": true
+      },
+      {
+        "lati": [
+          {
+            "spline": {
+              "grado": 2,
+              "nodi": [0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 4],
+              "punti_di_controllo": [
+                [99992, 200000],
+                [99992, 199994],
+                [100000, 200000],
+                [100008, 200006],
+                [100008, 200000],
+                [100008, 199994],
+                [100000, 200000],
+                [99992, 200006],
+                [99992, 200000]
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "lati": [
+          {
+            "ellisse": {
+              "centro": [99995, 200000],
+              "asse_maggiore": [1, 0],
+              "rapporto": 0.5,
+              "parametro_iniziale": 0,
+              "parametro_finale": 6.283185307179586
+            }
+          }
+        ]
+      },
+      {
+        "lati": [
+          {
+            "ellisse": {
+              "centro": [100005, 200000],
+              "asse_maggiore": [1, 0],
+              "rapporto": 0.5,
+              "parametro_iniziale": 0,
+              "parametro_finale": 6.283185307179586
+            }
+          }
+        ]
+      },
+      {
+        "lati": [
+          {
+            "ellisse": {
+              "centro": [100000, 200003],
+              "asse_maggiore": [1, 0],
+              "rapporto": 0.5,
+              "parametro_iniziale": 0,
+              "parametro_finale": 6.283185307179586
+            }
+          }
+        ]
+      },
+      {
+        "lati": [
+          {
+            "ellisse": {
+              "centro": [100000, 200000],
+              "asse_maggiore": [1, 0],
+              "rapporto": 0.5,
+              "parametro_iniziale": 0,
+              "parametro_finale": 6.283185307179586
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "atteso": {
+    "profondita": ["0", "1", "2", "2", "1", "1"],
+    "conflitti": [{"primo": "1", "secondo": "5", "tipo": "crossing"}],
+    "scartati": []
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Quattro parabole: la spline passa due volte per (0, 0), con direzioni (8, 6) e (-8, 6). Le ellissi negli occhi e quella sopra stanno a più di 0.2 dalla spline; quella intorno all'incrocio l'attraversa di traverso. Dati traslati di (100000, 200000), senza arrotondamenti; un double di distanza è preso alle coordinate traslate. Oracolo indipendente (mai solid-space), con fractions di Python. Ogni lato è una curva razionale del parametro (ellissi e cerchi con (1-s^2)/(1+s^2) e 2s/(1+s^2), con b = rapporto*(-a.y, a.x) esatto; spline in archi di Bézier). Per ogni coppia A, B i lati di B si tagliano dove si annulla l'equazione implicita di ogni lato di A (risultante di Bezout, radici isolate esattamente) e negli estremi dei lati di A; ogni parte aperta di B si giudica in un parametro razionale strettamente fra due tagli: su A, oppure dentro o fuori con la parità esatta. Da lì racchiude, same e crossing come in boundary.hpp."
+  }
+}

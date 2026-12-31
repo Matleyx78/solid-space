@@ -1,0 +1,58 @@
+{
+  "versione": 1,
+  "id": "contorni-curvi-spline-quasi-tangente-oltre-fuori-fascia-traslato",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #329, decisione #506: una spline chiusa a 8 delta dal lato di un rettangolo sporge oltre il lato, crossing. Un'ellisse lontana, a 2^32, non allarga la fascia di quel giudizio. Coordinate intorno a 1e5 (ADR 0009).",
+  "ingresso": {
+    "operazione": "anyNestContours",
+    "contorni": [
+      {
+        "vertici": [[100000, 200000, 0], [100016, 200000, 0], [100016, 200016, 0], [100000, 200016, 0]],
+        "chiusa": true
+      },
+      {
+        "lati": [
+          {
+            "spline": {
+              "grado": 2,
+              "nodi": [0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 4],
+              "punti_di_controllo": [
+                [100013, 200008],
+                [100013, 200013],
+                [100008, 200013],
+                [100003, 200013],
+                [100003, 200008],
+                [100003, 199999.9999998808],
+                [100008, 199999.9999998808],
+                [100013, 199999.9999998808],
+                [100013, 200008]
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "lati": [
+          {
+            "ellisse": {
+              "centro": [4295067296, 4295167296],
+              "asse_maggiore": [10, 0],
+              "rapporto": 0.5,
+              "parametro_iniziale": 0,
+              "parametro_finale": 6.283185307179586
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "atteso": {
+    "profondita": ["0", "0", "0"],
+    "conflitti": [{"primo": "0", "secondo": "1", "tipo": "crossing"}],
+    "scartati": []
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "La spline è fatta di quattro parabole e il suo punto più basso, in x = 8, sta a k dal lato y = 0. N è 200016 < 2^18: delta = 2^-44*N è al più 2^-26, e k = 2^-23 è almeno 8 delta. Spostando i controlli di delta la spline sporge ancora sotto il lato. Con N preso anche dall'ellisse lontana (2^32) delta sarebbe 2^-12: per la #506 non conta. Oracolo indipendente (mai solid-space), con fractions di Python. Ogni lato è una curva razionale del parametro (ellissi e cerchi con (1-s^2)/(1+s^2) e 2s/(1+s^2), con b = rapporto*(-a.y, a.x) esatto; spline in archi di Bézier). Per ogni coppia A, B i lati di B si tagliano dove si annulla l'equazione implicita di ogni lato di A (risultante di Bezout, radici isolate esattamente) e negli estremi dei lati di A; ogni parte aperta di B si giudica in un parametro razionale strettamente fra due tagli: su A, oppure dentro o fuori con la parità esatta. Da lì racchiude, same e crossing come in boundary.hpp."
+  }
+}
