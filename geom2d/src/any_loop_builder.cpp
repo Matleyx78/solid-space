@@ -13,7 +13,9 @@
 #include "solid_space/geom2d/ellipse.hpp"
 #include "solid_space/geom2d/region.hpp"
 #include "solid_space/geom2d/spline.hpp"
+#include "solid_space/robust/point.hpp"
 #include "solid_space/robust/trigonometry.hpp"
+#include "spline_meaning.hpp"
 
 #include <algorithm>
 #include <cassert>
@@ -231,6 +233,68 @@ bool arcWithin(const Ellipse& ellipse, const EllipseArc& arc, double end, double
     return dx * dx + dy * dy <= delta * delta;
 }
 
+// --- Resting splines ---------------------------------------------------------------
+
+// The ends of the useful interval of a spline.
+double startParameter(const Spline& spline) {
+    return spline.knots[static_cast<std::size_t>(spline.degree)];
+}
+
+double endParameter(const Spline& spline) {
+    return spline.knots[spline.controlPoints.size()];
+}
+
+double parameterOf(const Spline& spline, const AnyPosition& position) {
+    if (position.location == Location::atStart) {
+        return startParameter(spline);
+    }
+    return position.location == Location::atEnd ? endParameter(spline) : position.parameter;
+}
+
+// True when a spline rests at one point between two parameters low <= high: a
+// knot span with all its control points equal, where the curve is exactly
+// constant, meets [low, high], and what else lies between them is within
+// delta of that point. That remainder is only the rounding of the
+// parameters, which may fall just outside the span.
+bool restsBetween(const Spline& spline, double low, double high) {
+    const auto degree = static_cast<std::size_t>(spline.degree);
+    std::optional<Point2> rest;
+    for (std::size_t k = degree; k < spline.controlPoints.size() && !rest; ++k) {
+        const double start = spline.knots[k];
+        const double end = spline.knots[k + 1];
+        if (!(start < end) || end < low || high < start) {
+            continue;
+        }
+        const Point2 last = spline.controlPoints[k];
+        const auto others = std::span(spline.controlPoints).subspan(k - degree, degree);
+        if (std::all_of(others.begin(), others.end(),
+                        [&](Point2 point) { return point.x == last.x && point.y == last.y; })) {
+            rest = last;
+        }
+    }
+    if (!rest) {
+        return false;
+    }
+    const auto checked = checkedSpline(spline, 0);
+    assert(checked.hasValue() && "the curves of a loop are valid");
+    if (!checked.hasValue()) {
+        return false;
+    }
+    const SplineMeaning& meaning = checked.value();
+    const double delta = kRelativeSplineBand * meaning.magnitude;
+    return std::all_of(meaning.spans.begin(), meaning.spans.end(), [&](const BezierSpan& span) {
+        const double from = std::max(low, span.start);
+        const double to = std::min(high, span.end);
+        if (!(from < to)) {
+            return true;
+        }
+        const auto [x, y] = envelope(meaning, from, to).point;
+        const AxisBox box{{x.centre - x.radius, y.centre - y.radius},
+                          {x.centre + x.radius, y.centre + y.radius}};
+        return boxWithin(box, *rest, delta);
+    });
+}
+
 // --- The loop --------------------------------------------------------------------
 
 enum class Kind : std::uint8_t {
@@ -292,13 +356,17 @@ struct CircularParts {
     double secondBulge = 0.0;
 };
 
+// The centre and the radius of a circle, rounded.
+Circle roundedCircle(const CircleSupport& support) {
+    return {{quotientToDouble(support.centerX, support.weight),
+             quotientToDouble(support.centerY, support.weight)},
+            std::sqrt(quotientToDouble(support.radiusSquared, support.weight * support.weight))};
+}
+
 CircularParts circularParts(const FoundCircle& circle, const FoundVertex& from,
                             const FoundVertex& to, bool split) {
     const CircleSupport& support = circle.support;
-    const Point2 centre{quotientToDouble(support.centerX, support.weight),
-                        quotientToDouble(support.centerY, support.weight)};
-    const double radius =
-        std::sqrt(quotientToDouble(support.radiusSquared, support.weight * support.weight));
+    const auto [centre, radius] = roundedCircle(support);
     const bool counterclockwise = circle.counterclockwise;
     CircularParts parts;
     if (!split) {
@@ -322,6 +390,141 @@ CircularParts circularParts(const FoundCircle& circle, const FoundVertex& from,
     return parts;
 }
 
+// --- Circular pieces within the domain ---------------------------------------------
+//
+// A circular piece of a CurveLoop is checked with its whole circle
+// (any_region.hpp, "Checking a loop"), read from its rounded ends and bulge. It
+// may leave the domain by a rounding where the exact circle touches the border,
+// and by much more on the far side of a short piece.
+
+constexpr double kMaxCoordinate = robust::kMaxCoordinate;
+
+// True when the piece and its whole circle are within the domain, exactly.
+bool withinDomain(const PolylineSegment& piece) {
+    if (checkData(piece, 0)) {
+        return false;
+    }
+    const CurveMeaning meaning = meaningOf(piece);
+    const auto* arc = std::get_if<ArcMeaning>(&meaning.support);
+    if (arc == nullptr) {
+        return true;
+    }
+    const CircleSupport& circle = arc->circle;
+    const Dyadic x = circle.centerX.abs();
+    const Dyadic y = circle.centerY.abs();
+    const Dyadic room =
+        Dyadic(kMaxCoordinate) * circle.weight - (compare(x, y) == Sign::positive ? x : y);
+    return room.sign() != Sign::negative &&
+           compare(room * room, circle.radiusSquared) != Sign::negative;
+}
+
+// The sizes of the bulges whose whole circle is within the domain.
+struct BulgeRange {
+    double low = 0.0;
+    double high = std::numeric_limits<double>::infinity();
+};
+
+// Restricts the range to the bulges whose circle does not pass one side of the
+// domain. With u the direction of that side, n the unit vector from the chord
+// to the arc, c the chord and P, Q the ends, the circle of bulge b > 0 reaches
+//     (P + Q) . u / 2 + c / 4 ((1 - n . u) / b + (1 + n . u) b)
+// along u. That is at most K between the two roots of
+//     (c + t) b^2 - 2 W b + (c - t) = 0,  W = 2 K - (P + Q) . u,  t = c n . u,
+// and (c + t) (c - t) = e^2, with e the component of the chord along u: so
+// nothing below cancels. `along` is t, `across` |e|, `width` W. False when no
+// bulge is left.
+bool restrictRange(BulgeRange& range, double chord, double along, double across,
+                   const Dyadic& width) {
+    const double below = (width - Dyadic(across)).toDouble();
+    const double above = (width + Dyadic(across)).toDouble();
+    if (below < 0.0 || !(above > 0.0)) {
+        return false;
+    }
+    const double sum = width.toDouble() + std::sqrt(below * above);
+    const double larger = chord + std::fabs(along);
+    const double smaller = across * across / larger;
+    const bool towards = along > 0.0;
+    range.low = std::max(range.low, (towards ? smaller : larger) / sum);
+    const double leading = towards ? larger : smaller;
+    if (leading > 0.0) {
+        range.high = std::min(range.high, sum / leading);
+    }
+    return true;
+}
+
+// The piece with the nearest bulge that keeps its whole circle within the
+// domain; nothing when there is none, or when the arc would move by more than
+// kRelativePointError * K. It moves by the change of its sagitta,
+// chord * bulge / 2.
+std::optional<PolylineSegment> fittedBulge(const PolylineSegment& piece) {
+    if (withinDomain(piece)) {
+        return piece;
+    }
+    const double dx = piece.end.x - piece.start.x;
+    const double dy = piece.end.y - piece.start.y;
+    const double chord = std::sqrt(dx * dx + dy * dy);
+    const double turn = std::copysign(1.0, piece.bulge);
+    const Dyadic sumX = Dyadic(piece.start.x) + Dyadic(piece.end.x);
+    const Dyadic sumY = Dyadic(piece.start.y) + Dyadic(piece.end.y);
+    const Dyadic twice(2.0 * kMaxCoordinate);
+    BulgeRange range;
+    if (!restrictRange(range, chord, turn * dy, std::fabs(dx), twice - sumX) ||
+        !restrictRange(range, chord, -turn * dy, std::fabs(dx), twice + sumX) ||
+        !restrictRange(range, chord, -turn * dx, std::fabs(dy), twice - sumY) ||
+        !restrictRange(range, chord, turn * dx, std::fabs(dy), twice + sumY)) {
+        return std::nullopt;
+    }
+    // The bounds are rounded within a few units of 2^-53.
+    range.low *= 1.0 + 0x1p-49;
+    range.high *= 1.0 - 0x1p-49;
+    if (!(range.low <= range.high)) {
+        return std::nullopt;
+    }
+    const double size = std::fabs(piece.bulge);
+    const double fitted = std::clamp(size, range.low, range.high);
+    PolylineSegment result = piece;
+    result.bulge = turn * fitted;
+    if (0.5 * chord * std::fabs(fitted - size) > kRelativePointError * kMaxCoordinate ||
+        !withinDomain(result)) {
+        return std::nullopt;
+    }
+    return result;
+}
+
+// The circular piece to return: the one given almost always; near the border
+// of the domain the same with another bulge or, when no bulge is enough, with
+// its ends brought onto a circle smaller by at most kRelativePointError * K / 2.
+// The ends then leave their vertices, and joints of the CurveLoop fill the gaps.
+PolylineSegment fittedPiece(const PolylineSegment& piece, const FoundCircle& found) {
+    if (const auto fitted = fittedBulge(piece)) {
+        return *fitted;
+    }
+    const Circle circle = roundedCircle(found.support);
+    for (double step = 0x1p-52; step <= kRelativePointError / 2.0; step *= 2.0) {
+        const double radius = circle.radius - step * kMaxCoordinate;
+        const auto inside = [&](Point2 point) {
+            const double dx = point.x - circle.center.x;
+            const double dy = point.y - circle.center.y;
+            const double scale = radius / std::sqrt(dx * dx + dy * dy);
+            return Point2{circle.center.x + scale * dx, circle.center.y + scale * dy};
+        };
+        const Point2 start = inside(piece.start);
+        const Point2 end = inside(piece.end);
+        const double bulge = arcBulge(start, end, circle.center, radius, found.counterclockwise);
+        if (const auto fitted = fittedBulge({start, end, bulge})) {
+            return *fitted;
+        }
+    }
+    return piece;
+}
+
+// The start of a piece, which fittedPiece() may have moved.
+SequencePoint movedTo(SequencePoint start, Point2 point) {
+    start.error += std::fabs(point.x - start.point.x) + std::fabs(point.y - start.point.y);
+    start.point = point;
+    return start;
+}
+
 class Assembly {
 public:
     Assembly(std::span<const AnyCurve> curves, std::span<const FoundStretch> loop);
@@ -340,6 +543,8 @@ private:
     [[nodiscard]] std::optional<BuiltAnyLoop> wholeCircle() const;
     [[nodiscard]] BuiltAnyLoop polyline() const;
     [[nodiscard]] std::size_t smallestSlot() const;
+    [[nodiscard]] bool follows(const Stretch& a, const FoundPassage& p, const Stretch& b,
+                               const FoundPassage& q) const;
     [[nodiscard]] double magnitudeOfUnit(const Unit& unit) const;
     [[nodiscard]] double deltaOf(const Unit& unit) const;
     void choosePassages();
@@ -488,8 +693,11 @@ std::size_t Assembly::smallestSlot() const {
 // --- Traversals and union --------------------------------------------------------
 
 // True when passage q of stretch b goes on along the curve where passage p of
-// the stretch a before it ends, in the same direction.
-bool follows(const Stretch& a, const FoundPassage& p, const Stretch& b, const FoundPassage& q) {
+// the stretch a before it ends, in the same direction: at the same place, or
+// where the spline leaves the vertex after resting there. The places grow
+// along the spline, so a rest never joins the two sides of the seam.
+bool Assembly::follows(const Stretch& a, const FoundPassage& p, const Stretch& b,
+                       const FoundPassage& q) const {
     if (a.kind != b.kind || a.found->curve != b.found->curve || p.reversed != q.reversed) {
         return false;
     }
@@ -500,7 +708,14 @@ bool follows(const Stretch& a, const FoundPassage& p, const Stretch& b, const Fo
     if (a.kind != Kind::spline) {
         return false;
     }
-    return p.reversed ? p.from.place == q.to.place : p.to.place == q.from.place;
+    const PassageEnd& arrival = p.reversed ? q.to : p.to;
+    const PassageEnd& departure = p.reversed ? p.from : q.from;
+    if (arrival.place >= departure.place) {
+        return arrival.place == departure.place;
+    }
+    const auto& spline = std::get<Spline>(m_curves[a.found->curve]);
+    return restsBetween(spline, parameterOf(spline, arrival.position),
+                        parameterOf(spline, departure.position));
 }
 
 void Assembly::choosePassages() {
@@ -517,8 +732,8 @@ void Assembly::choosePassages() {
     if (!choice) {
         return;
     }
-    // The passage that goes on after each one: at most one, since a parameter
-    // is the start of one passage only.
+    // The passage that goes on after each one: at most one, since a parameter,
+    // or a rest of the spline, is the start of one passage only.
     const std::size_t nodes = offsets.back();
     std::vector<std::size_t> next(nodes, kNone);
     std::vector<bool> hasPrevious(nodes, false);
@@ -737,18 +952,23 @@ void Assembly::makeSpline(Unit& unit, const Spline& given) const {
     const AnyPosition& from = (reversed ? last : first).chosen().from.position;
     const AnyPosition& to = (reversed ? first : last).chosen().to.position;
     unit.piece = CurveLoopPiece{given, reversed};
-    if (from.location != Location::atStart || to.location != Location::atEnd) {
-        const double start = given.knots[static_cast<std::size_t>(given.degree)];
-        const double end = given.knots[given.controlPoints.size()];
-        const double low = from.location == Location::atStart ? start : from.parameter;
-        const double high = to.location == Location::atEnd ? end : to.parameter;
+    // Where the spline rests at an end of the data, the piece that leaves that
+    // rest, or arrives at it, has that end.
+    const double start = startParameter(given);
+    const double end = endParameter(given);
+    const bool fromStart =
+        from.location == Location::atStart || restsBetween(given, start, from.parameter);
+    const bool toEnd = to.location == Location::atEnd || restsBetween(given, to.parameter, end);
+    if (!fromStart || !toEnd) {
+        const double low = fromStart ? start : from.parameter;
+        const double high = toEnd ? end : to.parameter;
         // Two places with one parameter: no double lies between them, and
         // part() would read the whole curve of a closed spline.
         if (!(low < high)) {
             return;
         }
-        auto piece =
-            part(given, SplinePosition{from.location, low}, SplinePosition{to.location, high});
+        auto piece = part(given, SplinePosition{fromStart ? Location::atStart : from.location, low},
+                          SplinePosition{toEnd ? Location::atEnd : to.location, high});
         if (!piece.hasValue()) {
             // Within the useful interval and never through the seam, the only
             // diagnosis is that the stretch is exactly a point.
@@ -851,16 +1071,14 @@ void Assembly::list(const Unit& unit, std::vector<Listed>& listed) const {
     }
     const CircularParts parts =
         circularParts(*stretch.found->circle, from, to, stretch.found->aboveHalfTurn);
+    const auto add = [&](std::size_t place, const PolylineSegment& piece, SequencePoint start) {
+        const PolylineSegment fitted = fittedPiece(piece, *stretch.found->circle);
+        listed.push_back({place, {fitted, false}, origin, movedTo(std::move(start), fitted.start)});
+    };
     const Point2 end = parts.middle ? parts.middle->point : to.point;
-    listed.push_back({slot,
-                      {PolylineSegment{from.point, end, parts.firstBulge}, false},
-                      origin,
-                      sequencePoint(from)});
+    add(slot, {from.point, end, parts.firstBulge}, sequencePoint(from));
     if (parts.middle) {
-        listed.push_back({slot + 1,
-                          {PolylineSegment{end, to.point, parts.secondBulge}, false},
-                          origin,
-                          *parts.middle});
+        add(slot + 1, {end, to.point, parts.secondBulge}, *parts.middle);
     }
 }
 

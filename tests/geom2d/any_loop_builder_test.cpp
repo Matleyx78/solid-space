@@ -14,10 +14,12 @@
 #include "boundary_rule.hpp"
 #include "carriers.hpp"
 #include "positions.hpp"
+#include "region_parts.hpp"
 #include "solid_space/geom2d/any_region.hpp"
 #include "solid_space/geom2d/boundary.hpp"
 #include "solid_space/geom2d/ellipse.hpp"
 #include "solid_space/geom2d/spline.hpp"
+#include "solid_space/robust/point.hpp"
 #include "solid_space/robust/tolerance.hpp"
 #include "solid_space/robust/trigonometry.hpp"
 
@@ -253,8 +255,20 @@ double distance(Point2 a, Point2 b) {
     return std::hypot(a.x - b.x, a.y - b.y);
 }
 
+// The check of nestContours and clipToRegion on a piece of a CurveLoop: for a
+// circular one, also of its whole circle.
+bool passesTheChecks(const AnyCurve& curve) {
+    if (checkAnyCurve(curve, 0).has_value()) {
+        return false;
+    }
+    const auto* arc = std::get_if<PolylineSegment>(&curve);
+    return arc == nullptr ||
+           checkedLoopPieces(Polyline{{{arc->start, arc->bulge}, {arc->end, 0.0}}, true}, 0)
+               .hasValue();
+}
+
 // Builds a loop from every one of its stretches: the result is the same, its
-// pieces pass the checks of their headers, its origins and its sequence have
+// pieces pass the checks of a loop, its origins and its sequence have
 // one entry per piece, and no joint is longer than `joint` (the longest link
 // or extension that a joint stands for) plus the error of any_region.hpp.
 std::optional<BuiltAnyLoop> tryBuild(const Curves& curves, Loop loop, double joint) {
@@ -284,7 +298,7 @@ std::optional<BuiltAnyLoop> tryBuild(const Curves& curves, Loop loop, double joi
     EXPECT_EQ(built->region.origins.size(), count);
     EXPECT_EQ(built->sequence.size(), count);
     for (std::size_t k = 0; k < count; ++k) {
-        EXPECT_FALSE(checkAnyCurve(pieces->pieces[k].curve, 0).has_value()) << "piece " << k;
+        EXPECT_TRUE(passesTheChecks(pieces->pieces[k].curve)) << "piece " << k;
         const Endpoints here = endsOf(pieces->pieces[k]);
         const Endpoints next = endsOf(pieces->pieces[(k + 1) % count]);
         EXPECT_LE(distance(here.end, next.start), joint + 2.0 * kRelativeLoopError * magnitude)
@@ -530,6 +544,164 @@ TEST(AnyLoopBuilder, PartlySharedTraversalsChooseStretchByStretch) {
     EXPECT_EQ(std::get<Spline>(pieces[0].curve).knots,
               (std::vector<double>{0.0, 0.0, 1.0, 2.0, 2.0}));
     EXPECT_EQ(std::get<Spline>(pieces[1].curve).knots, (std::vector<double>{5.0, 5.0, 6.0, 6.0}));
+}
+
+TEST(AnyLoopBuilder, ThreePartlySharedTraversalsChooseStretchByStretch) {
+    // The spline runs BC three times: alone, then as BCD, then as ABC. The
+    // chains have one, two and two stretches: BC goes to neither the first
+    // passage nor the last, but to the first of the two longest, and AB is
+    // left alone.
+    const Point2 a{0.0, 0.0};
+    const Point2 b{4.0, 0.0};
+    const Point2 c{8.0, 0.0};
+    const Point2 d{8.0, 4.0};
+    const Point2 low{6.0, -5.0};
+    const Point2 lower{10.0, -5.0};
+    const Segment closing{d, a};
+    const Curves tied{chain({b, c, low, b, c, d, lower, a, b, c}), closing};
+    std::vector<FoundPassage> shared{passage(0.0, 1.0, 9.0), passage(3.0, 4.0, 9.0),
+                                     passage(8.0, 9.0, 9.0)};
+    for (int order = 0; order < 3; ++order) {
+        std::rotate(shared.begin(), shared.begin() + 1, shared.end());
+        const auto pieces = piecesOf(build(
+            tied, {splined(at(0, a), 0, {passage(7.0, 8.0, 9.0)}), splined(at(1, b), 0, shared),
+                   splined(at(2, c), 0, {passage(4.0, 5.0, 9.0)}), straight(at(3, d), 1)}));
+        ASSERT_EQ(pieces.size(), 3U);
+        EXPECT_EQ(std::get<Spline>(pieces[0].curve).knots,
+                  (std::vector<double>{7.0, 7.0, 8.0, 8.0}));
+        EXPECT_EQ(std::get<Spline>(pieces[1].curve).knots,
+                  (std::vector<double>{3.0, 3.0, 4.0, 5.0, 5.0}));
+    }
+
+    // The third passage is now the whole ABCD: the longest chain takes all.
+    const Curves longest{chain({b, c, low, b, c, d, lower, a, b, c, d}), closing};
+    const auto pieces = piecesOf(
+        build(longest,
+              {splined(at(0, a), 0, {passage(7.0, 8.0, 10.0)}),
+               splined(at(1, b), 0,
+                       {passage(0.0, 1.0, 10.0), passage(3.0, 4.0, 10.0), passage(8.0, 9.0, 10.0)}),
+               splined(at(2, c), 0, {passage(4.0, 5.0, 10.0), passage(9.0, 10.0, 10.0)}),
+               straight(at(3, d), 1)}));
+    ASSERT_EQ(pieces.size(), 2U);
+    EXPECT_EQ(std::get<Spline>(pieces[0].curve).knots,
+              (std::vector<double>{7.0, 7.0, 8.0, 9.0, 10.0, 10.0}));
+}
+
+// --- Splines: where they rest -----------------------------------------------------------------
+
+TEST(AnyLoopBuilder, ARestDoesNotDivideASpline) {
+    // The spline stays at B along [1, 2]: AB and BC follow each other all the
+    // same, and the piece is the whole spline.
+    const Point2 a{0.0, 0.0};
+    const Point2 b{10.0, 0.0};
+    const Point2 c{10.0, 10.0};
+    const Curves forward{chain({a, b, b, c}), Segment{c, a}};
+    const Curves backward{chain({c, b, b, a}), Segment{c, a}};
+    const auto expectWhole = [](const Curves& curves, const Loop& loop, bool reversed) {
+        const auto pieces = piecesOf(build(curves, loop));
+        ASSERT_EQ(pieces.size(), 2U);
+        EXPECT_EQ(bitsOf(pieces[0].curve), bitsOf(curves[0]));
+        EXPECT_EQ(pieces[0].reversed, reversed);
+    };
+    expectWhole(forward,
+                {splined(at(0, a), 0, {passage(0.0, 1.0, 3.0)}),
+                 splined(at(1, b), 0, {passage(2.0, 3.0, 3.0)}), straight(at(2, c), 1)},
+                false);
+    expectWhole(backward,
+                {splined(at(0, a), 0, {passage(2.0, 3.0, 3.0, true)}),
+                 splined(at(1, b), 0, {passage(0.0, 1.0, 3.0, true)}), straight(at(2, c), 1)},
+                true);
+
+    // The parameters of B may be any of the rest, or miss it by a rounding.
+    for (const double arrival : {std::nextafter(1.0, 0.0), 1.25}) {
+        for (const double departure : {1.75, std::nextafter(2.0, 3.0)}) {
+            FoundPassage first = passage(0.0, 1.0, 3.0);
+            FoundPassage second = passage(2.0, 3.0, 3.0);
+            first.to.position.parameter = arrival;
+            second.from.position.parameter = departure;
+            expectWhole(forward,
+                        {splined(at(0, a), 0, {first}), splined(at(1, b), 0, {second}),
+                         straight(at(2, c), 1)},
+                        false);
+        }
+    }
+}
+
+TEST(AnyLoopBuilder, AnEyeOutsideTheLoopIsNoRest) {
+    // Between AB and BC the spline runs an eye that the loop does not, with a
+    // rest inside it, and comes back to B.
+    const Point2 a{0.0, 0.0};
+    const Point2 b{10.0, 0.0};
+    const Point2 c{10.0, 10.0};
+    const Point2 far{15.0, -5.0};
+    const Curves curves{chain({a, b, far, far, {15.0, 0.0}, b, c}), Segment{c, a}};
+    const auto pieces = piecesOf(
+        build(curves, {splined(at(0, a), 0, {passage(0.0, 1.0, 6.0)}),
+                       splined(at(1, b), 0, {passage(5.0, 6.0, 6.0)}), straight(at(2, c), 1)}));
+    ASSERT_EQ(pieces.size(), 3U);
+    EXPECT_EQ(std::get<Spline>(pieces[0].curve).knots, (std::vector<double>{0.0, 0.0, 1.0, 1.0}));
+    EXPECT_EQ(std::get<Spline>(pieces[1].curve).knots, (std::vector<double>{5.0, 5.0, 6.0, 6.0}));
+}
+
+TEST(AnyLoopBuilder, ARestAtAnEndBelongsToThePiece) {
+    const Point2 a{0.0, 0.0};
+    const Point2 b{10.0, 0.0};
+    const Point2 c{10.0, 10.0};
+    const Curves curves{chain({a, a, b, c, c}), Segment{c, a}, Segment{b, a}};
+    const auto whole = piecesOf(
+        build(curves, {splined(at(0, a), 0, {passage(1.0, 2.0, 4.0)}),
+                       splined(at(1, b), 0, {passage(2.0, 3.0, 4.0)}), straight(at(2, c), 1)}));
+    ASSERT_EQ(whole.size(), 2U);
+    EXPECT_EQ(bitsOf(whole[0].curve), bitsOf(curves[0]));
+
+    // Only from A to B, then back by a triangle.
+    const Curves partly{curves[0], Segment{b, {0.0, 5.0}}, Segment{{0.0, 5.0}, a}};
+    const auto part =
+        piecesOf(build(partly, {splined(at(0, a), 0, {passage(1.0, 2.0, 4.0)}),
+                                straight(at(2, b), 1), straight(at(1, {0.0, 5.0}), 2)}));
+    ASSERT_EQ(part.size(), 3U);
+    EXPECT_EQ(std::get<Spline>(part[0].curve).knots,
+              (std::vector<double>{0.0, 0.0, 1.0, 2.0, 2.0}));
+}
+
+TEST(AnyLoopBuilder, ARestAtTheSeamKeepsTheSplit) {
+    // The figure eight of #508, resting at its start along [0, 1]: the eye
+    // through the seam is still two pieces, and the whole spline one.
+    const Point2 seam{-2.0, -1.0};
+    const Curves eye{chain({seam, seam, {2.0, 1.0}, {2.0, -1.0}, {-2.0, 1.0}, seam})};
+    const auto pieces =
+        piecesOf(build(eye, {splined(at(1, {0.0, 0.0}), 0, {passage(3.5, 5.0, 5.0)}),
+                             splined(at(0, seam), 0, {passage(1.0, 1.5, 5.0)})}));
+    ASSERT_EQ(pieces.size(), 2U);
+    EXPECT_EQ(std::get<Spline>(pieces[0].curve).knots,
+              (std::vector<double>{0.0, 0.0, 1.0, 1.5, 1.5}));
+    EXPECT_EQ(std::get<Spline>(pieces[1].curve).knots,
+              (std::vector<double>{3.5, 3.5, 4.0, 5.0, 5.0}));
+
+    const Point2 corner{4.0, 4.0};
+    const Curves square{chain({corner, corner, {0.0, 4.0}, {0.0, 0.0}, {4.0, 0.0}, corner})};
+    const auto whole =
+        piecesOf(build(square, {splined(at(1, corner), 0, {passage(1.0, 2.5, 5.0)}),
+                                splined(at(0, {0.0, 2.0}), 0, {passage(2.5, 5.0, 5.0)})}));
+    ASSERT_EQ(whole.size(), 1U);
+    EXPECT_EQ(bitsOf(whole[0].curve), bitsOf(square[0]));
+}
+
+TEST(AnyLoopBuilder, ATraversalGoesOnThroughARest) {
+    // The triangle of #509 with a rest at B before BC.
+    const Point2 a{0.0, 0.0};
+    const Point2 b{10.0, 0.0};
+    const Point2 c{10.0, 10.0};
+    const Curves curves{chain({a, b, a, b, b, c}), Segment{c, a}};
+    const auto pieces = piecesOf(build(
+        curves,
+        {splined(at(0, a), 0,
+                 {passage(0.0, 1.0, 5.0), passage(1.0, 2.0, 5.0, true), passage(2.0, 3.0, 5.0)}),
+         splined(at(1, b), 0, {passage(4.0, 5.0, 5.0)}), straight(at(2, c), 1)}));
+    ASSERT_EQ(pieces.size(), 2U);
+    EXPECT_FALSE(pieces[0].reversed);
+    EXPECT_EQ(std::get<Spline>(pieces[0].curve).knots,
+              (std::vector<double>{2.0, 2.0, 3.0, 4.0, 5.0, 5.0}));
 }
 
 // --- Chains of links and extensions (#510) ---------------------------------------------------
@@ -994,6 +1166,74 @@ std::vector<BuiltAnyLoop> sameAsToday(const std::vector<Curve>& curves,
                   bitsOf(expectedLoop, expected.origins));
     }
     return result;
+}
+
+// --- Circular pieces at the border of the domain ---------------------------------
+
+TEST(AnyLoopBuilder, ACircularPieceStaysWithinTheDomain) {
+    // The circle touches x = K: the bulge 1/5 is no double, and the nearest one
+    // would take the middle of the arc beyond K.
+    const double k = robust::kMaxCoordinate;
+    const Circle circle{{k - 1664.0, 0.0}, 1664.0};
+    const Point2 low{k - 128.0, -640.0};
+    const Point2 high{k - 128.0, 640.0};
+    const Curves curves{circle, chain({high, {k - 2000.0, 0.0}, low})};
+    ASSERT_FALSE(passesTheChecks(PolylineSegment{low, high, 0.2}));
+    const auto pieces =
+        piecesOf(build(curves, {circular(at(0, low), 0, circle, true, false),
+                                splined(at(1, high), 1, {passage(0.0, 2.0, 2.0)})}));
+    ASSERT_EQ(pieces.size(), 2U);
+    const auto& arc = std::get<PolylineSegment>(pieces[0].curve);
+    EXPECT_EQ(distance(arc.start, low), 0.0);
+    EXPECT_EQ(distance(arc.end, high), 0.0);
+    EXPECT_NEAR(arc.bulge, 0.2, 1e-14);
+}
+
+TEST(AnyLoopBuilder, CirclesThatTouchTheBorderStayWithinTheDomain) {
+    // Circles that touch one, two or four sides of the domain, with arcs of
+    // any place and length down to the band, run both ways. tryBuild() checks
+    // the pieces; here, their distance from the exact arc.
+    const double k = robust::kMaxCoordinate;
+    const double bound = kRelativeLoopError * k;
+    Generator random(545);
+    std::size_t otherBulge = 0;
+    std::size_t movedEnds = 0;
+    for (int n = 0; n < 400; ++n) {
+        const double radius = n % 4 == 0 ? k : std::floor(std::ldexp(1.0, 12 + n % 37) * 1.375);
+        const double free = std::floor(random.uniform(-0.5, 0.5) * (k - radius));
+        const Circle circle{{k - radius, n % 4 == 1 ? radius - k : free}, radius};
+        const double from = random.uniform(-kFullTurn, kFullTurn);
+        const double shortest = std::min(1.0, 4.0 * bound / radius);
+        const double turn = n % 3 == 0 ? shortest : random.uniform(shortest, 3.0);
+        const auto pointAt = [&](double angle) {
+            const robust::SinCos direction = robust::sinCos(angle);
+            return Point2{std::clamp(circle.center.x + radius * direction.cosine, -k, k),
+                          std::clamp(circle.center.y + radius * direction.sine, -k, k)};
+        };
+        const bool counterclockwise = n % 2 == 0;
+        const Point2 start = pointAt(counterclockwise ? from : from + turn);
+        const Point2 end = pointAt(counterclockwise ? from + turn : from);
+        const Curves curves{circle, chain({end, start})};
+        const auto pieces = piecesOf(
+            build(curves, {circular(near(0, start, 1.0), 0, circle, counterclockwise, false),
+                           splined(near(1, end, 1.0), 1, {passage(0.0, 1.0, 1.0)})}));
+        ASSERT_FALSE(pieces.empty());
+        const auto* arc = std::get_if<PolylineSegment>(&pieces[0].curve);
+        ASSERT_NE(arc, nullptr) << n;
+        EXPECT_LE(distance(arc->start, start), bound) << n;
+        EXPECT_LE(distance(arc->end, end), bound) << n;
+        const ExactVector middle = arcMidpoint(*arc);
+        EXPECT_LE(distance({middle.x.toDouble(), middle.y.toDouble()}, pointAt(from + turn / 2.0)),
+                  bound)
+            << n;
+        const double bulge = arcBulge(start, end, circle.center, circle.radius, counterclockwise);
+        const bool moved = distance(arc->start, start) + distance(arc->end, end) > 0.0;
+        movedEnds += moved ? 1 : 0;
+        otherBulge += !moved && arc->bulge != bulge ? 1 : 0;
+    }
+    // Both corrections are reached.
+    EXPECT_GT(otherBulge, 20U);
+    EXPECT_GT(movedEnds, 20U);
 }
 
 TEST(AnyLoopBuilder, WithoutNewCurvesTheLoopsAreThoseOfToday) {
