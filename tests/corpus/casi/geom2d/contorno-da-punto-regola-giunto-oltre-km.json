@@ -1,0 +1,42 @@
+{
+  "versione": 1,
+  "id": "contorno-da-punto-regola-giunto-oltre-km",
+  "componente": "geom2d",
+  "descrizione": "Il giunto di destra tra l'arco d'ellisse e la spline rimane aperto.",
+  "ingresso": {
+    "operazione": "anyDetectBoundary",
+    "punto": [100000, 1],
+    "curve": [
+      {
+        "ellisse": {
+          "centro": [100000, 0],
+          "asse_maggiore": [4, 0],
+          "rapporto": 0.5,
+          "parametro_iniziale": 0,
+          "parametro_finale": 3.141592653589793
+        }
+      },
+      {
+        "spline": {
+          "grado": 1,
+          "nodi": [0, 0, 1, 2, 2],
+          "punti_di_controllo": [[99996, 0], [100000, -2], [100004, "-0x1.6e39c00000000p-25"]]
+        }
+      }
+    ],
+    "unita_in_metri": 1000
+  },
+  "atteso": {
+    "esito": "notEnclosed",
+    "loop": [],
+    "estremi_liberi": [
+      {"curva": "0", "all_inizio": true, "punto": [{"valore": 100004, "tolleranza": 3.552855787347653e-10}, {"valore": 0, "tolleranza": 3.552855787347653e-10}]},
+      {"curva": "1", "all_inizio": false, "punto": ["100004", "-375015/8796093022208"]}
+    ],
+    "scartate": []
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Domina il termine relativo: epsilon = (100000 + 4)·2^-42 km. A destra il divario verticale supera epsilon di 3,5 delta. A sinistra 2 sin(kHalfTurn) è entro 3·10^-16 da zero e il gruppo è connesso. A destra l'arco sta sopra il termine della spline. Anche spostando centro, semiassi e controlli entro delta, il divario supera epsilon. Il raggio verso +x taglia l'arco e trova nel gruppo l'inizio dell'ellisse e la fine agganciata ai controlli della spline. Per le coordinate costruite in t = 0 vale l'errore 2^-48·max(M, coordinate del punto)."
+  }
+}

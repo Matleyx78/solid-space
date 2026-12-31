@@ -1,0 +1,89 @@
+{
+  "versione": 1,
+  "id": "righe-tre-ellissi-uguali-507-scala-grande",
+  "componente": "geom2d",
+  "descrizione": "Tre contorni ellittici uguali conservano una percorrenza. Coordinate alla scala grande dell'ADR 0009.",
+  "ingresso": {
+    "operazione": "anyClipToRegion",
+    "ospiti": [{"segmento": {"inizio": [-327680, 0], "fine": [327680, 0]}}],
+    "prolunga_ospiti": "extended",
+    "regione": [
+      {
+        "lati": [
+          {
+            "ellisse": {
+              "centro": [0, 0],
+              "asse_maggiore": [163840, 0],
+              "rapporto": 0.5,
+              "parametro_iniziale": 0,
+              "parametro_finale": 6.283185307179586
+            }
+          }
+        ]
+      },
+      {
+        "lati": [
+          {
+            "ellisse": {
+              "centro": [0, 0],
+              "asse_maggiore": [163840, 0],
+              "rapporto": 0.5,
+              "parametro_iniziale": 0,
+              "parametro_finale": 6.283185307179586
+            }
+          }
+        ]
+      },
+      {
+        "lati": [
+          {
+            "ellisse": {
+              "centro": [0, 0],
+              "asse_maggiore": [163840, 0],
+              "rapporto": 0.5,
+              "parametro_iniziale": 0,
+              "parametro_finale": 6.283185307179586
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "atteso": {
+    "ospiti": [
+      {
+        "dentro": [
+          {
+            "da": {
+              "punto": [
+                {"valore": -163840.0, "tolleranza": 1.1641532182693484e-09},
+                {"valore": 0.0, "tolleranza": 1.1641532182693484e-09}
+              ],
+              "sull_ospite": {
+                "posizione": "inside",
+                "stazione": {"valore": 163840.0, "tolleranza": 4.656612873077393e-09}
+              }
+            },
+            "a": {
+              "punto": [
+                {"valore": 163840.0, "tolleranza": 1.1641532182693484e-09},
+                {"valore": 0.0, "tolleranza": 1.1641532182693484e-09}
+              ],
+              "sull_ospite": {
+                "posizione": "inside",
+                "stazione": {"valore": 491520.0, "tolleranza": 6.98491930961609e-09}
+              }
+            }
+          }
+        ],
+        "bordo": []
+      }
+    ],
+    "ospiti_scartati": [],
+    "loop_scartati": []
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Dati della #507: sulla retta y=0 ogni ellisse intera ha tagli esatti a x=-10 e x=10. Fra i due tagli la parità è la molteplicità modulo 2. La riga non condivide tratti con il bordo. Coordinate, lunghezze e limiti moltiplicati per 16384, potenza di due, così si conservano anche i rapporti fra scarti in double e fascia locale. Stazioni con decimal a 100 cifre, proiezione firmata sulla direzione unitaria. Estremi costruiti con i limiti relativi di clipping.hpp e any_region.hpp, più l'arrotondamento del riferimento a double."
+  }
+}

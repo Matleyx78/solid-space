@@ -1,0 +1,28 @@
+{
+  "versione": 1,
+  "id": "righe-fascia-locale-506",
+  "componente": "geom2d",
+  "descrizione": "Ospite di #506 sotto il lato spline.",
+  "ingresso": {
+    "operazione": "anyClipToRegion",
+    "ospiti": [{"segmento": {"inizio": [1, 0], "fine": [9, 0]}}],
+    "prolunga_ospiti": "none",
+    "regione": [
+      {
+        "lati": [
+          {
+            "spline": {"grado": 1, "nodi": [0, 0, 1, 1], "punti_di_controllo": [[0, 1e-11], [10, 1e-11]]}
+          },
+          {"segmento": {"inizio": [10, 1e-11], "fine": [10, 10]}},
+          {"segmento": {"inizio": [10, 10], "fine": [0, 10]}},
+          {"segmento": {"inizio": [0, 10], "fine": [0, 1e-11]}}
+        ]
+      }
+    ]
+  },
+  "atteso": {"ospiti": [{"dentro": [], "bordo": []}], "ospiti_scartati": [], "loop_scartati": []},
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Dati della #506 con prolungamento none. Il confronto esatto double(1e-11)>10*2^-44 tiene la spline sopra l'ospite anche nella fascia. L'eventuale ellisse ha quote fra 995 e 1005 e non partecipa al giudizio locale."
+  }
+}

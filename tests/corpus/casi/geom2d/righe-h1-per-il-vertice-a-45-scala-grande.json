@@ -1,0 +1,66 @@
+{
+  "versione": 1,
+  "id": "righe-h1-per-il-vertice-a-45-scala-grande",
+  "componente": "geom2d",
+  "descrizione": "Riga di H1 a 45 gradi per il vertice con giunzione. Coordinate alla scala grande dell'ADR 0009.",
+  "ingresso": {
+    "operazione": "anyClipToRegion",
+    "ospiti": [{"segmento": {"inizio": [40960, 163839.99999999994], "fine": [204800, 327680.00000000006]}}],
+    "prolunga_ospiti": "extended",
+    "regione": [
+      {
+        "lati": [
+          {
+            "ellisse": {
+              "centro": [327680, 245760],
+              "asse_maggiore": [204800, 0],
+              "rapporto": 0.48,
+              "parametro_iniziale": 0,
+              "parametro_finale": 3.141592653589792
+            }
+          },
+          {"segmento": {"inizio": [122880, 245760], "fine": [532480, 245760]}}
+        ]
+      }
+    ],
+    "unisci_vuoti": 1.6384e-06
+  },
+  "atteso": {
+    "ospiti": [
+      {
+        "dentro": [
+          {
+            "da": {
+              "punto": [
+                {"valore": 122880.0, "tolleranza": 1.2107193470001223e-07},
+                {"valore": 245760.0, "tolleranza": 1.2107193470001223e-07}
+              ],
+              "sull_ospite": {
+                "posizione": "inside",
+                "stazione": {"valore": 115852.375029604, "tolleranza": 1.210787128818237e-07}
+              }
+            },
+            "a": {
+              "punto": [
+                {"valore": 199580.13003901162, "tolleranza": 1.1768549694688476e-09},
+                {"valore": 322460.13003901165, "tolleranza": 1.1768463568441904e-09}
+              ],
+              "sull_ospite": {
+                "posizione": "inside",
+                "stazione": {"valore": 224322.73916655427, "tolleranza": 4.662556837280178e-09}
+              }
+            }
+          }
+        ],
+        "bordo": []
+      }
+    ],
+    "ospiti_scartati": [],
+    "loop_scartati": []
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "procedimento": "HATCH 9B, semiasse orizzontale 25, semiasse verticale esatto 25*double(0.48) e corda y=30. Parametro finale dell'arco come nella prova a secco di PS3. Riga per (15,30) con pendenza razionale m=1+2^-47/10, quasi a 45 gradi. Sostituendo y=30+m*(x-15) nell'equazione dell'ellisse si ottengono le radici x=15 e x=15+(2/25)/(1/625+m^2/b^2), con b=25*double(0.48). La seconda radice è sull'arco e fuori fascia. Vicino al vertice il primo estremo è confrontato a 65*2^-42, che copre lo spostamento della giunzione e la costruzione. Unisci_vuoti assorbe la struttura sotto soglia in quella zona. La pendenza scelta su griglia locale (passi 2^-49 in x e 2^-48 in y) richiede uno scarto in x di almeno 5 fra punti distinti in double sulla retta. Il solo vertice sulla riga nella fascia non forma un tratto di bordo. Coordinate, lunghezze e limiti moltiplicati per 8192, potenza di due, così si conservano anche i rapporti fra scarti in double e fascia locale. Stazioni con decimal a 100 cifre, proiezione firmata sulla direzione unitaria. Estremi costruiti con i limiti relativi di clipping.hpp e any_region.hpp, più l'arrotondamento del riferimento a double.",
+    "sorgente": "autocad-retini-curvi"
+  }
+}

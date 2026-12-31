@@ -1,0 +1,110 @@
+{
+  "versione": 1,
+  "id": "righe-contorno-che-si-incrocia",
+  "componente": "geom2d",
+  "descrizione": "Contorno a lati che si incrocia, con una riga per l'incrocio e una a lato.",
+  "ingresso": {
+    "operazione": "anyClipToRegion",
+    "ospiti": [
+      {"segmento": {"inizio": [4, -2], "fine": [4, 10]}},
+      {"segmento": {"inizio": [2, -2], "fine": [2, 10]}}
+    ],
+    "prolunga_ospiti": "extended",
+    "regione": [
+      {
+        "lati": [
+          {"segmento": {"inizio": [0, 0], "fine": [8, 8]}},
+          {"segmento": {"inizio": [8, 8], "fine": [0, 8]}},
+          {"segmento": {"inizio": [0, 8], "fine": [8, 0]}},
+          {"segmento": {"inizio": [8, 0], "fine": [0, 0]}}
+        ]
+      }
+    ]
+  },
+  "atteso": {
+    "ospiti": [
+      {
+        "dentro": [
+          {
+            "da": {
+              "punto": [
+                {"valore": 4.0, "tolleranza": 3.5527136788005016e-14},
+                {"valore": 0.0, "tolleranza": 3.5527136788005016e-14}
+              ],
+              "sull_ospite": {
+                "posizione": "inside",
+                "stazione": {"valore": 2.0, "tolleranza": 1.4210854715202006e-13}
+              }
+            },
+            "a": {
+              "punto": [
+                {"valore": 4.0, "tolleranza": 3.5527136788005016e-14},
+                {"valore": 8.0, "tolleranza": 3.5527136788005016e-14}
+              ],
+              "sull_ospite": {
+                "posizione": "inside",
+                "stazione": {"valore": 10.0, "tolleranza": 1.4210854715202006e-13}
+              }
+            }
+          }
+        ],
+        "bordo": []
+      },
+      {
+        "dentro": [
+          {
+            "da": {
+              "punto": [
+                {"valore": 2.0, "tolleranza": 3.5527136788005016e-14},
+                {"valore": 0.0, "tolleranza": 3.5527136788005016e-14}
+              ],
+              "sull_ospite": {
+                "posizione": "inside",
+                "stazione": {"valore": 2.0, "tolleranza": 1.4210854715202006e-13}
+              }
+            },
+            "a": {
+              "punto": [
+                {"valore": 2.0, "tolleranza": 3.5527136788005016e-14},
+                {"valore": 2.0, "tolleranza": 3.5527136788005016e-14}
+              ],
+              "sull_ospite": {
+                "posizione": "inside",
+                "stazione": {"valore": 4.0, "tolleranza": 1.4210854715202006e-13}
+              }
+            }
+          },
+          {
+            "da": {
+              "punto": [
+                {"valore": 2.0, "tolleranza": 3.5527136788005016e-14},
+                {"valore": 6.0, "tolleranza": 3.5527136788005016e-14}
+              ],
+              "sull_ospite": {
+                "posizione": "inside",
+                "stazione": {"valore": 8.0, "tolleranza": 1.4210854715202006e-13}
+              }
+            },
+            "a": {
+              "punto": [
+                {"valore": 2.0, "tolleranza": 3.5527136788005016e-14},
+                {"valore": 8.0, "tolleranza": 3.5527136788005016e-14}
+              ],
+              "sull_ospite": {
+                "posizione": "inside",
+                "stazione": {"valore": 10.0, "tolleranza": 1.4210854715202006e-13}
+              }
+            }
+          }
+        ],
+        "bordo": []
+      }
+    ],
+    "ospiti_scartati": [],
+    "loop_scartati": []
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Con fractions le diagonali y=x e y=8-x tagliano la prima riga nello stesso punto (4,4). Nei due intervalli fra quel taglio e le basi y=0 e y=8 la parità è dispari, quindi il tratto è unico. In x=2 i tagli distinti y=2 e y=6 racchiudono la parte esterna. Stazioni con decimal a 100 cifre, proiezione firmata sulla direzione unitaria. Estremi costruiti con i limiti relativi di clipping.hpp e any_region.hpp, più l'arrotondamento del riferimento a double."
+  }
+}

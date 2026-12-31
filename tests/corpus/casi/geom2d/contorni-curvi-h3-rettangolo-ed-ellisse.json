@@ -1,0 +1,31 @@
+{
+  "versione": 1,
+  "id": "contorni-curvi-h3-rettangolo-ed-ellisse",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #329, ADR 0026: H3 di autocad-retini-curvi, rettangolo (LWPOLYLINE 90) ed ellisse (ELLIPSE 91) scelti come oggetti, con il parametro finale del file, un double sotto kFullTurn: un arco chiuso dalla sua giunzione. Profondità 0 e 1.",
+  "ingresso": {
+    "operazione": "anyNestContours",
+    "contorni": [
+      {"vertici": [[210, 5, 0], [290, 5, 0], [290, 60, 0], [210, 60, 0]], "chiusa": true},
+      {
+        "lati": [
+          {
+            "ellisse": {
+              "centro": [250, 32],
+              "asse_maggiore": [20, 0],
+              "rapporto": 0.45,
+              "parametro_iniziale": 0,
+              "parametro_finale": 6.283185307179585
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "atteso": {"profondita": ["0", "1"], "conflitti": [], "scartati": []},
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "procedimento": "Dati di LWPOLYLINE 90 ed ELLIPSE 91 come memorizzati. L'arco e la sua giunzione, lunga meno di 2e-14, stanno nel riquadro [230, 270]x[23, 41] a meno di 1e-13, tutto dentro il rettangolo [210, 290]x[5, 60] a più di 17 dai lati: nessun contatto, un punto per contorno decide e la fascia degli estremi arrotondati non conta. Oracolo indipendente (mai solid-space), con fractions di Python. Ogni lato è una curva razionale del parametro (ellissi e cerchi con (1-s^2)/(1+s^2) e 2s/(1+s^2), con b = rapporto*(-a.y, a.x) esatto; spline in archi di Bézier). Per ogni coppia A, B i lati di B si tagliano dove si annulla l'equazione implicita di ogni lato di A (risultante di Bezout, radici isolate esattamente) e negli estremi dei lati di A; ogni parte aperta di B si giudica in un parametro razionale strettamente fra due tagli: su A, oppure dentro o fuori con la parità esatta. Da lì racchiude, same e crossing come in boundary.hpp.",
+    "sorgente": "autocad-retini-curvi"
+  }
+}

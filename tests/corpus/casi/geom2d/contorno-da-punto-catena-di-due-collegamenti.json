@@ -1,0 +1,165 @@
+{
+  "versione": 1,
+  "id": "contorno-da-punto-catena-di-due-collegamenti",
+  "componente": "geom2d",
+  "descrizione": "I due collegamenti non collineari della #510 restano lati espliciti.",
+  "ingresso": {
+    "operazione": "anyDetectBoundary",
+    "punto": [0, -5],
+    "curve": [
+      {
+        "spline": {
+          "grado": 1,
+          "nodi": [0, 0, 1, 1],
+          "punti_di_controllo": [[-10, -10], [10, -10]]
+        }
+      },
+      {
+        "segmento": {
+          "inizio": [10, -10],
+          "fine": [10, 0]
+        }
+      },
+      {
+        "segmento": {
+          "inizio": [10, 0],
+          "fine": [7.5e-07, 0]
+        }
+      },
+      {
+        "segmento": {
+          "inizio": [-10, 0],
+          "fine": [-7.5e-07, 0]
+        }
+      },
+      {
+        "segmento": {
+          "inizio": [-10, 0],
+          "fine": [-10, -10]
+        }
+      },
+      {
+        "segmento": {
+          "inizio": [0, 5e-07],
+          "fine": [0, 10]
+        }
+      }
+    ],
+    "unita_in_metri": 0.001,
+    "prove": [[0, -5], [0, 2.5e-07], [1e-06, 2.5e-07]]
+  },
+  "atteso": {
+    "esito": "enclosed",
+    "loop": [
+      {
+        "loop": {
+          "lati": [
+            {
+              "spline": {
+                "grado": "1",
+                "nodi": ["0", "0", "1", "1"],
+                "punti_di_controllo": [["-10", "-10"], ["10", "-10"]],
+                "pesi": []
+              },
+              "invertito": false
+            },
+            {
+              "segmento": {
+                "inizio": ["10", "-10"],
+                "fine": ["10", "0"]
+              },
+              "invertito": false
+            },
+            {
+              "segmento": {
+                "inizio": ["10", "0"],
+                "fine": ["1770887431076117/2361183241434822606848", "0"]
+              },
+              "invertito": false
+            },
+            {
+              "segmento": {
+                "inizio": ["1770887431076117/2361183241434822606848", "0"],
+                "fine": ["0", "4722366482869645/9444732965739290427392"]
+              },
+              "invertito": false
+            },
+            {
+              "segmento": {
+                "inizio": ["0", "4722366482869645/9444732965739290427392"],
+                "fine": ["-1770887431076117/2361183241434822606848", "0"]
+              },
+              "invertito": false
+            },
+            {
+              "segmento": {
+                "inizio": ["-1770887431076117/2361183241434822606848", "0"],
+                "fine": ["-10", "0"]
+              },
+              "invertito": false
+            },
+            {
+              "segmento": {
+                "inizio": ["-10", "0"],
+                "fine": ["-10", "-10"]
+              },
+              "invertito": false
+            }
+          ]
+        },
+        "origini": [
+          {
+            "fonte": "curve",
+            "curva": "0",
+            "altra_curva": "0",
+            "invertito": false
+          },
+          {
+            "fonte": "curve",
+            "curva": "1",
+            "altra_curva": "1",
+            "invertito": false
+          },
+          {
+            "fonte": "curve",
+            "curva": "2",
+            "altra_curva": "2",
+            "invertito": false
+          },
+          {
+            "fonte": "link",
+            "curva": "2",
+            "altra_curva": "5",
+            "invertito": false
+          },
+          {
+            "fonte": "link",
+            "curva": "3",
+            "altra_curva": "5",
+            "invertito": false
+          },
+          {
+            "fonte": "curve",
+            "curva": "3",
+            "altra_curva": "3",
+            "invertito": true
+          },
+          {
+            "fonte": "curve",
+            "curva": "4",
+            "altra_curva": "4",
+            "invertito": false
+          }
+        ],
+        "profondita": "0"
+      }
+    ],
+    "estremi_liberi": [],
+    "scartate": [],
+    "prove": [true, true, false]
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "In mm epsilon vale circa 1e-6. PR² = QR² = (0,75² + 0,5²)·10^-12, mentre PQ = 1,5e-6. Ci sono i link PR e RQ. Il ramo da R verso l'alto non delimita la faccia. Dalla base il giro antiorario passa per Q→R→P, col vertice R a 5e-7 dalla corda, oltre δ = 10·2^-44. A quota 0,25e-6 la sezione interna è −0,375e-6 < x < 0,375e-6. I Segment dei link usano gli estremi dati e le coppie ordinate di indici (2, 5) e (3, 5). Il tratto da P verso sinistra è opposto all'input 3."
+  }
+}

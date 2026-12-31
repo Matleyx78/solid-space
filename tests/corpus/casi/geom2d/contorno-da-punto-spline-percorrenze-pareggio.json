@@ -1,0 +1,95 @@
+{
+  "versione": 1,
+  "id": "contorno-da-punto-spline-percorrenze-pareggio",
+  "componente": "geom2d",
+  "descrizione": "A parità di continuità decide l'estremo inferiore dell'intervallo, come nel giro 1 della #511.",
+  "ingresso": {
+    "operazione": "anyDetectBoundary",
+    "punto": [5, -3],
+    "curve": [
+      {
+        "spline": {
+          "grado": 1,
+          "nodi": [0, 0, 1, 2, 3, 3],
+          "punti_di_controllo": [[0, 0], [10, 0], [0, 0], [-5, 5]]
+        }
+      },
+      {
+        "segmento": {
+          "inizio": [0, 0],
+          "fine": [5, -10]
+        }
+      },
+      {
+        "segmento": {
+          "inizio": [5, -10],
+          "fine": [10, 0]
+        }
+      }
+    ],
+    "unita_in_metri": 0.001,
+    "prove": [[5, -3], [5, 1], [1, -8]]
+  },
+  "atteso": {
+    "esito": "enclosed",
+    "loop": [
+      {
+        "loop": {
+          "lati": [
+            {
+              "segmento": {
+                "inizio": ["0", "0"],
+                "fine": ["5", "-10"]
+              },
+              "invertito": false
+            },
+            {
+              "segmento": {
+                "inizio": ["5", "-10"],
+                "fine": ["10", "0"]
+              },
+              "invertito": false
+            },
+            {
+              "spline": {
+                "grado": "1",
+                "nodi": ["0", "0", "1", "1"],
+                "punti_di_controllo": [["0", "0"], ["10", "0"]],
+                "pesi": []
+              },
+              "invertito": true
+            }
+          ]
+        },
+        "origini": [
+          {
+            "fonte": "curve",
+            "curva": "1",
+            "altra_curva": "1",
+            "invertito": false
+          },
+          {
+            "fonte": "curve",
+            "curva": "2",
+            "altra_curva": "2",
+            "invertito": false
+          },
+          {
+            "fonte": "curve",
+            "curva": "0",
+            "altra_curva": "0",
+            "invertito": true
+          }
+        ],
+        "profondita": "0"
+      }
+    ],
+    "estremi_liberi": [],
+    "scartate": [],
+    "prove": [true, false, false]
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Il contorno antiorario A→C→B→A percorre AB da B verso A. [0, 1] al contrario e [1, 2] in avanti tengono un tratto ciascuno, e in direzione B→A partono entrambi da u = 1. L'estremo inferiore minore è 0, quindi vince [0, 1] con il verso invertito. La coda A→D resta fuori dal loop. A y = −3 l'interno va da x = 1,5 a x = 8,5. A y = −8 va da x = 4 a x = 6."
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "versione": 1,
+  "id": "contorno-da-punto-spline-a-sei",
+  "componente": "geom2d",
+  "descrizione": "Spline a «6» con la fine su una campata della stessa curva.",
+  "ingresso": {
+    "operazione": "anyDetectBoundary",
+    "punto": [2, 2],
+    "curve": [
+      {
+        "spline": {
+          "grado": 1,
+          "nodi": [0, 0, 1, 2, 3, 4, 4],
+          "punti_di_controllo": [[-4, 0], [4, 0], [4, 4], [0, 4], [0, 0]]
+        }
+      }
+    ],
+    "unita_in_metri": 0.001,
+    "prove": [[2, 2], [-2, 2], [2, -1]]
+  },
+  "atteso": {
+    "esito": "enclosed",
+    "estremi_liberi": [],
+    "scartate": [],
+    "prove": [true, false, false]
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "La fine (0, 0) cade a metà della prima campata, a u = 1/2. Da lì il tratto fino a u = 4 segue il quadrato [0, 4] × [0, 4] in senso antiorario. Il tratto da (−4, 0) a (0, 0) è un ramo esterno. Nella fascia la fine può incontrare la prima campata direttamente o per prolungamento verso il basso. Il piccolo spostamento non cambia l'appartenenza dei tre punti di prova."
+  }
+}

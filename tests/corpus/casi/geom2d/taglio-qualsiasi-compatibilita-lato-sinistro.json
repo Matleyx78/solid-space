@@ -1,0 +1,50 @@
+{
+  "versione": 1,
+  "id": "taglio-qualsiasi-compatibilita-lato-sinistro",
+  "componente": "geom2d",
+  "descrizione": "Ripete il caso obbligatorio taglio-lato-contorno-regione-a-sinistra con anyClipToRegion e lo stesso risultato.",
+  "ingresso": {
+    "operazione": "anyClipToRegion",
+    "ospiti": [{"segmento": {"inizio": [-1, 0], "fine": [9, 0]}}],
+    "prolunga_ospiti": "extended",
+    "regione": [{"vertici": [[0, 0, 0], [8, 0, 0], [8, 8, 0], [0, 8, 0]], "chiusa": true}]
+  },
+  "atteso": {
+    "ospiti": [
+      {
+        "dentro": [],
+        "bordo": [
+          {
+            "da": {
+              "punto": [
+                {"valore": 0.0, "tolleranza": 3.197442310920451e-14},
+                {"valore": 0.0, "tolleranza": 3.197442310920451e-14}
+              ],
+              "sull_ospite": {
+                "posizione": "inside",
+                "stazione": {"valore": 1.0, "tolleranza": 1.2789769243681803e-13}
+              }
+            },
+            "a": {
+              "punto": [
+                {"valore": 8.0, "tolleranza": 3.197442310920451e-14},
+                {"valore": 0.0, "tolleranza": 3.197442310920451e-14}
+              ],
+              "sull_ospite": {
+                "posizione": "inside",
+                "stazione": {"valore": 9.0, "tolleranza": 1.2789769243681803e-13}
+              }
+            },
+            "lato": "left"
+          }
+        ]
+      }
+    ],
+    "ospiti_scartati": [],
+    "loop_scartati": []
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Il segmento da (-1, 0) a (9, 0) corre lungo il lato da (0, 0) a (8, 0) del quadrato. Il quadrato ha interno verso +y, quindi il bordo è a sinistra. Le stazioni sono 1 e 9 e il risultato è quello di taglio-lato-contorno-regione-a-sinistra. Le tolleranze sono 9·2^-48 per le coordinate e 9·2^-46 per le stazioni, arrotondate per eccesso."
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "versione": 1,
+  "id": "righe-tre-ellissi-uguali-507",
+  "componente": "geom2d",
+  "descrizione": "Tre contorni ellittici uguali conservano una percorrenza.",
+  "ingresso": {
+    "operazione": "anyClipToRegion",
+    "ospiti": [{"segmento": {"inizio": [-20, 0], "fine": [20, 0]}}],
+    "prolunga_ospiti": "extended",
+    "regione": [
+      {
+        "lati": [
+          {
+            "ellisse": {
+              "centro": [0, 0],
+              "asse_maggiore": [10, 0],
+              "rapporto": 0.5,
+              "parametro_iniziale": 0,
+              "parametro_finale": 6.283185307179586
+            }
+          }
+        ]
+      },
+      {
+        "lati": [
+          {
+            "ellisse": {
+              "centro": [0, 0],
+              "asse_maggiore": [10, 0],
+              "rapporto": 0.5,
+              "parametro_iniziale": 0,
+              "parametro_finale": 6.283185307179586
+            }
+          }
+        ]
+      },
+      {
+        "lati": [
+          {
+            "ellisse": {
+              "centro": [0, 0],
+              "asse_maggiore": [10, 0],
+              "rapporto": 0.5,
+              "parametro_iniziale": 0,
+              "parametro_finale": 6.283185307179586
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "atteso": {
+    "ospiti": [
+      {
+        "dentro": [
+          {
+            "da": {
+              "punto": [
+                {"valore": -10.0, "tolleranza": 7.105427357601003e-14},
+                {"valore": 0.0, "tolleranza": 7.105427357601003e-14}
+              ],
+              "sull_ospite": {
+                "posizione": "inside",
+                "stazione": {"valore": 10.0, "tolleranza": 2.842170943040401e-13}
+              }
+            },
+            "a": {
+              "punto": [
+                {"valore": 10.0, "tolleranza": 7.105427357601003e-14},
+                {"valore": 0.0, "tolleranza": 7.105427357601003e-14}
+              ],
+              "sull_ospite": {
+                "posizione": "inside",
+                "stazione": {"valore": 30.0, "tolleranza": 4.2632564145606016e-13}
+              }
+            }
+          }
+        ],
+        "bordo": []
+      }
+    ],
+    "ospiti_scartati": [],
+    "loop_scartati": []
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Dati della #507: sulla retta y=0 ogni ellisse intera ha tagli esatti a x=-10 e x=10. Fra i due tagli la parità è la molteplicità modulo 2. La riga non condivide tratti con il bordo. Stazioni con decimal a 100 cifre, proiezione firmata sulla direzione unitaria. Estremi costruiti con i limiti relativi di clipping.hpp e any_region.hpp, più l'arrotondamento del riferimento a double."
+  }
+}

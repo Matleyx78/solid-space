@@ -1,0 +1,46 @@
+{
+  "versione": 1,
+  "id": "contorni-curvi-polilinea-e-i-suoi-lati-traslato",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #329, ADR 0026, punto 7: una polilinea con un arco, il contorno dei suoi lati da un altro inizio, e quello con i lati scritti al contrario e un lato lasciato alla giunzione: same a due a due. Coordinate intorno a 1e5 (ADR 0009).",
+  "ingresso": {
+    "operazione": "anyNestContours",
+    "contorni": [
+      {
+        "vertici": [[100000, 200000, 0], [100012, 200000, 0.5], [100012, 200008, 0], [100000, 200008, 0]],
+        "chiusa": true
+      },
+      {
+        "lati": [
+          {"segmento": {"inizio": [100012, 200008], "fine": [100000, 200008]}},
+          {"segmento": {"inizio": [100000, 200008], "fine": [100000, 200000]}},
+          {"segmento": {"inizio": [100000, 200000], "fine": [100012, 200000]}},
+          {"pezzo": {"inizio": [100012, 200000], "fine": [100012, 200008], "bulge": 0.5}}
+        ]
+      },
+      {
+        "lati": [
+          {"segmento": {"inizio": [100012, 200000], "fine": [100000, 200000]}, "invertito": true},
+          {
+            "pezzo": {"inizio": [100012, 200008], "fine": [100012, 200000], "bulge": -0.5},
+            "invertito": true
+          },
+          {"segmento": {"inizio": [100000, 200008], "fine": [100012, 200008]}, "invertito": true}
+        ]
+      }
+    ]
+  },
+  "atteso": {
+    "profondita": ["0", "0", "0"],
+    "conflitti": [
+      {"primo": "0", "secondo": "1", "tipo": "same"},
+      {"primo": "0", "secondo": "2", "tipo": "same"},
+      {"primo": "1", "secondo": "2", "tipo": "same"}
+    ],
+    "scartati": []
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Estremi in double, nessuno arrotondato. Il lato da (0, 8) a (0, 0) del terzo contorno è la giunzione, che fa parte del contorno; un arco con estremi scambiati e bulge opposto ha gli stessi punti. Dati traslati di (100000, 200000), senza arrotondamenti; un double di distanza è preso alle coordinate traslate. Oracolo indipendente (mai solid-space), con fractions di Python. Ogni lato è una curva razionale del parametro (ellissi e cerchi con (1-s^2)/(1+s^2) e 2s/(1+s^2), con b = rapporto*(-a.y, a.x) esatto; spline in archi di Bézier). Per ogni coppia A, B i lati di B si tagliano dove si annulla l'equazione implicita di ogni lato di A (risultante di Bezout, radici isolate esattamente) e negli estremi dei lati di A; ogni parte aperta di B si giudica in un parametro razionale strettamente fra due tagli: su A, oppure dentro o fuori con la parità esatta. Da lì racchiude, same e crossing come in boundary.hpp."
+  }
+}

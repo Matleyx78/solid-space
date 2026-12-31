@@ -1,0 +1,107 @@
+{
+  "versione": 1,
+  "id": "taglio-qualsiasi-h1-ansi31",
+  "componente": "geom2d",
+  "descrizione": "H1, ANSI31 a 45°. Rette intere del motivo contro i contorni salvati dal HATCH 9B.",
+  "ingresso": {
+    "operazione": "anyClipToRegion",
+    "ospiti": [
+      {
+        "segmento": {
+          "inizio": [4.490128060534574, -4.490128060534574],
+          "fine": [36.49012806053457, 27.509871939465427]
+        }
+      },
+      {"segmento": {"inizio": [0.0, 0.0], "fine": [32.0, 32.0]}},
+      {
+        "segmento": {
+          "inizio": [-20.205576272405583, 20.205576272405583],
+          "fine": [11.794423727594417, 52.20557627240558]
+        }
+      }
+    ],
+    "prolunga_ospiti": "extended",
+    "regione": [
+      {
+        "lati": [
+          {
+            "ellisse": {
+              "centro": [40.0, 30.0],
+              "asse_maggiore": [25.0, 0.0],
+              "rapporto": 0.48,
+              "parametro_iniziale": 0,
+              "parametro_finale": 3.141592653589792
+            }
+          },
+          {"segmento": {"inizio": [15.0, 30.0], "fine": [65.0, 30.0]}}
+        ]
+      }
+    ]
+  },
+  "atteso": {
+    "ospiti": [
+      {
+        "dentro": [
+          {
+            "da": {
+              "punto": [
+                {"valore": 38.98025612106915, "tolleranza": 2.309263891220326e-13},
+                {"valore": 30.0, "tolleranza": 2.309263891220326e-13}
+              ],
+              "sull_ospite": {
+                "posizione": "afterEnd",
+                "stazione": {"valore": 48.77640687119285, "tolleranza": 9.237055564881304e-13}
+              }
+            },
+            "a": {
+              "punto": [
+                {"valore": 49.98216918786881, "tolleranza": 1.7757233616986248e-13},
+                {"valore": 41.001913066799666, "tolleranza": 1.7757233616986248e-13}
+              ],
+              "sull_ospite": {
+                "posizione": "afterEnd",
+                "stazione": {"valore": 64.33546154231071, "tolleranza": 9.142618970132435e-13}
+              }
+            }
+          }
+        ],
+        "bordo": []
+      },
+      {
+        "dentro": [
+          {
+            "da": {
+              "punto": [
+                {"valore": 30.0, "tolleranza": 2.309263891220326e-13},
+                {"valore": 30.0, "tolleranza": 2.309263891220326e-13}
+              ],
+              "sull_ospite": {
+                "posizione": "inside",
+                "stazione": {"valore": 42.42640687119285, "tolleranza": 9.237055564881304e-13}
+              }
+            },
+            "a": {
+              "punto": [
+                {"valore": 41.96295226765479, "tolleranza": 1.490823545241497e-13},
+                {"valore": 41.96295226765479, "tolleranza": 1.490823545241497e-13}
+              ],
+              "sull_ospite": {
+                "posizione": "afterEnd",
+                "stazione": {"valore": 59.34457621413223, "tolleranza": 8.433371507142658e-13}
+              }
+            }
+          }
+        ],
+        "bordo": []
+      },
+      {"dentro": [], "bordo": []}
+    ],
+    "ospiti_scartati": [],
+    "loop_scartati": []
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-retini-curvi",
+    "procedimento": "HATCH 9B, ANSI31. Dalle famiglie del DXF (codici 53 e 43–46), già trasformate per angolo e scala, righe 45° (k=-2), 45° (k=0), 45° (k=9). Per ciascuna P=base+k·offset, Q=P+32·D, con D=(1,1) a 45°, (-1,1) a 135°, (1/2,√3/2) a 60° e versore sugli assi. P e Q sono arrotondati separatamente a double. Le intersezioni usano la retta dei double pubblicati. Si ordinano i tagli trasversali e si accoppiano per parità partendo da fuori. Il parametro finale del lato d’ellisse è quello della scheda PS1. Si risolve l’equazione quadratica dell’ellisse portante e si tengono le radici sopra la corda. L’altra intersezione è con il tratto y=30. Le due righe secanti sono distanti dagli estremi arrotondati e dalla giunzione. Punti P+t(Q−P) e stazioni t|Q−P| valutati con Decimal a 95 cifre. Tolleranze delle coordinate e delle stazioni arrotondate per eccesso: 2^-48·max(M,|p|) e 2^-46·max(M,|s|) per le intersezioni ordinarie, 2^-44·max(N,|p|) per entrambe sulle spline."
+  }
+}

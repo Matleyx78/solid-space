@@ -1,0 +1,8 @@
+geom2d/taglio-qualsiasi-compatibilita-lato-sinistro #519
+geom2d/taglio-qualsiasi-h1-ansi31 #519
+geom2d/taglio-qualsiasi-h2-ansi37 #519
+geom2d/taglio-qualsiasi-h3-ansi31-ruotato #519
+geom2d/taglio-qualsiasi-h4-net #519
+geom2d/taglio-qualsiasi-ospiti-invertiti #519
+geom2d/taglio-qualsiasi-regione-vuota #519
+geom2d/taglio-qualsiasi-scarti-indicizzati #519

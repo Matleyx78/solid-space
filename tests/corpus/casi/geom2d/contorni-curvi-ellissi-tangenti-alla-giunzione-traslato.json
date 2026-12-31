@@ -1,0 +1,65 @@
+{
+  "versione": 1,
+  "id": "contorni-curvi-ellissi-tangenti-alla-giunzione-traslato",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #329, ADR 0026, punti 2 e 4: due segmenti chiusi da una giunzione obliqua, tangente a un'ellisse da dentro (profondità 1) e a una da fuori (0); una terza, un double oltre la tangenza da fuori, è in conflitto. Coordinate intorno a 1e5 (ADR 0009).",
+  "ingresso": {
+    "operazione": "anyNestContours",
+    "contorni": [
+      {
+        "lati": [
+          {"segmento": {"inizio": [99988, 200010.5], "fine": [99988, 199992.5]}},
+          {"segmento": {"inizio": [99988, 199992.5], "fine": [100020, 199992.5]}}
+        ]
+      },
+      {
+        "lati": [
+          {
+            "ellisse": {
+              "centro": [100000, 200000],
+              "asse_maggiore": [4, 0],
+              "rapporto": 0.75,
+              "parametro_iniziale": 0,
+              "parametro_finale": 6.283185307179586
+            }
+          }
+        ]
+      },
+      {
+        "lati": [
+          {
+            "ellisse": {
+              "centro": [100008, 200003],
+              "asse_maggiore": [4, 0],
+              "rapporto": 0.75,
+              "parametro_iniziale": 0,
+              "parametro_finale": 6.283185307179586
+            }
+          }
+        ]
+      },
+      {
+        "lati": [
+          {
+            "ellisse": {
+              "centro": [99992, "0x1.86a5fffffffffp+17"],
+              "asse_maggiore": [4, 0],
+              "rapporto": 0.75,
+              "parametro_iniziale": 0,
+              "parametro_finale": 6.283185307179586
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "atteso": {
+    "profondita": ["0", "1", "0", "0"],
+    "conflitti": [{"primo": "0", "secondo": "3", "tipo": "crossing"}],
+    "scartati": []
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "La giunzione sta sulla retta 9x + 16y = 60. Un'ellisse di semiassi 4 e 3 e centro (p, q) le è tangente quando 9p + 16q vale 60 ± 60 (sqrt(36^2 + 48^2) = 60): 0 per (0, 0), da dentro, e 120 per (8, 3) e (-8, 12), da fuori. Il terzo centro è un double più in basso di (-8, 12). I punti di tangenza non sono double. Dati traslati di (100000, 200000), senza arrotondamenti; un double di distanza è preso alle coordinate traslate. Oracolo indipendente (mai solid-space), con fractions di Python. Ogni lato è una curva razionale del parametro (ellissi e cerchi con (1-s^2)/(1+s^2) e 2s/(1+s^2), con b = rapporto*(-a.y, a.x) esatto; spline in archi di Bézier). Per ogni coppia A, B i lati di B si tagliano dove si annulla l'equazione implicita di ogni lato di A (risultante di Bezout, radici isolate esattamente) e negli estremi dei lati di A; ogni parte aperta di B si giudica in un parametro razionale strettamente fra due tagli: su A, oppure dentro o fuori con la parità esatta. Da lì racchiude, same e crossing come in boundary.hpp."
+  }
+}

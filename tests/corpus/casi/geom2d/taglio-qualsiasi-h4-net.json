@@ -1,0 +1,190 @@
+{
+  "versione": 1,
+  "id": "taglio-qualsiasi-h4-net",
+  "componente": "geom2d",
+  "descrizione": "H4, NET con isola di spline. Rette intere del motivo contro i contorni salvati dal HATCH BC.",
+  "ingresso": {
+    "operazione": "anyClipToRegion",
+    "ospiti": [
+      {"segmento": {"inizio": [0.0, 28.57499999999998], "fine": [32.0, 28.57499999999998]}},
+      {
+        "segmento": {"inizio": [352.4249999999998, -2.22e-14], "fine": [352.4249999999998, 31.99999999999998]}
+      },
+      {"segmento": {"inizio": [0.0, 50.79999999999997], "fine": [32.0, 50.79999999999997]}}
+    ],
+    "prolunga_ospiti": "extended",
+    "regione": [
+      {
+        "vertici": [[390.0, 60.0, 0], [310.0, 60.0, 0], [310.0, 5.0, 0], [390.0, 5.0, 0]],
+        "chiusa": true
+      },
+      {
+        "lati": [
+          {
+            "spline": {
+              "grado": 3,
+              "nodi": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                32.01562118716424,
+                57.97713115865858,
+                82.01876171900119,
+                120.3462975124748,
+                120.3462975124748,
+                120.3462975124748,
+                120.3462975124748
+              ],
+              "punti_di_controllo": [
+                [330.0, 20.0],
+                [329.8129916869214, 30.670235085495],
+                [345.2182405729998, 50.7597427517015],
+                [381.7324270317122, 42.72691788248677],
+                [371.337074711964, 4.331983470579413],
+                [330.2238772057958, 7.226116439432078],
+                [330.0, 20.0]
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "atteso": {
+    "ospiti": [
+      {
+        "dentro": [
+          {
+            "da": {
+              "punto": [
+                {"valore": 310.0, "tolleranza": 1.1013412404281555e-12},
+                {"valore": 28.57499999999998, "tolleranza": 1.1013412404281555e-12}
+              ],
+              "sull_ospite": {
+                "posizione": "afterEnd",
+                "stazione": {"valore": 310.0, "tolleranza": 4.405364961712622e-12}
+              }
+            },
+            "a": {
+              "punto": [
+                {"valore": 331.64222325327086, "tolleranza": 2.169897624251645e-11},
+                {"valore": 28.57499999999998, "tolleranza": 2.169897624251645e-11}
+              ],
+              "sull_ospite": {
+                "posizione": "afterEnd",
+                "stazione": {"valore": 331.64222325327086, "tolleranza": 2.169897624251645e-11}
+              }
+            }
+          },
+          {
+            "da": {
+              "punto": [
+                {"valore": 376.34897192350167, "tolleranza": 2.169897624251645e-11},
+                {"valore": 28.57499999999998, "tolleranza": 2.169897624251645e-11}
+              ],
+              "sull_ospite": {
+                "posizione": "afterEnd",
+                "stazione": {"valore": 376.34897192350167, "tolleranza": 2.169897624251645e-11}
+              }
+            },
+            "a": {
+              "punto": [
+                {"valore": 390.0, "tolleranza": 1.3855583347321956e-12},
+                {"valore": 28.57499999999998, "tolleranza": 1.3855583347321956e-12}
+              ],
+              "sull_ospite": {
+                "posizione": "afterEnd",
+                "stazione": {"valore": 390.0, "tolleranza": 5.542233338928782e-12}
+              }
+            }
+          }
+        ],
+        "bordo": []
+      },
+      {
+        "dentro": [
+          {
+            "da": {
+              "punto": [
+                {"valore": 352.4249999999998, "tolleranza": 1.3855583347321956e-12},
+                {"valore": 5.0, "tolleranza": 1.3855583347321956e-12}
+              ],
+              "sull_ospite": {
+                "posizione": "inside",
+                "stazione": {"valore": 5.000000000000022, "tolleranza": 5.542233338928782e-12}
+              }
+            },
+            "a": {
+              "punto": [
+                {"valore": 352.4249999999998, "tolleranza": 2.169897624251645e-11},
+                {"valore": 9.18701454491439, "tolleranza": 2.169897624251645e-11}
+              ],
+              "sull_ospite": {
+                "posizione": "inside",
+                "stazione": {"valore": 9.187014544914412, "tolleranza": 2.169897624251645e-11}
+              }
+            }
+          },
+          {
+            "da": {
+              "punto": [
+                {"valore": 352.4249999999998, "tolleranza": 2.169897624251645e-11},
+                {"valore": 45.55225202515154, "tolleranza": 2.169897624251645e-11}
+              ],
+              "sull_ospite": {
+                "posizione": "afterEnd",
+                "stazione": {"valore": 45.55225202515157, "tolleranza": 2.169897624251645e-11}
+              }
+            },
+            "a": {
+              "punto": [
+                {"valore": 352.4249999999998, "tolleranza": 1.3855583347321956e-12},
+                {"valore": 60.0, "tolleranza": 1.3855583347321956e-12}
+              ],
+              "sull_ospite": {
+                "posizione": "afterEnd",
+                "stazione": {"valore": 60.00000000000002, "tolleranza": 5.542233338928782e-12}
+              }
+            }
+          }
+        ],
+        "bordo": []
+      },
+      {
+        "dentro": [
+          {
+            "da": {
+              "punto": [
+                {"valore": 310.0, "tolleranza": 1.1013412404281555e-12},
+                {"valore": 50.79999999999997, "tolleranza": 1.1013412404281555e-12}
+              ],
+              "sull_ospite": {
+                "posizione": "afterEnd",
+                "stazione": {"valore": 310.0, "tolleranza": 4.405364961712622e-12}
+              }
+            },
+            "a": {
+              "punto": [
+                {"valore": 390.0, "tolleranza": 1.3855583347321956e-12},
+                {"valore": 50.79999999999997, "tolleranza": 1.3855583347321956e-12}
+              ],
+              "sull_ospite": {
+                "posizione": "afterEnd",
+                "stazione": {"valore": 390.0, "tolleranza": 5.542233338928782e-12}
+              }
+            }
+          }
+        ],
+        "bordo": []
+      }
+    ],
+    "ospiti_scartati": [],
+    "loop_scartati": []
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-retini-curvi",
+    "procedimento": "HATCH BC, NET. Dalle famiglie del DXF (codici 53 e 43–46), già trasformate per angolo e scala, righe 0° (k=9), 90° (k=-111), 0° (k=16). Per ciascuna P=base+k·offset, Q=P+32·D, con D=(1,1) a 45°, (-1,1) a 135°, (1/2,√3/2) a 60° e versore sugli assi. P e Q sono arrotondati separatamente a double. Le intersezioni usano la retta dei double pubblicati. Si ordinano i tagli trasversali e si accoppiano per parità partendo da fuori. Per l’isola, de Boor con frazioni esatte e conversione in Bernstein della cubica d’altezza su ogni intervallo dei nodi. I segni e le differenze dei coefficienti certificano l’assenza di altri zeri e la monotonia degli intervalli che contengono un taglio anche nella fascia. Le due radici di ogni secante si isolano per bisezione razionale e delimitano il tratto escluso. Punti P+t(Q−P) e stazioni t|Q−P| valutati con Decimal a 95 cifre. Tolleranze delle coordinate e delle stazioni arrotondate per eccesso: 2^-48·max(M,|p|) e 2^-46·max(M,|s|) per le intersezioni ordinarie, 2^-44·max(N,|p|) per entrambe sulle spline."
+  }
+}
