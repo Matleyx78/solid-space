@@ -65,8 +65,12 @@ constexpr double kGroupFraction = 0.25;
 constexpr double kSafety = 1.0 - 0x1p-40;
 // The halvings of a span before roots() takes it as it is.
 constexpr int kMaxDepth = 48;
-// A crossing is located on the spline within kLocated * M.
-constexpr double kLocated = 0x1p-51;
+// A crossing is located on the spline within kLocated * M: below
+// kRelativePointError, above the errors of the interval coefficients, so that
+// few signs need the exact spline.
+constexpr double kLocated = 0x1p-50;
+// The steps to guess a crossing in doubles before its signs are checked.
+constexpr int kGuessSteps = 24;
 // The most halvings to locate it: more than the doubles of a parameter allow,
 // but for parameters next to zero.
 constexpr int kMaxHalvings = 200;
@@ -276,7 +280,16 @@ public:
             std::max(std::fabs(lowerOf(velocity.x)), std::fabs(upperOf(velocity.x))) +
             std::max(std::fabs(lowerOf(velocity.y)), std::fabs(upperOf(velocity.y)));
         const double fine = (kLocated * m_spline.magnitude) / speed;
-        const double width = std::isfinite(fine) ? fine : 0.0;
+        const double reach = std::isfinite(fine) ? fine : 0.0;
+        // A guess with opposite signs within reach on its two sides will do.
+        const double guess = guessIn(outcome, before, reach);
+        const double below = std::max(outcome.root.lower, guess - reach);
+        const double above = std::min(outcome.root.upper, guess + reach);
+        if ((below == outcome.root.lower || signAt(below, outcome.height) == before) &&
+            (above == outcome.root.upper || opposite(before, signAt(above, outcome.height)))) {
+            return guess;
+        }
+        const double width = 2.0 * reach;
         const auto root = narrowed(outcome.height, outcome.root, width);
         double lower = root.lower;
         double upper = root.upper;
@@ -313,6 +326,41 @@ public:
     }
 
 private:
+    // An approximate crossing in the interval of the outcome: Newton steps on
+    // the centres of the coefficients, kept within a bracket and replaced by
+    // its middle where they leave it. Not certified.
+    [[nodiscard]] static double guessIn(const Outcome& outcome, Sign before, double reach) {
+        const auto coefficients = outcome.height.coefficients();
+        const double start = outcome.height.lower();
+        const double length = outcome.height.upper() - start;
+        const auto degree = static_cast<double>(outcome.height.degree());
+        double lower = outcome.root.lower;
+        double upper = outcome.root.upper;
+        double guess = lower + (0.5 * (upper - lower));
+        std::vector<double> values(coefficients.size());
+        for (int i = 0; i < kGuessSteps && upper - lower > reach; ++i) {
+            const double s = (guess - start) / length;
+            std::ranges::transform(coefficients, values.begin(),
+                                   [](const Interval& c) { return c.centre; });
+            double slope = 0.0;
+            for (std::size_t count = values.size() - 1; count > 0; --count) {
+                slope = degree * (values[1] - values[0]) / length;
+                for (std::size_t k = 0; k < count; ++k) {
+                    values[k] = ((1.0 - s) * values[k]) + (s * values[k + 1]);
+                }
+            }
+            const double value = values[0];
+            ((value > 0.0) == (before == Sign::positive) ? lower : upper) = guess;
+            const double next = guess - (value / slope);
+            const double last = guess;
+            guess = lower < next && next < upper ? next : lower + (0.5 * (upper - lower));
+            if (std::fabs(guess - last) <= 0.125 * reach) {
+                break;
+            }
+        }
+        return guess;
+    }
+
     [[nodiscard]] BernsteinPolynomial heightOn(std::span<const HomogeneousInterval> coefficients,
                                                double from, double to) const {
         const auto box = boxOfControls(coefficients);
@@ -516,11 +564,14 @@ private:
                 }
                 continue;
             }
+            if (count == 1) {
+                leave(point, signOf(centre));
+                continue;
+            }
             // The curve reaches X0 from the left and leaves it to the right;
             // at X1 the other way round.
             const bool leavesLeft = (i == 1) == (spot == SideSpot::atFirst);
-            leave(point,
-                  count == 1 ? signOf(centre) : (leavesLeft ? Sign::positive : Sign::negative));
+            leave(point, leavesLeft ? Sign::positive : Sign::negative);
         }
     }
 
@@ -567,6 +618,10 @@ private:
         return node;
     }
 
+    // Two consecutive nodes of height zero are the same point or lie in one
+    // stretch along the host or within its band: a node of height zero is an
+    // end of the side or of an outcome, the outcomes hold every zero of the
+    // closed arcs, so the outcome that follows starts at that same node.
     void step(Node& last, Node next) {
         addLeg(last.point, last.sign, next.point, next.sign);
         last = std::move(next);
@@ -728,7 +783,7 @@ Passage passArc(const Sample& sample, const LoopSide& side) {
     const bool leftHalf = place == Sign::positive && left;
     std::vector<const ExactPoint*> nodes;
     if (side.whole) {
-        nodes = {&side.turns[0], &side.turns[1], &side.turns[0]};
+        nodes = {&side.turns.front(), &side.turns.back(), &side.turns.front()};
     } else {
         nodes.push_back(&side.first);
         for (const auto& turn : side.turns) {
@@ -774,6 +829,7 @@ Passage passSpline(const Sample& sample, const SplineMeaning& spline, const Loop
                   std::fabs(sample.around.minY), std::fabs(sample.around.maxY)});
     const double least = kNearFraction * kRelativeSplineBand * magnitude;
     std::vector<Task> tasks;
+    tasks.reserve(side.arcs.size());
     for (const auto& arc : side.arcs) {
         tasks.push_back({arc.span, arc.from, arc.to, arc.box});
     }
