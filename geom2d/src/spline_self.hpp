@@ -81,13 +81,18 @@
 // each other go through nearPairs() (spline_pairs_near.hpp), which compares
 // their coefficients, in parts prepared so that it is always fast, and only
 // where they do not simply cross and do not share a stretch. Two that share one
-// are compared point by point, at any speed. Measured in Release: less than a
-// millisecond for a simple curve, about 0.1 s for a cubic with a hundred
-// crossings, about 0.02 s for an arc of degree 10 run back at another speed, 0.25 s
-// when it is run eight times and a second for sixteen, about a second at worst for
-// a small curve with stops, and less than three seconds for a polyline of four
-// thousand sides with 1366 of them run twice (the pairs of stretches grow with
-// the square of their number).
+// are compared point by point, at any speed, once for each of the runs of an arc
+// run many times. Measured in Release: less than a millisecond for a simple curve,
+// about 0.1 s for a cubic with a hundred crossings, about 0.02 s for an arc of
+// degree 10 run back at another speed, 0.3 s when it is run sixteen times and 0.9 s
+// for thirty-two (0.9 s and 2.2 s with weights as uneven as they may be), about a
+// second at worst for a small curve with stops, and less than three seconds for a
+// polyline of four thousand sides with 1366 of them run twice (the pairs of
+// stretches grow with the square of their number). The exception is a generated curve
+// that joins several extremes: an arc of degree 9 or 10 run six times that also
+// crosses itself, with weights in no order up to a ratio of 2^19 or with knots near
+// 2^39, takes up to about 15 s. With knots near 2^40 one step of the parameter may
+// move the point by a visible part of the curve, and a repeated stretch may be missed.
 //
 // Determinism (ADR 0008, point 5): all the computation is in spline_self.cpp,
 // with the operations of exact/interval.hpp, the four operations, std::sqrt,

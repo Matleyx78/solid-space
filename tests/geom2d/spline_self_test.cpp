@@ -842,22 +842,43 @@ Spline parabolaAndBack(int times) {
     return spline(10, std::move(knots), std::move(points));
 }
 
+// The curve and the same one run the other way are one stretch: every unit of the
+// parameter runs the whole of it, one way and the other in turn.
+void expectRunsInTurn(const Spline& s, int runs) {
+    for (const Spline& each : {s, reversed(s)}) {
+        const SplineSelf self = guarded("parabola and back at another speed", each);
+        std::vector<Traversal> expected;
+        for (int i = 0; i < runs; ++i) {
+            const double from = each.knots.front() + i;
+            expected.push_back(i % 2 == 0 ? along(from, from + 1.0) : against(from, from + 1.0));
+        }
+        expectRepeated(self, {expected}, 0.0);
+        EXPECT_TRUE(self.meetings.empty());
+    }
+}
+
+// The same curve on knots moved by the given distance.
+Spline movedKnots(Spline s, double by) {
+    for (double& knot : s.knots) {
+        knot += by;
+    }
+    return s;
+}
+
 TEST(SplineSelfTest, EndsInTimeOnAnArcRunBackAtAnotherSpeed) {
     for (const int times : {1, 4}) {
         SCOPED_TRACE(times);
-        const Spline s = parabolaAndBack(times);
-        for (const Spline& each : {s, reversed(s)}) {
-            const SplineSelf self = guarded("parabola and back at another speed", each);
-            // Every run is a traversal, one way and the other in turn.
-            std::vector<Traversal> runs;
-            for (int i = 0; i < 2 * times; ++i) {
-                const double from = each.knots.front() + i;
-                runs.push_back(i % 2 == 0 ? along(from, from + 1.0) : against(from, from + 1.0));
-            }
-            expectRepeated(self, {runs}, 0.0);
-            EXPECT_TRUE(self.meetings.empty());
-        }
+        expectRunsInTurn(parabolaAndBack(times), 2 * times);
     }
+
+    // The weights of every run are 1, 4, 16 ... 2^20 or the same back: the same
+    // parabola at another speed.
+    Spline weighted = parabolaAndBack(5);
+    for (std::size_t i = 0; i < weighted.controlPoints.size(); ++i) {
+        const int k = static_cast<int>(i % 20);
+        weighted.weights.push_back(std::ldexp(1.0, 2 * std::min(k, 20 - k)));
+    }
+    expectRunsInTurn(weighted, 10);
 
     // The same with y = x^2 / 16, x = 24 t and x = 24 (1 - t^2), of degree 4.
     const SplineSelf square =
@@ -874,6 +895,65 @@ TEST(SplineSelfTest, EndsInTimeOnAnArcRunBackAtAnotherSpeed) {
                         {0.0, 0.0}}));
     expectRepeated(square, {{along(0.0, 1.0), against(1.0, 2.0)}}, 0.0);
     EXPECT_TRUE(square.meetings.empty());
+}
+
+// At 2^32 a step of the parameter moves the point by up to 0.1, and the parabola
+// bends along it by far more than the band: the runs are the same ones nonetheless.
+TEST(SplineSelfTest, AnArcRunBackWithKnotsFarFromZero) {
+    for (const int times : {1, 3}) {
+        SCOPED_TRACE(times);
+        expectRunsInTurn(movedKnots(parabolaAndBack(times), 0x1p32), 2 * times);
+    }
+}
+
+// The meetings and the repeated stretches do not depend on where the knots are.
+void expectSameFarFromZero(const Spline& s, double by) {
+    const SplineSelf near = guarded("knots near zero", s);
+    const SplineSelf far = guarded("knots far from zero", movedKnots(s, by));
+    // Some steps between two parameters there.
+    const double tolerance = 16.0 * 0x1p-52 * by;
+    ASSERT_EQ(far.meetings.size(), near.meetings.size());
+    for (std::size_t i = 0; i < near.meetings.size(); ++i) {
+        SCOPED_TRACE(i);
+        EXPECT_EQ(far.meetings[i].kind, near.meetings[i].kind);
+        EXPECT_NEAR(far.meetings[i].u - by, near.meetings[i].u, tolerance);
+        EXPECT_NEAR(far.meetings[i].v - by, near.meetings[i].v, tolerance);
+    }
+    EXPECT_EQ(far.repeated.size(), near.repeated.size());
+}
+
+// Out, back and out again as a cubic on uniform knots: next to the turns it almost
+// stops and runs within the band of itself, in more than a thousand near zones.
+// Knots far from zero once made their grouping take twelve seconds.
+TEST(SplineSelfTest, EndsInTimeAtATurnWithKnotsFarFromZero) {
+    const Point2 a{2.5068359375, 6.9921875};
+    const Point2 b{7.5322265625, 6.3701171875};
+    const Point2 c{4.171875, 5.7861328125};
+    const Point2 d{6.841796875, 2.5478515625};
+    const Spline s = clamped(3, {a, b, c, d, c, b, a, b, c, d});
+    expectSameFarFromZero(s, 0x1p16);
+}
+
+// Two of the branches cross at an angle of 0.0016: at 2^24 they are near each other
+// for a few steps of the parameter only, and the crossing was once lost.
+TEST(SplineSelfTest, ACrossingAtASmallAngleWithKnotsFarFromZero) {
+    const std::vector<Point2> out{{0.1396484375, 3.3994140625},
+                                  {3.70703125, 4.4931640625},
+                                  {6.9580078125, 0.611328125},
+                                  {5.9033203125, 1.54296875},
+                                  {0.146484375, 6.4638671875}};
+    const std::vector<double> weights{2.0, 3.0, 3.0, 2.0, 3.0};
+    // Out, back and out again.
+    std::vector<Point2> points = out;
+    std::vector<double> all = weights;
+    for (const std::size_t i : {3U, 2U, 1U, 0U, 1U, 2U, 3U, 4U}) {
+        points.push_back(out[i]);
+        all.push_back(weights[i]);
+    }
+    const Spline s = clamped(4, points, all);
+    EXPECT_EQ(guarded("small angle", s).meetings.size(), 15U);
+    expectSameFarFromZero(s, 0x1p24);
+    expectSameFarFromZero(reversed(s), 0x1p24);
 }
 
 // Two branches from (0, 0) to (1, 1): one runs along the diagonal, at a speed so
