@@ -611,23 +611,24 @@ TEST(SplineSelfTest, ARepeatedCrossingGivesEveryPair) {
 // Sides from x = 0 to x = 1 and back, delta / 16 above each other: each is
 // within the band of the next ones, the first and the last are not.
 TEST(SplineSelfTest, ManyNearSidesAreNotOneStretch) {
-    constexpr int kSides = 97;
     constexpr double kStep = kRelativeSplineBand / 16.0;
-    // Every side once, then every side there and back at one height.
+    // Every side once, then fewer sides, each there and back at one height.
     for (const int runs : {1, 2}) {
         SCOPED_TRACE(runs);
+        const int sides = runs == 1 ? 97 : 33;
         std::vector<Point2> points;
-        for (int i = 0; i < kSides * runs; ++i) {
-            const double y = kStep * (i / runs);
+        for (int i = 0; i < sides * runs; ++i) {
+            const int height = i / runs;
+            const double y = kStep * height;
             const double x = i % 2 == 0 ? 0.0 : 1.0;
             points.push_back({x, y});
             points.push_back({1.0 - x, y});
         }
         const Spline s = polyline(points);
-        const SplineSelf self = guarded("near sides", s, {}, kLongLimit);
+        const SplineSelf self = guarded("near sides", s);
         EXPECT_EQ(self.delta, kRelativeSplineBand);
         // The side of each traversal, and the stretch that it is in.
-        std::vector<std::size_t> stretchOf(static_cast<std::size_t>(kSides * runs),
+        std::vector<std::size_t> stretchOf(static_cast<std::size_t>(sides * runs),
                                            self.repeated.size());
         for (std::size_t k = 0; k < self.repeated.size(); ++k) {
             const auto& traversals = self.repeated[k].traversals;

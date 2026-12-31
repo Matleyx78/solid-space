@@ -2880,7 +2880,8 @@ std::vector<std::vector<Member>> nearGroups(const Track& track, const std::vecto
     if (links.size() == members.size() * (members.size() - 1) / 2) {
         return {members};
     }
-    // The nearest first: intervals that run one stretch exactly stay together.
+    // The nearest first: the intervals that run one stretch exactly stay
+    // together.
     std::stable_sort(links.begin(), links.end(),
                      [](const Link& a, const Link& b) { return a.distance < b.distance; });
     std::vector<std::vector<std::size_t>> groups;
