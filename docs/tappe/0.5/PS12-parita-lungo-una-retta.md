@@ -42,8 +42,10 @@ chiuso esatto; qui se ne legge la parità.
 Il codice è già scritto: era nella #547, con le correzioni del suo giro di
 revisione 1 (una spline entro la fascia a qualunque altezza, le percorrenze
 ripetute che si annullano, l'errore dei tagli indipendente dai nodi, i campioni
-oltre i limiti certificati). Si parte dal ramo
-`claude/0.5-ps12-parita-lungo-una-retta`.
+oltre i limiti certificati). Si parte dai tre file com'erano nel commit
+`714975822cbc7cccaa3132d31d9cdf70ce6ccdb3` di quella pull request
+(`git fetch origin pull/547/head`), con i loro test. Lì clang-tidy non è stato
+rieseguito dopo le ultime correzioni a `line_parity.cpp`.
 
 ## Cosa fare
 
