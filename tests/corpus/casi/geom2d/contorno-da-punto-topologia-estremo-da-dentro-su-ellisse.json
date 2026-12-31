@@ -1,0 +1,62 @@
+{
+  "versione": 1,
+  "id": "contorno-da-punto-topologia-estremo-da-dentro-su-ellisse",
+  "componente": "geom2d",
+  "descrizione": "#531, RS10b. Un segmento termina sul lato di ellisse da dentro.",
+  "ingresso": {
+    "operazione": "anyDetectBoundary",
+    "punto": [-1, 2],
+    "curve": [
+      {
+        "ellisse": {
+          "centro": [0, 3],
+          "asse_maggiore": [6, 0],
+          "rapporto": 0.5,
+          "parametro_iniziale": -2.1,
+          "parametro_finale": -1
+        }
+      },
+      {
+        "segmento": {"inizio": [2, -1], "fine": [2, 5]}
+      },
+      {
+        "segmento": {"inizio": [2, 4], "fine": [-2, 4]}
+      },
+      {
+        "segmento": {"inizio": [-2, 5], "fine": [-2, -1]}
+      },
+      {
+        "segmento": {"inizio": [0, 5], "fine": [0, 0]}
+      }
+    ],
+    "unita_in_metri": 0.001,
+    "prove": [
+      [-1, 2],
+      [1, 2],
+      [-1, 0.5],
+      [-1, -0.5],
+      [-3, 2]
+    ]
+  },
+  "atteso": {
+    "esito": "enclosed",
+    "prove": [true, false, true, false, false],
+    "estremi_liberi": [],
+    "scartate": [],
+    "loop": [
+      {
+        "origini": [
+          {"fonte": "curve", "curva": "0", "altra_curva": "0", "invertito": false},
+          {"fonte": "curve", "curva": "4", "altra_curva": "4", "invertito": true},
+          {"fonte": "curve", "curva": "2", "altra_curva": "2", "invertito": false},
+          {"fonte": "curve", "curva": "3", "altra_curva": "3", "invertito": false}
+        ],
+        "profondita": "0"
+      }
+    ]
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Il bordo inferiore ha f(t) = 3 − 3√(1 − t²/36) sul ramo basso dell’ellisse 6 × 3 e passa per (0,0) con tangente orizzontale. L’estremo del segmento verticale si aggancia anche se il lato si sposta entro δ: il primo incontro è trasversale ed entro epsilon. Il segmento attraversa y = 4 e separa la faccia sinistra da quella destra. Dal vertice basso a x = −2 la faccia sinistra percorre il lato curvo fino al divisore, risale il divisore contro il verso dato e torna per il lato alto e quello sinistro."
+  }
+}

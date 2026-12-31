@@ -1,0 +1,60 @@
+{
+  "versione": 1,
+  "id": "contorno-da-punto-topologia-isola-spline-con-ellisse-interna",
+  "componente": "geom2d",
+  "descrizione": "#531, RS10b. Una spline chiusa separa due ellissi annidate.",
+  "ingresso": {
+    "operazione": "anyDetectBoundary",
+    "punto": [0, 4],
+    "curve": [
+      {
+        "ellisse": {
+          "centro": [0, 0],
+          "asse_maggiore": [10, 0],
+          "rapporto": 0.625,
+          "parametro_iniziale": 0,
+          "parametro_finale": 6.283185307179586
+        }
+      },
+      {
+        "spline": {
+          "grado": 2,
+          "nodi": [0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 4],
+          "punti_di_controllo": [
+            [-4, 0],
+            [-4, -3],
+            [0, -3],
+            [4, -3],
+            [4, 0],
+            [4, 3],
+            [0, 3],
+            [-4, 3],
+            [-4, 0]
+          ]
+        }
+      },
+      {
+        "ellisse": {
+          "centro": [0, 0],
+          "asse_maggiore": [1, 0],
+          "rapporto": 0.5,
+          "parametro_iniziale": 0,
+          "parametro_finale": 6.283185307179586
+        }
+      }
+    ],
+    "unita_in_metri": 0.001,
+    "prove": [
+      [0, 4],
+      [2, 0],
+      [0, 0],
+      [0, -2],
+      [11, 0]
+    ]
+  },
+  "atteso": {"esito": "enclosed", "prove": [true, false, true, false, false], "estremi_liberi": [], "scartate": []},
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "I quattro archi di Bézier quadratici della spline sono nei quadranti del rombo con vertici (±4,0) e (0,±3) e passano all’esterno delle corde del rombo. La spline racchiude il rombo e sta in [−4,4] × [−3,3], tutto interno all’ellisse esterna. Il rettangolo della piccola ellisse [−1,1] × [−1/2,1/2] è interno al rombo. Con tutte e tre le componenti, i campioni attraversano rispettivamente uno, due, tre, due e zero contorni."
+  }
+}
