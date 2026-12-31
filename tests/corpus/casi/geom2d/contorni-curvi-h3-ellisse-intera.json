@@ -1,0 +1,48 @@
+{
+  "versione": 1,
+  "id": "contorni-curvi-h3-ellisse-intera",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #329, ADR 0026: H3 di autocad-retini-curvi con l'ellisse intera, scritta con i parametri 0 e kFullTurn e con due parametri uguali: ognuna ha profondità 1 nel rettangolo, e le due sono same.",
+  "ingresso": {
+    "operazione": "anyNestContours",
+    "contorni": [
+      {"vertici": [[210, 5, 0], [290, 5, 0], [290, 60, 0], [210, 60, 0]], "chiusa": true},
+      {
+        "lati": [
+          {
+            "ellisse": {
+              "centro": [250, 32],
+              "asse_maggiore": [20, 0],
+              "rapporto": 0.45,
+              "parametro_iniziale": 0,
+              "parametro_finale": 6.283185307179586
+            }
+          }
+        ]
+      },
+      {
+        "lati": [
+          {
+            "ellisse": {
+              "centro": [250, 32],
+              "asse_maggiore": [20, 0],
+              "rapporto": 0.45,
+              "parametro_iniziale": 0,
+              "parametro_finale": 0
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "atteso": {
+    "profondita": ["0", "1", "1"],
+    "conflitti": [{"primo": "1", "secondo": "2", "tipo": "same"}],
+    "scartati": []
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "procedimento": "Dati di LWPOLYLINE 90 ed ELLIPSE 91, con i parametri dell'ellisse intera (ellipse.hpp: sigma == kFullTurn quando sono uguali o differiscono di kFullTurn). Riquadro [230, 270]x[23, 41] dentro il rettangolo; le due ellissi hanno centro, asse e rapporto uguali, quindi gli stessi punti. Oracolo indipendente (mai solid-space), con fractions di Python. Ogni lato è una curva razionale del parametro (ellissi e cerchi con (1-s^2)/(1+s^2) e 2s/(1+s^2), con b = rapporto*(-a.y, a.x) esatto; spline in archi di Bézier). Per ogni coppia A, B i lati di B si tagliano dove si annulla l'equazione implicita di ogni lato di A (risultante di Bezout, radici isolate esattamente) e negli estremi dei lati di A; ogni parte aperta di B si giudica in un parametro razionale strettamente fra due tagli: su A, oppure dentro o fuori con la parità esatta. Da lì racchiude, same e crossing come in boundary.hpp.",
+    "sorgente": "autocad-retini-curvi"
+  }
+}

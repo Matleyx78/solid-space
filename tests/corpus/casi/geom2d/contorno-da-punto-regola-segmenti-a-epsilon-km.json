@@ -1,0 +1,51 @@
+{
+  "versione": 1,
+  "id": "contorno-da-punto-regola-segmenti-a-epsilon-km",
+  "componente": "geom2d",
+  "descrizione": "Una spline lontana lascia esatto il collegamento fra segmenti a distanza epsilon.",
+  "ingresso": {
+    "operazione": "anyDetectBoundary",
+    "punto": [100004, 2],
+    "curve": [
+      {"segmento": {"inizio": [100000, 0], "fine": [100008, 0]}},
+      {"segmento": {"inizio": [100008, "0x1.86a8000000000p-26"], "fine": [100008, 4]}},
+      {"segmento": {"inizio": [100008, 4], "fine": [100000, 4]}},
+      {"segmento": {"inizio": [100000, 4], "fine": [100000, 0]}},
+      {
+        "spline": {"grado": 1, "nodi": [0, 0, 1, 1], "punti_di_controllo": [[268435456, 268435456], [268435460, 268435458]]}
+      }
+    ],
+    "unita_in_metri": 1000
+  },
+  "atteso": {
+    "esito": "enclosed",
+    "loop": [
+      {
+        "loop": {
+          "vertici": [
+            ["100000", "0", "0"],
+            ["100008", "0", "0"],
+            ["100008", "12501/549755813888", "0"],
+            ["100008", "4", "0"],
+            ["100000", "4", "0"]
+          ],
+          "chiusa": true
+        },
+        "origini": [
+          {"fonte": "curve", "curva": "0", "altra_curva": "0", "invertito": false},
+          {"fonte": "link", "curva": "0", "altra_curva": "1", "invertito": false},
+          {"fonte": "curve", "curva": "1", "altra_curva": "1", "invertito": false},
+          {"fonte": "curve", "curva": "2", "altra_curva": "2", "invertito": false},
+          {"fonte": "curve", "curva": "3", "altra_curva": "3", "invertito": false}
+        ],
+        "profondita": "0"
+      }
+    ],
+    "estremi_liberi": [],
+    "scartate": []
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Il confronto esatto è fra g² ed epsilon², con M = 100008 ed epsilon = 0x1.86a8000000000p-26. Il raggio verso +x incontra il lato destro. La spline a quota 2^28 è estranea alla decisione. Con g = epsilon il collegamento è un quinto lato della polilinea antioraria dal vertice minimo. Tutti i vertici provengono dai dati."
+  }
+}

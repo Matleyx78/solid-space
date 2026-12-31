@@ -1,0 +1,148 @@
+{
+  "versione": 1,
+  "id": "taglio-qualsiasi-ospiti-invertiti",
+  "componente": "geom2d",
+  "descrizione": "Segmenti finiti nei due versi attraverso un’isola ellittica e lungo il bordo diritto del rettangolo.",
+  "ingresso": {
+    "operazione": "anyClipToRegion",
+    "ospiti": [
+      {"segmento": {"inizio": [1, 5], "fine": [11, 5]}},
+      {"segmento": {"inizio": [1, 0], "fine": [11, 0]}},
+      {"segmento": {"inizio": [11, 5], "fine": [1, 5]}},
+      {"segmento": {"inizio": [11, 0], "fine": [1, 0]}}
+    ],
+    "prolunga_ospiti": "none",
+    "regione": [
+      {"vertici": [[0, 0, 0], [12, 0, 0], [12, 10, 0], [0, 10, 0]], "chiusa": true},
+      {
+        "lati": [
+          {
+            "ellisse": {
+              "centro": [6, 5],
+              "asse_maggiore": [2, 0],
+              "rapporto": 0.5,
+              "parametro_iniziale": 0,
+              "parametro_finale": 6.283185307179586
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "atteso": {
+    "ospiti": [
+      {
+        "dentro": [
+          {
+            "da": {"punto": ["1", "5"], "sull_ospite": {"posizione": "atStart", "stazione": "0"}},
+            "a": {
+              "punto": [
+                {"valore": 4.0, "tolleranza": 3.9079850466805517e-14},
+                {"valore": 5.0, "tolleranza": 3.9079850466805517e-14}
+              ],
+              "sull_ospite": {
+                "posizione": "inside",
+                "stazione": {"valore": 3.0, "tolleranza": 1.5631940186722207e-13}
+              }
+            }
+          },
+          {
+            "da": {
+              "punto": [
+                {"valore": 8.0, "tolleranza": 3.9079850466805517e-14},
+                {"valore": 5.0, "tolleranza": 3.9079850466805517e-14}
+              ],
+              "sull_ospite": {
+                "posizione": "inside",
+                "stazione": {"valore": 7.0, "tolleranza": 1.5631940186722207e-13}
+              }
+            },
+            "a": {
+              "punto": ["11", "5"],
+              "sull_ospite": {
+                "posizione": "atEnd",
+                "stazione": {"valore": 10.0, "tolleranza": 1.5631940186722207e-13}
+              }
+            }
+          }
+        ],
+        "bordo": []
+      },
+      {
+        "dentro": [],
+        "bordo": [
+          {
+            "da": {"punto": ["1", "0"], "sull_ospite": {"posizione": "atStart", "stazione": "0"}},
+            "a": {
+              "punto": ["11", "0"],
+              "sull_ospite": {
+                "posizione": "atEnd",
+                "stazione": {"valore": 10.0, "tolleranza": 1.7053025658242407e-13}
+              }
+            },
+            "lato": "left"
+          }
+        ]
+      },
+      {
+        "dentro": [
+          {
+            "da": {"punto": ["11", "5"], "sull_ospite": {"posizione": "atStart", "stazione": "0"}},
+            "a": {
+              "punto": [
+                {"valore": 8.0, "tolleranza": 3.9079850466805517e-14},
+                {"valore": 5.0, "tolleranza": 3.9079850466805517e-14}
+              ],
+              "sull_ospite": {
+                "posizione": "inside",
+                "stazione": {"valore": 3.0, "tolleranza": 1.5631940186722207e-13}
+              }
+            }
+          },
+          {
+            "da": {
+              "punto": [
+                {"valore": 4.0, "tolleranza": 3.9079850466805517e-14},
+                {"valore": 5.0, "tolleranza": 3.9079850466805517e-14}
+              ],
+              "sull_ospite": {
+                "posizione": "inside",
+                "stazione": {"valore": 7.0, "tolleranza": 1.5631940186722207e-13}
+              }
+            },
+            "a": {
+              "punto": ["1", "5"],
+              "sull_ospite": {
+                "posizione": "atEnd",
+                "stazione": {"valore": 10.0, "tolleranza": 1.5631940186722207e-13}
+              }
+            }
+          }
+        ],
+        "bordo": []
+      },
+      {
+        "dentro": [],
+        "bordo": [
+          {
+            "da": {"punto": ["11", "0"], "sull_ospite": {"posizione": "atStart", "stazione": "0"}},
+            "a": {
+              "punto": ["1", "0"],
+              "sull_ospite": {
+                "posizione": "atEnd",
+                "stazione": {"valore": 10.0, "tolleranza": 1.7053025658242407e-13}
+              }
+            },
+            "lato": "right"
+          }
+        ]
+      }
+    ],
+    "ospiti_scartati": [],
+    "loop_scartati": []
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "A y=5 l’equazione dell’ellisse dà x=4 e x=8. Gli estremi degli ospiti sono entrambi dentro al rettangolo. Sul bordo y=0 la regione è verso +y: a sinistra andando verso +x e a destra andando verso -x. Le stazioni sono le distanze dal primo estremo nel verso scelto. Le coordinate degli estremi degli ospiti e le stazioni iniziali sono esatte. Le tolleranze sono 11·2^-48 per le coordinate dei tagli, 11·2^-46 per le stazioni a y=5 e 12·2^-46 per le stazioni finali a y=0, arrotondate per eccesso."
+  }
+}

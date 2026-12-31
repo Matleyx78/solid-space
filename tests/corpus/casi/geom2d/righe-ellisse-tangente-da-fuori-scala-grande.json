@@ -1,0 +1,69 @@
+{
+  "versione": 1,
+  "id": "righe-ellisse-tangente-da-fuori-scala-grande",
+  "componente": "geom2d",
+  "descrizione": "Tangente esterna all'ellisse intera e ospiti a un double dai due lati. Coordinate alla scala grande dell'ADR 0009.",
+  "ingresso": {
+    "operazione": "anyClipToRegion",
+    "ospiti": [
+      {"segmento": {"inizio": [-262144, 65536], "fine": [262144, 65536]}},
+      {"segmento": {"inizio": [-262144, 65536.00000000001], "fine": [262144, 65536.00000000001]}},
+      {"segmento": {"inizio": [-262144, 65535.99999999999], "fine": [262144, 65535.99999999999]}}
+    ],
+    "prolunga_ospiti": "extended",
+    "regione": [
+      {
+        "lati": [
+          {
+            "ellisse": {
+              "centro": [0, 0],
+              "asse_maggiore": [131072, 0],
+              "rapporto": 0.5,
+              "parametro_iniziale": 0,
+              "parametro_finale": 6.283185307179586
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "atteso": {
+    "ospiti": [
+      {"dentro": [], "bordo": []},
+      {"dentro": [], "bordo": []},
+      {
+        "dentro": [
+          {
+            "da": {
+              "punto": [
+                {"valore": -0.001953125, "tolleranza": 9.313225746696888e-10},
+                {"valore": 65535.99999999999, "tolleranza": 9.313225746154787e-10}
+              ],
+              "sull_ospite": {
+                "posizione": "inside",
+                "stazione": {"valore": 262143.998046875, "tolleranza": 3.725290298516125e-09}
+              }
+            },
+            "a": {
+              "punto": [
+                {"valore": 0.001953125, "tolleranza": 9.313225746696888e-10},
+                {"valore": 65535.99999999999, "tolleranza": 9.313225746154787e-10}
+              ],
+              "sull_ospite": {
+                "posizione": "inside",
+                "stazione": {"valore": 262144.001953125, "tolleranza": 3.725290326271701e-09}
+              }
+            }
+          }
+        ],
+        "bordo": []
+      }
+    ],
+    "ospiti_scartati": [],
+    "loop_scartati": []
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Con fractions si confrontano y^2 e 16 per y=4 e i due double adiacenti: uguaglianza, maggiore e minore. Nell'ultimo caso x=±8*sqrt(1-y^2/16), valutato con decimal a 100 cifre. Il solo contatto del primo ospite non crea un tratto. Coordinate, lunghezze e limiti moltiplicati per 16384, potenza di due, così si conservano anche i rapporti fra scarti in double e fascia locale. Stazioni con decimal a 100 cifre, proiezione firmata sulla direzione unitaria. Estremi costruiti con i limiti relativi di clipping.hpp e any_region.hpp, più l'arrotondamento del riferimento a double."
+  }
+}

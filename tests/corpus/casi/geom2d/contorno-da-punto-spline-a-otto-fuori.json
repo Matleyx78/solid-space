@@ -1,0 +1,32 @@
+{
+  "versione": 1,
+  "id": "contorno-da-punto-spline-a-otto-fuori",
+  "componente": "geom2d",
+  "descrizione": "Punto fuori dai due occhi della spline chiusa della #508.",
+  "ingresso": {
+    "operazione": "anyDetectBoundary",
+    "punto": [-3, 0],
+    "curve": [
+      {
+        "spline": {
+          "grado": 1,
+          "nodi": [0, 0, 1, 2, 3, 4, 4],
+          "punti_di_controllo": [[-2, -1], [2, 1], [2, -1], [-2, 1], [-2, -1]]
+        }
+      }
+    ],
+    "unita_in_metri": 0.001,
+    "prove": [[-1, 0], [1, 0], [0, 2]]
+  },
+  "atteso": {
+    "esito": "notEnclosed",
+    "loop": [],
+    "estremi_liberi": [],
+    "scartate": [],
+    "prove": [false, false, false]
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "A quota zero i due triangoli dell'otto rimangono in −2 ≤ x ≤ 2. Da (−3, 0) si raggiunge l'infinito verso sinistra senza attraversare una curva. La spline è chiusa e il gruppo incontrato verso destra non ha estremi liberi. La regione restituita è vuota."
+  }
+}

@@ -62,15 +62,16 @@
 // winding.hpp needs. The count below uses the same method (the half-line
 // y = Py + e toward +x, parts monotone in y), on pieces between exact points.
 //
-// Determinism (ADR 0008, point 5): all the computation is in arrangement.cpp;
-// every order is exact, with ties broken by indices of the input, never by
-// addresses or unordered containers. The functions may allocate, so they are
-// not noexcept; std::bad_alloc is the only exception that may leave them
-// (ADR 0003, point 5).
+// Determinism (ADR 0008, point 5): geometry is computed in arrangement.cpp
+// and the face walks in planar_map.cpp. Every order is exact, with ties
+// broken by indices of the input, never by addresses or unordered containers.
+// The functions may allocate, so they are not noexcept; std::bad_alloc is
+// the only exception that may leave them (ADR 0003, point 5).
 
 #include "carriers.hpp"
 #include "curve_meaning.hpp"
 #include "local_order.hpp"
+#include "planar_map.hpp"
 
 #include <cstddef>
 #include <optional>
@@ -176,11 +177,17 @@ public:
 
     /// The piece of a dart, its twin (the same piece the other way) and
     /// whether it runs against the direction of its curve.
-    [[nodiscard]] static std::size_t pieceOf(std::size_t dart) noexcept { return dart / 2; }
+    [[nodiscard]] static std::size_t pieceOf(std::size_t dart) noexcept {
+        return PlanarMap::pieceOf(dart);
+    }
 
-    [[nodiscard]] static std::size_t twin(std::size_t dart) noexcept { return dart ^ 1U; }
+    [[nodiscard]] static std::size_t twin(std::size_t dart) noexcept {
+        return PlanarMap::twin(dart);
+    }
 
-    [[nodiscard]] static bool reversed(std::size_t dart) noexcept { return (dart & 1U) != 0; }
+    [[nodiscard]] static bool reversed(std::size_t dart) noexcept {
+        return PlanarMap::reversed(dart);
+    }
 
     /// The vertex a dart leaves and the vertex it reaches.
     [[nodiscard]] std::size_t tail(std::size_t dart) const;
@@ -196,16 +203,17 @@ public:
     [[nodiscard]] std::span<const std::size_t> around(std::size_t v) const;
 
     /// The dart after this one along the boundary of the face on its left.
-    [[nodiscard]] std::size_t next(std::size_t dart) const;
+    [[nodiscard]] std::size_t next(std::size_t dart) const { return m_map.next(dart); }
 
     // --- Cycles and groups ---------------------------------------------
 
     /// The cycles, each from its dart of lowest index, in the order of
     /// next(); numbered by their first dart.
-    [[nodiscard]] std::size_t cycleCount() const noexcept { return m_cycleStart.size(); }
+    [[nodiscard]] std::size_t cycleCount() const noexcept { return m_map.cycleCount(); }
 
-    [[nodiscard]] std::span<const std::size_t> cycle(std::size_t c) const;
-    [[nodiscard]] std::size_t cycleOf(std::size_t dart) const;
+    [[nodiscard]] std::span<const std::size_t> cycle(std::size_t c) const { return m_map.cycle(c); }
+
+    [[nodiscard]] std::size_t cycleOf(std::size_t dart) const { return m_map.cycleOf(dart); }
 
     /// True for the hole cycle of a group (its unbounded face, clockwise);
     /// false for the boundary of a bounded face (counterclockwise).
@@ -234,18 +242,10 @@ public:
     /// The point may have a radical. Exact.
     [[nodiscard]] std::optional<std::size_t> faceOf(const ExactPoint& point) const;
 
-    /// The boundary of a cycle as step 6 of detectBoundary runs it: the darts
-    /// whose twin lies in the same cycle (the piece has the face on both
-    /// sides) are left out, and the rest is split into simple loops at every
-    /// vertex it passes more than once. Leaving those pieces out may cut the
-    /// cycle into several closed walks (two contours joined by a bridge): the
-    /// walk goes on from the head of a dart along the first dart left met
-    /// turning clockwise from it, as next() does without those pieces. Each
-    /// loop is a closed sequence of darts, each starting where the previous
-    /// one ends, with no vertex twice. The walks are taken by their first
-    /// dart in the cycle, and the loops of a walk in the order in which they
-    /// close. Empty when every dart is left out.
-    [[nodiscard]] std::vector<std::vector<std::size_t>> simpleLoops(std::size_t c) const;
+    /// The simple loops of a cycle (detectBoundary step 6 and PlanarMap).
+    [[nodiscard]] std::vector<std::vector<std::size_t>> simpleLoops(std::size_t c) const {
+        return m_map.simpleLoops(c);
+    }
 
     /// True when a simple loop runs counterclockwise around the region it
     /// encloses. Exact: decided at its smallest point in (x, y).
@@ -281,12 +281,6 @@ private:
         Box box;
     };
 
-    // A vertex: its order of the darts that leave it.
-    struct VertexData {
-        LocalOrder order;
-        std::vector<std::size_t> darts;
-    };
-
     // The smallest point in (x, y) of some darts: a vertex, or the leftmost
     // point of the circle of a piece, strictly inside the piece.
     struct Extreme {
@@ -304,19 +298,14 @@ private:
     [[nodiscard]] Box pieceBox(std::size_t piece) const;
     void split(std::span<const ArrangementCurve> curves, std::span<const Box> boxes);
     void link();
-    void buildCycles();
+    void buildCycleBoxes();
     void buildGroups();
 
     std::vector<CurveData> m_curves;
     std::vector<ExactPoint> m_vertices;
     mutable std::vector<std::optional<Point2>> m_roundedVertices;
-    std::vector<VertexData> m_vertexData;
     std::vector<ArrangementPiece> m_pieces;
-    // Position of each dart in around(tail(dart)).
-    std::vector<std::size_t> m_aroundIndex;
-    std::vector<std::size_t> m_cycleDarts;
-    std::vector<std::size_t> m_cycleStart;
-    std::vector<std::size_t> m_cycleOfDart;
+    PlanarMap m_map;
     std::vector<Box> m_cycleBox;
     std::vector<std::size_t> m_groupOfCurve;
     std::vector<std::size_t> m_groupOfCycle;

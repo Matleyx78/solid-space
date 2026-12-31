@@ -1,0 +1,117 @@
+{
+  "versione": 1,
+  "id": "righe-spline-tangente-fuori-fascia-scala-grande",
+  "componente": "geom2d",
+  "descrizione": "Due linee ai lati della tangente spline, fuori dalla fascia locale. Coordinate alla scala grande dell'ADR 0009.",
+  "ingresso": {
+    "operazione": "anyClipToRegion",
+    "ospiti": [
+      {"segmento": {"inizio": [-49152, 32764.0], "fine": [180224, 32764.0]}},
+      {"segmento": {"inizio": [-49152, 32772.0], "fine": [180224, 32772.0]}}
+    ],
+    "prolunga_ospiti": "extended",
+    "regione": [
+      {
+        "vertici": [[-32768, -32768, 0], [163840, -32768, 0], [163840, 131072, 0], [-32768, 131072, 0]],
+        "chiusa": true
+      },
+      {
+        "lati": [
+          {
+            "spline": {
+              "grado": 2,
+              "nodi": [0, 0, 0, 1, 1, 1],
+              "punti_di_controllo": [[0, 65536], [65536, 0], [131072, 65536]]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "atteso": {
+    "ospiti": [
+      {
+        "dentro": [
+          {
+            "da": {
+              "punto": [
+                {"valore": -32768.0, "tolleranza": 6.402842700481416e-10},
+                {"valore": 32764.0, "tolleranza": 6.402842700481416e-10}
+              ],
+              "sull_ospite": {
+                "posizione": "inside",
+                "stazione": {"valore": 16384.0, "tolleranza": 2.5611370801925663e-09}
+              }
+            },
+            "a": {
+              "punto": [
+                {"valore": 163840.0, "tolleranza": 6.402842700481416e-10},
+                {"valore": 32764.0, "tolleranza": 6.402842700481416e-10}
+              ],
+              "sull_ospite": {
+                "posizione": "inside",
+                "stazione": {"valore": 212992.0, "tolleranza": 3.0267983675003056e-09}
+              }
+            }
+          }
+        ],
+        "bordo": []
+      },
+      {
+        "dentro": [
+          {
+            "da": {
+              "punto": [
+                {"valore": -32768.0, "tolleranza": 6.402842700481416e-10},
+                {"valore": 32772.0, "tolleranza": 6.402842700481416e-10}
+              ],
+              "sull_ospite": {
+                "posizione": "inside",
+                "stazione": {"valore": 16384.0, "tolleranza": 2.5611370801925663e-09}
+              }
+            },
+            "a": {
+              "punto": [
+                {"valore": 64811.92265606498, "tolleranza": 1.024597675311888e-08},
+                {"valore": 32772.0, "tolleranza": 1.0244548320770265e-08}
+              ],
+              "sull_ospite": {
+                "posizione": "inside",
+                "stazione": {"valore": 113963.92265606497, "tolleranza": 1.0250395846035833e-08}
+              }
+            }
+          },
+          {
+            "da": {
+              "punto": [
+                {"valore": 66260.07734393503, "tolleranza": 1.0250395846035833e-08},
+                {"valore": 32772.0, "tolleranza": 1.0244548320770265e-08}
+              ],
+              "sull_ospite": {
+                "posizione": "inside",
+                "stazione": {"valore": 115412.07734393503, "tolleranza": 1.0250395846035833e-08}
+              }
+            },
+            "a": {
+              "punto": [
+                {"valore": 163840.0, "tolleranza": 6.402842700481416e-10},
+                {"valore": 32772.0, "tolleranza": 6.402842700481416e-10}
+              ],
+              "sull_ospite": {
+                "posizione": "inside",
+                "stazione": {"valore": 212992.0, "tolleranza": 3.0267983675003056e-09}
+              }
+            }
+          }
+        ],
+        "bordo": []
+      }
+    ],
+    "ospiti_scartati": [],
+    "loop_scartati": []
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Con fractions, y=2+(x-4)^2/8 e la distanza 2^-12 dal minimo supera delta. Sotto il minimo resta un tratto da x=-2 a x=10; sopra, il vuoto fra x=4±sqrt(8*(y-2)) separa due tratti. Le radici sono valutate con decimal a 100 cifre; agli estremi sulla spline vale kRelativeNearestError. Coordinate, lunghezze e limiti moltiplicati per 16384, potenza di due, così si conservano anche i rapporti fra scarti in double e fascia locale. Stazioni con decimal a 100 cifre, proiezione firmata sulla direzione unitaria. Estremi costruiti con i limiti relativi di clipping.hpp e any_region.hpp, più l'arrotondamento del riferimento a double."
+  }
+}

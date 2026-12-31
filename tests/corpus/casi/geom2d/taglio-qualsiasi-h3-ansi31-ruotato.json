@@ -1,0 +1,176 @@
+{
+  "versione": 1,
+  "id": "taglio-qualsiasi-h3-ansi31-ruotato",
+  "componente": "geom2d",
+  "descrizione": "H3, ANSI31 in scala 1,5 ruotato di 15°. Rette intere del motivo contro i contorni salvati dal HATCH AF.",
+  "ingresso": {
+    "operazione": "anyClipToRegion",
+    "ospiti": [
+      {
+        "segmento": {"inizio": [173.2267313919823, -100.0125], "fine": [189.2267313919823, -72.29968707889796]}
+      },
+      {
+        "segmento": {"inizio": [181.47562336302906, -104.775], "fine": [197.47562336302906, -77.06218707889796]}
+      },
+      {
+        "segmento": {"inizio": [148.48005547884196, -85.725], "fine": [164.48005547884196, -58.012187078897966]}
+      }
+    ],
+    "prolunga_ospiti": "extended",
+    "regione": [
+      {
+        "vertici": [[290.0, 60.0, 0], [210.0, 60.0, 0], [210.0, 5.0, 0], [290.0, 5.0, 0]],
+        "chiusa": true
+      },
+      {
+        "lati": [
+          {
+            "ellisse": {
+              "centro": [250.0, 32.0],
+              "asse_maggiore": [20.0, 0.0],
+              "rapporto": 0.45,
+              "parametro_iniziale": 0,
+              "parametro_finale": 6.283185307179585
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "atteso": {
+    "ospiti": [
+      {
+        "dentro": [
+          {
+            "da": {
+              "punto": [
+                {"valore": 233.85572653525787, "tolleranza": 1.0302869668521455e-12},
+                {"valore": 5.0, "tolleranza": 1.0302869668521455e-12}
+              ],
+              "sull_ospite": {
+                "posizione": "afterEnd",
+                "stazione": {"valore": 121.25799028655115, "tolleranza": 4.121147867408582e-12}
+              }
+            },
+            "a": {
+              "punto": [
+                {"valore": 244.45195990518593, "tolleranza": 8.881784197001253e-13},
+                {"valore": 23.35321456557219, "tolleranza": 8.881784197001253e-13}
+              ],
+              "sull_ospite": {
+                "posizione": "afterEnd",
+                "stazione": {"valore": 142.45045702640726, "tolleranza": 3.5527136788005013e-12}
+              }
+            }
+          },
+          {
+            "da": {
+              "punto": [
+                {"valore": 254.50669827444452, "tolleranza": 9.04189428305971e-13},
+                {"valore": 40.76853227794034, "tolleranza": 9.04189428305971e-13}
+              ],
+              "sull_ospite": {
+                "posizione": "afterEnd",
+                "stazione": {"valore": 162.5599337649245, "tolleranza": 3.5527136788005013e-12}
+              }
+            },
+            "a": {
+              "punto": [
+                {"valore": 265.60999134068726, "tolleranza": 1.0302869668521455e-12},
+                {"valore": 60.0, "tolleranza": 1.0302869668521455e-12}
+              ],
+              "sull_ospite": {
+                "posizione": "afterEnd",
+                "stazione": {"valore": 184.76651989740998, "tolleranza": 4.121147867408582e-12}
+              }
+            }
+          }
+        ],
+        "bordo": []
+      },
+      {
+        "dentro": [
+          {
+            "da": {
+              "punto": [
+                {"valore": 244.85424916332022, "tolleranza": 1.0302869668521455e-12},
+                {"valore": 5.0, "tolleranza": 1.0302869668521455e-12}
+              ],
+              "sull_ospite": {
+                "posizione": "afterEnd",
+                "stazione": {"valore": 126.75725160058234, "tolleranza": 4.121147867408582e-12}
+              }
+            },
+            "a": {
+              "punto": [
+                {"valore": 255.44265852117172, "tolleranza": 9.075146270773322e-13},
+                {"valore": 23.33966297913654, "tolleranza": 9.075146270773322e-13}
+              ],
+              "sull_ospite": {
+                "posizione": "afterEnd",
+                "stazione": {"valore": 147.93407031628533, "tolleranza": 3.5527136788005013e-12}
+              }
+            }
+          },
+          {
+            "da": {
+              "punto": [
+                {"valore": 264.1221310459292, "tolleranza": 9.383503078408114e-13},
+                {"valore": 38.37295037491463, "tolleranza": 9.383503078408114e-13}
+              ],
+              "sull_ospite": {
+                "posizione": "afterEnd",
+                "stazione": {"valore": 165.2930153658003, "tolleranza": 3.5527136788005013e-12}
+              }
+            },
+            "a": {
+              "punto": [
+                {"valore": 276.6085139687496, "tolleranza": 1.0302869668521455e-12},
+                {"valore": 60.0, "tolleranza": 1.0302869668521455e-12}
+              ],
+              "sull_ospite": {
+                "posizione": "afterEnd",
+                "stazione": {"valore": 190.26578121144118, "tolleranza": 4.121147867408582e-12}
+              }
+            }
+          }
+        ],
+        "bordo": []
+      },
+      {
+        "dentro": [
+          {
+            "da": {
+              "punto": [
+                {"valore": 210.0, "tolleranza": 7.460698725481053e-13},
+                {"valore": 20.830669589464282, "tolleranza": 7.460698725481053e-13}
+              ],
+              "sull_ospite": {
+                "posizione": "afterEnd",
+                "stazione": {"valore": 123.03988904231605, "tolleranza": 2.984279490192421e-12}
+              }
+            },
+            "a": {
+              "punto": [
+                {"valore": 232.6144234565002, "tolleranza": 1.0302869668521455e-12},
+                {"valore": 60.0, "tolleranza": 1.0302869668521455e-12}
+              ],
+              "sull_ospite": {
+                "posizione": "afterEnd",
+                "stazione": {"valore": 168.26873595531643, "tolleranza": 4.121147867408582e-12}
+              }
+            }
+          }
+        ],
+        "bordo": []
+      }
+    ],
+    "ospiti_scartati": [],
+    "loop_scartati": []
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-retini-curvi",
+    "procedimento": "HATCH AF, ANSI31. Dalle famiglie del DXF (codici 53 e 43–46), già trasformate per angolo e scala, righe 60° (k=-42), 60° (k=-44), 60° (k=-36). Per ciascuna P=base+k·offset, Q=P+32·D, con D=(1,1) a 45°, (-1,1) a 135°, (1/2,√3/2) a 60° e versore sugli assi. P e Q sono arrotondati separatamente a double. Le intersezioni usano la retta dei double pubblicati. Si ordinano i tagli trasversali e si accoppiano per parità partendo da fuori. I tagli sul rettangolo vengono da equazioni lineari, quelli sull’isola dall’equazione quadratica dell’ellisse portante. I tagli sono lontani dal breve arco mancante e dalla giunzione presso (270, 32), con parametro finale come in ADR 0026. Si esclude il tratto tra le due radici dell’ellisse. Punti P+t(Q−P) e stazioni t|Q−P| valutati con Decimal a 95 cifre. Tolleranze delle coordinate e delle stazioni arrotondate per eccesso: 2^-48·max(M,|p|) e 2^-46·max(M,|s|) per le intersezioni ordinarie, 2^-44·max(N,|p|) per entrambe sulle spline."
+  }
+}

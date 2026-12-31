@@ -1,0 +1,31 @@
+{
+  "versione": 1,
+  "id": "contorno-da-punto-spline-quadrato-percorso-due-volte",
+  "componente": "geom2d",
+  "descrizione": "Il quadrato percorso due volte dalla stessa spline chiusa (#509) resta pieno.",
+  "ingresso": {
+    "operazione": "anyDetectBoundary",
+    "punto": [5, 5],
+    "curve": [
+      {
+        "spline": {
+          "grado": 1,
+          "nodi": [0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 8],
+          "punti_di_controllo": [[0, 0], [10, 0], [10, 10], [0, 10], [0, 0], [10, 0], [10, 10], [0, 10], [0, 0]]
+        }
+      }
+    ],
+    "unita_in_metri": 0.001,
+    "prove": [[5, 5], [1, 9], [11, 5], [5, -1]]
+  },
+  "atteso": {
+    "esito": "enclosed",
+    "estremi_liberi": [],
+    "scartate": [],
+    "prove": [true, true, false, false]
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Ogni lato ha due percorrenze, in [0, 4] e poi nei corrispondenti intervalli traslati di 4. L'arrangiamento contiene un solo quadrato. Una sola percorrenza antioraria rende pari-dispari pieno l'interno 0 < x < 10 e 0 < y < 10. Copiare l'intero input cancellerebbe il riempimento."
+  }
+}

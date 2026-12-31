@@ -1,0 +1,17 @@
+{
+  "versione": 1,
+  "id": "taglio-qualsiasi-regione-vuota",
+  "componente": "geom2d",
+  "descrizione": "Regione vuota con un segmento valido preso come retta intera.",
+  "ingresso": {
+    "operazione": "anyClipToRegion",
+    "ospiti": [{"segmento": {"inizio": [-1, 4], "fine": [9, 4]}}],
+    "prolunga_ospiti": "extended",
+    "regione": []
+  },
+  "atteso": {"ospiti": [{"dentro": [], "bordo": []}], "ospiti_scartati": [], "loop_scartati": []},
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Nessun contorno produce tagli e la parità è zero su tutta la retta. Il segmento è valido e non ci sono scarti."
+  }
+}

@@ -1,0 +1,14 @@
+geom2d/contorno-da-punto-catena-angolo-entro-delta #531
+geom2d/contorno-da-punto-catena-di-due-collegamenti #531
+geom2d/contorno-da-punto-catena-di-due-prolungamenti #531
+geom2d/contorno-da-punto-spline-a-goccia #531
+geom2d/contorno-da-punto-spline-a-otto-fuori #531
+geom2d/contorno-da-punto-spline-a-otto-occhio-senza-cucitura #531
+geom2d/contorno-da-punto-spline-a-otto-occhio-sulla-cucitura #531
+geom2d/contorno-da-punto-spline-a-otto-razionale-sulla-cucitura #531
+geom2d/contorno-da-punto-spline-a-sei #531
+geom2d/contorno-da-punto-spline-chiusa-divisa-alla-cucitura #531
+geom2d/contorno-da-punto-spline-chiusa-intera #531
+geom2d/contorno-da-punto-spline-percorrenze-continuita #531
+geom2d/contorno-da-punto-spline-percorrenze-pareggio #531
+geom2d/contorno-da-punto-spline-quadrato-percorso-due-volte #531

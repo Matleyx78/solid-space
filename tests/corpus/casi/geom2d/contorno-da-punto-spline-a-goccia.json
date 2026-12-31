@@ -1,0 +1,57 @@
+{
+  "versione": 1,
+  "id": "contorno-da-punto-spline-a-goccia",
+  "componente": "geom2d",
+  "descrizione": "Goccia quadratica chiusa, con la punta alla cucitura.",
+  "ingresso": {
+    "operazione": "anyDetectBoundary",
+    "punto": [2, 0],
+    "curve": [
+      {
+        "spline": {
+          "grado": 2,
+          "nodi": [0, 0, 0, 1, 2, 2, 2],
+          "punti_di_controllo": [[0, 0], [4, -4], [4, 4], [0, 0]]
+        }
+      }
+    ],
+    "unita_in_metri": 0.001,
+    "prove": [[2, 0], [-1, 0], [5, 0]]
+  },
+  "atteso": {
+    "esito": "enclosed",
+    "loop": [
+      {
+        "loop": {
+          "lati": [
+            {
+              "spline": {
+                "grado": "2",
+                "nodi": ["0", "0", "0", "1", "2", "2", "2"],
+                "punti_di_controllo": [["0", "0"], ["4", "-4"], ["4", "4"], ["0", "0"]],
+                "pesi": []
+              },
+              "invertito": false
+            }
+          ]
+        },
+        "origini": [
+          {
+            "fonte": "curve",
+            "curva": "0",
+            "altra_curva": "0",
+            "invertito": false
+          }
+        ],
+        "profondita": "0"
+      }
+    ],
+    "estremi_liberi": [],
+    "scartate": [],
+    "prove": [true, false, false]
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "L'inserimento del nodo 1 dà due Bézier con controlli (0, 0), (4, −4), (4, 0) e (4, 0), (4, 4), (0, 0). La prima ha y < 0 all'interno, la seconda y > 0. La x è strettamente crescente sulla prima e decrescente sulla seconda. Le due campate formano un solo loop semplice antiorario e la sola intersezione con y = 0 oltre la punta è x = 4. Il pezzo è la spline intera con i suoi double."
+  }
+}

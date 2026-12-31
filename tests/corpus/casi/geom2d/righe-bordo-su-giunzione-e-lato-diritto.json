@@ -1,0 +1,90 @@
+{
+  "versione": 1,
+  "id": "righe-bordo-su-giunzione-e-lato-diritto",
+  "componente": "geom2d",
+  "descrizione": "Una riga lungo una giunzione e un lato diritto, in entrambi i versi.",
+  "ingresso": {
+    "operazione": "anyClipToRegion",
+    "ospiti": [
+      {"segmento": {"inizio": [-2, 0], "fine": [10, 0]}},
+      {"segmento": {"inizio": [10, 0], "fine": [-2, 0]}}
+    ],
+    "prolunga_ospiti": "extended",
+    "regione": [
+      {
+        "lati": [
+          {"segmento": {"inizio": [3, 0], "fine": [8, 0]}},
+          {"segmento": {"inizio": [8, 0], "fine": [8, 6]}},
+          {"segmento": {"inizio": [8, 6], "fine": [0, 6]}},
+          {"segmento": {"inizio": [0, 6], "fine": [0, 0]}}
+        ]
+      }
+    ]
+  },
+  "atteso": {
+    "ospiti": [
+      {
+        "dentro": [],
+        "bordo": [
+          {
+            "da": {
+              "punto": [
+                {"valore": 0.0, "tolleranza": 3.5527136788005016e-14},
+                {"valore": 0.0, "tolleranza": 3.5527136788005016e-14}
+              ],
+              "sull_ospite": {
+                "posizione": "inside",
+                "stazione": {"valore": 2.0, "tolleranza": 1.4210854715202006e-13}
+              }
+            },
+            "a": {
+              "punto": [
+                {"valore": 8.0, "tolleranza": 3.5527136788005016e-14},
+                {"valore": 0.0, "tolleranza": 3.5527136788005016e-14}
+              ],
+              "sull_ospite": {
+                "posizione": "inside",
+                "stazione": {"valore": 10.0, "tolleranza": 1.4210854715202006e-13}
+              }
+            },
+            "lato": "left"
+          }
+        ]
+      },
+      {
+        "dentro": [],
+        "bordo": [
+          {
+            "da": {
+              "punto": [
+                {"valore": 8.0, "tolleranza": 3.5527136788005016e-14},
+                {"valore": 0.0, "tolleranza": 3.5527136788005016e-14}
+              ],
+              "sull_ospite": {
+                "posizione": "inside",
+                "stazione": {"valore": 2.0, "tolleranza": 1.4210854715202006e-13}
+              }
+            },
+            "a": {
+              "punto": [
+                {"valore": 0.0, "tolleranza": 3.5527136788005016e-14},
+                {"valore": 0.0, "tolleranza": 3.5527136788005016e-14}
+              ],
+              "sull_ospite": {
+                "posizione": "inside",
+                "stazione": {"valore": 10.0, "tolleranza": 1.4210854715202006e-13}
+              }
+            },
+            "lato": "right"
+          }
+        ]
+      }
+    ],
+    "ospiti_scartati": [],
+    "loop_scartati": []
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "La giunzione fra (0,0) e (3,0) e il lato da (3,0) a (8,0) sono collineari. La parità è dispari sopra entrambi, pari sotto. Il lato interno comune fa confluire i due pezzi in un solo tratto di bordo, con left verso est e right verso ovest. Stazioni con decimal a 100 cifre, proiezione firmata sulla direzione unitaria. Estremi costruiti con i limiti relativi di clipping.hpp e any_region.hpp, più l'arrotondamento del riferimento a double."
+  }
+}

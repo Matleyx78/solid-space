@@ -1,0 +1,27 @@
+{
+  "versione": 1,
+  "id": "contorno-da-punto-regola-prolunga-spline-km",
+  "componente": "geom2d",
+  "descrizione": "La semiretta tangente alla spline raggiunge il segmento e chiude la faccia.",
+  "ingresso": {
+    "operazione": "anyDetectBoundary",
+    "punto": [100000, 2],
+    "curve": [
+      {
+        "spline": {
+          "grado": 1,
+          "nodi": [0, 0, 1, 2, 3, 3],
+          "punti_di_controllo": [[99996, -1], [99996, 4], [100004, 4], [100004, "0x1.86a6000000000p-28"]]
+        }
+      },
+      {"segmento": {"inizio": [99994, 0], "fine": [100006, 0]}}
+    ],
+    "unita_in_metri": 1000,
+    "prove": [[100000, 2], [100000, -1], [100000, 5]]
+  },
+  "atteso": {"esito": "enclosed", "estremi_liberi": [], "scartate": [], "prove": [true, false, false]},
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "La spline di grado 1 attraversa il segmento a sinistra. Dalla fine, la tangente punta verso il basso e incontra per la prima volta y = 0 in x locale 4, all'interno del segmento e alla distanza indicata dalla quota della fine. Gli estremi del segmento a x locali ±6 sono lontani. Il divario è epsilon/4, entro soglia anche con la fascia della spline. Il punto a quota 2 è dentro, quelli sotto il segmento e sopra la spline sono fuori."
+  }
+}
