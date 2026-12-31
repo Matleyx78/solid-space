@@ -16,6 +16,7 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <array>
 #include <chrono>
 #include <cmath>
@@ -30,6 +31,7 @@
 #include <numbers>
 #include <string>
 #include <thread>
+#include <tuple>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -417,6 +419,141 @@ TEST(LineParity, TheBandIsLocal) {
     EXPECT_EQ(classesOf({far, splineRectangle(-1e-11, 1)}, host), Classes{kIn});
 }
 
+// The spline run from its last control point to the first: the same points.
+Spline backward(const Spline& spline) {
+    Spline result = spline;
+    std::ranges::reverse(result.controlPoints);
+    std::ranges::reverse(result.weights);
+    std::ranges::reverse(result.knots);
+    const double sum = spline.knots.front() + spline.knots.back();
+    for (double& knot : result.knots) {
+        knot = sum - knot;
+    }
+    return result;
+}
+
+// The clamped spline with its knots from `from` to `to`: the same points.
+Spline between(double from, double to, std::vector<Point2> points) {
+    Spline result = clamped(std::move(points));
+    for (double& knot : result.knots) {
+        knot = knot == 0 ? from : to;
+    }
+    return result;
+}
+
+TEST(LineParity, SplineInTheBandAtAHeightInTime) {
+    // As above, but far from y = 0: every point of the splines is closer than
+    // delta / 4 to the host, and no coordinate is exact in the products.
+    const double small = 0x1p-47;
+    const auto cubic =
+        single(clamped({{0, 1}, {1.0 / 3, 1 + small}, {2.0 / 3, 1}, {1, 1 + small}}));
+    std::vector<Point2> high;
+    for (int i = 0; i <= 10; ++i) {
+        high.push_back({i / 7.0, 1000.3 + (i % 3 == 1 ? 0x1p-38 : 0.0)});
+    }
+    Spline heavy = clamped(high);
+    heavy.weights = {1, 3, 0.1, 7, 1, 0.3, 2, 900, 1, 0.7, 1};
+    // Flat about its middle: (u - 1/2)^9 on both sides of the host.
+    std::vector<Point2> flat;
+    for (int i = 0; i <= 9; ++i) {
+        flat.push_back({i / 9.0, 1000.3 + (i % 2 == 0 ? -1.0 : 1.0)});
+    }
+    for (const auto& [name, loop, y] :
+         {std::tuple<std::string, CurveLoop, double>{"cubic", cubic, 1.0},
+          std::tuple<std::string, CurveLoop, double>{"heavy", single(heavy), 1000.3},
+          std::tuple<std::string, CurveLoop, double>{"flat", single(clamped(flat)), 1000.3}}) {
+        const std::string& label = name;
+        for (const double slope : {0.0, 0x1p-48, 0x1p-40, 1e-3}) {
+            const LineMeaning host{{-1, y - slope}, {2, y + slope}};
+            const std::vector<AnyLoop> loops{loop};
+            const auto parts = guarded(label, [&] { return partsOf(loops, host, kExtended); });
+            if (!parts.classes.empty()) {
+                EXPECT_LE(lengthOf(insideOf(parts)), 1.5) << label << ' ' << slope;
+            }
+        }
+    }
+}
+
+TEST(LineParity, TheSameArcRunInAnyWayCancels) {
+    // One arc written in many ways: any two of them, closed by the same joint,
+    // enclose nothing.
+    const std::vector<Point2> points{{0, 0}, {4, 8}, {8, 0}};
+    const auto arch = clamped(points);
+    std::vector<Spline> ways{arch,
+                             backward(arch),
+                             between(1, 1 + 0x1p-14, points),
+                             backward(between(3, 10, points)),
+                             insertKnot(arch, 0.3).value(),
+                             elevateDegree(arch, 4).value()};
+    ways.push_back(insertKnot(arch, 0.5).value());
+    for (std::size_t i = 0; i < ways.size(); ++i) {
+        for (std::size_t k = 0; k < ways.size(); ++k) {
+            const auto sides = sidesOf({single(ways[i]), single(ways[k])});
+            const SideRegion region(sides);
+            EXPECT_TRUE(insideOf(region.lineParts({{-1, 2}, {9, 2}}, kNone)).empty())
+                << i << ' ' << k;
+            for (int j = 0; j < 60; ++j) {
+                const LineMeaning host{{-1, 4.1 - (j * 0.07)}, {9, 0.3 + (j * 0.061)}};
+                EXPECT_TRUE(insideOf(region.lineParts(host, kExtended)).empty())
+                    << i << ' ' << k << ' ' << j;
+            }
+            // About the tangent at (4, 4), in its band and out of it.
+            for (int j = -40; j <= 40; ++j) {
+                const double y = 4 + (j * 0x1p-49);
+                const auto parts = region.lineParts({{-1, y}, {9, y}}, kNone);
+                if (i < 4 && k < 4) {
+                    EXPECT_TRUE(insideOf(parts).empty()) << i << ' ' << k << ' ' << j;
+                }
+                EXPECT_LE(lengthOf(insideOf(parts)), 4e-6) << i << ' ' << k << ' ' << j;
+            }
+        }
+    }
+    // The same edge as a segment and as a straight spline of two loops.
+    const auto left = polygon({{0, 0}, {3, 1}, {5, 7}, {0, 7}});
+    CurveLoop right;
+    right.pieces.push_back({clamped({{3, 1}, {3.5, 2.5}, {5, 7}}), false});
+    right.pieces.push_back({Segment{{5, 7}, {9, 7}}, false});
+    right.pieces.push_back({Segment{{9, 7}, {9, 1}}, false});
+    for (int j = 1; j < 50; ++j) {
+        const double y = 1 + (j * 0.11);
+        EXPECT_EQ(insideOf(partsOf({left, right}, {{-1, y}, {11, y * 0.9}})).size(), 1U) << j;
+    }
+}
+
+TEST(LineParity, CutsDoNotDependOnTheKnots) {
+    // The arch meets y = 2 where 16 u (1 - u) = 2: x = 4 -+ 2 sqrt(2).
+    const std::vector<Point2> points{{0, 0}, {4, 8}, {8, 0}};
+    const double root = 2 * std::numbers::sqrt2;
+    for (const auto& [from, to] :
+         {std::pair{0.0, 1.0}, std::pair{1.0, 1 + 0x1p-14}, std::pair{1.0, 1 + 0x1p-52},
+          std::pair{0x1p49, 0x1p49 + 1}, std::pair{0.0, 0x1p-1074}, std::pair{-7.0, 0x1p50}}) {
+        const auto parts = partsOf({single(between(from, to, points))}, {{-1, 2}, {9, 2}});
+        ASSERT_EQ(parts.classes, (Classes{kOut, kIn, kOut})) << from << ' ' << to;
+        EXPECT_NEAR(detail::nearestPoint(parts.cuts[1].point).x, 4 - root, kCutError * 9);
+        EXPECT_NEAR(detail::nearestPoint(parts.cuts[2].point).x, 4 + root, kCutError * 9);
+    }
+    // Weights as far apart as they may be, which slow the curve down at one
+    // end: x = 2^20 u / (1 - u + 2^20 u) on the straight line from (0, 0) to
+    // (1, 1), cut by x + y = 1 at its middle.
+    Spline straight = clamped({{0, 0}, {1, 1}});
+    straight.weights = {1, 0x1p20};
+    const auto middle = partsOf({single(straight)}, {{0, 1}, {1, 0}});
+    ASSERT_EQ(middle.cuts.size(), 3U);
+    EXPECT_NEAR(detail::nearestPoint(middle.cuts[1].point).x, 0.5, kCutError);
+}
+
+TEST(SampleParity, SplineSamplesDoNotDependOnTheKnots) {
+    const std::vector<Point2> points{{0, 0}, {4, 8}, {8, 0}};
+    for (const double to : {2.0, 1 + 0x1p-14, 1 + 0x1p-52}) {
+        const auto loop = single(between(1, to, points));
+        EXPECT_EQ(stateAt({loop}, {4, 4 - 1e-10}), SampleState::inside) << to;
+        EXPECT_EQ(stateAt({loop}, {4, 4 + 1e-10}), SampleState::outside) << to;
+        EXPECT_EQ(stateAt({loop}, {4, 4}), SampleState::near) << to;
+        EXPECT_EQ(stateAt({loop}, {1, 1}), SampleState::inside) << to;
+        EXPECT_EQ(stateAt({loop}, {1, 3}), SampleState::outside) << to;
+    }
+}
+
 TEST(LineParity, SplineAlongTheHostInTime) {
     // Exactly along the host the straight spline is a side as any other.
     for (const int degree : {1, 3, 10}) {
@@ -685,6 +822,52 @@ TEST(SampleParity, PartsWithCertifiedBounds) {
     // Bounds that overlap say nothing about the part.
     part.to = boxAt(3, 4 + 1e-13, 1e-12);
     EXPECT_EQ(region.samplePart(part).state, SampleState::near);
+}
+
+TEST(SampleParity, PartsFromAWideBox) {
+    // The line y = 2 x is in the box only up to x = 1/2, though the foot of the
+    // centre of the box lies at x = 1.2, beyond the other bound.
+    const auto sides = sidesOf({polygon({{0, -1}, {1, -1}, {1, 3}, {0, 3}})});
+    const SideRegion region(sides);
+    OpenPart part;
+    part.carrier = LineMeaning{{0, 0}, {1, 2}};
+    part.from = Box{0, 0, 10, 1};
+    part.to = detail::exactPoint({1, 2});
+    EXPECT_EQ(region.samplePart(part).state, SampleState::inside);
+    std::swap(part.from, part.to);
+    EXPECT_EQ(region.samplePart(part).state, SampleState::inside);
+    // Beyond (1, 2) the bound is a point with y in [2.5, 9].
+    part.to = Box{-10, 2.5, 5, 9};
+    EXPECT_EQ(region.samplePart(part).state, SampleState::outside);
+    // An upright line, and a box that holds the other bound.
+    part.carrier = LineMeaning{{0.5, 5}, {0.5, -5}};
+    part.from = Box{-3, -9, 7, -4};
+    part.to = detail::exactPoint({0.5, -1});
+    EXPECT_EQ(region.samplePart(part).state, SampleState::outside);
+    part.from = Box{-3, -9, 7, 0};
+    EXPECT_EQ(region.samplePart(part).state, SampleState::near);
+    // The circle of radius 5: the first bound lies on it in [2, 9] x [4, 9], so
+    // before (0, 5) and after (5, 0), whose direction the centre of the box
+    // does not tell. The part from there to (-5, 0) passes above y = 0.
+    const auto low = sidesOf({polygon({{-9, -9}, {9, -9}, {9, 0}, {-9, 0}})});
+    part.carrier = detail::CircleSupport{Dyadic(0.0), Dyadic(0.0), Dyadic(1.0), Dyadic(25.0)};
+    part.from = Box{2, 4, 9, 9};
+    part.to = detail::exactPoint({-5, 0});
+    EXPECT_EQ(SideRegion(low).samplePart(part).state, SampleState::outside);
+    // Clockwise it passes below.
+    part.backward = true;
+    EXPECT_EQ(SideRegion(low).samplePart(part).state, SampleState::inside);
+    // The centre of the box beyond (3, 4), and its points on the circle before
+    // it: every point of the part lies between them.
+    part.backward = false;
+    part.from = Box{4, -9, 4.5, 3.5};
+    part.to = detail::exactPoint({3, 4});
+    const auto wedge = sidesOf({polygon({{3, 0}, {9, 0}, {9, 4}, {3, 4}})});
+    EXPECT_EQ(SideRegion(wedge).samplePart(part).state, SampleState::inside);
+    // A box around the centre says nothing.
+    part.from = Box{-1, -1, 9, 9};
+    part.to = detail::exactPoint({-5, 0});
+    EXPECT_EQ(SideRegion(low).samplePart(part).state, SampleState::near);
 }
 
 TEST(SampleParity, PartsOfASpline) {

@@ -105,17 +105,33 @@ struct SplineParameter {
 /// - a SplineParameter, on a spline.
 using CurveBound = std::variant<ExactPoint, EllipseParameter, Box, SplineParameter>;
 
-/// A stretch of a Bezier arc of a spline, prepared for the decisions.
+/// A control point in homogeneous coordinates, exact: (w x, w y, w).
+struct ExactControl {
+    Dyadic x;
+    Dyadic y;
+    Dyadic w;
+};
+
+/// The stretch of a side in one span of its spline, prepared for the decisions
+/// as a rational Bezier arc with a parameter s of its own, from 0 to 1. It is
+/// written in one way whatever the knots, the common factor of the weights and
+/// the direction that give it: the same arc run back, or with other knots, has
+/// the same coefficients, so what is computed from them alone is the same, bit
+/// for bit.
 struct SplineArc {
-    /// The index in SplineMeaning::spans.
-    std::size_t span = 0;
-    double from = 0.0;
-    double to = 0.0;
-    /// stretchCoefficients() of [from, to].
+    /// The control points, exact up to a common positive factor; the weights
+    /// are positive.
+    std::vector<ExactControl> controls;
+    /// The same over the largest weight, rounded correctly: the radius is at
+    /// most an ulp, and zero where the quotient is a double.
     std::vector<HomogeneousInterval> coefficients;
-    /// Contains the control points of the stretch, and so the stretch.
+    /// True when the weights are not all equal.
+    bool rational = false;
+    /// True when s runs against the parameter of the spline.
+    bool backward = false;
+    /// Contains the control points, and so the arc.
     Box box;
-    /// No less than |C'| on the stretch; infinite when no bound is known.
+    /// No less than |dC/ds| on the arc; positive and finite.
     double speed = 0.0;
 };
 
@@ -155,8 +171,8 @@ struct LoopSide {
     /// strictly inside the stretch, in its direction (both, the lowest first,
     /// when whole).
     std::vector<ExactPoint> turns;
-    /// For a spline: the parameters of first and second, and the stretches of
-    /// its spans between them, in order.
+    /// For a spline: the parameters of first and second, and the arcs between
+    /// them, one for each span, in the order of the parameter.
     double firstParameter = 0.0;
     double secondParameter = 0.0;
     std::vector<SplineArc> arcs;
@@ -222,9 +238,8 @@ struct SideStretch {
 /// The smallest box that contains both.
 [[nodiscard]] Box boxHull(const Box& a, const Box& b) noexcept;
 
-/// A box that contains the control points of these coefficients (weights
-/// positive), infinite where an interval says nothing.
-[[nodiscard]] Box boxOfControls(std::span<const HomogeneousInterval> coefficients);
+/// A box that contains these control points.
+[[nodiscard]] Box boxOfControls(std::span<const ExactControl> controls);
 
 /// The vector rational + radical * sqrt(radicand).
 struct RadicalVector {

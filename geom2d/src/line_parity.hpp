@@ -42,21 +42,25 @@
 // cut, its order and every class are exact for the path, so for the region
 // itself unless it has a rounded end within the band of the decision.
 //
-// A spline. On each span, h times the weight is a Bernstein polynomial with
-// interval coefficients (bernstein.hpp). A span whose control points all lie
-// exactly on the host lies on it (and only then, since the basis functions of
-// a span are independent): it is a leg between two nodes of height zero.
-// Elsewhere roots() gives intervals of the parameter outside which h has no
-// zero, each with one simple root or with the span closer than delta / 4 to the
-// host, where delta = kRelativeSplineBand times the magnitude of this spline
-// alone (#506: no other curve enters). The ends of these intervals are the
-// nodes, and the sign of h there is exact. So a crossing that is missed comes
-// with another one, in a stretch that lies within delta / 4 of the host: the
-// outcome is that of a spline moved within the band. A stretch in the band is
-// one interval, never divided further, whatever its length. The crossing found
-// between two nodes of opposite signs is located on the exact spline and then
-// replaced by an exact point of the host within the error of LineCut::rounded:
-// from there on the order of the cuts is exact for these points.
+// A spline. On each of its arcs (SplineArc, loop_sides.hpp) h times the weight
+// is a polynomial whose Bernstein coefficients are exact. An arc whose control
+// points all lie on the host lies on it (and only then): it is a leg between two
+// nodes of height zero. Any other arc is halved until each piece
+// - lies within delta / 4 of the host, but for 1/64 of it, where delta =
+//   kRelativeSplineBand times the magnitude of this spline alone (#506: no
+//   other curve enters). Pieces that follow each other, also across two arcs,
+//   are one run in the band, whatever its length: none of them is divided to
+//   the end of the doubles;
+// - or has no zero, or one simple crossing.
+// The ends of a run are nodes, with the exact sign of h: with opposite signs
+// the run has one crossing, otherwise none. So a crossing that is missed comes
+// with another one in the same run, and the outcome is that of a spline moved
+// within the band. A crossing is located on the exact spline and then replaced
+// by an exact point of the host within the error of LineCut::rounded: from there
+// on the order of the cuts is exact for these points. Crossings so close that
+// they may be the same one get the same point, so that a stretch common to two
+// loops, or run twice, moves as one: its traversals cancel or add up whichever
+// way, and with whichever knots, each is written (ADR 0026, points 4 and 8).
 //
 // The sample. The parity is counted on the half-line that runs from the point
 // toward +x at the height of the point plus an infinitely small amount, as in
@@ -68,9 +72,10 @@
 //   and the side of the point with respect to the diameter through these two
 //   points, with the sign of the implicit equation, says whether the arc
 //   passes on its right;
-// - a spline is divided until its stretches are apart from the sample. A
-//   stretch smaller than delta / 8 that is not apart is near the sample, and so
-//   is a gap whose box holds it: the answer is then `near`, not a parity.
+// - a spline is halved, exactly, until its stretches are apart from the sample.
+//   One smaller than delta / 8 that is not apart is near the sample, and so is
+//   a gap whose box holds it: the answer is then `near`, not a parity. The size
+//   is that of the stretch in the plane, so the knots do not matter.
 // So about loops without splines and without rounded ends the answer is always
 // certain, and otherwise it is certain when the sample is farther than delta
 // from every spline and rounded end, with N the largest of the magnitudes of
@@ -154,6 +159,11 @@ struct OpenPart {
     bool backward = false;
     /// True for a closed carrier less one point, `from` (`to` is not read).
     /// Otherwise the two bounds are different points.
+    ///
+    /// A Box, or an interval of a spline, stands for every point of the carrier
+    /// in it: the part that counts is the one beyond all of them. For a circle
+    /// or an ellipse they are the points in the directions between which the
+    /// box is seen from the centre.
     bool wholeTurn = false;
 };
 
@@ -179,13 +189,15 @@ public:
     [[nodiscard]] SampleAnswer sampleAt(const LoopVertex& vertex) const;
 
     /// An open part of a side, by a point of it chosen strictly between its
-    /// bounds and never rounded. The first of kPartSamples points, in a fixed
-    /// order, whose answer is certain decides. On a spline the point counts
-    /// with every point within delta / 4 of it, delta being that of the spline,
-    /// since its control points may move by delta. With state near the part
-    /// runs within the band of the region at every sample (or its bounds
-    /// overlap): the caller treats it as a common stretch. A part of a line, a
-    /// circle or an ellipse that runs along a side of the region gives on.
+    /// bounds, outside their boxes and intervals, and never rounded. The first
+    /// of kPartSamples points, in a fixed order, whose answer is certain
+    /// decides. On a spline the point counts with every point within delta / 4
+    /// of it, delta being that of the spline, since its control points may move
+    /// by delta. With state near the part runs within the band of the region at
+    /// every sample, or its bounds are not told apart (they overlap, or a box
+    /// holds the centre): the caller treats it as a common stretch. A part of a
+    /// line, a circle or an ellipse that runs along a side of the region gives
+    /// on.
     [[nodiscard]] SampleAnswer samplePart(const OpenPart& part) const;
 
 private:

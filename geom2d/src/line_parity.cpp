@@ -18,11 +18,23 @@
 // its centre.
 //
 // The rounding of a crossing with a spline (LineCut::rounded). The exact point
-// is C(u*) with |u - u*| <= kLocated M / |C'|, so within kLocated M = 2^-48 M of
-// C(u). Its foot on the line is no farther, and is rounded only along the line:
-// a dozen roundings on numbers below 2 sqrt(2) N, that is about 2^-47.4 N, with
-// N the largest magnitude of the spline and of the host. Less than 2^-46 N in
-// all.
+// is C(s*), with |s - s*| at most kLocated M over the speed of the arc, so within
+// 2^-49 M of C(s). In doubles s moves by at most 2^-54, and C(s) by 2^-51 M on
+// an arc that is not faster than kSlow M; the point is evaluated within
+// kEvaluated M, or exactly and then rounded. In all 1.25 * 2^-48 M, with M the
+// magnitude of the spline. The foot on the line is exact, and no farther from
+// the crossing, which lies on the line.
+//
+// Crossings that may be the same (LineWalk::settle()). Two curves with a common
+// stretch, but written in two ways, cross the line at one point, for which two
+// places are computed: at most the sum of their errors apart. A crossing that
+// close to a cut with a smaller error, or to one already settled, takes its
+// place. It moves by at most twice its own error and the room for comparing
+// the two in doubles, so it stays within (3 * 1.25 + 0.125) * 2^-48 M of the
+// exact one, less than 4 * 2^-48 M. So the common stretch is shifted together,
+// and its traversals cancel or add up as if it were written once. Two crossings
+// of different curves may be joined as well: that too is a shift of the splines
+// far below delta = 2^-44 N.
 //
 // The crossing of a gap. Between P1 = p / v and P2 = (q + r sqrt(d)) / w, with
 // heights H1 / v and (a + b sqrt(d)) / w of opposite signs, the point of height
@@ -42,7 +54,6 @@
 
 #include "line_parity.hpp"
 
-#include "bernstein.hpp"
 #include "exact/interval.hpp"
 #include "exact/quadratic.hpp"
 #include "positions.hpp"
@@ -53,10 +64,14 @@
 #include <bit>
 #include <cassert>
 #include <cmath>
+#include <initializer_list>
+#include <iterator>
 #include <limits>
 #include <memory>
+#include <optional>
 #include <utility>
 #include <variant>
+#include <vector>
 
 namespace solid_space::geom2d::detail {
 namespace {
@@ -66,23 +81,29 @@ using HeldSpline = std::shared_ptr<const SplineMeaning>;
 
 constexpr double kInfinity = std::numeric_limits<double>::infinity();
 
-// roots() groups a stretch closer than kGroupFraction * delta to the host.
-constexpr double kGroupFraction = 0.25;
-// The room for the roundings of the threshold: a few operations on doubles.
-constexpr double kSafety = 1.0 - 0x1p-40;
-// The halvings of a span before roots() takes it as it is.
-constexpr int kMaxDepth = 48;
-// A crossing is located on the spline within kLocated * M: above the errors of
-// the interval coefficients, so that few signs need the exact spline.
-constexpr double kLocated = 0x1p-48;
+// A stretch of a spline closer than kBandFraction * delta to the host is one run,
+// and one farther than that by kBandMargin of it is not.
+constexpr double kBandFraction = 0.25;
+constexpr double kBandMargin = 0x1p-6;
+// The error of a crossing (see the top of this file), in parts of M: where it is
+// located on the spline, where the point is evaluated, and the whole.
+constexpr double kLocated = 0x1p-49;
+constexpr double kEvaluated = 0x1.4p-49;
+constexpr double kCrossingError = 0x1.4p-48;
+// The largest speed of an arc, in parts of M, for a parameter to be rounded.
+constexpr double kSlow = 8.0;
+// Two crossings that may be the same are compared with this room, in parts of M,
+// for the roundings of their places.
+constexpr double kPlaceRoom = 0x1p-51;
 // The steps to guess a crossing in doubles before its signs are checked.
 constexpr int kGuessSteps = 24;
-// The most halvings to locate it: more than the doubles of a parameter allow,
-// but for parameters next to zero.
+// The most halvings to locate it: far beyond what the weights of a spline ask.
 constexpr int kMaxHalvings = 200;
 // Around a sample, a stretch of a spline smaller than kNearFraction * delta is
 // not divided further.
 constexpr double kNearFraction = 0.125;
+// The same for data near zero, where delta is no longer a normal double.
+constexpr double kLeastStretch = 0x1p-1000;
 // A sample on a spline counts with the points within kGrowth * delta of it.
 constexpr double kGrowth = 0.25;
 // The first precision of the point chosen between two bounds.
@@ -116,11 +137,6 @@ ExactVector alongOf(const LineMeaning& line) {
 
 bool opposite(Sign a, Sign b) {
     return a != Sign::zero && b != Sign::zero && a != b;
-}
-
-double lowerOf(const Interval& value) {
-    return exact::isKnown(value) ? std::nextafter(value.centre - value.radius, -kInfinity)
-                                 : -kInfinity;
 }
 
 bool splittable(double lower, double upper) {
@@ -180,192 +196,470 @@ ExactPoint crossingOf(const LineMeaning& line, const ExactPoint& near, const Exa
     return point;
 }
 
-// The height over a line along the stretches of a spline: a Bernstein
-// polynomial for h W, with h(p) = U x (p - S) and U the exact vector of the
-// line. On a stretch with the box B, with centre q, it is
-//     U.x (Y - q.y W) - U.y (X - q.x W) + h(q) W,
-// where the subtractions keep the errors of the coefficients to the size of the
-// stretch and h(q) is exact but for one rounding.
+// --- The arcs of a spline over the line -------------------------------------------
+
+Point2 centreOf(const Box& box) {
+    return {(0.5 * box.minX) + (0.5 * box.maxX), (0.5 * box.minY) + (0.5 * box.maxY)};
+}
+
+// a (1 - s) + b s, for the kinds of coefficients below.
+double blend(double a, double b, double s) {
+    return ((1.0 - s) * a) + (s * b);
+}
+
+Interval blend(const Interval& a, const Interval& b, const Interval& s) {
+    return ((exact::intervalOf(1.0) - s) * a) + (s * b);
+}
+
+Dyadic blend(const Dyadic& a, const Dyadic& b, const Dyadic& s) {
+    return a + ((b - a) * s);
+}
+
+ExactControl blend(const ExactControl& a, const ExactControl& b, const Dyadic& s) {
+    return {blend(a.x, b.x, s), blend(a.y, b.y, s), blend(a.w, b.w, s)};
+}
+
+Dyadic middleOf(const Dyadic& a, const Dyadic& b) {
+    return (a + b).timesPowerOfTwo(-1);
+}
+
+ExactControl middleOf(const ExactControl& a, const ExactControl& b) {
+    return {middleOf(a.x, b.x), middleOf(a.y, b.y), middleOf(a.w, b.w)};
+}
+
+// De Casteljau's algorithm: the value at s of the polynomial with these
+// Bernstein coefficients on [0, 1].
+template <typename Value, typename Parameter>
+Value valueAt(std::vector<Value> values, const Parameter& s) {
+    for (std::size_t count = values.size() - 1; count > 0; --count) {
+        for (std::size_t k = 0; k < count; ++k) {
+            values[k] = blend(values[k], values[k + 1], s);
+        }
+    }
+    return values.front();
+}
+
+// The same polynomial on the two halves of [0, 1]: exact, with sums and shifts.
+template <typename Value>
+std::array<std::vector<Value>, 2> halved(std::vector<Value> values) {
+    std::vector<Value> lower;
+    lower.reserve(values.size());
+    lower.push_back(values.front());
+    for (std::size_t count = values.size() - 1; count > 0; --count) {
+        for (std::size_t k = 0; k < count; ++k) {
+            values[k] = middleOf(values[k], values[k + 1]);
+        }
+        lower.push_back(values.front());
+    }
+    return {std::move(lower), std::move(values)};
+}
+
+ExactPoint pointOf(const ExactControl& control) {
+    ExactPoint point;
+    point.rational = {control.x, control.y};
+    point.weight = control.w;
+    return point;
+}
+
+ExactPoint pointAt(const SplineArc& arc, const Dyadic& s) {
+    if (s.isZero()) {
+        return pointOf(arc.controls.front());
+    }
+    if (compare(s, kOne) == Sign::zero) {
+        return pointOf(arc.controls.back());
+    }
+    return pointOf(valueAt(arc.controls, s));
+}
+
+// A node of a path; the point is only needed, and set, at height zero.
+struct Node {
+    ExactPoint point;
+    Sign sign = Sign::zero;
+};
+
+// A point where a spline crosses the line, on the line, within `error` of the
+// exact crossing.
+struct Crossing {
+    ExactPoint point;
+    double error = 0.0;
+};
+
+// A stretch of a spline that holds zeros of the height, between two nodes: a
+// run within the band, a stretch along the line or one where the height is
+// monotone.
+struct Stretch {
+    Node from;
+    Node to;
+    // The place of the two nodes along the side: the number of the arc plus the
+    // parameter along it.
+    Dyadic begin;
+    Dyadic end;
+    bool band = false;
+    // A crossing for each piece with opposite signs at its ends, and each node
+    // of height zero between two pieces of a run.
+    std::vector<Crossing> crossings;
+};
+
+// The height over a line along the arcs of one spline, given in the order of
+// its side. On an arc h W is the polynomial with the Bernstein coefficients
+// U x (A - S W), for its homogeneous control points (A, W), with U the exact
+// vector of the line; h is |U| times the distance.
 class SplineHeight {
 public:
-    SplineHeight(const SplineMeaning& spline, const LineMeaning& line)
-        : m_spline(spline),
-          m_line(line),
-          m_x(exact::intervalOf(Dyadic(line.end.x) - Dyadic(line.start.x))),
-          m_y(exact::intervalOf(Dyadic(line.end.y) - Dyadic(line.start.y))),
-          m_length(lowerOf(exact::squareRoot((m_x * m_x) + (m_y * m_y)))) {}
-
-    // An outcome of roots() with the polynomial it is about.
-    struct Outcome {
-        BernsteinRoot root;
-        BernsteinPolynomial height;
-    };
-
-    // True when the span lies on the line (line_parity.hpp, "A spline").
-    [[nodiscard]] bool along(const SplineArc& arc) const {
-        const auto degree = static_cast<std::size_t>(m_spline.spline.degree);
-        const auto last = m_spline.spans[arc.span].knot;
-        const auto& points = m_spline.spline.controlPoints;
-        for (std::size_t i = last - degree; i <= last; ++i) {
-            if (robust::orient2d(m_line.start, m_line.end, points[i]) != Sign::zero) {
-                return false;
-            }
-        }
-        return true;
+    SplineHeight(const LineMeaning& line, double magnitude)
+        : m_start(exactVector(line.start)),
+          m_along(alongOf(line)),
+          m_length(dot(m_along, m_along)),
+          m_x(exact::intervalOf(m_along.x)),
+          m_y(exact::intervalOf(m_along.y)),
+          m_magnitude(magnitude) {
+        // |U| is at least its largest coordinate.
+        const auto x = m_along.x.abs();
+        const auto y = m_along.y.abs();
+        m_inner = Dyadic(kBandFraction * kRelativeSplineBand) * Dyadic(magnitude) *
+                  (compare(x, y) == Sign::negative ? y : x);
+        m_outer = m_inner * Dyadic(1.0 + kBandMargin);
+        m_band = std::nextafter(m_inner.toDouble(), kInfinity);
     }
 
-    // Intervals of the parameter, in order, that hold every zero of the height
-    // on the arc.
-    [[nodiscard]] std::vector<Outcome> outcomes(const SplineArc& arc) const {
-        struct Task {
-            double from;
-            double to;
-            int depth;
-        };
+    // Adds the stretches of the arc of the given number.
+    void add(const SplineArc& arc, std::size_t index) {
+        auto found = stretchesOf(arc);
+        const auto number = Dyadic::fromInteger(static_cast<std::int64_t>(index));
+        if (arc.backward) {
+            std::ranges::reverse(found);
+        }
+        for (auto& stretch : found) {
+            if (arc.backward) {
+                std::swap(stretch.from, stretch.to);
+                std::swap(stretch.begin, stretch.end);
+                stretch.begin = kOne - stretch.begin;
+                stretch.end = kOne - stretch.end;
+            }
+            stretch.begin += number;
+            stretch.end += number;
+            join(std::move(stretch));
+        }
+    }
 
-        std::vector<Outcome> found;
-        std::vector<Task> tasks{{arc.from, arc.to, 0}};
-        while (!tasks.empty()) {
-            const auto task = tasks.back();
-            tasks.pop_back();
-            const auto coefficients =
-                task.depth == 0 ? arc.coefficients
-                                : stretchCoefficients(m_spline, arc.span, task.from, task.to);
-            const auto height = heightOn(coefficients, task.from, task.to);
-            const auto values = range(height);
-            if (values.lower > 0.0 || values.upper < 0.0) {
+    // In the order of the side; two runs within the band that touch are one.
+    [[nodiscard]] const std::vector<Stretch>& stretches() const { return m_stretches; }
+
+private:
+    // The stretch [start, start + 2^-depth] of an arc, with the coefficients of
+    // h W and of W on it.
+    struct Piece {
+        Dyadic start;
+        std::int64_t depth = 0;
+        std::vector<Dyadic> heights;
+        std::vector<Dyadic> weights;
+
+        [[nodiscard]] Dyadic end() const { return start + kOne.timesPowerOfTwo(-depth); }
+    };
+
+    void join(Stretch next) {
+        if (m_stretches.empty() || !m_stretches.back().band || !next.band ||
+            compare(m_stretches.back().end, next.begin) != Sign::zero) {
+            m_stretches.push_back(std::move(next));
+            return;
+        }
+        auto& run = m_stretches.back();
+        if (run.to.sign == Sign::zero) {
+            run.crossings.push_back({run.to.point, 0.0});
+        }
+        std::ranges::move(next.crossings, std::back_inserter(run.crossings));
+        run.to = std::move(next.to);
+        run.end = std::move(next.end);
+    }
+
+    [[nodiscard]] std::vector<Stretch> stretchesOf(const SplineArc& arc) const {
+        const auto quick = intervalsOf(arc);
+        const int first = beyond(quick.front());
+        const int last = beyond(quick.back());
+        if (first != 0 &&
+            std::ranges::all_of(quick, [&](const Interval& c) { return beyond(c) == first; })) {
+            return {};
+        }
+        if (first * last < 0 && isMonotone(quick)) {
+            Stretch crossed;
+            crossed.from.sign = first > 0 ? Sign::positive : Sign::negative;
+            crossed.to.sign = last > 0 ? Sign::positive : Sign::negative;
+            crossed.end = kOne;
+            crossed.crossings.push_back(crossingAt(arc, zeroOf(arc, quick)));
+            return {std::move(crossed)};
+        }
+        Piece whole;
+        whole.heights = heightsOf(arc);
+        if (std::ranges::all_of(whole.heights, [](const Dyadic& c) { return c.isZero(); })) {
+            // Along the line: a leg between two nodes of height zero.
+            Stretch along;
+            along.from.point = pointAt(arc, {});
+            along.to.point = pointAt(arc, kOne);
+            along.end = kOne;
+            return {std::move(along)};
+        }
+        for (const auto& control : arc.controls) {
+            whole.weights.push_back(control.w);
+        }
+        return divided(arc, std::move(whole));
+    }
+
+    // The stretches of an arc that the intervals do not settle. A piece ends
+    // the division
+    // - when it lies within m_outer of the line: it belongs to a run;
+    // - when it is clear on one side: all its coefficients have one sign and an
+    //   end is not within m_inner. It has no zero, and it ends a run;
+    // - when only its first or its last coefficient is zero, and it would be
+    //   clear without it: that end alone;
+    // - when the height is monotone between two ends not within m_inner with
+    //   opposite signs: one crossing.
+    // As a piece shrinks its coefficients tend to one value of h W, and since
+    // m_inner < m_outer it comes to one of the first two cases: the division
+    // ends. A piece in a run is settled at once, however long it is. All is
+    // exact, so the runs depend on the points of the arc alone, but where the
+    // height has an extreme between the two bounds.
+    [[nodiscard]] std::vector<Stretch> divided(const SplineArc& arc, Piece whole) const {
+        std::vector<Stretch> found;
+        std::vector<Piece> pending;
+        pending.push_back(std::move(whole));
+        while (!pending.empty()) {
+            const Piece piece = std::move(pending.back());
+            pending.pop_back();
+            if (isWithin(piece)) {
+                found.push_back(stretchOf(arc, piece));
+                found.back().band = true;
                 continue;
             }
-            // Along a line |h| = |U| times the distance: below the threshold
-            // the stretch is closer than kGroupFraction * delta.
-            double weight = kInfinity;
-            double radius = 0.0;
-            for (const auto& c : coefficients) {
-                weight = std::min(weight, lowerOf(c.w));
+            const auto& c = piece.heights;
+            const Sign first = c.front().sign();
+            const Sign last = c.back().sign();
+            const bool farFirst = isFar(c.front(), piece.weights.front());
+            const bool farLast = isFar(c.back(), piece.weights.back());
+            if (farFirst || farLast) {
+                const Sign side = farFirst ? first : last;
+                const bool clear = std::all_of(c.begin() + 1, c.end() - 1, [side](const Dyadic& v) {
+                    return v.sign() == side;
+                });
+                if (clear && first == side && last == side) {
+                    continue;
+                }
+                if (clear && (first == Sign::zero || last == Sign::zero)) {
+                    const bool atFirst = first == Sign::zero;
+                    found.push_back(nodeOf(arc, atFirst ? piece.start : piece.end()));
+                    (atFirst ? found.back().to : found.back().from).sign = side;
+                    continue;
+                }
+                if (farFirst && farLast && opposite(first, last) && isMonotone(c)) {
+                    found.push_back(stretchOf(arc, piece));
+                    continue;
+                }
             }
-            for (const auto& c : height.coefficients()) {
-                radius = std::max(radius, exact::isKnown(c) ? c.radius : kInfinity);
-            }
-            const double bound = kGroupFraction * kRelativeSplineBand * m_spline.magnitude *
-                                 m_length * weight * kSafety;
-            const double threshold = std::isfinite(bound) && bound > 0.0 ? bound : 0.0;
-            // roots() ends at once on a clear crossing. On a stretch in the
-            // band it does only when the errors are well below the threshold:
-            // they shrink with the stretch.
-            if (!clearCrossing(height) && !(4.0 * radius < threshold) && task.depth < kMaxDepth &&
-                splittable(task.from, task.to)) {
-                const double middle = task.from + (0.5 * (task.to - task.from));
-                tasks.push_back({middle, task.to, task.depth + 1});
-                tasks.push_back({task.from, middle, task.depth + 1});
-                continue;
-            }
-            for (const auto& root : roots(height, threshold)) {
-                found.push_back({root, height});
-            }
+            auto heights = halved(c);
+            auto weights =
+                arc.rational ? halved(piece.weights) : std::array{piece.weights, piece.weights};
+            const auto depth = piece.depth + 1;
+            pending.push_back({piece.start + kOne.timesPowerOfTwo(-depth), depth,
+                               std::move(heights[1]), std::move(weights[1])});
+            pending.push_back({piece.start, depth, std::move(heights[0]), std::move(weights[0])});
         }
         return found;
     }
 
-    // The exact sign of the height at u, from the interval when it decides.
-    [[nodiscard]] Sign signAt(double u, const BernsteinPolynomial& height) const {
-        if (const auto sign = exact::certainSign(valueAt(height, u))) {
-            return *sign;
-        }
-        return lineSign(m_line, exactPointAt(m_spline, u));
+    // A point at height zero, as a run. The caller sets the sign of the height
+    // on the side where the arc leaves it.
+    [[nodiscard]] static Stretch nodeOf(const SplineArc& arc, const Dyadic& s) {
+        Stretch node;
+        node.from.point = pointAt(arc, s);
+        node.to = node.from;
+        node.begin = s;
+        node.end = s;
+        node.band = true;
+        return node;
     }
 
-    // A parameter where the height crosses zero in an outcome with opposite
-    // signs at its ends, `before` at the lower one.
-    [[nodiscard]] double crossingIn(const Outcome& outcome, Sign before, double speed) const {
-        const double fine = (kLocated * m_spline.magnitude) / speed;
-        const double reach = std::isfinite(fine) ? fine : 0.0;
-        // A guess with opposite signs within reach on its two sides will do.
-        const double guess = guessIn(outcome, before, reach);
-        const double below = std::max(outcome.root.lower, guess - reach);
-        const double above = std::min(outcome.root.upper, guess + reach);
-        if ((below == outcome.root.lower || signAt(below, outcome.height) == before) &&
-            (above == outcome.root.upper || opposite(before, signAt(above, outcome.height)))) {
-            return guess;
+    // A piece between its two nodes, with its crossing if it has one.
+    [[nodiscard]] Stretch stretchOf(const SplineArc& arc, const Piece& piece) const {
+        Stretch stretch;
+        stretch.begin = piece.start;
+        stretch.end = piece.end();
+        stretch.from.sign = piece.heights.front().sign();
+        stretch.to.sign = piece.heights.back().sign();
+        if (stretch.from.sign == Sign::zero) {
+            stretch.from.point = pointAt(arc, stretch.begin);
         }
-        const double width = 2.0 * reach;
-        const auto root = narrowed(outcome.height, outcome.root, width);
-        double lower = root.lower;
-        double upper = root.upper;
-        for (int i = 0; i < kMaxHalvings && upper - lower > width && splittable(lower, upper);
-             ++i) {
-            const double middle = lower + (0.5 * (upper - lower));
-            const auto sign = signAt(middle, outcome.height);
-            if (sign == Sign::zero) {
-                return middle;
-            }
-            (sign == before ? lower : upper) = middle;
+        if (stretch.to.sign == Sign::zero) {
+            stretch.to.point = pointAt(arc, stretch.end);
         }
-        return lower + (0.5 * (upper - lower));
+        if (opposite(stretch.from.sign, stretch.to.sign)) {
+            const auto depth = static_cast<int>(std::min<std::int64_t>(piece.depth, kMaxHalvings));
+            const auto s = zeroIn(piece.heights, std::ldexp(reachOn(arc), depth));
+            stretch.crossings.push_back(
+                crossingAt(arc, piece.start + s.timesPowerOfTwo(-piece.depth)));
+        }
+        return stretch;
     }
 
-    // The point of the line at the foot of C(u), rounded along the line but
-    // exactly on it: S + t U / m, with t the rounded foot and m the largest
-    // coordinate of U.
-    [[nodiscard]] ExactPoint footAt(double u) const {
-        const auto point = derivativesAt(m_spline, u, 0, SpanSide::after).front();
-        const Point2 start = m_line.start;
-        const double dx = m_line.end.x - start.x;
-        const double dy = m_line.end.y - start.y;
-        const double size = std::max(std::fabs(dx), std::fabs(dy));
-        const double ux = dx / size;
-        const double uy = dy / size;
-        const double t = (((point.x.centre - start.x) * ux) + ((point.y.centre - start.y) * uy)) /
-                         ((ux * ux) + (uy * uy));
-        ExactPoint foot;
-        foot.weight = Dyadic(size);
-        foot.rational =
-            plus(scaled(exactVector(start), foot.weight), scaled(alongOf(m_line), Dyadic(t)));
-        return foot;
-    }
-
-private:
-    // True when the height certainly has opposite signs at the two ends and is
-    // certainly monotone between them, since its coefficients are.
-    [[nodiscard]] static bool clearCrossing(const BernsteinPolynomial& height) {
-        const auto coefficients = height.coefficients();
-        const auto first = exact::certainSign(coefficients.front());
-        const auto last = exact::certainSign(coefficients.back());
-        if (!first || !last || !opposite(*first, *last)) {
-            return false;
-        }
-        for (std::size_t i = 1; i < coefficients.size(); ++i) {
-            if (exact::certainSign(coefficients[i] - coefficients[i - 1]) != last) {
+    [[nodiscard]] bool isWithin(const Piece& piece) const {
+        for (std::size_t i = 0; i < piece.heights.size(); ++i) {
+            if (compare(piece.heights[i].abs(), m_outer * piece.weights[i]) != Sign::negative) {
                 return false;
             }
         }
         return true;
     }
 
-    // An approximate crossing in the interval of the outcome: Newton steps on
-    // the centres of the coefficients, kept within a bracket and replaced by
-    // its middle where they leave it. Not certified.
-    [[nodiscard]] static double guessIn(const Outcome& outcome, Sign before, double reach) {
-        const auto coefficients = outcome.height.coefficients();
-        const double start = outcome.height.lower();
-        const double length = outcome.height.upper() - start;
-        const auto degree = static_cast<double>(outcome.height.degree());
-        double lower = outcome.root.lower;
-        double upper = outcome.root.upper;
-        double guess = lower + (0.5 * (upper - lower));
-        std::vector<double> values(coefficients.size());
+    [[nodiscard]] bool isFar(const Dyadic& height, const Dyadic& weight) const {
+        return compare(height.abs(), m_inner * weight) != Sign::negative;
+    }
+
+    // 1 or -1 when a coefficient is certainly beyond m_inner, for a weight of at
+    // most one, on that side; 0 otherwise.
+    [[nodiscard]] int beyond(const Interval& c) const {
+        if (!exact::isKnown(c) ||
+            !(std::nextafter(std::fabs(c.centre) - c.radius, -kInfinity) > m_band)) {
+            return 0;
+        }
+        return c.centre > 0.0 ? 1 : -1;
+    }
+
+    [[nodiscard]] static bool isMonotone(const std::vector<Interval>& c) {
+        const auto way = c.back().centre > c.front().centre ? Sign::positive : Sign::negative;
+        for (std::size_t i = 1; i < c.size(); ++i) {
+            if (exact::certainSign(c[i] - c[i - 1]) != way) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    [[nodiscard]] static bool isMonotone(const std::vector<Dyadic>& c) {
+        const auto way = compare(c.back(), c.front());
+        for (std::size_t i = 1; i < c.size(); ++i) {
+            if (opposite(compare(c[i], c[i - 1]), way)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    // The coefficients of h W, for weights of at most one. With q the centre of
+    // the box of the arc,
+    //     h W = U.x (Y - q.y W) - U.y (X - q.x W) + h(q) W,
+    // where the subtractions keep the errors to the size of the arc and h(q) is
+    // exact but for one rounding.
+    [[nodiscard]] std::vector<Interval> intervalsOf(const SplineArc& arc) const {
+        const Point2 centre = centreOf(arc.box);
+        const auto base = exact::intervalOf(cross(m_along, minus(exactVector(centre), m_start)));
+        const auto centreX = exact::intervalOf(centre.x);
+        const auto centreY = exact::intervalOf(centre.y);
+        std::vector<Interval> heights;
+        heights.reserve(arc.coefficients.size());
+        for (const auto& c : arc.coefficients) {
+            const auto x = c.x - (centreX * c.w);
+            const auto y = c.y - (centreY * c.w);
+            heights.push_back(((m_x * y) - (m_y * x)) + (base * c.w));
+        }
+        return heights;
+    }
+
+    // The same, exact and for the weights of the control points.
+    [[nodiscard]] std::vector<Dyadic> heightsOf(const SplineArc& arc) const {
+        std::vector<Dyadic> heights;
+        heights.reserve(arc.controls.size());
+        for (const auto& control : arc.controls) {
+            heights.push_back(cross(m_along, {control.x - (m_start.x * control.w),
+                                              control.y - (m_start.y * control.w)}));
+        }
+        return heights;
+    }
+
+    // Two parameters of the arc at most this far apart give two points at most
+    // kLocated * M apart.
+    [[nodiscard]] double reachOn(const SplineArc& arc) const {
+        return (kLocated * m_magnitude) / arc.speed;
+    }
+
+    // A parameter within reachOn() of a zero of the height, on an arc with
+    // opposite signs at its ends.
+    [[nodiscard]] Dyadic zeroOf(const SplineArc& arc, const std::vector<Interval>& quick) const {
+        const double reach = reachOn(arc);
+        std::vector<double> centres(quick.size());
+        std::ranges::transform(quick, centres.begin(), [](const Interval& c) { return c.centre; });
+        std::vector<Dyadic> heights;
+        const auto signAt = [&](double s) {
+            if (const auto sign = exact::certainSign(valueAt(quick, exact::intervalOf(s)))) {
+                return *sign;
+            }
+            if (heights.empty()) {
+                heights = heightsOf(arc);
+            }
+            return valueAt(heights, Dyadic(s)).sign();
+        };
+        if (const auto guess = checkedGuess(centres, reach, signAt)) {
+            return Dyadic(*guess);
+        }
+        return bisected(heightsOf(arc), reach);
+    }
+
+    // The same on [0, 1], from exact coefficients.
+    [[nodiscard]] static Dyadic zeroIn(const std::vector<Dyadic>& heights, double reach) {
+        Dyadic largest;
+        for (const auto& c : heights) {
+            const auto size = c.abs();
+            if (compare(size, largest) == Sign::positive) {
+                largest = size;
+            }
+        }
+        std::vector<double> centres(heights.size());
+        std::ranges::transform(heights, centres.begin(), [&largest](const Dyadic& c) {
+            return quotientToDouble(c, largest);
+        });
+        const auto signAt = [&heights](double s) {
+            return valueAt(heights, Dyadic(s)).sign();
+        };
+        if (const auto guess = checkedGuess(centres, reach, signAt)) {
+            return Dyadic(*guess);
+        }
+        return bisected(heights, reach);
+    }
+
+    // A guess, when a zero lies within reach of it: the signs on its two sides,
+    // or at an end of [0, 1] before them, are opposite.
+    template <typename SignAt>
+    [[nodiscard]] static std::optional<double> checkedGuess(const std::vector<double>& centres,
+                                                            double reach, SignAt signAt) {
+        const double guess = guessOf(centres, reach);
+        const auto before = centres.front() > 0.0 ? Sign::positive : Sign::negative;
+        const double below = guess - reach;
+        const double above = guess + reach;
+        if ((below <= 0.0 || signAt(below) == before) &&
+            (above >= 1.0 || signAt(above) != before)) {
+            return guess;
+        }
+        return std::nullopt;
+    }
+
+    // An approximate zero in [0, 1] between opposite signs: Newton steps kept
+    // within a bracket, and replaced by its middle where they leave it. Not
+    // certified.
+    [[nodiscard]] static double guessOf(const std::vector<double>& centres, double reach) {
+        const auto degree = static_cast<double>(centres.size() - 1);
+        const bool positive = centres.front() > 0.0;
+        double lower = 0.0;
+        double upper = 1.0;
+        double guess = 0.5;
+        std::vector<double> values(centres.size());
         for (int i = 0; i < kGuessSteps && upper - lower > reach; ++i) {
-            const double s = (guess - start) / length;
-            std::ranges::transform(coefficients, values.begin(),
-                                   [](const Interval& c) { return c.centre; });
+            values = centres;
             double slope = 0.0;
             for (std::size_t count = values.size() - 1; count > 0; --count) {
-                slope = degree * (values[1] - values[0]) / length;
+                slope = degree * (values[1] - values[0]);
                 for (std::size_t k = 0; k < count; ++k) {
-                    values[k] = ((1.0 - s) * values[k]) + (s * values[k + 1]);
+                    values[k] = blend(values[k], values[k + 1], guess);
                 }
             }
             const double value = values[0];
-            ((value > 0.0) == (before == Sign::positive) ? lower : upper) = guess;
+            ((value > 0.0) == positive ? lower : upper) = guess;
             const double next = guess - (value / slope);
             const double last = guess;
             guess = lower < next && next < upper ? next : lower + (0.5 * (upper - lower));
@@ -376,31 +670,70 @@ private:
         return guess;
     }
 
-    [[nodiscard]] BernsteinPolynomial heightOn(std::span<const HomogeneousInterval> coefficients,
-                                               double from, double to) const {
-        const auto box = boxOfControls(coefficients);
-        const bool finite = std::isfinite(box.minX) && std::isfinite(box.minY) &&
-                            std::isfinite(box.maxX) && std::isfinite(box.maxY);
-        const Point2 centre = finite ? Point2{(0.5 * box.minX) + (0.5 * box.maxX),
-                                              (0.5 * box.minY) + (0.5 * box.maxY)}
-                                     : Point2{};
-        const auto base = exact::intervalOf(
-            cross(alongOf(m_line), minus(exactVector(centre), exactVector(m_line.start))));
-        std::vector<Interval> heights;
-        heights.reserve(coefficients.size());
-        for (const auto& c : coefficients) {
-            const auto x = c.x - (exact::intervalOf(centre.x) * c.w);
-            const auto y = c.y - (exact::intervalOf(centre.y) * c.w);
-            heights.push_back(((m_x * y) - (m_y * x)) + (base * c.w));
+    // Halvings of the exact coefficients, which keep opposite signs at the
+    // ends: no double limits how close two parameters may be.
+    [[nodiscard]] static Dyadic bisected(std::vector<Dyadic> heights, double reach) {
+        const Sign before = heights.front().sign();
+        Dyadic lower;
+        double width = 0.5;
+        for (std::int64_t depth = 1;; ++depth) {
+            auto halves = halved(std::move(heights));
+            const auto middle = lower + kOne.timesPowerOfTwo(-depth);
+            const Sign sign = halves[0].back().sign();
+            if (sign == Sign::zero || width <= reach || depth >= kMaxHalvings) {
+                return middle;
+            }
+            if (sign == before) {
+                lower = middle;
+            }
+            heights = std::move(halves.at(sign == before ? 1 : 0));
+            width *= 0.5;
         }
-        return {from, to, std::move(heights)};
     }
 
-    const SplineMeaning& m_spline;
-    const LineMeaning& m_line;
+    // The foot on the line of C(s), rounded (see the top of this file).
+    [[nodiscard]] Crossing crossingAt(const SplineArc& arc, const Dyadic& s) const {
+        const auto offset = minus(exactVector(roundedAt(arc, s)), m_start);
+        Crossing crossing;
+        crossing.point.rational =
+            plus(scaled(m_start, m_length), scaled(m_along, dot(offset, m_along)));
+        crossing.point.weight = m_length;
+        crossing.error = kCrossingError * m_magnitude;
+        return crossing;
+    }
+
+    [[nodiscard]] Point2 roundedAt(const SplineArc& arc, const Dyadic& s) const {
+        if (arc.speed <= kSlow * m_magnitude) {
+            const auto at = exact::intervalOf(s.toDouble());
+            const auto coordinate = [&](Interval HomogeneousInterval::*member) {
+                std::vector<Interval> values(arc.coefficients.size());
+                std::ranges::transform(arc.coefficients, values.begin(), member);
+                return valueAt(std::move(values), at);
+            };
+            auto x = coordinate(&HomogeneousInterval::x);
+            auto y = coordinate(&HomogeneousInterval::y);
+            if (arc.rational) {
+                const auto weight = coordinate(&HomogeneousInterval::w);
+                x = exact::quotient(x, weight);
+                y = exact::quotient(y, weight);
+            }
+            if (x.radius + y.radius <= kEvaluated * m_magnitude) {
+                return {x.centre, y.centre};
+            }
+        }
+        return nearestPoint(pointAt(arc, s));
+    }
+
+    ExactVector m_start;
+    ExactVector m_along;
+    Dyadic m_length;
     Interval m_x;
     Interval m_y;
-    double m_length;
+    double m_magnitude;
+    double m_band = 0.0;
+    Dyadic m_inner;
+    Dyadic m_outer;
+    std::vector<Stretch> m_stretches;
 };
 
 // The whole ellipse, for meetEllipseLine().
@@ -424,7 +757,7 @@ public:
             const auto second = signOf(side.second);
             addLeg(side.first, first, side.second, second);
             if (opposite(first, second)) {
-                cross(meet(Carrier{m_line}, Carrier{*line}).points[0].point, false);
+                cross(meet(Carrier{m_line}, Carrier{*line}).points[0].point);
             }
         } else if (const auto* spline = std::get_if<HeldSpline>(&side.carrier)) {
             addSpline(side, **spline);
@@ -446,9 +779,8 @@ public:
             touch(exactPoint(m_line.end));
             m_cuts.back().end = true;
         }
-        std::ranges::stable_sort(m_cuts, [this](const Flip& a, const Flip& b) {
-            return compareAlong(m_host, a.cut.point, b.cut.point) == Sign::negative;
-        });
+        sort();
+        settle();
         LineParts parts;
         bool left = false;
         bool right = false;
@@ -486,6 +818,8 @@ private:
         LineCut cut;
         bool left = false;
         bool right = false;
+        // The error of a rounded cut; zero for an exact one.
+        double error = 0.0;
         bool start = false;
         bool end = false;
     };
@@ -501,8 +835,8 @@ private:
 
     void touch(ExactPoint point) { m_cuts.push_back({{std::move(point), false}, false, false}); }
 
-    void cross(ExactPoint point, bool rounded) {
-        m_cuts.push_back({{std::move(point), rounded}, true, true});
+    void cross(ExactPoint point, double error = 0.0) {
+        m_cuts.push_back({{std::move(point), error > 0.0}, true, true, error});
     }
 
     // A leg leaves (or reaches) a node of height zero toward heights of the
@@ -542,7 +876,7 @@ private:
         const auto atOther = signOf(other);
         addLeg(plain, atPlain, other, atOther);
         if (opposite(atPlain, atOther)) {
-            cross(crossingOf(m_line, plain, other), false);
+            cross(crossingOf(m_line, plain, other));
         }
     }
 
@@ -575,7 +909,7 @@ private:
                 if (count == 1) {
                     touch(point);
                 } else {
-                    cross(point, false);
+                    cross(point);
                 }
                 continue;
             }
@@ -591,55 +925,96 @@ private:
     }
 
     void addSpline(const LoopSide& side, const SplineMeaning& spline) {
-        const SplineHeight height(spline, m_line);
+        SplineHeight height(m_line, spline.magnitude);
+        for (std::size_t i = 0; i < side.arcs.size(); ++i) {
+            if (!apart(m_line, side.arcs[i].box)) {
+                height.add(side.arcs[i], i);
+            }
+        }
         Node last{side.first, signOf(side.first)};
-        for (const auto& arc : side.arcs) {
-            if (apart(m_line, arc.box)) {
-                continue;
+        for (const auto& stretch : height.stretches()) {
+            step(last, stretch.from);
+            if (opposite(stretch.from.sign, stretch.to.sign)) {
+                // The first one along the host, whichever way the run goes.
+                const auto& crossing = *std::ranges::min_element(
+                    stretch.crossings, [this](const Crossing& a, const Crossing& b) {
+                        return compareAlong(m_host, a.point, b.point) == Sign::negative;
+                    });
+                cross(crossing.point, crossing.error);
             }
-            if (height.along(arc)) {
-                // No height between the last node and the start of the arc is
-                // zero, unless the last node is that start.
-                step(last, Node{exactPointAt(spline, arc.from), Sign::zero});
-                step(last, Node{exactPointAt(spline, arc.to), Sign::zero});
-                continue;
-            }
-            for (const auto& outcome : height.outcomes(arc)) {
-                step(last, nodeAt(spline, height, outcome, outcome.root.lower));
-                const auto before = last.sign;
-                auto next = nodeAt(spline, height, outcome, outcome.root.upper);
-                if (opposite(before, next.sign)) {
-                    cross(height.footAt(height.crossingIn(outcome, before, arc.speed)), true);
-                }
-                step(last, std::move(next));
-            }
+            step(last, stretch.to);
         }
         step(last, Node{side.second, signOf(side.second)});
     }
 
-    // A node of a spline; the point is only needed, and set, at height zero.
-    struct Node {
-        ExactPoint point;
-        Sign sign = Sign::zero;
-    };
-
-    static Node nodeAt(const SplineMeaning& spline, const SplineHeight& height,
-                       const SplineHeight::Outcome& outcome, double u) {
-        Node node;
-        node.sign = height.signAt(u, outcome.height);
-        if (node.sign == Sign::zero) {
-            node.point = exactPointAt(spline, u);
-        }
-        return node;
-    }
-
     // Two consecutive nodes of height zero are the same point or lie in one
     // stretch along the host or within its band: a node of height zero is an
-    // end of the side or of an outcome, the outcomes hold every zero of the
-    // closed arcs, so the outcome that follows starts at that same node.
-    void step(Node& last, Node next) {
+    // end of the side or of a stretch, the stretches hold every zero of the
+    // closed arcs, so the one that follows starts at that same node.
+    void step(Node& last, const Node& next) {
         addLeg(last.point, last.sign, next.point, next.sign);
-        last = std::move(next);
+        last = next;
+    }
+
+    // Moves the crossings that may be the same to one place (see the top of
+    // this file). The cuts are in order along the host, and again at the end.
+    // The ones with the smaller errors are settled first, so the exact ones
+    // stay where they are.
+    void settle() {
+        std::vector<std::size_t> order;
+        std::vector<Point2> places;
+        double widest = 0.0;
+        places.reserve(m_cuts.size());
+        for (std::size_t i = 0; i < m_cuts.size(); ++i) {
+            places.push_back(nearestPoint(m_cuts[i].cut.point));
+            widest = std::max(widest, m_cuts[i].error);
+            if (m_cuts[i].cut.rounded) {
+                order.push_back(i);
+            }
+        }
+        if (order.empty()) {
+            return;
+        }
+        std::ranges::stable_sort(order, [this](std::size_t a, std::size_t b) {
+            return m_cuts[a].error < m_cuts[b].error;
+        });
+        std::vector<bool> settled(m_cuts.size());
+        for (std::size_t i = 0; i < m_cuts.size(); ++i) {
+            settled[i] = !m_cuts[i].cut.rounded;
+        }
+        for (const std::size_t i : order) {
+            const double own = m_cuts[i].error * (1.0 + (kPlaceRoom / kCrossingError));
+            std::optional<std::size_t> nearest;
+            double least = kInfinity;
+            // False when k, and all those beyond it, are too far.
+            const auto look = [&](std::size_t k) {
+                const double dx = places[k].x - places[i].x;
+                const double dy = places[k].y - places[i].y;
+                const double distance = std::sqrt((dx * dx) + (dy * dy));
+                if (settled[k] && distance <= own + m_cuts[k].error && distance < least) {
+                    least = distance;
+                    nearest = k;
+                }
+                return distance <= own + (4.0 * widest);
+            };
+            for (std::size_t k = i; k > 0 && look(k - 1); --k) {
+            }
+            for (std::size_t k = i + 1; k < m_cuts.size() && look(k); ++k) {
+            }
+            settled[i] = true;
+            if (nearest) {
+                m_cuts[i].cut = m_cuts[*nearest].cut;
+                m_cuts[i].error = m_cuts[*nearest].error;
+                places[i] = places[*nearest];
+            }
+        }
+        sort();
+    }
+
+    void sort() {
+        std::ranges::stable_sort(m_cuts, [this](const Flip& a, const Flip& b) {
+            return compareAlong(m_host, a.cut.point, b.cut.point) == Sign::negative;
+        });
     }
 
     LineMeaning m_line;
@@ -683,14 +1058,25 @@ struct Sample {
     [[nodiscard]] bool leftOf(const Box& box) const { return box.minX > around.maxX; }
 
     [[nodiscard]] bool touches(const Box& box) const { return !misses(box) && !leftOf(box); }
-
-    [[nodiscard]] std::array<Point2, 4> corners() const {
-        return {{{around.minX, around.minY},
-                 {around.maxX, around.minY},
-                 {around.maxX, around.maxY},
-                 {around.minX, around.maxY}}};
-    }
 };
+
+// Counterclockwise.
+std::array<Point2, 4> cornersOf(const Box& box) {
+    return {
+        {{box.minX, box.minY}, {box.maxX, box.minY}, {box.maxX, box.maxY}, {box.minX, box.maxY}}};
+}
+
+// The centre of a circle or an ellipse.
+ExactPoint centreOfCarrier(const SideCarrier& carrier) {
+    ExactPoint centre;
+    if (const auto* circle = std::get_if<CircleSupport>(&carrier)) {
+        centre.rational = {circle->centerX, circle->centerY};
+        centre.weight = circle->weight;
+    } else {
+        centre.rational = std::get<EllipseSupport>(carrier).center;
+    }
+    return centre;
+}
 
 Passage passGap(const Sample& sample, const Box& box, const ExactPoint& a, const ExactPoint& b) {
     if (sample.misses(box)) {
@@ -733,7 +1119,7 @@ bool meetsArc(const Sample& sample, const LoopSide& side) {
     if (within(sample.around, side.first)) {
         return true;
     }
-    const auto corners = sample.corners();
+    const auto corners = cornersOf(sample.around);
     for (std::size_t i = 0; i < corners.size(); ++i) {
         const LineMeaning edge{corners.at(i), corners.at((i + 1) % corners.size())};
         if (edge.start.x == edge.end.x && edge.start.y == edge.end.y) {
@@ -771,11 +1157,8 @@ Sign outsideSign(const SideCarrier& carrier, const ExactPoint& point) {
 // True on the left of the diameter through the lowest and the highest point of
 // the carrier: F(major.y, minor.y) is the direction of the highest one.
 bool leftOfDiameter(const SideCarrier& carrier, const ExactPoint& point) {
-    if (const auto* circle = std::get_if<CircleSupport>(&carrier)) {
-        ExactPoint centre;
-        centre.rational = {circle->centerX, circle->centerY};
-        centre.weight = circle->weight;
-        return compareX(point, centre) == Sign::negative;
+    if (std::holds_alternative<CircleSupport>(carrier)) {
+        return compareX(point, centreOfCarrier(carrier)) == Sign::negative;
     }
     const auto& ellipse = std::get<EllipseSupport>(carrier);
     const auto up =
@@ -819,54 +1202,42 @@ Passage passArc(const Sample& sample, const LoopSide& side) {
 }
 
 Passage passSpline(const Sample& sample, const SplineMeaning& spline, const LoopSide& side) {
-    const auto belowAt = [&](std::size_t span, double u) {
-        if (const auto known = approximationOf(sample.point)) {
-            const auto point =
-                blossom(spline, span,
-                        std::vector<double>(static_cast<std::size_t>(spline.spline.degree), u), 0);
-            if (const auto sign =
-                    exact::certainSign(exact::quotient(point.y, point.w) - known->y)) {
-                return *sign == Sign::positive;
-            }
-        }
-        return sample.below(exactPointAt(spline, u));
-    };
-
-    struct Task {
-        std::size_t span;
-        double from;
-        double to;
-        Box box;
-    };
-
     const double magnitude =
         std::max({spline.magnitude, std::fabs(sample.around.minX), std::fabs(sample.around.maxX),
                   std::fabs(sample.around.minY), std::fabs(sample.around.maxY)});
-    const double least = kNearFraction * kRelativeSplineBand * magnitude;
-    std::vector<Task> tasks;
-    tasks.reserve(side.arcs.size());
-    for (const auto& arc : side.arcs) {
-        tasks.push_back({arc.span, arc.from, arc.to, arc.box});
-    }
+    const double least = std::max(kNearFraction * kRelativeSplineBand * magnitude, kLeastStretch);
     bool odd = false;
-    while (!tasks.empty()) {
-        const auto task = tasks.back();
-        tasks.pop_back();
-        if (sample.misses(task.box)) {
-            continue;
+    // The stretches still to be divided, each by its exact control points: the
+    // halves shrink to a point whatever the knots, so the division ends.
+    std::vector<std::vector<ExactControl>> pending;
+    // False when the stretch in the box is too small to be divided.
+    const auto pass = [&](const std::vector<ExactControl>& controls, const Box& box) {
+        if (sample.misses(box)) {
+            return true;
         }
-        if (sample.leftOf(task.box)) {
-            odd = odd != (belowAt(task.span, task.from) != belowAt(task.span, task.to));
-            continue;
+        if (sample.leftOf(box)) {
+            odd = odd != (sample.below(pointOf(controls.front())) !=
+                          sample.below(pointOf(controls.back())));
+            return true;
         }
-        const double size = std::max(task.box.maxX - task.box.minX, task.box.maxY - task.box.minY);
-        if (size <= least || !splittable(task.from, task.to)) {
+        if (std::max(box.maxX - box.minX, box.maxY - box.minY) <= least) {
+            return false;
+        }
+        pending.push_back(controls);
+        return true;
+    };
+    for (const auto& arc : side.arcs) {
+        if (!pass(arc.controls, arc.box)) {
             return Passage::near;
         }
-        const double middle = task.from + (0.5 * (task.to - task.from));
-        for (const auto& [from, to] : {std::pair{task.from, middle}, std::pair{middle, task.to}}) {
-            tasks.push_back({task.span, from, to,
-                             boxOfControls(stretchCoefficients(spline, task.span, from, to))});
+        while (!pending.empty()) {
+            const auto halves = halved(std::move(pending.back()));
+            pending.pop_back();
+            for (const auto& half : halves) {
+                if (!pass(half, boxOfControls(half))) {
+                    return Passage::near;
+                }
+            }
         }
     }
     return passageOf(odd);
@@ -907,14 +1278,6 @@ Passage passSide(const Sample& sample, const LoopSides& loop, const LoopSide& si
 
 // --- A point strictly between two bounds -----------------------------------------
 
-Point2 centreOf(const Box& box) {
-    return {(0.5 * box.minX) + (0.5 * box.maxX), (0.5 * box.minY) + (0.5 * box.maxY)};
-}
-
-bool share(const Box& a, const Box& b) {
-    return a.minX <= b.maxX && b.minX <= a.maxX && a.minY <= b.maxY && b.minY <= a.maxY;
-}
-
 // The number (rational + radical sqrt(radicand)) / weight along a line, a
 // distance from its start times the length of its vector.
 struct LineNumber {
@@ -938,12 +1301,40 @@ public:
     explicit LineChooser(const LineMeaning& line)
         : m_start(exactVector(line.start)), m_along(alongOf(line)) {}
 
-    [[nodiscard]] Bound boundOf(const CurveBound& bound) const {
+    // Two numbers, in order, with the bound between them: the ends of the
+    // stretch of the line in a box, or the point itself.
+    struct Range {
+        Bound low;
+        Bound high;
+    };
+
+    // Nothing when the line does not meet the box, against what a bound is.
+    [[nodiscard]] std::optional<Range> rangeOf(const CurveBound& bound) const {
         const auto* box = std::get_if<Box>(&bound);
-        const auto point =
-            box != nullptr ? exactPoint(centreOf(*box)) : std::get<ExactPoint>(bound);
-        return {dot(minus(point.rational, scaled(m_start, point.weight)), m_along),
-                dot(point.radical, m_along), point.radicand, point.weight};
+        if (box == nullptr) {
+            const auto& point = std::get<ExactPoint>(bound);
+            const Bound number{dot(minus(point.rational, scaled(m_start, point.weight)), m_along),
+                               dot(point.radical, m_along), point.radicand, point.weight};
+            return Range{number, number};
+        }
+        std::optional<Range> range;
+        if (!clip(range, m_start.x, m_along.x, box->minX, box->maxX) ||
+            !clip(range, m_start.y, m_along.y, box->minY, box->maxY)) {
+            return std::nullopt;
+        }
+        return range;
+    }
+
+    // The two numbers between two bounds, nothing when they may be the same.
+    [[nodiscard]] static std::optional<std::pair<Bound, Bound>> gapOf(const Range& a,
+                                                                      const Range& b) {
+        if (compareNumbers(a.high, b.low) == Sign::negative) {
+            return std::pair{a.high, b.low};
+        }
+        if (compareNumbers(b.high, a.low) == Sign::negative) {
+            return std::pair{a.low, b.high};
+        }
+        return std::nullopt;
     }
 
     // The middle of two approximations, as fine as it takes for it to lie
@@ -972,6 +1363,33 @@ public:
     }
 
 private:
+    // Keeps of the range the numbers with least <= start + number along / |U|^2
+    // <= most, for one coordinate. False when none is left.
+    [[nodiscard]] bool clip(std::optional<Range>& range, const Dyadic& start, const Dyadic& along,
+                            double least, double most) const {
+        if (along.isZero()) {
+            return compare(Dyadic(least), start) != Sign::positive &&
+                   compare(start, Dyadic(most)) != Sign::positive;
+        }
+        const bool rising = along.sign() == Sign::positive;
+        const auto length = dot(m_along, m_along);
+        const auto numberAt = [&](double value) {
+            const auto number = (Dyadic(value) - start) * length;
+            return Bound{rising ? number : -number, {}, {}, along.abs()};
+        };
+        Range next{numberAt(rising ? least : most), numberAt(rising ? most : least)};
+        if (range) {
+            if (compareNumbers(next.low, range->low) == Sign::negative) {
+                next.low = range->low;
+            }
+            if (compareNumbers(next.high, range->high) == Sign::positive) {
+                next.high = range->high;
+            }
+        }
+        range = next;
+        return compareNumbers(next.low, next.high) != Sign::positive;
+    }
+
     static Dyadic near(const Bound& bound, std::int64_t bits) {
         return bound.radicand.isZero()
                    ? bound.rational
@@ -988,18 +1406,55 @@ public:
 
     explicit ArcChooser(const SideCarrier& carrier) : m_carrier(carrier) {}
 
-    [[nodiscard]] Bound boundOf(const CurveBound& bound) const {
+    // Two directions, less than half a turn apart counterclockwise, with the
+    // one of the bound between them: the directions between which the box is
+    // seen from the centre, those of two of its corners, or the one of the
+    // point itself.
+    struct Range {
+        Bound low;
+        Bound high;
+        bool wide = false;
+    };
+
+    // Nothing for a box that holds the centre.
+    [[nodiscard]] std::optional<Range> rangeOf(const CurveBound& bound) const {
         if (const auto* root = std::get_if<EllipseParameter>(&bound)) {
-            return directionOf(m_carrier, *root);
+            const Bound direction = directionOf(m_carrier, *root);
+            return Range{direction, direction};
         }
         const auto* box = std::get_if<Box>(&bound);
-        return directionOf(
-            m_carrier, box != nullptr ? exactPoint(centreOf(*box)) : std::get<ExactPoint>(bound));
+        if (box == nullptr) {
+            const Bound direction = directionOf(m_carrier, std::get<ExactPoint>(bound));
+            return Range{direction, direction};
+        }
+        if (within(*box, centreOfCarrier(m_carrier))) {
+            return std::nullopt;
+        }
+        // The box is convex, so its directions span less than half a turn, and
+        // the sign of the cross product orders them.
+        std::optional<ExactVector> low;
+        std::optional<ExactVector> high;
+        for (const auto& corner : cornersOf(*box)) {
+            const auto direction = directionOf(m_carrier, exactPoint(corner)).rational;
+            if (!low || crossSign(direction, *low) == Sign::positive) {
+                low = direction;
+            }
+            if (!high || crossSign(*high, direction) == Sign::positive) {
+                high = direction;
+            }
+        }
+        return Range{*low, *high, true};
+    }
+
+    // True when two bounds may be the same point: of two ranges of less than
+    // half a turn that meet, one holds an end of the other.
+    [[nodiscard]] static bool mayMeet(const Range& a, const Range& b) {
+        return holds(a, b.low) || holds(a, b.high) || holds(b, a.low) || holds(b, a.high);
     }
 
     // A direction strictly inside the turn from a to b, or nothing when one of
-    // them is dyadic and the other is the same direction: the centre of a box
-    // may fall on the other bound. Near the middle of it lie the sum of the two
+    // them is dyadic and the other is the same direction. Near the middle of it
+    // lie the sum of the two
     // unit vectors, for less than half a turn, its opposite for more, and the
     // left of a about half a turn. A candidate d is accepted when, from d, b
     // comes in a sector before the one of a, which is exact; the middle always
@@ -1043,6 +1498,17 @@ public:
     }
 
 private:
+    // Only the range of a box can hold more than its bound.
+    static bool holds(const Range& range, const Bound& bound) {
+        if (!range.wide) {
+            return false;
+        }
+        const auto fromLow = sectorFrom(std::get<ExactVector>(range.low), bound);
+        const auto fromHigh = sectorFrom(std::get<ExactVector>(range.high), bound);
+        return fromLow < TurnSector::half &&
+               (fromHigh == TurnSector::zero || fromHigh > TurnSector::half);
+    }
+
     static ExactVector nearOf(const Bound& bound, std::int64_t bits) {
         if (const auto* direction = std::get_if<ExactVector>(&bound)) {
             return *direction;
@@ -1311,30 +1777,34 @@ SampleAnswer SideRegion::samplePart(const OpenPart& part) const {
         };
         return firstCertain(SplineChooser(spline), {{before.upper, end}}, ask);
     }
-    const auto* fromBox = std::get_if<Box>(&from);
-    const auto* toBox = std::get_if<Box>(&to);
-    if (!part.wholeTurn && fromBox != nullptr && toBox != nullptr && share(*fromBox, *toBox)) {
-        return unknown;
-    }
     const auto ask = [&](const ExactPoint& point) {
-        for (const auto* bound : {fromBox, toBox}) {
-            if (bound != nullptr && share(*bound, boxOfPoint(point))) {
-                return unknown;
-            }
-        }
         return sampleAt(point);
     };
     if (const auto* line = std::get_if<LineMeaning>(&part.carrier)) {
         const LineChooser chooser(*line);
-        return firstCertain(chooser, {{chooser.boundOf(from), chooser.boundOf(to)}}, ask);
+        const auto first = chooser.rangeOf(from);
+        const auto second = chooser.rangeOf(to);
+        if (!first || !second) {
+            return unknown;
+        }
+        const auto gap = LineChooser::gapOf(*first, *second);
+        return gap ? firstCertain(chooser, {*gap}, ask) : unknown;
     }
     const ArcChooser chooser(part.carrier);
-    const auto first = chooser.boundOf(from);
-    if (part.wholeTurn) {
-        const auto opposite = ArcChooser::opposite(first);
-        return firstCertain(chooser, {{first, opposite}, {opposite, first}}, ask);
+    const auto first = chooser.rangeOf(from);
+    if (!first) {
+        return unknown;
     }
-    return firstCertain(chooser, {{first, chooser.boundOf(to)}}, ask);
+    if (part.wholeTurn) {
+        // Out of the range, which is less than half a turn.
+        const auto opposite = ArcChooser::opposite(first->high);
+        return firstCertain(chooser, {{first->high, opposite}, {opposite, first->low}}, ask);
+    }
+    const auto second = chooser.rangeOf(to);
+    if (!second || ArcChooser::mayMeet(*first, *second)) {
+        return unknown;
+    }
+    return firstCertain(chooser, {{first->high, second->low}}, ask);
 }
 
 }  // namespace solid_space::geom2d::detail

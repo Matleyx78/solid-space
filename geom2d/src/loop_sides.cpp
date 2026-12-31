@@ -17,9 +17,23 @@
 // unit circle in the direction (major.x, minor.x), the smallest in the
 // opposite one, and the same for y. So the box of the arc is the hull of its
 // ends and of those among the four points that lie strictly inside it, all
-// exact points; boxOfPoint() contains each. A stretch of a spline lies in the
+// exact points; boxOfPoint() contains each. An arc of a spline lies in the
 // convex hull of its Bezier control points, since the weights are positive;
-// their quotients are intervals that contain the exact ones.
+// their quotients are rounded correctly, then outwards.
+//
+// The arcs of a spline. The control point j of the stretch [a, b] of a span is
+// the blossom of the span at a (p - j times) and b (j times), by the algorithm
+// of de Boor without divisions (spline_meaning.cpp, "Exact blossom"): each
+// level is kept multiplied by the product of its knot gaps, which do not depend
+// on j, so the control points share one positive factor and stay exact. Their
+// quotients by the largest weight depend neither on that factor nor on the
+// knots, and an arc run back gives the same ones in the reverse order: the
+// lesser of the two orders is the one kept.
+//
+// The speed of an arc. With A = (w x, w y) and W = w as polynomials of s,
+// C' = (A' - C W') / W. The coefficients of A' and W' are p times the
+// differences D and d of consecutive ones, and C lies in the box, with centre q
+// and half sides r: along each axis |C'| <= p max(|D - q d| + r |d|) / min(w).
 
 #include "loop_sides.hpp"
 
@@ -149,24 +163,159 @@ void boundArc(LoopSide& side) {
     }
 }
 
-void addArcs(LoopSide& side, const SplineMeaning& spline) {
-    for (std::size_t i = 0; i < spline.spans.size(); ++i) {
-        const auto& span = spline.spans[i];
-        SplineArc arc;
-        arc.span = i;
-        arc.from = std::max(span.start, side.firstParameter);
-        arc.to = std::min(span.end, side.secondParameter);
-        if (!(arc.from < arc.to)) {
+// --- The arcs of a spline ("The arcs of a spline" at the top of this file) -------
+
+// For each level of de Boor's algorithm on a span, the product of the other
+// knot gaps of the level beside each gap; nothing where all the gaps of the
+// level are equal, and only leave a common factor.
+std::vector<std::vector<Dyadic>> otherGaps(std::span<const double> knots, std::size_t base,
+                                           std::size_t p) {
+    std::vector<std::vector<Dyadic>> others(p + 1);
+    for (std::size_t r = 1; r <= p; ++r) {
+        std::vector<Dyadic> gaps;
+        for (std::size_t index = r; index <= p; ++index) {
+            gaps.push_back(Dyadic(knots[base + index + p + 1 - r]) - Dyadic(knots[base + index]));
+        }
+        if (std::ranges::all_of(gaps, [&gaps](const Dyadic& gap) {
+                return compare(gap, gaps.front()) == Sign::zero;
+            })) {
             continue;
         }
-        const bool wholeSpan = arc.from == span.start && arc.to == span.end;
-        arc.coefficients =
-            wholeSpan ? span.points : stretchCoefficients(spline, i, arc.from, arc.to);
-        arc.box = boxOfControls(arc.coefficients);
-        const auto velocity = envelope(spline, arc.from, arc.to).derivative;
-        arc.speed = std::max(std::fabs(lowerOf(velocity.x)), std::fabs(upperOf(velocity.x))) +
-                    std::max(std::fabs(lowerOf(velocity.y)), std::fabs(upperOf(velocity.y)));
-        side.arcs.push_back(std::move(arc));
+        others[r].assign(p + 1, kOne);
+        for (std::size_t index = r; index <= p; ++index) {
+            for (std::size_t k = r; k <= p; ++k) {
+                if (k != index) {
+                    others[r][index] *= gaps[k - r];
+                }
+            }
+        }
+    }
+    return others;
+}
+
+// The control points of the stretch [from, to] of a span.
+std::vector<ExactControl> controlsOf(const SplineMeaning& spline, const BezierSpan& span,
+                                     double from, double to) {
+    const auto p = static_cast<std::size_t>(spline.spline.degree);
+    const auto& knots = spline.spline.knots;
+    const auto base = span.knot - p;
+    std::vector<ExactControl> given;
+    given.reserve(p + 1);
+    for (std::size_t i = base; i <= span.knot; ++i) {
+        const Dyadic weight(spline.weights[i]);
+        const auto& point = spline.spline.controlPoints[i];
+        given.push_back({Dyadic(point.x) * weight, Dyadic(point.y) * weight, weight});
+    }
+    if (knots[base + 1] == from && knots[span.knot + p] == to) {
+        return given;  // The knots of a Bezier arc: its control points.
+    }
+    const auto others = otherGaps(knots, base, p);
+    const std::array<Dyadic, 2> ends{Dyadic(from), Dyadic(to)};
+    std::vector<ExactControl> controls;
+    controls.reserve(p + 1);
+    for (std::size_t j = 0; j <= p; ++j) {
+        auto level = given;
+        for (std::size_t r = 1; r <= p; ++r) {
+            const auto& t = ends.at(r <= p - j ? 0 : 1);
+            for (std::size_t index = p; index >= r; --index) {
+                auto low = t - Dyadic(knots[base + index]);
+                auto high = Dyadic(knots[base + index + p + 1 - r]) - t;
+                if (!others[r].empty()) {
+                    low *= others[r][index];
+                    high *= others[r][index];
+                }
+                const auto& a = level[index - 1];
+                auto& b = level[index];
+                b = {(high * a.x) + (low * b.x), (high * a.y) + (low * b.y),
+                     (high * a.w) + (low * b.w)};
+            }
+        }
+        controls.push_back(std::move(level[p]));
+    }
+    return controls;
+}
+
+// The quotient by a positive number, rounded correctly.
+Interval roundedQuotient(const Dyadic& value, const Dyadic& divisor) {
+    const double centre = quotientToDouble(value, divisor);
+    const bool exactly = compare(Dyadic(centre) * divisor, value) == Sign::zero;
+    const double size = std::fabs(centre);
+    return {centre, exactly ? 0.0 : std::nextafter(size, kInfinity) - size};
+}
+
+// True when the coefficients come before in the reverse order.
+bool lessReversed(std::span<const HomogeneousInterval> coefficients) {
+    for (std::size_t i = 0; i < coefficients.size(); ++i) {
+        const auto& a = coefficients[i];
+        const auto& b = coefficients[coefficients.size() - 1 - i];
+        const std::array there{a.x.centre, a.y.centre, a.w.centre};
+        const std::array back{b.x.centre, b.y.centre, b.w.centre};
+        if (there != back) {
+            return back < there;
+        }
+    }
+    return false;
+}
+
+// "The speed of an arc" at the top of this file, with room for the roundings: a
+// few operations on numbers below 2 M.
+double speedOf(const SplineArc& arc, double magnitude) {
+    double lightest = kInfinity;
+    for (const auto& c : arc.coefficients) {
+        lightest = std::min(lightest, c.w.centre);
+    }
+    const auto& box = arc.box;
+    const Point2 middle{(0.5 * box.minX) + (0.5 * box.maxX), (0.5 * box.minY) + (0.5 * box.maxY)};
+    const Point2 half{box.maxX - middle.x, box.maxY - middle.y};
+    double wideX = 0.0;
+    double wideY = 0.0;
+    for (std::size_t i = 1; i < arc.coefficients.size(); ++i) {
+        const auto& a = arc.coefficients[i - 1];
+        const auto& b = arc.coefficients[i];
+        const double w = b.w.centre - a.w.centre;
+        wideX = std::max(
+            wideX, std::fabs(b.x.centre - a.x.centre - (middle.x * w)) + (half.x * std::fabs(w)));
+        wideY = std::max(
+            wideY, std::fabs(b.y.centre - a.y.centre - (middle.y * w)) + (half.y * std::fabs(w)));
+    }
+    const auto degree = static_cast<double>(arc.coefficients.size() - 1);
+    return (degree * (wideX + wideY + (0x1p-46 * magnitude)) / lightest) * (1.0 + 0x1p-40);
+}
+
+SplineArc arcOf(const SplineMeaning& spline, const BezierSpan& span, double from, double to) {
+    SplineArc arc;
+    arc.controls = controlsOf(spline, span, from, to);
+    Dyadic largest = arc.controls.front().w;
+    for (const auto& control : arc.controls) {
+        const auto order = compare(control.w, largest);
+        arc.rational = arc.rational || order != Sign::zero;
+        if (order == Sign::positive) {
+            largest = control.w;
+        }
+    }
+    arc.coefficients.reserve(arc.controls.size());
+    for (const auto& control : arc.controls) {
+        arc.coefficients.push_back({roundedQuotient(control.x, largest),
+                                    roundedQuotient(control.y, largest),
+                                    roundedQuotient(control.w, largest)});
+    }
+    arc.backward = lessReversed(arc.coefficients);
+    if (arc.backward) {
+        std::ranges::reverse(arc.controls);
+        std::ranges::reverse(arc.coefficients);
+    }
+    arc.box = boxOfControls(arc.controls);
+    arc.speed = speedOf(arc, spline.magnitude);
+    return arc;
+}
+
+void addArcs(LoopSide& side, const SplineMeaning& spline) {
+    for (const auto& span : spline.spans) {
+        const double from = std::max(span.start, side.firstParameter);
+        const double to = std::min(span.end, side.secondParameter);
+        if (from < to) {
+            side.arcs.push_back(arcOf(spline, span, from, to));
+        }
     }
 }
 
@@ -566,12 +715,13 @@ Box boxHull(const Box& a, const Box& b) noexcept {
                std::max(a.maxY, b.maxY)};
 }
 
-Box boxOfControls(std::span<const HomogeneousInterval> coefficients) {
+Box boxOfControls(std::span<const ExactControl> controls) {
     Box box = emptyBox();
-    for (const auto& point : coefficients) {
-        const auto x = exact::quotient(point.x, point.w);
-        const auto y = exact::quotient(point.y, point.w);
-        box = boxHull(box, Box{lowerOf(x), lowerOf(y), upperOf(x), upperOf(y)});
+    for (const auto& control : controls) {
+        const double x = quotientToDouble(control.x, control.w);
+        const double y = quotientToDouble(control.y, control.w);
+        box = boxHull(box, Box{std::nextafter(x, -kInfinity), std::nextafter(y, -kInfinity),
+                               std::nextafter(x, kInfinity), std::nextafter(y, kInfinity)});
     }
     return box;
 }
