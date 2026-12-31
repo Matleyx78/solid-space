@@ -1,0 +1,28 @@
+{
+  "versione": 1,
+  "id": "contorno-da-punto-diagnosi-punto-non-valido",
+  "componente": "geom2d",
+  "descrizione": "#531, RS10d. Il punto indicato viene diagnosticato anche in presenza di una curva scartabile.",
+  "ingresso": {
+    "operazione": "anyDetectBoundary",
+    "punto": [0, "nan"],
+    "curve": [
+      {"arco": {"centro": [0, 0], "raggio": -2, "angolo_iniziale": 0, "ampiezza": 1}},
+      {
+        "ellisse": {
+          "centro": [0, 0],
+          "asse_maggiore": [8, 0],
+          "rapporto": 0.5,
+          "parametro_iniziale": 0,
+          "parametro_finale": 6.283185307179586
+        }
+      }
+    ],
+    "unita_in_metri": 0.001
+  },
+  "atteso": {"diagnosi": {"codice": "invalidValue", "dato": "0"}},
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "L’ordinata NaN non è finita. Il punto è il dato 0, controllato prima dell’arco di raggio negativo del dato 1."
+  }
+}
