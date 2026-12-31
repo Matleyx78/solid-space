@@ -11,14 +11,15 @@
 - **Contratto:** `geom2d/include/solid_space/geom2d/any_region.hpp`
   (`nestContours`); usa `boundary.hpp` (`ContourNesting`)
 - **Dipende da:** la revisione del contratto `[0.5-CS]` (#505, chiusa); PS1
-  (#515); PS2 (#516); RS4 (#523)
+  (#515); PS2 (#516); PS12 (#548); RS4 (#523)
 - **Sblocca in Tecnigrafo:** `-HATCH` con contorni scelti come oggetti (0.8.5),
   insieme a PS10
 - **Componente:** `geom2d`
 - **Da leggere:** [ADR 0026](../../adr/0026-regioni-con-lati-di-ellissi-e-spline.md)
   (Decisione, punti 3, 4 e 7); [ADR 0014](../../adr/0014-contorno-e-isole-di-una-regione.md),
   punto 7; `any_region.hpp` (`nestContours`); `boundary.hpp` (`nestContours`);
-  la scheda [PS2](PS2-contorni-e-retta.md) e le sue intestazioni;
+  le schede [PS2](PS2-contorni-e-retta.md) e
+  [PS12](PS12-parita-lungo-una-retta.md) e le loro intestazioni;
   `geom2d/src/any_pairs.hpp` (`intersectPair`) e `nest_contours.cpp`
 
 ## File
@@ -43,7 +44,7 @@ Realizzare, senza cambiarla:
 - **Altrimenti**, per ogni coppia con gli ingombri che si toccano: i punti e i
   tratti comuni dei loro lati (`intersectPair`, giunzioni comprese) dividono
   ciascun contorno in parti; di ogni parte che non corre sull'altro contorno si
-  decide dentro o fuori con la parità di PS2, dandole **la parte aperta** (il lato
+  decide dentro o fuori con la parità di PS12, dandole **la parte aperta** (il lato
   e i due contatti nella forma esatta di `PairIntersection`, o i loro intervalli)
   e mai un punto arrotondato. Da lì le definizioni di
   `boundary.hpp`: racchiude, `crossing`, `same`, né l'uno né l'altro. Senza
@@ -97,7 +98,7 @@ una ventina di casi, copre almeno:
 
 - **Contratto:** `any_region.hpp` e `boundary.hpp` non cambiano, commenti
   compresi. Se qualcosa manca o non torna, fermati come dice AGENTS.md.
-- **Le intestazioni di PS2** e gli interni delle tappe chiuse si usano senza
+- **Le intestazioni di PS2 e PS12** e gli interni delle tappe chiuse si usano senza
   cambiarli.
 - **Determinismo** (ADR 0026, punto 10).
 - File comuni: nessuno; cancelli solo il file dei tuoi riferimenti.
@@ -134,7 +135,7 @@ H3, il rettangolo `90` e l'ellisse `91` con il parametro finale del file:
 
 - **Strumenti:** il contorno qualsiasi di PS1, in «Dipende da» di RS4; il
   validatore di `main`. Il file lo registra RS0.
-- **Dipendenze:** PS2; `intersectPair` è in `main`.
+- **Dipendenze:** PS2, PS12; `intersectPair` è in `main`.
 - **Regole già scritte:** le definizioni di `boundary.hpp`, la fascia (#506),
   `same` (#507; `any_region.hpp`).
 - **Risposte condivise:** nessuna: i casi di `nestContours` della 0.3 non

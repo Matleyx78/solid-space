@@ -13,7 +13,7 @@
   («Bands»; `detectBoundary`, passi 5–7) e `boundary.hpp` (passi 5–7); non
   realizza funzioni pubbliche
 - **Dipende da:** la revisione del contratto `[0.5-CS]` (#505, chiusa); PS2
-  (#516); PS5 (#520); PS6 (#521)
+  (#516); PS12 (#548); PS5 (#520); PS6 (#521)
 - **Sblocca in Tecnigrafo:** niente direttamente; con PS10, `-HATCH` della 0.8.5
 - **Componente:** `geom2d` (interno)
 - **Da leggere:** [ADR 0026](../../adr/0026-regioni-con-lati-di-ellissi-e-spline.md)
@@ -21,6 +21,7 @@
   sull'ellisse); [ADR 0014](../../adr/0014-contorno-e-isole-di-una-regione.md);
   `boundary.hpp` e `any_region.hpp`, passi 5–7; `geom2d/src/arrangement.hpp`,
   `any_pairs.hpp`; le schede [PS2](PS2-contorni-e-retta.md),
+  [PS12](PS12-parita-lungo-una-retta.md),
   [PS5](PS5-spline-con-se-stessa.md) e [PS6](PS6-mappa-piana.md) con le loro
   intestazioni; [PS10](PS10-contorno-da-un-punto.md), che lo usa
 
@@ -60,7 +61,7 @@ Nomi e firme li fissi tu, nel namespace `solid_space::geom2d::detail`.
   volta sola, in modo coerente ai due capi.
 
 **Le domande**, con `planar_map.hpp` per cicli, gruppi e contorni semplici e con
-la parità di PS2 per il resto (i lati e i vertici si danno nella loro forma esatta
+la parità di PS12 per il resto (i lati e i vertici si danno nella loro forma esatta
 o certificata, con l'indice del vertice, mai in `double`): la faccia di un
 punto; il ciclo esterno di un gruppo; il verso di un contorno; un contorno dentro
 un altro; il primo punto di ogni gruppo lungo la semiretta verso +x (gli estremi
@@ -88,8 +89,8 @@ stesso ordine.
 
 - **Contratto:** nessuna intestazione pubblica cambia. Se qualcosa manca o non
   torna, fermati come dice AGENTS.md.
-- **Le intestazioni di PS2, PS5 e PS6** e gli interni delle tappe chiuse si usano
-  senza cambiarli. Se la parità di PS2 non copre un caso, fermati e dillo.
+- **Le intestazioni di PS2, PS5, PS6 e PS12** e gli interni delle tappe chiuse si
+  usano senza cambiarli. Se la parità di PS12 non copre un caso, fermati e dillo.
 - **Determinismo** (ADR 0026, punto 10): nessun ordine da indirizzi o contenitori
   non ordinati.
 - File comuni: nessuno.
