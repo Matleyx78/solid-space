@@ -1,0 +1,61 @@
+{
+  "versione": 1,
+  "id": "righe-giunzione-lunga-di-un-solo-pezzo-scala-grande",
+  "componente": "geom2d",
+  "descrizione": "La giunzione lunga chiude il contorno di una sola spline. Coordinate alla scala grande dell'ADR 0009.",
+  "ingresso": {
+    "operazione": "anyClipToRegion",
+    "ospiti": [{"segmento": {"inizio": [65536, -32768], "fine": [65536, 98304]}}],
+    "prolunga_ospiti": "extended",
+    "regione": [
+      {
+        "lati": [
+          {
+            "spline": {
+              "grado": 2,
+              "nodi": [0, 0, 0, 1, 1, 1],
+              "punti_di_controllo": [[0, 0], [65536, 131072], [131072, 0]]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "atteso": {
+    "ospiti": [
+      {
+        "dentro": [
+          {
+            "da": {
+              "punto": [
+                {"valore": 65536.0, "tolleranza": 4.656612873077394e-10},
+                {"valore": 0.0, "tolleranza": 4.656612873077394e-10}
+              ],
+              "sull_ospite": {
+                "posizione": "inside",
+                "stazione": {"valore": 32768.0, "tolleranza": 1.8626451492309574e-09}
+              }
+            },
+            "a": {
+              "punto": [
+                {"valore": 65536.0, "tolleranza": 7.45058059692383e-09},
+                {"valore": 65536.0, "tolleranza": 7.45058059692383e-09}
+              ],
+              "sull_ospite": {
+                "posizione": "inside",
+                "stazione": {"valore": 98304.0, "tolleranza": 7.45058059692383e-09}
+              }
+            }
+          }
+        ],
+        "bordo": []
+      }
+    ],
+    "ospiti_scartati": [],
+    "loop_scartati": []
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "La Bézier quadratica ha x=8t, y=16t(1-t), dunque per x=4 si ha t=1/2 e y=4. La giunzione tra (8,0) e (0,0) dà il secondo taglio a y=0. Fra i due tagli la parità è dispari. Coordinate, lunghezze e limiti moltiplicati per 16384, potenza di due, così si conservano anche i rapporti fra scarti in double e fascia locale. Stazioni con decimal a 100 cifre, proiezione firmata sulla direzione unitaria. Estremi costruiti con i limiti relativi di clipping.hpp e any_region.hpp, più l'arrotondamento del riferimento a double."
+  }
+}

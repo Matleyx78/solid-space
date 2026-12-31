@@ -1,0 +1,144 @@
+{
+  "versione": 1,
+  "id": "righe-arco-di-ellisse-tangente",
+  "componente": "geom2d",
+  "descrizione": "Tangente a un arco d'ellisse lontano dai due estremi arrotondati.",
+  "ingresso": {
+    "operazione": "anyClipToRegion",
+    "ospiti": [
+      {"segmento": {"inizio": [-16, 4], "fine": [16, 4]}},
+      {"segmento": {"inizio": [-16, 4.000000000000001], "fine": [16, 4.000000000000001]}},
+      {"segmento": {"inizio": [-16, 3.9999999999999996], "fine": [16, 3.9999999999999996]}}
+    ],
+    "prolunga_ospiti": "extended",
+    "regione": [
+      {"vertici": [[-12, -8, 0], [12, -8, 0], [12, 8, 0], [-12, 8, 0]], "chiusa": true},
+      {
+        "lati": [
+          {
+            "ellisse": {
+              "centro": [0, 0],
+              "asse_maggiore": [8, 0],
+              "rapporto": 0.5,
+              "parametro_iniziale": 0,
+              "parametro_finale": 3.141592653589792
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "atteso": {
+    "ospiti": [
+      {
+        "dentro": [
+          {
+            "da": {
+              "punto": [
+                {"valore": -12.0, "tolleranza": 5.684341886080803e-14},
+                {"valore": 4.0, "tolleranza": 5.684341886080803e-14}
+              ],
+              "sull_ospite": {
+                "posizione": "inside",
+                "stazione": {"valore": 4.0, "tolleranza": 2.273736754432321e-13}
+              }
+            },
+            "a": {
+              "punto": [
+                {"valore": 12.0, "tolleranza": 5.684341886080803e-14},
+                {"valore": 4.0, "tolleranza": 5.684341886080803e-14}
+              ],
+              "sull_ospite": {
+                "posizione": "inside",
+                "stazione": {"valore": 28.0, "tolleranza": 3.9790393202565615e-13}
+              }
+            }
+          }
+        ],
+        "bordo": []
+      },
+      {
+        "dentro": [
+          {
+            "da": {
+              "punto": [
+                {"valore": -12.0, "tolleranza": 5.684341886080803e-14},
+                {"valore": 4.000000000000001, "tolleranza": 5.684341886080803e-14}
+              ],
+              "sull_ospite": {
+                "posizione": "inside",
+                "stazione": {"valore": 4.0, "tolleranza": 2.273736754432321e-13}
+              }
+            },
+            "a": {
+              "punto": [
+                {"valore": 12.0, "tolleranza": 5.684341886080803e-14},
+                {"valore": 4.000000000000001, "tolleranza": 5.684341886080803e-14}
+              ],
+              "sull_ospite": {
+                "posizione": "inside",
+                "stazione": {"valore": 28.0, "tolleranza": 3.9790393202565615e-13}
+              }
+            }
+          }
+        ],
+        "bordo": []
+      },
+      {
+        "dentro": [
+          {
+            "da": {
+              "punto": [
+                {"valore": -12.0, "tolleranza": 5.684341886080803e-14},
+                {"valore": 3.9999999999999996, "tolleranza": 5.684341886080803e-14}
+              ],
+              "sull_ospite": {
+                "posizione": "inside",
+                "stazione": {"valore": 4.0, "tolleranza": 2.273736754432321e-13}
+              }
+            },
+            "a": {
+              "punto": [
+                {"valore": -1.1920928955078125e-07, "tolleranza": 5.684341886411675e-14},
+                {"valore": 3.9999999999999996, "tolleranza": 5.684341886080803e-14}
+              ],
+              "sull_ospite": {
+                "posizione": "inside",
+                "stazione": {"valore": 15.99999988079071, "tolleranza": 2.2737367544654083e-13}
+              }
+            }
+          },
+          {
+            "da": {
+              "punto": [
+                {"valore": 1.1920928955078125e-07, "tolleranza": 5.684341886411675e-14},
+                {"valore": 3.9999999999999996, "tolleranza": 5.684341886080803e-14}
+              ],
+              "sull_ospite": {
+                "posizione": "inside",
+                "stazione": {"valore": 16.00000011920929, "tolleranza": 2.2737367714060673e-13}
+              }
+            },
+            "a": {
+              "punto": [
+                {"valore": 12.0, "tolleranza": 5.684341886080803e-14},
+                {"valore": 3.9999999999999996, "tolleranza": 5.684341886080803e-14}
+              ],
+              "sull_ospite": {
+                "posizione": "inside",
+                "stazione": {"valore": 28.0, "tolleranza": 3.9790393202565615e-13}
+              }
+            }
+          }
+        ],
+        "bordo": []
+      }
+    ],
+    "ospiti_scartati": [],
+    "loop_scartati": []
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Con fractions si confrontano y^2 e 16 per y=4 e i due double adiacenti: uguaglianza, maggiore e minore. Nell'ultimo caso x=±8*sqrt(1-y^2/16), valutato con decimal a 100 cifre. Il punto superiore e le due radici secanti sono sull'arco, lontano dagli estremi; la giunzione ha quota prossima a zero. Stazioni con decimal a 100 cifre, proiezione firmata sulla direzione unitaria. Estremi costruiti con i limiti relativi di clipping.hpp e any_region.hpp, più l'arrotondamento del riferimento a double."
+  }
+}
