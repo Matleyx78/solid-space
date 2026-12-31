@@ -1,0 +1,11 @@
+geom2d/contorno-da-punto-autocad-h1-semiellisse #531
+geom2d/contorno-da-punto-autocad-h2-spline-e-polilinea #531
+geom2d/contorno-da-punto-autocad-h3-punto-nell-isola #531
+geom2d/contorno-da-punto-autocad-h3-rettangolo-con-isola #531
+geom2d/contorno-da-punto-autocad-h4-punto-nell-isola #531
+geom2d/contorno-da-punto-autocad-h4-rettangolo-con-isola #531
+geom2d/contorno-da-punto-compatibile-03-rettangolo-e-isola #531
+geom2d/contorno-da-punto-diagnosi-punto-fuori-dominio #531
+geom2d/contorno-da-punto-diagnosi-punto-non-valido #531
+geom2d/contorno-da-punto-fuori-da-ogni-contorno #531
+geom2d/contorno-da-punto-scarti-dei-sei-tipi #531
