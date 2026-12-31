@@ -60,7 +60,6 @@
 #include <cstdint>
 #include <memory>
 #include <optional>
-#include <span>
 #include <variant>
 #include <vector>
 
@@ -105,36 +104,6 @@ struct SplineParameter {
 /// - a SplineParameter, on a spline.
 using CurveBound = std::variant<ExactPoint, EllipseParameter, Box, SplineParameter>;
 
-/// A control point in homogeneous coordinates, exact: (w x, w y, w).
-struct ExactControl {
-    Dyadic x;
-    Dyadic y;
-    Dyadic w;
-};
-
-/// The stretch of a side in one span of its spline, prepared for the decisions
-/// as a rational Bezier arc with a parameter s of its own, from 0 to 1. It is
-/// written in one way whatever the knots, the common factor of the weights and
-/// the direction that give it: the same arc run back, or with other knots, has
-/// the same coefficients, so what is computed from them alone is the same, bit
-/// for bit.
-struct SplineArc {
-    /// The control points, exact up to a common positive factor; the weights
-    /// are positive.
-    std::vector<ExactControl> controls;
-    /// The same over the largest weight, rounded correctly: the radius is at
-    /// most an ulp, and zero where the quotient is a double.
-    std::vector<HomogeneousInterval> coefficients;
-    /// True when the weights are not all equal.
-    bool rational = false;
-    /// True when s runs against the parameter of the spline.
-    bool backward = false;
-    /// Contains the control points, and so the arc.
-    Box box;
-    /// No less than |dC/ds| on the arc; positive and finite.
-    double speed = 0.0;
-};
-
 /// One side of a loop. The members below `box` are prepared for line_parity.cpp.
 struct LoopSide {
     /// Which piece of the loop it is: the index in CurveLoop::pieces, or as
@@ -171,11 +140,10 @@ struct LoopSide {
     /// strictly inside the stretch, in its direction (both, the lowest first,
     /// when whole).
     std::vector<ExactPoint> turns;
-    /// For a spline: the parameters of first and second, and the arcs between
-    /// them, one for each span, in the order of the parameter.
+    /// For a spline: the parameters of first and second. The exact arcs between
+    /// them are those of spline_arcs.hpp (package PS13).
     double firstParameter = 0.0;
     double secondParameter = 0.0;
-    std::vector<SplineArc> arcs;
 
     /// The vertex at first, and the one at second.
     [[nodiscard]] std::size_t firstVertex() const noexcept { return reversed ? to : from; }
@@ -237,9 +205,6 @@ struct SideStretch {
 
 /// The smallest box that contains both.
 [[nodiscard]] Box boxHull(const Box& a, const Box& b) noexcept;
-
-/// A box that contains these control points.
-[[nodiscard]] Box boxOfControls(std::span<const ExactControl> controls);
 
 /// The vector rational + radical * sqrt(radicand).
 struct RadicalVector {

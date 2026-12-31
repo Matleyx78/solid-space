@@ -432,75 +432,34 @@ TEST(LoopSides, StretchesWithRootsAndSplineParameters) {
     expectClosed(cap);
     EXPECT_TRUE(at(cap.sides[0].first, {2, 3}));
     EXPECT_TRUE(at(cap.sides[0].second, {6, 3}));
-    ASSERT_EQ(cap.sides[0].arcs.size(), 1U);
+    EXPECT_EQ(cap.sides[0].firstParameter, 0.25);
+    EXPECT_EQ(cap.sides[0].secondParameter, 0.75);
     EXPECT_LE(cap.sides[0].box.maxY, 6.0);
     EXPECT_GE(cap.sides[0].box.maxY, 4.0);
 }
 
-// The arc of an open spline alone in its loop.
-detail::SplineArc arcOf(const Spline& spline) {
-    const auto loop = sidesOf(CurveLoop{{{spline}}});
-    EXPECT_EQ(loop.sides.front().arcs.size(), 1U);
-    return loop.sides.front().arcs.front();
-}
-
-// The same coefficients, bit for bit, with their radii.
-void expectSameArc(const detail::SplineArc& a, const detail::SplineArc& b) {
-    ASSERT_EQ(a.coefficients.size(), b.coefficients.size());
-    for (std::size_t i = 0; i < a.coefficients.size(); ++i) {
-        const auto& p = a.coefficients[i];
-        const auto& q = b.coefficients[i];
-        EXPECT_EQ(p.x.centre, q.x.centre) << i;
-        EXPECT_EQ(p.x.radius, q.x.radius) << i;
-        EXPECT_EQ(p.y.centre, q.y.centre) << i;
-        EXPECT_EQ(p.y.radius, q.y.radius) << i;
-        EXPECT_EQ(p.w.centre, q.w.centre) << i;
-        EXPECT_EQ(p.w.radius, q.w.radius) << i;
-    }
-    EXPECT_EQ(a.speed, b.speed);
-    EXPECT_EQ(a.box.minX, b.box.minX);
-    EXPECT_EQ(a.box.minY, b.box.minY);
-    EXPECT_EQ(a.box.maxX, b.box.maxX);
-    EXPECT_EQ(a.box.maxY, b.box.maxY);
-}
-
-// The first and the last control points of the arc, (2, 4) and (2 + 2^-52, 4),
-// round to the same doubles: only the radius of x tells them apart.
-TEST(LoopSides, ASplineArcWithEqualRoundedEndsIsWrittenInOneWay) {
+TEST(LoopSides, SplineBoxHoldsTheCurve) {
+    // Four spans, rational and unclamped, compared with many of its points.
     Spline spline;
     spline.degree = 2;
-    spline.knots = {-2, -1, 0, 1, 2, 3};
-    spline.controlPoints = {{2, 0}, {2, 8}, {2 + 0x1p-51, 0}};
-    auto back = spline;
-    std::ranges::reverse(back.controlPoints);
-    const auto arc = arcOf(spline);
-    const auto other = arcOf(back);
-    ASSERT_EQ(arc.coefficients.size(), 3U);
-    EXPECT_EQ(arc.coefficients.front().x.centre, arc.coefficients.back().x.centre);
-    EXPECT_EQ(arc.coefficients.front().y.centre, arc.coefficients.back().y.centre);
-    EXPECT_NE(arc.coefficients.front().x.radius, arc.coefficients.back().x.radius);
-    expectSameArc(other, arc);
-    EXPECT_NE(other.backward, arc.backward);
-}
-
-TEST(LoopSides, ASplineArcIsWrittenInOneWay) {
-    const auto spline = clamped({{0.1, 0}, {4, 8.3}, {8, 0.7}});
-    const auto arc = arcOf(spline);
-    ASSERT_EQ(arc.controls.size(), 3U);
-    EXPECT_FALSE(arc.rational);
-    EXPECT_GT(arc.speed, 0.0);
-    // Run back, and with other knots, close to each other too.
-    auto back = spline;
-    std::ranges::reverse(back.controlPoints);
-    auto shifted = spline;
-    shifted.knots = {3, 3, 3, 7, 7, 7};
-    auto close = spline;
-    close.knots = {1, 1, 1, 1 + 0x1p-52, 1 + 0x1p-52, 1 + 0x1p-52};
-    for (const auto& other : {arcOf(back), arcOf(shifted), arcOf(close)}) {
-        expectSameArc(other, arc);
+    spline.knots = {0, 1, 2, 3, 3.5, 5, 6, 7, 8};
+    spline.controlPoints = {{0, 0}, {4, 9}, {8, -7}, {3, 5}, {-6, 2}, {1, 1}};
+    spline.weights = {1, 2, 0.5, 3, 1, 1};
+    for (const bool reversed : {false, true}) {
+        const auto loop = sidesOf(CurveLoop{{{spline, reversed}}});
+        expectClosed(loop);
+        const auto& side = loop.sides.front();
+        EXPECT_EQ(side.reversed, reversed);
+        EXPECT_EQ(side.firstParameter, 2.0);
+        EXPECT_EQ(side.secondParameter, 6.0);
+        const auto& meaning = *std::get<std::shared_ptr<const detail::SplineMeaning>>(side.carrier);
+        for (int i = 0; i <= 256; ++i) {
+            EXPECT_TRUE(holds(side.box, detail::exactPointAt(meaning, 2 + (i * 0x1p-6)))) << i;
+        }
+        // The control points, but for the roundings.
+        EXPECT_LE(side.box.maxX, 8.0 + 1e-11);
+        EXPECT_GE(side.box.minX, -6.0 - 1e-11);
     }
-    EXPECT_NE(arcOf(back).backward, arc.backward);
-    EXPECT_EQ(arcOf(shifted).backward, arc.backward);
 }
 
 }  // namespace
