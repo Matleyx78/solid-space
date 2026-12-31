@@ -1,0 +1,36 @@
+{
+  "versione": 1,
+  "id": "contorno-da-punto-regola-prolunga-primo-incontro-oltre-km",
+  "componente": "geom2d",
+  "descrizione": "Il primo incontro del prolungamento è oltre epsilon e l'estremo rimane libero.",
+  "ingresso": {
+    "operazione": "anyDetectBoundary",
+    "punto": [100000, 2],
+    "curve": [
+      {
+        "spline": {
+          "grado": 1,
+          "nodi": [0, 0, 1, 2, 3, 3],
+          "punti_di_controllo": [[99996, -1], [99996, 4], [100004, 4], [100004, "0x1.0c92200000000p-25"]]
+        }
+      },
+      {"segmento": {"inizio": [99994, 0], "fine": [100006, 0]}}
+    ],
+    "unita_in_metri": 1000
+  },
+  "atteso": {
+    "esito": "notEnclosed",
+    "loop": [],
+    "estremi_liberi": [
+      {"curva": "0", "all_inizio": true, "punto": ["99996", "-1"]},
+      {"curva": "0", "all_inizio": false, "punto": ["100004", "550033/17592186044416"]},
+      {"curva": "1", "all_inizio": true, "punto": ["99994", "0"]},
+      {"curva": "1", "all_inizio": false, "punto": ["100006", "0"]}
+    ],
+    "scartate": []
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "La spline di grado 1 attraversa il segmento a sinistra. Dalla fine, la tangente punta verso il basso e incontra per la prima volta y = 0 in x locale 4, all'interno del segmento e alla distanza indicata dalla quota della fine. Gli estremi del segmento a x locali ±6 sono lontani. Il divario è epsilon + 1,5 delta, con M massimo 6 nelle coordinate locali in mm o 100006 nelle coordinate in km. Anche abbassando il controllo finale di delta, ogni incontro con il segmento supera epsilon. Il raggio verso +x incontra il gruppo della spline unito alla corda a sinistra. Sono liberi entrambi gli estremi della spline e del segmento, in quest'ordine."
+  }
+}

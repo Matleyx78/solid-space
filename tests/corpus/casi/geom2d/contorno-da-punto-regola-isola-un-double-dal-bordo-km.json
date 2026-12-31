@@ -1,0 +1,56 @@
+{
+  "versione": 1,
+  "id": "contorno-da-punto-regola-isola-un-double-dal-bordo-km",
+  "componente": "geom2d",
+  "descrizione": "L'isola circolare a un double dal contorno mantiene profondità uno con un'ellisse lontana.",
+  "ingresso": {
+    "operazione": "anyDetectBoundary",
+    "punto": [100004, 3],
+    "curve": [
+      {"segmento": {"inizio": [100000, 1], "fine": [100008, 1]}},
+      {"segmento": {"inizio": [100008, 1], "fine": [100008, 5]}},
+      {"segmento": {"inizio": [100008, 5], "fine": [100000, 5]}},
+      {"segmento": {"inizio": [100000, 5], "fine": [100000, 1]}},
+      {"cerchio": {"centro": [100004, 1.5000000000000002], "raggio": 0.5}},
+      {
+        "ellisse": {
+          "centro": [268435456, 268435456],
+          "asse_maggiore": [4, 0],
+          "rapporto": 0.5,
+          "parametro_iniziale": 0,
+          "parametro_finale": 6.283185307179586
+        }
+      }
+    ],
+    "unita_in_metri": 1000
+  },
+  "atteso": {
+    "esito": "enclosed",
+    "loop": [
+      {
+        "loop": {
+          "vertici": [["100000", "1", "0"], ["100008", "1", "0"], ["100008", "5", "0"], ["100000", "5", "0"]],
+          "chiusa": true
+        },
+        "origini": [
+          {"fonte": "curve", "curva": "0", "altra_curva": "0", "invertito": false},
+          {"fonte": "curve", "curva": "1", "altra_curva": "1", "invertito": false},
+          {"fonte": "curve", "curva": "2", "altra_curva": "2", "invertito": false},
+          {"fonte": "curve", "curva": "3", "altra_curva": "3", "invertito": false}
+        ],
+        "profondita": "0"
+      },
+      {
+        "loop": {"cerchio": {"centro": ["100004", "6755399441055745/4503599627370496"], "raggio": "1/2"}},
+        "origini": [{"fonte": "curve", "curva": "4", "altra_curva": "4", "invertito": false}],
+        "profondita": "1"
+      }
+    ],
+    "estremi_liberi": [],
+    "scartate": []
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "La quota minima esatta del cerchio è centro.y - 1/2 = 1 + 2^-52, il primo double sopra il lato y = 1. Il suo riquadro è interamente dentro il rettangolo. La faccia scelta ha il rettangolo antiorario dal minimo e il cerchio intero come isola, a profondità 1. L'ellisse a quota 2^28 non partecipa e non allarga la fascia."
+  }
+}

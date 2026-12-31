@@ -1,0 +1,26 @@
+{
+  "versione": 1,
+  "id": "contorno-da-punto-regola-spline-quasi-chiusa-mm",
+  "componente": "geom2d",
+  "descrizione": "I due estremi della stessa spline aperta si collegano.",
+  "ingresso": {
+    "operazione": "anyDetectBoundary",
+    "punto": [2, 2],
+    "curve": [
+      {
+        "spline": {
+          "grado": 1,
+          "nodi": [0, 0, 1, 2, 3, 4, 4],
+          "punti_di_controllo": [[0, 0], [4, 0], [4, 4], [0, 4], [0, "0x1.0c6f7a0b5ed8dp-22"]]
+        }
+      }
+    ],
+    "unita_in_metri": 0.001,
+    "prove": [[2, 2], [5, 2]]
+  },
+  "atteso": {"esito": "enclosed", "estremi_liberi": [], "scartate": [], "prove": [true, false]},
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Il pavimento 1 nm domina: epsilon = 0x1.0c6f7a0b5ed8dp-20 mm. I controlli di grado 1 percorrono tre lati del quadrato e quasi tutto il quarto. Gli estremi agganciati sono separati da epsilon/4 lungo l'ultimo lato. Lo spostamento dei controlli lascia gli estremi entro epsilon, oppure provoca un incontro vicino all'angolo. Il centro resta dentro e il punto a destra del quadrato resta fuori."
+  }
+}

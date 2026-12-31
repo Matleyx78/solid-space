@@ -1,0 +1,28 @@
+{
+  "versione": 1,
+  "id": "contorno-da-punto-regola-punto-ellisse-oltre-mm",
+  "componente": "geom2d",
+  "descrizione": "Il punto è oltre epsilon dalla sommità dell'ellisse.",
+  "ingresso": {
+    "operazione": "anyDetectBoundary",
+    "punto": [0, 2.0000010000006823],
+    "curve": [
+      {"segmento": {"inizio": [-16, -12], "fine": [-12, -12]}},
+      {
+        "ellisse": {
+          "centro": [0, 0],
+          "asse_maggiore": [4, 0],
+          "rapporto": 0.5,
+          "parametro_iniziale": 0,
+          "parametro_finale": 6.283185307179586
+        }
+      }
+    ],
+    "unita_in_metri": 0.001
+  },
+  "atteso": {"esito": "notEnclosed", "loop": [], "estremi_liberi": [], "scartate": []},
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "La quota massima dell'ellisse di semiassi 4 e 2 è 2, raggiunta sulla verticale del centro. La distanza è la differenza di quota. La distanza supera epsilon di 3 delta, oltre lo spostamento verticale ammesso. Il segmento lontano di indice 0 non concorre. Il raggio verso +x è sopra tutte le curve e non incontra gruppi con estremi liberi."
+  }
+}
