@@ -647,7 +647,7 @@ TEST(AnyLoopBuilder, ARestAtAnEndBelongsToThePiece) {
     const Point2 a{0.0, 0.0};
     const Point2 b{10.0, 0.0};
     const Point2 c{10.0, 10.0};
-    const Curves curves{chain({a, a, b, c, c}), Segment{c, a}, Segment{b, a}};
+    const Curves curves{chain({a, a, b, c, c}), Segment{c, a}};
     const auto whole = piecesOf(
         build(curves, {splined(at(0, a), 0, {passage(1.0, 2.0, 4.0)}),
                        splined(at(1, b), 0, {passage(2.0, 3.0, 4.0)}), straight(at(2, c), 1)}));
@@ -1192,7 +1192,7 @@ TEST(AnyLoopBuilder, ACircularPieceStaysWithinTheDomain) {
 TEST(AnyLoopBuilder, CirclesThatTouchTheBorderStayWithinTheDomain) {
     // Circles that touch one, two or four sides of the domain, with arcs of
     // any place and length down to the band, run both ways. tryBuild() checks
-    // the pieces; here, their distance from the exact arc.
+    // the pieces; here, the distance of an undivided one from the exact arc.
     const double k = robust::kMaxCoordinate;
     const double bound = kRelativeLoopError * k;
     Generator random(545);
@@ -1204,20 +1204,28 @@ TEST(AnyLoopBuilder, CirclesThatTouchTheBorderStayWithinTheDomain) {
         const Circle circle{{k - radius, n % 4 == 1 ? radius - k : free}, radius};
         const double from = random.uniform(-kFullTurn, kFullTurn);
         const double shortest = std::min(1.0, 4.0 * bound / radius);
-        const double turn = n % 3 == 0 ? shortest : random.uniform(shortest, 3.0);
+        const double turn = n % 3 == 0 ? shortest : random.uniform(shortest, 6.0);
+        const bool aboveHalfTurn = turn > 2.0 * kQuarterTurn;
+        // Every fifth time the ends miss the circle, as a vertex on a spline may.
+        const double error = n % 5 == 0 ? 4.0 : 0.0;
         const auto pointAt = [&](double angle) {
             const robust::SinCos direction = robust::sinCos(angle);
-            return Point2{std::clamp(circle.center.x + radius * direction.cosine, -k, k),
-                          std::clamp(circle.center.y + radius * direction.sine, -k, k)};
+            const double x = circle.center.x + radius * direction.cosine;
+            const double y = circle.center.y + radius * direction.sine;
+            return Point2{std::clamp(x + random.uniform(-error, error), -k, k),
+                          std::clamp(y + random.uniform(-error, error), -k, k)};
         };
-        const bool counterclockwise = n % 2 == 0;
+        const bool counterclockwise = n / 4 % 2 == 0;
         const Point2 start = pointAt(counterclockwise ? from : from + turn);
         const Point2 end = pointAt(counterclockwise ? from + turn : from);
         const Curves curves{circle, chain({end, start})};
-        const auto pieces = piecesOf(
-            build(curves, {circular(near(0, start, 1.0), 0, circle, counterclockwise, false),
-                           splined(near(1, end, 1.0), 1, {passage(0.0, 1.0, 1.0)})}));
+        const auto pieces = piecesOf(build(
+            curves, {circular(near(0, start, 8.0), 0, circle, counterclockwise, aboveHalfTurn),
+                     splined(near(1, end, 8.0), 1, {passage(0.0, 1.0, 1.0)})}));
         ASSERT_FALSE(pieces.empty());
+        if (aboveHalfTurn) {
+            continue;
+        }
         const auto* arc = std::get_if<PolylineSegment>(&pieces[0].curve);
         ASSERT_NE(arc, nullptr) << n;
         EXPECT_LE(distance(arc->start, start), bound) << n;

@@ -500,7 +500,7 @@ PolylineSegment fittedPiece(const PolylineSegment& piece, const FoundCircle& fou
         return *fitted;
     }
     const Circle circle = roundedCircle(found.support);
-    for (double step = 0x1p-52; step <= kRelativePointError / 2.0; step *= 2.0) {
+    for (const double step : {0x1p-52, 0x1p-51, 0x1p-50, kRelativePointError / 2.0}) {
         const double radius = circle.radius - step * kMaxCoordinate;
         const auto inside = [&](Point2 point) {
             const double dx = point.x - circle.center.x;
