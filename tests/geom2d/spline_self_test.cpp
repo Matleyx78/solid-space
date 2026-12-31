@@ -23,6 +23,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <mutex>
+#include <numbers>
 #include <random>
 #include <string>
 #include <thread>
@@ -103,8 +104,8 @@ Spline thereAndBack(int degree, std::vector<Point2> points) {
 Spline reversed(const Spline& s) {
     Spline r;
     r.degree = s.degree;
-    for (auto knot = s.knots.rbegin(); knot != s.knots.rend(); ++knot) {
-        r.knots.push_back(-*knot);
+    for (std::size_t i = s.knots.size(); i-- > 0;) {
+        r.knots.push_back(-s.knots[i]);
     }
     r.controlPoints.assign(s.controlPoints.rbegin(), s.controlPoints.rend());
     r.weights.assign(s.weights.rbegin(), s.weights.rend());
@@ -177,14 +178,15 @@ SplineMeaning meaningOf(const Spline& s) {
 
 // Runs one call under the time limit: past it, the guard ends the test process
 // with a failure, because a hung call cannot be interrupted.
-SplineSelf guarded(const std::string& name, const Spline& s, const SelfRays& rays = {}) {
+SplineSelf guarded(const std::string& name, const Spline& s, const SelfRays& rays = {},
+                   std::chrono::seconds limit = kTimeLimit) {
     const SplineMeaning meaning = meaningOf(s);
     std::mutex mutex;
     std::condition_variable condition;
     bool done = false;
     std::thread guard([&] {
         std::unique_lock<std::mutex> lock(mutex);
-        if (!condition.wait_for(lock, kTimeLimit, [&done] { return done; })) {
+        if (!condition.wait_for(lock, limit, [&done] { return done; })) {
             (void)std::fprintf(stderr, "splineSelf() beyond the time limit: %s\n", name.c_str());
             (void)std::fflush(stderr);
             std::_Exit(EXIT_FAILURE);
@@ -383,7 +385,7 @@ TEST(SplineSelfTest, ACubicLoopCrossesItself) {
     // 16 s^3 - 3 s = 0, so s = -sqrt(3) / 4.
     const SplineSelf self =
         guarded("cubic loop", clamped(3, {{0.0, 0.0}, {3.0, 2.0}, {-2.0, 2.0}, {1.0, 0.0}}));
-    const double u = (2.0 - std::sqrt(3.0)) / 4.0;
+    const double u = (2.0 - std::numbers::sqrt3) / 4.0;
     expectMeetings(self, {crossing(u, 1.0 - u)});
     expectCertified(self);
     EXPECT_TRUE(self.repeated.empty());
@@ -514,6 +516,17 @@ TEST(SplineSelfTest, WhatIsNotAMeeting) {
     expectNothing("circle", circle(4));
     expectNothing("corners", polyline({{0.0, 0.0}, {4.0, 0.0}, {0.1, 0.01}, {3.0, 3.0}}));
     expectNothing("sharp corner", polyline({{0.0, 0.0}, {4.0, 0.0}, {0.0, 1e-6}}));
+    // Corners of 0.006 at the start of a closed curve: the sides stay within
+    // delta / 8 of each other for about 20 delta, and are no repeated stretch.
+    const Spline sharpStart = clamped(1,
+                                      {{1.2890625, 4.7734375},
+                                       {3.7255859375, 5.138671875},
+                                       {7.9580078125, 1.0},
+                                       {4.1943359375, 5.2255859375},
+                                       {1.2890625, 4.7734375}},
+                                      {4.0, 1.0, 4.0, 4.0, 4.0});
+    expectNothing("sharp corner at the start", sharpStart);
+    expectNothing("sharp corner at the start, reversed", reversed(sharpStart));
     // Knots repeated p times (a corner) and p + 1 times (between two equal
     // control points).
     expectNothing("repeated knots",
@@ -615,6 +628,13 @@ TEST(SplineSelfTest, ACurveThatGoesBackOverAParabola) {
     expectRepeated(fold, {{along(0.0, 0.5), against(0.5, 1.0)}}, 1e-6);
     EXPECT_TRUE(fold.meetings.empty());
 
+    // On a line, with parameters that no affine map relates: x = 8 t - 7 t^2,
+    // y = 2 x turns back at t = 4/7 and ends at x = 1, where it was at t = 1/7.
+    const SplineSelf line =
+        guarded("fold on a line", clamped(2, {{0.0, 0.0}, {4.0, 8.0}, {1.0, 2.0}}));
+    expectRepeated(line, {{along(1.0 / 7.0, 4.0 / 7.0), against(4.0 / 7.0, 1.0)}});
+    EXPECT_TRUE(line.meetings.empty());
+
     // Out along a parabola, around a hairpin, and back along the same one.
     const SplineSelf hairpin = guarded("near branches at 0", nearBranches(0.0));
     expectRepeated(hairpin, {{along(0.0, 1.5), against(1.5, 3.0)}}, 1e-6);
@@ -653,6 +673,47 @@ TEST(SplineSelfTest, TwoRaysMeet) {
         {.start = -1.0, .end = 6.0});
     expectRepeated(facing, {{along(-1.0, 0.5), along(4.5, 6.0)}});
     EXPECT_TRUE(facing.meetings.empty());
+}
+
+// --- Splines of the reference cases -----------------------------------------
+
+// The splines of the cases of detectBoundary (RS10a, RS10c) with a passage over
+// themselves; the parameters are those of the derivation of each case.
+TEST(SplineSelfTest, TheSplinesOfTheReferenceCases) {
+    // The eight of #508 with weights: the middle of a side is where
+    // (1 - t) w0 = t w1.
+    const SplineSelf rational =
+        guarded("rational eight",
+                clamped(1, {{-2.0, -1.0}, {2.0, 1.0}, {2.0, -1.0}, {-2.0, 1.0}, {-2.0, -1.0}},
+                        {4095.0, 1.0, 1.0, 4095.0, 1.0}));
+    expectMeetings(rational, {crossing(4095.0 / 4096.0, 2.0 + 1.0 / 4096.0)});
+    expectCertified(rational);
+    EXPECT_TRUE(rational.repeated.empty());
+
+    expectNothing("quadratic drop", clamped(2, {{0.0, 0.0}, {4.0, -4.0}, {4.0, 4.0}, {0.0, 0.0}}));
+
+    const SplineSelf tie =
+        guarded("side run twice", polyline({{0.0, 0.0}, {10.0, 0.0}, {0.0, 0.0}, {-5.0, 5.0}}));
+    expectRepeated(tie, {{along(0.0, 1.0), against(1.0, 2.0)}}, 0.0);
+    EXPECT_TRUE(tie.meetings.empty());
+
+    // An end a quarter of epsilon above the first side, in millimetres and in
+    // kilometres: only its ray, 4 - gap for each unit, reaches the side.
+    struct Case {
+        const char* name;
+        double x;
+        double gap;
+    };
+
+    for (const Case& c : {Case{"ray, mm", 0.0, 0x1.0c6f7a0b5ed8dp-22},
+                          Case{"ray, km", 100000.0, 0x1.86a4000000000p-28}}) {
+        SCOPED_TRACE(c.name);
+        const Spline s = polyline(
+            {{c.x - 6.0, 0.0}, {c.x + 4.0, 0.0}, {c.x + 4.0, 4.0}, {c.x, 4.0}, {c.x, c.gap}});
+        const SplineSelf self = guarded(c.name, s, {.start = {}, .end = 4.0 + c.gap});
+        expectMeetings(self, {crossing(0.6, 4.0 + c.gap / (4.0 - c.gap))}, 1e-11);
+        EXPECT_TRUE(self.repeated.empty());
+    }
 }
 
 // --- Time -------------------------------------------------------------------
@@ -726,12 +787,61 @@ TEST(SplineSelfTest, EndsInTimeOnCuspsAndFolds) {
                                                     {2.0, 0.0},
                                                     {0.0, 2.0}},
                                                    {4.0, 4.0, 1.0, 1.0, 2.0, 1.0, 3.0, 4.0}));
+
+    // Back and forth on a line: every stretch is run by two of its traversals.
+    const SplineSelf line = guarded(
+        "on a line",
+        clamped(
+            4, {{1.0, 0.0}, {1.0, 0.0}, {0.0, 0.0}, {0.0, 0.0}, {1.0, 0.0}, {0.0, 0.0}, {1.0, 0.0}},
+            {2.0, 4.0, 3.0, 2.0, 3.0, 2.0, 2.0}));
+    EXPECT_TRUE(line.meetings.empty());
+    ASSERT_FALSE(line.repeated.empty());
+    EXPECT_EQ(line.repeated.front().traversals.front().from, 0.0);
+    EXPECT_EQ(line.repeated.front().traversals.back().to, 3.0);
+
+    // A closed curve that arrives at its start with no speed, next to a stretch
+    // that leaves it flat.
+    expectNothing("flat start, end at a stop", clamped(4,
+                                                       {{2.0, 0.0},
+                                                        {0.0, 0.0},
+                                                        {1.0, 0.0},
+                                                        {0.0, 0.0},
+                                                        {1.0, 2.0},
+                                                        {2.0, 0.0},
+                                                        {2.0, 0.0},
+                                                        {2.0, 0.0}},
+                                                       {2.0, 2.0, 3.0, 1.0, 2.0, 4.0, 4.0, 2.0}));
+
+    // A stop at the start of the curve, in the direction of the first stretch;
+    // then out and back on the line from (0, 2) to (3, 1), across the curve.
+    const SplineSelf stop =
+        guarded("stop on the start", clamped(3,
+                                             {{0.0, 2.0},
+                                              {3.0, 2.0},
+                                              {0.0, 0.0},
+                                              {1.0, 2.0},
+                                              {0.0, 2.0},
+                                              {0.0, 2.0},
+                                              {0.0, 2.0},
+                                              {3.0, 1.0},
+                                              {0.0, 2.0}},
+                                             {1.0, 2.0, 2.0, 2.0, 2.0, 1.0, 3.0, 1.0, 1.0}));
+    EXPECT_EQ(stop.meetings.size(), 3U);
+    ASSERT_EQ(stop.repeated.size(), 1U);
+    ASSERT_EQ(stop.repeated.front().traversals.size(), 2U);
+    EXPECT_EQ(stop.repeated.front().traversals.front().from, 4.0);
+    EXPECT_EQ(stop.repeated.front().traversals.back().to, 6.0);
+    EXPECT_TRUE(stop.repeated.front().traversals.back().reversed);
 }
 
 // --- Properties of generated curves -----------------------------------------
 
 // The mt19937 sequence is fixed by the standard, the distributions are not:
 // only the remainder is used.
+std::mt19937 generatorFrom(std::uint32_t seed) {
+    return std::mt19937(seed);
+}
+
 double coordinate(std::mt19937& generator) {
     return static_cast<double>(generator() % 8192U) / 1024.0;
 }
@@ -816,7 +926,10 @@ bool refine(const SplineMeaning& meaning, double& u, double& v) {
         const double dv = (gap.x * a.y - gap.y * a.x) / cross;
         u += du;
         v += dv;
-        if (!(u >= meaning.first && u <= meaning.last && v >= meaning.first && v <= meaning.last)) {
+        const auto inside = [&](double w) {
+            return meaning.first <= w && w <= meaning.last;
+        };
+        if (!inside(u) || !inside(v)) {
             return false;
         }
         if (std::fabs(du) + std::fabs(dv) < 1e-12) {
@@ -832,6 +945,49 @@ double turn(Point2 a, Point2 b, Point2 c) {
 
 bool chordsCross(Point2 a, Point2 b, Point2 c, Point2 d) {
     return turn(a, b, c) * turn(a, b, d) < 0.0 && turn(c, d, a) * turn(c, d, b) < 0.0;
+}
+
+// Whether a and b are one passage of the curve: near each other (where the curve
+// almost stops, a rounding of the point is sqrt(2^-52) of the parameter), in one
+// stop, or the start and the end of a closed curve.
+bool samePassage(const SplineMeaning& meaning, const SplineSelf& self, double a, double b) {
+    constexpr double kNear = 1e-7;
+    const auto beforeStop = [&](double u) {
+        for (const MonotoneStretch& s : self.stretches) {
+            if (s.constant && s.from - kNear < u && u < s.to + kNear) {
+                return s.from;
+            }
+        }
+        return u;
+    };
+    const auto passage = [&](double u) {
+        const double at = beforeStop(u);
+        return meaning.closed && std::fabs(at - meaning.first) < kNear ? beforeStop(meaning.last)
+                                                                       : at;
+    };
+    return std::fabs(passage(a) - passage(b)) < kNear;
+}
+
+// Whether u and v are the same point of two traversals of a repeated stretch, an
+// end included: it is no meeting.
+bool runTogether(const SplineMeaning& meaning, const SplineSelf& self, double u, double v) {
+    const auto same = [&](double a, double b) {
+        return samePassage(meaning, self, a, b);
+    };
+    const auto pairs = [&](const Traversal& a, const Traversal& b) {
+        const bool opposite = a.reversed != b.reversed;
+        const bool inside = a.from < u && u < a.to && b.from < v && v < b.to;
+        return inside || (same(u, a.from) && same(v, opposite ? b.to : b.from)) ||
+               (same(u, a.to) && same(v, opposite ? b.from : b.to));
+    };
+    return std::any_of(
+        self.repeated.begin(), self.repeated.end(), [&](const RepeatedStretch& repeated) {
+            const auto& all = repeated.traversals;
+            return std::any_of(all.begin(), all.end(), [&](const Traversal& a) {
+                return std::any_of(all.begin(), all.end(),
+                                   [&](const Traversal& b) { return &a != &b && pairs(a, b); });
+            });
+        });
 }
 
 // Every crossing that a sampling of the curve finds is listed. Returns how many
@@ -864,10 +1020,16 @@ int expectCrossingsListed(const SplineMeaning& meaning, const SplineSelf& self) 
             ++found;
             const double low = std::min(u, v);
             const double high = std::max(u, v);
+            if (runTogether(meaning, self, low, high) || runTogether(meaning, self, high, low)) {
+                continue;
+            }
             EXPECT_TRUE(std::any_of(self.meetings.begin(), self.meetings.end(),
                                     [&](const SelfMeeting& m) {
-                                        return std::fabs(m.u - low) < 1e-8 &&
-                                               std::fabs(m.v - high) < 1e-8;
+                                        const auto same = [&](double a, double b) {
+                                            return samePassage(meaning, self, a, b);
+                                        };
+                                        return (same(m.u, low) && same(m.v, high)) ||
+                                               (same(m.u, high) && same(m.v, low));
                                     }))
                 << "not listed: " << low << ", " << high;
         }
@@ -916,8 +1078,40 @@ TEST(SplineSelfTest, PropertiesOfClosedCurves) {
     EXPECT_GT(checkGenerated(521, 24, true), 12);
 }
 
+// Control points on a grid of 3 x 3: stops, cusps, folds, stretches on one line
+// and points passed more than once are common.
+TEST(SplineSelfTest, PropertiesOfCurvesOnACoarseGrid) {
+    // The outcomes matter here, not the time: some of these curves take half a
+    // second, too near the limit for a slow computer.
+    constexpr auto kLongLimit = 5 * kTimeLimit;
+    std::mt19937 generator = generatorFrom(523);
+    int repeated = 0;
+    for (int i = 0; i < 16; ++i) {
+        SCOPED_TRACE("generated curve " + std::to_string(i));
+        Spline s = generated(generator, i % 2 == 0);
+        for (Point2& p : s.controlPoints) {
+            p = {std::floor(p.x * 0.375), std::floor(p.y * 0.375)};
+        }
+        const auto checked = checkedSpline(s, 0);
+        if (!checked.hasValue()) {
+            continue;  // Every control point is the same.
+        }
+        const SplineSelf self = guarded("generated on a grid", s, {}, kLongLimit);
+        expectMonotone(checked.value(), self);
+        expectPointsCoincide(checked.value(), self);
+        (void)expectCrossingsListed(checked.value(), self);
+        const SplineSelf back =
+            guarded("generated on a grid, reversed", reversed(s), {}, kLongLimit);
+        EXPECT_EQ(back.meetings.size(), self.meetings.size());
+        EXPECT_EQ(back.repeated.size(), self.repeated.size());
+        repeated += self.repeated.empty() ? 0 : 1;
+    }
+    // The grid does give repeated stretches to look at.
+    EXPECT_GE(repeated, 2);
+}
+
 TEST(SplineSelfTest, PropertiesOfCurvesThatGoBack) {
-    std::mt19937 generator(522);
+    std::mt19937 generator = generatorFrom(522);
     for (int i = 0; i < 9; ++i) {
         SCOPED_TRACE("generated curve " + std::to_string(i));
         const int degree = 1 + i % 3;

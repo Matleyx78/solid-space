@@ -44,7 +44,17 @@
 // back in both coordinates (a corner, a cusp, a reversal), and stretches apart.
 //
 // The pairs. Every other pair of stretches whose boxes are not farther apart
-// than delta / 4 is searched, in two steps.
+// than delta / 4 is searched, in two steps, unless the two arcs lie on one line.
+//
+// 0. Two arcs on one line (sharedOnLine()). When the control points of both
+// are on one line, so are the arcs, which are in the hulls of theirs, and each
+// runs along it in one direction, for it is monotone. Their common points are
+// those where their intervals on the line overlap: one shared piece, that ends
+// where the first of the two arcs ends, and no other meeting. No search is
+// needed, and the one below would be slow: on a line any two polynomials give
+// the same points with parameters that no affine map relates, so nearPairs()
+// divides them until they are tiny. An overlap no longer than delta is left to
+// the two steps, which are fast on it.
 //
 // 1. Clear crossings (clearCrossings()). The two arcs are divided in halves,
 // the longer part first. Two parts whose hulls (the control points of the
@@ -89,6 +99,16 @@
 //   by about kGridFraction * delta (gridOf()). A cell that size has then a few
 //   doubles, and the solver, which divides the wider interval of parameters,
 //   divides the longer part.
+// - A part no longer than kShortFactor * delta (next to a stop, where the
+//   parts above get shorter and shorter) may leave the stop in the direction of
+//   the other arc: it runs then along it for tens of delta, at a speed that no
+//   affine map relates to the other's, and the solver would reach all the
+//   doubles of both. It is taken in steps of delta / 4 instead
+//   (searchShort()): since the other part is monotone, what it has in the box
+//   of half-width delta / 2 around a step is one interval, found by bisection,
+//   and the two are a near zone. A common point is within delta / 4 of its
+//   step, and the sags take less than the rest: no meeting is lost. A clear
+//   crossing there is certified later, from its group.
 // - The roundings of the coefficients of a part, moved near the origin, are
 //   those of numbers as large as the part and not as the coordinates; the parts
 //   are short enough (kLocalErrorFraction) for them to be well below the
@@ -113,13 +133,15 @@
 //
 // Repeated stretches. As in spline_pairs.cpp: a group of near zones of a pair
 // whose interior points are all within kSharedFraction * delta of the other
-// arc, and which is longer than delta, is a shared piece. A crossing at a small
-// angle, a tangency or a corner has zones as long, but its samples leave the
-// other arc: their distance grows at least linearly from the meeting up to h at
-// the ends of the group. Two arcs that share a stretch exactly are analytic, so
-// they part only where one of them ends: an end of the piece is the end of one
-// of the two arcs, and the nearest point to it on the other (the group itself
-// overshoots by up to h, and is not used). The pieces of consecutive pairs
+// arc, and which is longer than delta, is a shared piece when both its ends are
+// ends of arcs. Two arcs that share a stretch exactly are analytic, so they
+// part only where one of them ends: an end of the piece is the end of one of
+// the two arcs, and the nearest point to it on the other (the group itself
+// overshoots by up to h, and is not used). A crossing at a small angle, a
+// tangency or a corner has zones as long, but its samples leave the other arc,
+// or its ends are no ends of arcs: the solver promises only that a zone holds
+// the common points, and may cut it well before the branches part, where they
+// are still within kSharedFraction * delta. The pieces of consecutive pairs
 // that go on from each other are joined; the ends of what remains divide the
 // parameters, together with their images through the pieces, until nothing new
 // appears (a point of the plane has finitely many passages; kMaxBreaks bounds a
@@ -208,8 +230,16 @@ constexpr double kFarFraction = 0.25;
 // this fraction of delta of the other arc; the number of those points.
 constexpr double kSharedFraction = 0.125;
 constexpr int kSharedSamples = 5;
+// Two arcs are on one line when their control points are within this fraction of
+// delta of it, and known within this other one.
+constexpr double kStraightFraction = 0.0625;
+constexpr double kStraightErrorFraction = 0.25;
 // Two parts this short are a near zone without a search.
 constexpr double kTinyFraction = 0.125;
+// A part no longer than this many delta is taken in steps this long (a fraction
+// of delta) against another one, without the search for near branches.
+constexpr double kShortFactor = 256.0;
+constexpr double kStepFraction = 0.25;
 // Two ends of arcs closer than this are one point, and the length of the tips
 // of the two arcs there.
 constexpr double kSameEndFraction = 0.125;
@@ -744,12 +774,14 @@ private:
         const auto nearer = [](const Nearest& one, const Nearest& two) {
             return one.distance < two.distance;
         };
-        const auto first = std::min_element(samples.begin(), samples.end(), nearer);
-        const auto before = first == samples.begin() ? first : std::prev(first);
-        const auto after = std::next(first) == samples.end() ? first : std::next(first);
-        auto best = *first;
-        improve(p, before->parameter, after->parameter, best);
-        if (best.parameter != first->parameter || best.distance == 0.0) {
+        const auto first = static_cast<std::size_t>(std::distance(
+            samples.begin(), std::min_element(samples.begin(), samples.end(), nearer)));
+        const auto before = first == 0 ? first : first - 1;
+        const auto after = std::min(first + 1, samples.size() - 1);
+        const auto sample = samples.at(first);
+        auto best = sample;
+        improve(p, samples.at(before).parameter, samples.at(after).parameter, best);
+        if (best.parameter != sample.parameter || best.distance == 0.0) {
             return best;
         }
         // The sample itself is a minimum: next to a cusp a tiny one may hide
@@ -758,9 +790,9 @@ private:
             if (from == first) {
                 continue;
             }
-            auto other = *from;
-            improve(p, side ? from->parameter : first->parameter,
-                    side ? first->parameter : from->parameter, other);
+            auto other = samples.at(from);
+            const double beside = other.parameter;
+            improve(p, side ? beside : sample.parameter, side ? sample.parameter : beside, other);
             best = std::min(best, other, nearer);
         }
         return best;
@@ -836,21 +868,20 @@ struct Turns {
     int sign = 0;
     std::vector<Turn> list;
     double sag = 0.0;
+    // The last sign seen, and up to where.
+    int last = 0;
+    double until = 0.0;
 
     // The sign known on [lo, hi], after everything seen so far.
     void see(int known, double lo, double hi) {
-        if (m_last == 0) {
+        if (last == 0) {
             sign = known;
-        } else if (known != m_last) {
-            list.push_back(Turn{{m_until, lo}, middleOf(m_until, lo)});
+        } else if (known != last) {
+            list.push_back(Turn{{until, lo}, middleOf(until, lo)});
         }
-        m_last = known;
-        m_until = hi;
+        last = known;
+        until = hi;
     }
-
-private:
-    int m_last = 0;
-    double m_until = 0.0;
 };
 
 // The coordinates of a homogeneous stretch as polynomials.
@@ -1295,7 +1326,10 @@ std::optional<Piece> sharedPiece(const Track& track, const PathBox& box, double 
     const auto high = endOf(box.firstUpper, reversed ? box.secondLower : box.secondUpper);
     const bool ordered =
         low.first < high.first && (reversed ? high.second < low.second : low.second < high.second);
-    if (!ordered) {
+    const auto arcEnds = [&](const std::pair<double, double>& at) {
+        return track.isCut(at.first) || track.isCut(at.second);
+    };
+    if (!ordered || !arcEnds(low) || !arcEnds(high)) {
         return std::nullopt;
     }
     return Piece{low.first, high.first, low.second, high.second, delta};
@@ -1470,7 +1504,7 @@ std::optional<PathBox> certify(const Track& track, double u, double v) {
     double r = std::max(2.0 * errorU, least);
     double s = std::max(2.0 * errorV, least);
     const auto one = exact::intervalOf(1.0);
-    for (int step = 0; step < kCertifySteps; ++step, r *= 2.0, s *= 2.0) {
+    for (int step = 0; step < kCertifySteps; ++step) {
         const bool inside = track.closed() || (u - r >= track.lowest() && v + s <= track.highest());
         if (!inside || !(u + r < v - s) || !std::isfinite(r) || !std::isfinite(s)) {
             return std::nullopt;
@@ -1487,6 +1521,8 @@ std::optional<PathBox> certify(const Track& track, double u, double v) {
             return PathBox{below(u - reachU), above(u + reachU), below(v - reachV),
                            above(v + reachV)};
         }
+        r *= 2.0;
+        s *= 2.0;
     }
     return std::nullopt;
 }
@@ -1597,7 +1633,7 @@ std::optional<std::size_t> halvesOf(Arc& arc, std::size_t index, int maxDepth) {
         return arc.parts[index].halves;
     }
     const double middle = middleOf(lo, hi);
-    if (depth >= maxDepth || !(lo < middle && middle < hi)) {
+    if (depth >= maxDepth || middle <= lo || hi <= middle) {
         return std::nullopt;
     }
     const auto first = arc.parts.size();
@@ -1904,6 +1940,78 @@ void searchParts(const Track& track, const LocalArc& a, const LocalArc& b, doubl
     }
 }
 
+// The parameters of a monotone part where it is in the box of half-width r
+// around c, within r / 8 along each coordinate; lower > upper when there are
+// none.
+ParameterInterval insideBox(const Track& track, ParameterInterval part, Point2 c, double r) {
+    for (const auto coordinate : {&Point2::x, &Point2::y}) {
+        const double from = track.at(part.lower).*coordinate;
+        const double to = track.at(part.upper).*coordinate;
+        const double sense = from <= to ? 1.0 : -1.0;
+        const double low = (sense * (c.*coordinate)) - r;
+        const double high = (sense * (c.*coordinate)) + r;
+        if (sense * to < low || sense * from > high) {
+            return {part.upper, part.lower};
+        }
+        // How far a point is outside, before the box or beyond it; the bound
+        // moves from `out`, outside, towards `in`.
+        const auto bound = [&](double in, double out, const auto& outside) {
+            while (outside(out) > 0.125 * r) {
+                const double middle = middleOf(in, out);
+                if (middle == in || middle == out) {
+                    break;
+                }
+                (outside(middle) > 0.0 ? out : in) = middle;
+            }
+            return out;
+        };
+        const auto before = [&](double u) {
+            return low - (sense * (track.at(u).*coordinate));
+        };
+        const auto beyond = [&](double u) {
+            return (sense * (track.at(u).*coordinate)) - high;
+        };
+        const auto whole = part;
+        part.lower = bound(whole.upper, whole.lower, before);
+        part.upper = bound(whole.lower, whole.upper, beyond);
+    }
+    return part;
+}
+
+// The near zones of a short part and of another one (see the top).
+void searchShort(const Track& track, const Part& brief, const Part& other, bool briefIsFirst,
+                 double delta, std::vector<Zone>& zones) {
+    const double step = kStepFraction * delta;
+    const double r = step + (kFarFraction * delta);
+    const auto start = track.at(brief.lo);
+    const auto reach = insideBox(track, {other.lo, other.hi}, start, brief.diagonal + (2.0 * r));
+    if (reach.lower > reach.upper) {
+        return;
+    }
+    std::vector<ParameterInterval> pending{{brief.lo, brief.hi}};
+    while (!pending.empty()) {
+        const auto piece = pending.back();
+        pending.pop_back();
+        const double middle = middleOf(piece.lower, piece.upper);
+        const auto centre = track.at(middle);
+        // Monotone: in the box of its ends.
+        const bool small = distance(track.at(piece.lower), track.at(piece.upper)) <= step;
+        if (!small && piece.lower < middle && middle < piece.upper) {
+            pending.push_back({middle, piece.upper});
+            pending.push_back({piece.lower, middle});
+            continue;
+        }
+        const auto near = insideBox(track, reach, centre, r);
+        if (near.lower > near.upper) {
+            continue;
+        }
+        const PathBox box = briefIsFirst
+                                ? PathBox{piece.lower, piece.upper, near.lower, near.upper}
+                                : PathBox{near.lower, near.upper, piece.lower, piece.upper};
+        zones.push_back({box, delta});
+    }
+}
+
 // The search for near branches, for two arcs without their tips at the
 // junctions.
 void searchPair(const Track& track, Arc& a, Arc& b, const std::vector<PathBox>& tips, double delta,
@@ -1920,6 +2028,12 @@ void searchPair(const Track& track, Arc& a, Arc& b, const std::vector<PathBox>& 
             }
             if (p.diagonal <= tiny && q.diagonal <= tiny) {
                 found.zones.push_back({{p.lo, p.hi, q.lo, q.hi}, delta});
+                continue;
+            }
+            if (std::min(p.diagonal, q.diagonal) <= kShortFactor * delta) {
+                const bool firstShort = p.diagonal <= q.diagonal;
+                searchShort(track, firstShort ? p : q, firstShort ? q : p, firstShort, delta,
+                            found.zones);
                 continue;
             }
             const auto grid = gridOf(p, q, delta);
@@ -1975,6 +2089,82 @@ void searchArcs(const Track& track, Arc& a, Arc& b, double delta, Search& search
     }
 }
 
+// The stretch that two arcs on one line share, longer than delta, or nothing
+// when they are not on one line or share no such stretch (see the top).
+std::optional<Piece> sharedOnLine(const Track& track, const Arc& a, const Arc& b, double delta) {
+    const auto& whole = a.parts.front();
+    const auto& other = b.parts.front();
+    const auto& longer = whole.diagonal >= other.diagonal ? whole : other;
+    const Point2 origin{longer.hull.front().x.centre, longer.hull.front().y.centre};
+    const Point2 far{longer.hull.back().x.centre, longer.hull.back().y.centre};
+    const auto chord = minus(far, origin);
+    const double length = norm(chord.x, chord.y);
+    if (!(length > delta)) {
+        return std::nullopt;
+    }
+    const Point2 way{chord.x / length, chord.y / length};
+    const auto onLine = [&](const Part& part) {
+        return part.error <= kStraightErrorFraction * delta &&
+               std::all_of(part.hull.begin(), part.hull.end(), [&](const IntervalPoint& p) {
+                   const Point2 q{p.x.centre, p.y.centre};
+                   return std::fabs(cross(way, minus(q, origin))) <= kStraightFraction * delta;
+               });
+    };
+    if (!onLine(whole) || !onLine(other)) {
+        return std::nullopt;
+    }
+
+    // An end of an arc: its parameter and its place along the line.
+    struct End {
+        double parameter;
+        double place;
+    };
+
+    const auto endsOf = [&](const SplineMeaning& arc) {
+        const auto endAt = [&](double u) {
+            return End{u, dot(way, minus(track.at(u), origin))};
+        };
+        return std::pair{endAt(arc.first), endAt(arc.last)};
+    };
+    auto [lowA, highA] = endsOf(a.meaning);
+    auto [lowB, highB] = endsOf(b.meaning);
+    const bool backA = lowA.place > highA.place;
+    const bool backB = lowB.place > highB.place;
+    if (backA) {
+        std::swap(lowA, highA);
+    }
+    if (backB) {
+        std::swap(lowB, highB);
+    }
+    if (!(std::min(highA.place, highB.place) - std::max(lowA.place, lowB.place) > delta)) {
+        return std::nullopt;
+    }
+    // The shared stretch ends where the first of the two arcs ends.
+    const auto pairAt = [&](const End& endA, const End& endB, bool aEnds) {
+        const double u =
+            aEnds ? endA.parameter
+                  : track.nearest(track.at(endB.parameter), a.meaning.first, a.meaning.last)
+                        .parameter;
+        const double v =
+            aEnds
+                ? track.nearest(track.at(endA.parameter), b.meaning.first, b.meaning.last).parameter
+                : endB.parameter;
+        return std::pair{track.snapped(u, delta), track.snapped(v, delta)};
+    };
+    auto from = pairAt(lowA, lowB, lowA.place >= lowB.place);
+    auto to = pairAt(highA, highB, highA.place <= highB.place);
+    if (backA) {
+        std::swap(from, to);
+    }
+    const bool reversed = backA != backB;
+    const bool ordered =
+        from.first < to.first && (reversed ? to.second < from.second : from.second < to.second);
+    if (!ordered) {
+        return std::nullopt;
+    }
+    return Piece{from.first, to.first, from.second, to.second, delta};
+}
+
 Search searchAll(const Track& track, const std::vector<MonotoneStretch>& stretches) {
     Search search;
     std::vector<std::size_t> moving;
@@ -2016,6 +2206,10 @@ Search searchAll(const Track& track, const std::vector<MonotoneStretch>& stretch
             }
             auto& arcA = arcAt(i);
             auto& arcB = arcAt(j);
+            if (const auto piece = sharedOnLine(track, arcA, arcB, delta)) {
+                search.pieces.push_back(*piece);
+                continue;
+            }
             if (const auto clear = clearCrossings(track, arcA, arcB, delta, junctions)) {
                 for (const auto& box : *clear) {
                     search.crossings.push_back({box, delta});
@@ -2065,7 +2259,7 @@ bool onPiece(const Track& track, const std::vector<Piece>& pieces, double u, dou
         if (track.samePassage(a, piece.a1, r) && track.samePassage(b, piece.b1, r)) {
             return true;
         }
-        if (!(piece.a0 <= a && a <= piece.a1 && piece.lowB() <= b && b <= piece.highB())) {
+        if (!holds(piece.a0, piece.a1, a) || !holds(piece.lowB(), piece.highB(), b)) {
             return false;
         }
         const auto foot = track.nearest(track.at(a), piece.lowB(), piece.highB());
@@ -2315,8 +2509,12 @@ std::vector<double> breaksOf(const Track& track, const std::vector<Piece>& piece
             add(u);
         }
     }
-    for (std::size_t i = 0; i < breaks.size(); ++i) {
-        for (const auto& image : imagesOf(track, pieces, breaks[i])) {
+    // add() makes the list longer while it is read.
+    std::size_t next = 0;
+    while (next < breaks.size()) {
+        const double from = breaks[next];
+        ++next;
+        for (const auto& image : imagesOf(track, pieces, from)) {
             add(track.snapped(image.parameter, band));
         }
     }

@@ -77,10 +77,12 @@
 // The end. Every call ends in a time of a click: two stretches that run near
 // each other go through nearPairs() (spline_pairs_near.hpp), which compares
 // their coefficients, in parts prepared so that it is always fast, and only
-// where they do not simply cross. Measured in Release: less than a millisecond
-// for a simple curve, about 0.1 s for a cubic with a hundred crossings and for
-// a circle run three times, seconds only for a curve of degree seven or more
-// that goes back over all of itself.
+// where they do not simply cross and are not on one line. Measured in Release:
+// less than a millisecond for a simple curve, about 0.1 s for a cubic with a
+// hundred crossings and for a circle run three times; for a curve that goes
+// back over itself about 0.02 s for each pair of curved stretches that overlap,
+// so half a second for a cubic of twenty control points run there and back and
+// more in proportion; about a second at worst for a small curve with stops.
 //
 // Determinism (ADR 0008, point 5): all the computation is in spline_self.cpp,
 // with the operations of exact/interval.hpp, the four operations, std::sqrt,
