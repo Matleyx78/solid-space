@@ -1,0 +1,97 @@
+{
+  "versione": 1,
+  "id": "contorno-da-punto-autocad-h4-punto-nell-isola",
+  "componente": "geom2d",
+  "descrizione": "#531, RS10d. H4 di autocad-retini-curvi, punto dentro l'isola. La curva interna diventa il contorno a profondità 0.",
+  "ingresso": {
+    "operazione": "anyDetectBoundary",
+    "punto": [360, 30],
+    "curve": [
+      {"pezzo": {"inizio": [310.0, 5.0], "fine": [390.0, 5.0], "bulge": 0}},
+      {"pezzo": {"inizio": [390.0, 5.0], "fine": [390.0, 60.0], "bulge": 0}},
+      {"pezzo": {"inizio": [390.0, 60.0], "fine": [310.0, 60.0], "bulge": 0}},
+      {"pezzo": {"inizio": [310.0, 60.0], "fine": [310.0, 5.0], "bulge": 0}},
+      {
+        "spline": {
+          "grado": 3,
+          "nodi": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            32.01562118716424,
+            57.97713115865858,
+            82.01876171900119,
+            120.3462975124748,
+            120.3462975124748,
+            120.3462975124748,
+            120.3462975124748
+          ],
+          "punti_di_controllo": [
+            [330.0, 20.0],
+            [329.8129916869214, 30.670235085495],
+            [345.2182405729998, 50.7597427517015],
+            [381.7324270317122, 42.72691788248677],
+            [371.337074711964, 4.331983470579414],
+            [330.2238772057958, 7.226116439432079],
+            [330.0, 20.0]
+          ]
+        }
+      }
+    ],
+    "unita_in_metri": 0.001,
+    "prove": [[360, 30], [315, 10], [300, 10]]
+  },
+  "atteso": {
+    "esito": "enclosed",
+    "loop": [
+      {
+        "loop": {
+          "lati": [
+            {
+              "spline": {
+                "grado": "3",
+                "nodi": [
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "140806191063035/4398046511104",
+                  "2039888955329259/35184372088832",
+                  "721444657646647/8796093022208",
+                  "8468617822384381/70368744177664",
+                  "8468617822384381/70368744177664",
+                  "8468617822384381/70368744177664",
+                  "8468617822384381/70368744177664"
+                ],
+                "punti_di_controllo": [
+                  ["330", "20"],
+                  ["5802131509621749/17592186044416", "4316451853200025/140737488355328"],
+                  ["1518285878521543/4398046511104", "7143798704437035/140737488355328"],
+                  ["419719242220521/1099511627776", "6013279107945537/140737488355328"],
+                  ["6532630903522075/17592186044416", "4877379785969149/1125899906842624"],
+                  ["726169985514093/2199023255552", "2033970956497633/281474976710656"],
+                  ["330", "20"]
+                ],
+                "pesi": []
+              },
+              "invertito": true
+            }
+          ]
+        },
+        "origini": [
+          {"fonte": "curve", "curva": "4", "altra_curva": "4", "invertito": true}
+        ],
+        "profondita": "0"
+      }
+    ],
+    "estremi_liberi": [],
+    "scartate": [],
+    "prove": [true, false, false]
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-retini-curvi",
+    "procedimento": "LWPOLYLINE 92 e SPLINE 93. HATCH BC ruota i quattro vertici del rettangolo e ha un unico lato spline con gli stessi nodi e controlli entro 4e-15, sotto 2^-44 · 382. Da 93 si copiano i double; si inverte il verso della spline, che ha area con segno fra −1343 e −1342 (integrale di (x dy − y dx)/2 sui quattro tratti cubici). I controlli di Bézier, ottenuti con de Boor ai parametri normalizzati 0, 1/3, 2/3, 1 e conversione in Bernstein con frazioni, danno l’inviluppo [329,379] × [5,48], con y minimo > 5,44. I tratti 1 e 3 sono separati in x, i tratti 2 e 4 in y. Gli adiacenti si separano sulle rette x del nodo tra 1 e 2, y del nodo tra 2 e 3, x del nodo tra 3 e 4, y = 20 tra 4 e 1. Ogni tratto è strettamente monotono in almeno una coordinata. A quota 30 i due attraversamenti, dei tratti 1 e 3, hanno x < 351 e x > 367 rispettivamente. Il punto (360, 30) è fra i due attraversamenti. La chiave autocad-retini-curvi-ricetta identifica lo script dei punti indicati."
+  }
+}

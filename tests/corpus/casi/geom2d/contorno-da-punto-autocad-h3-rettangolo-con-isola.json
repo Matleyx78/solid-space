@@ -1,0 +1,73 @@
+{
+  "versione": 1,
+  "id": "contorno-da-punto-autocad-h3-rettangolo-con-isola",
+  "componente": "geom2d",
+  "descrizione": "#531, RS10d. H3 di autocad-retini-curvi, punto della ricetta fra rettangolo e isola. Profondità 0 e 1.",
+  "ingresso": {
+    "operazione": "anyDetectBoundary",
+    "punto": [220, 15],
+    "curve": [
+      {"pezzo": {"inizio": [210.0, 5.0], "fine": [290.0, 5.0], "bulge": 0}},
+      {"pezzo": {"inizio": [290.0, 5.0], "fine": [290.0, 60.0], "bulge": 0}},
+      {"pezzo": {"inizio": [290.0, 60.0], "fine": [210.0, 60.0], "bulge": 0}},
+      {"pezzo": {"inizio": [210.0, 60.0], "fine": [210.0, 5.0], "bulge": 0}},
+      {
+        "ellisse": {
+          "centro": [250.0, 32.0],
+          "asse_maggiore": [20.0, 0.0],
+          "rapporto": 0.45,
+          "parametro_iniziale": 0.0,
+          "parametro_finale": 6.283185307179585
+        }
+      }
+    ],
+    "unita_in_metri": 0.001,
+    "prove": [[220, 15], [250, 32], [200, 15]]
+  },
+  "atteso": {
+    "esito": "enclosed",
+    "loop": [
+      {
+        "loop": {
+          "vertici": [["210", "5", "0"], ["290", "5", "0"], ["290", "60", "0"], ["210", "60", "0"]],
+          "chiusa": true
+        },
+        "origini": [
+          {"fonte": "curve", "curva": "0", "altra_curva": "0", "invertito": false},
+          {"fonte": "curve", "curva": "1", "altra_curva": "1", "invertito": false},
+          {"fonte": "curve", "curva": "2", "altra_curva": "2", "invertito": false},
+          {"fonte": "curve", "curva": "3", "altra_curva": "3", "invertito": false}
+        ],
+        "profondita": "0"
+      },
+      {
+        "loop": {
+          "lati": [
+            {
+              "ellisse": {
+                "centro": ["250", "32"],
+                "asse_maggiore": ["20", "0"],
+                "rapporto": "8106479329266893/18014398509481984",
+                "parametro_iniziale": "0",
+                "parametro_finale": "7074237752028439/1125899906842624"
+              },
+              "invertito": false
+            }
+          ]
+        },
+        "origini": [
+          {"fonte": "curve", "curva": "4", "altra_curva": "4", "invertito": false}
+        ],
+        "profondita": "1"
+      }
+    ],
+    "estremi_liberi": [],
+    "scartate": [],
+    "prove": [true, false, false]
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-retini-curvi",
+    "procedimento": "LWPOLYLINE 90 ed ELLIPSE 91. HATCH AF ruota i quattro vertici del rettangolo e usa un lato di ellisse da 0° a 360°; l’arco di 91 manca di un double rispetto a kFullTurn. La sua giunzione è più corta di 2e-14, entro epsilon = 1e-6 mm, e la differenza geometrica dal giro di AF resta entro 2^-44 · 270. L’arco mantiene i double di 91. L’ellisse sta in [230,270] × [23,41] e il rettangolo in [210,290] × [5,60], con distanza dai lati di almeno 17. Dal punto della ricetta il rettangolo è il contorno e la curva interna l’isola. La parità esclude il punto interno all’isola e quello a sinistra del rettangolo. La chiave autocad-retini-curvi-ricetta identifica lo script dei punti indicati."
+  }
+}

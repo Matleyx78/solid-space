@@ -1,0 +1,28 @@
+{
+  "versione": 1,
+  "id": "contorno-da-punto-fuori-da-ogni-contorno",
+  "componente": "geom2d",
+  "descrizione": "#531, RS10d. Il punto è fuori da un’ellisse e un cerchio chiusi attraversati dalla semiretta verso +x.",
+  "ingresso": {
+    "operazione": "anyDetectBoundary",
+    "punto": [-12, 0],
+    "curve": [
+      {"cerchio": {"centro": [0, 0], "raggio": 1}},
+      {
+        "ellisse": {
+          "centro": [0, 0],
+          "asse_maggiore": [8, 0],
+          "rapporto": 0.5,
+          "parametro_iniziale": 0,
+          "parametro_finale": 6.283185307179586
+        }
+      }
+    ],
+    "unita_in_metri": 0.001
+  },
+  "atteso": {"esito": "notEnclosed", "loop": [], "estremi_liberi": [], "scartate": []},
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "A y = 0 le rispettive intersezioni del cerchio e dell’ellisse sono x = ±1 e x = ±8. A x = −12 il punto è nella faccia illimitata, e nessuno dei due gruppi chiusi attraversati dalla semiretta ha estremi liberi."
+  }
+}
