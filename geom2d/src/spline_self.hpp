@@ -83,10 +83,11 @@
 // where they do not simply cross and do not share a stretch. Two that share one
 // are compared point by point, at any speed. Measured in Release: less than a
 // millisecond for a simple curve, about 0.1 s for a cubic with a hundred
-// crossings, about 0.2 s for an arc of degree 10 run back at another speed, about
-// a second at worst for a small curve with stops, and less than three seconds
-// for a polyline of four thousand sides with 1366 of them run twice (the pairs
-// of stretches grow with the square of their number).
+// crossings, about 0.02 s for an arc of degree 10 run back at another speed, 0.25 s
+// when it is run eight times and a second for sixteen, about a second at worst for
+// a small curve with stops, and less than three seconds for a polyline of four
+// thousand sides with 1366 of them run twice (the pairs of stretches grow with
+// the square of their number).
 //
 // Determinism (ADR 0008, point 5): all the computation is in spline_self.cpp,
 // with the operations of exact/interval.hpp, the four operations, std::sqrt,
