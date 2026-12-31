@@ -78,13 +78,26 @@
 // "Repeated stretches" below, such a stretch goes from an end of one of the arcs
 // to an end of one of them. So the ends that lie on the other arc are found
 // first (with fewer than two there is no such stretch), and then the points of
-// the first arc between them are compared with the second. With the equation of
-// the second arc, of degree at most p, the first one gives a polynomial of
-// degree at most n = p q in its parameter, zero where the arcs meet: two arcs of
-// different curves have n common points at most. The points compared are the
-// n + 1 or more of cos(k pi / m), m >= n a power of two, where a polynomial that
-// is small is small everywhere between them too (within a factor of about 4).
+// each arc between them are compared with the other one (runsAlong()). Let p be
+// the degree of the arc, q that of the other, and f = 0 the equation of the
+// other, homogeneous of degree q at most: the arc gives a polynomial
+// F = f(X, Y, W) of degree at most n = p q in its parameter, zero where the arcs
+// meet, so two arcs of different curves have n common points at most. The points
+// compared are the n + 1 or more of cos(k pi / m), m >= n a power of two, where a
+// polynomial that is small is small everywhere between them too (within a factor
+// of about 4). But the distance goes with f at the point itself, F / W^q: where W
+// is far smaller than at the points compared, a small F says nothing of it (a
+// weight that grows by 2^19 along the arc puts all those points next to one end).
+// So the arc is divided first until its weights are even (evenBeziers()), W^q
+// changing by a factor below (1 + 2 / q)^q < e^2 on each part, and every part has
+// its own m + 1 points. Both arcs are compared with the other: the outcome does
+// not depend on which comes first.
 // All within kSharedFraction * delta: the arcs run together there, at any speed.
+// The point to compare with needs no search, for the other arc is monotone: it is
+// the one at the same place along the diagonal of the quadrant where that arc
+// runs, a coordinate that only grows along it, found by Newton steps kept in an
+// interval, in doubles (nearSamePlace()). It is at most sqrt(2) times farther than
+// the nearest one, about, which is sought only when that is too far, and decides.
 // Beyond the shared stretch they have no other common point: each runs along it
 // in one direction, for it is monotone, so what is left of the one is before
 // it and what is left of the other after it, or an arc has nothing left.
@@ -260,6 +273,12 @@ constexpr double kSharedFraction = 0.125;
 constexpr int kSharedSamples = 5;
 // The least number of steps between the points compared along two curved arcs.
 constexpr std::size_t kLeastSharedSteps = 8;
+// The halvings of an arc for its weights to be even there, and the steps to find
+// the point of a monotone arc at a place, known within this fraction of the
+// distance allowed.
+constexpr int kMaxCompareDepth = 60;
+constexpr int kPlaceSteps = 64;
+constexpr double kPlaceFraction = 0x1p-4;
 // Two arcs are on one line when their control points are within this fraction of
 // delta of it, and known within this other one.
 constexpr double kStraightFraction = 0.0625;
@@ -2281,6 +2300,165 @@ std::optional<Piece> sharedOnLine(const Track& track, const Arc& a, const Arc& b
     return Piece{from.first, to.first, from.second, to.second, delta};
 }
 
+// A part of an arc as a Bezier curve in doubles, with a parameter of its own from
+// 0 to 1.
+struct Bezier {
+    struct Homogeneous {
+        double x = 0.0;
+        double y = 0.0;
+        double w = 1.0;
+    };
+
+    std::vector<Homogeneous> points;
+    // Its ends.
+    Point2 from;
+    Point2 to;
+
+    // The point and the first derivative.
+    [[nodiscard]] std::pair<Point2, Point2> at(double t) const {
+        std::array<Homogeneous, static_cast<std::size_t>(kMaxSplineDegree) + 1> row;
+        std::copy(points.begin(), points.end(), row.begin());
+        const auto mean = [t](const Homogeneous& a, const Homogeneous& b) {
+            return Homogeneous{((1.0 - t) * a.x) + (t * b.x), ((1.0 - t) * a.y) + (t * b.y),
+                               ((1.0 - t) * a.w) + (t * b.w)};
+        };
+        const auto degree = points.size() - 1;
+        for (std::size_t left = degree; left > 1; --left) {
+            for (std::size_t i = 0; i < left; ++i) {
+                row.at(i) = mean(row.at(i), row.at(i + 1));
+            }
+        }
+        const auto& a = row[0];
+        const auto& b = row[1];
+        const auto c = mean(a, b);
+        const double scale = static_cast<double>(degree) * (a.w / c.w) * (b.w / c.w);
+        return {{c.x / c.w, c.y / c.w},
+                {scale * ((b.x / b.w) - (a.x / a.w)), scale * ((b.y / b.w) - (a.y / a.w))}};
+    }
+};
+
+// An arc on [lo, hi] in parts, in order, the largest weight of each at most
+// `ratio` times the smallest one.
+std::vector<Bezier> evenBeziers(const SplineMeaning& arc, double lo, double hi, double ratio) {
+    struct Task {
+        double lo;
+        double hi;
+        int depth;
+    };
+
+    std::vector<Bezier> result;
+    std::vector<Task> tasks{{lo, hi, 0}};
+    while (!tasks.empty()) {
+        const auto task = tasks.back();
+        tasks.pop_back();
+        Bezier part;
+        double least = kInfinity;
+        double most = 0.0;
+        for (const auto& c : stretchCoefficients(arc, 0, task.lo, task.hi)) {
+            part.points.push_back({c.x.centre, c.y.centre, c.w.centre});
+            least = std::min(least, c.w.centre);
+            most = std::max(most, c.w.centre);
+        }
+        const double middle = middleOf(task.lo, task.hi);
+        if (most > ratio * least && task.depth < kMaxCompareDepth && task.lo < middle &&
+            middle < task.hi) {
+            tasks.push_back({middle, task.hi, task.depth + 1});
+            tasks.push_back({task.lo, middle, task.depth + 1});
+            continue;
+        }
+        const auto& first = part.points.front();
+        const auto& last = part.points.back();
+        part.from = {first.x / first.w, first.y / first.w};
+        part.to = {last.x / last.w, last.y / last.w};
+        result.push_back(std::move(part));
+    }
+    return result;
+}
+
+// Whether the point of a monotone arc at the same place as p, along the diagonal
+// where the arc runs, is within `most` of p (see the top).
+bool nearSamePlace(const std::vector<Bezier>& arc, Point2 p, double most) {
+    const auto chord = minus(arc.back().to, arc.front().from);
+    const Point2 way{static_cast<double>(directionOf(chord.x)),
+                     static_cast<double>(directionOf(chord.y))};
+    const double place = dot(way, p);
+    const auto& part = *std::partition_point(
+        arc.begin(), std::prev(arc.end()),
+        [&](const Bezier& before) { return dot(way, before.to) < place; });
+    const double start = dot(way, part.from);
+    const double length = dot(way, part.to) - start;
+    double lo = 0.0;
+    double hi = 1.0;
+    double t = length > 0.0 ? std::clamp((place - start) / length, lo, hi) : lo;
+    for (int step = 0; step < kPlaceSteps; ++step) {
+        const auto [point, slope] = part.at(t);
+        const auto e = minus(point, p);
+        const double away = norm(e.x, e.y);
+        const double beyond = dot(way, e);
+        if (away <= most) {
+            return true;
+        }
+        if (std::fabs(beyond) <= kPlaceFraction * most) {
+            return false;
+        }
+        (beyond > 0.0 ? hi : lo) = t;
+        double next = t - (beyond / dot(way, slope));
+        if (!(lo < next && next < hi)) {
+            next = middleOf(lo, hi);
+        }
+        if (next == lo || next == hi) {
+            // A step of the parameter moves the point by more than that: what
+            // counts is the distance across the arc.
+            const double speed = norm(slope.x, slope.y);
+            return away <= most + (0x1p-50 * speed) && std::fabs(cross(e, slope)) <= most * speed;
+        }
+        t = next;
+    }
+    return false;
+}
+
+// Whether every point of an arc that is compared with another one, on the
+// parameters `range` of the curve, is within `most` of it (see the top).
+bool runsAlong(const Track& track, const std::vector<Bezier>& arc, const std::vector<Bezier>& other,
+               ParameterInterval range, const std::vector<double>& places, double most) {
+    return std::all_of(arc.begin(), arc.end(), [&](const Bezier& part) {
+        return std::all_of(places.begin(), places.end(), [&](double t) {
+            const auto p = part.at(t).first;
+            return nearSamePlace(other, p, most) ||
+                   track.nearest(p, range.lower, range.upper).distance <= most;
+        });
+    });
+}
+
+// The places cos(k pi / m) for k from 0 to m, brought to [0, 1], with m >= least a
+// power of two: the middle first, then the quarters and so on (most arcs that
+// part are seen at once), and the ends last.
+std::vector<double> comparedPlaces(std::size_t least) {
+    // The cosine of the first angle is that of a right angle halved as many
+    // times as needed.
+    std::size_t count = 2;
+    double first = 0.0;
+    while (count < least) {
+        count *= 2;
+        first = std::sqrt(0.5 * (1.0 + first));
+    }
+    std::vector<double> cosines{1.0, first};
+    while (cosines.size() < count) {
+        const auto last = cosines.size() - 1;
+        cosines.push_back((2.0 * first * cosines[last]) - cosines[last - 1]);
+    }
+    std::vector<double> places;
+    places.reserve(count + 1);
+    for (std::size_t step = count / 2; step > 0; step /= 2) {
+        for (std::size_t k = step; k < count; k += 2 * step) {
+            places.push_back(0.5 * (1.0 - cosines[k]));
+        }
+    }
+    places.push_back(0.0);
+    places.push_back(1.0);
+    return places;
+}
+
 // The stretch that two curved arcs share, longer than delta, or nothing when
 // they do not run together from an end of one of them to another such end (see
 // the top).
@@ -2311,31 +2489,17 @@ std::optional<Piece> sharedCurve(const Track& track, const SplineMeaning& a, con
         !(distance(track.at(piece.a0), track.at(piece.a1)) > delta)) {
         return std::nullopt;
     }
-    // The places cos(k pi / count), from the cosine of the first angle: that of
-    // a right angle halved as many times as needed.
-    const auto degrees =
-        static_cast<std::size_t>(a.spline.degree) * static_cast<std::size_t>(b.spline.degree);
-    std::size_t count = 2;
-    double first = 0.0;
-    while (count < std::max(degrees, kLeastSharedSteps)) {
-        count *= 2;
-        first = std::sqrt(0.5 * (1.0 + first));
-    }
-    std::vector<double> places{1.0, first};
-    while (places.size() < count) {
-        const auto last = places.size() - 1;
-        places.push_back((2.0 * first * places[last]) - places[last - 1]);
-    }
-    // The middle first, then the quarters and so on: most arcs that part are
-    // seen at once.
-    for (std::size_t step = count / 2; step > 0; step /= 2) {
-        for (std::size_t k = step; k < count; k += 2 * step) {
-            const double part = 0.5 * (1.0 - places[k]);
-            const auto p = track.at(piece.a0 + ((piece.a1 - piece.a0) * part));
-            if (!(track.nearest(p, piece.lowB(), piece.highB()).distance <= most)) {
-                return std::nullopt;
-            }
-        }
+    const auto degreeA = static_cast<std::size_t>(a.spline.degree);
+    const auto degreeB = static_cast<std::size_t>(b.spline.degree);
+    const auto evenFor = [](std::size_t degree) {
+        return 1.0 + (2.0 / static_cast<double>(degree));
+    };
+    const auto partsA = evenBeziers(a, piece.a0, piece.a1, evenFor(degreeB));
+    const auto partsB = evenBeziers(b, piece.lowB(), piece.highB(), evenFor(degreeA));
+    const auto places = comparedPlaces(std::max(degreeA * degreeB, kLeastSharedSteps));
+    if (!runsAlong(track, partsA, partsB, {piece.lowB(), piece.highB()}, places, most) ||
+        !runsAlong(track, partsB, partsA, {piece.a0, piece.a1}, places, most)) {
+        return std::nullopt;
     }
     return piece;
 }

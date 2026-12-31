@@ -820,27 +820,42 @@ TEST(SplineSelfTest, EndsInTimeOnCurvesThatRetraceThemselves) {
 }
 
 // Out along the parabola y = x^2 / 560, x = 2520 t, and back along it at another
-// speed, x = 2520 (1 - t^5), as one spline of degree 10. The coefficients of t^5
-// are C(k, 5) / 252, so the control points are integers.
-TEST(SplineSelfTest, EndsInTimeOnAnArcRunBackAtAnotherSpeed) {
-    std::vector<Point2> points;
-    for (int k = 0; k <= 10; ++k) {
-        points.push_back({252.0 * k, 126.0 * k * (k - 1)});
-    }
+// speed, x = 2520 (1 - t^5), the given number of times, as one spline of degree 10.
+// The coefficients of t^5 are C(k, 5) / 252, so the control points are integers.
+Spline parabolaAndBack(int times) {
     const std::vector<double> choose{0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 6.0, 21.0, 56.0, 126.0, 252.0};
-    for (std::size_t k = 1; k <= 10; ++k) {
-        points.push_back(
-            {2520.0 - 10.0 * choose[k], 11340.0 - 90.0 * choose[k] + (k == 10 ? 11340.0 : 0.0)});
-    }
     std::vector<double> knots(11, 0.0);
-    knots.insert(knots.end(), 10, 1.0);
-    knots.insert(knots.end(), 11, 2.0);
-    const Spline s = spline(10, std::move(knots), std::move(points));
-    for (const Spline& each : {s, reversed(s)}) {
-        const SplineSelf self = guarded("parabola and back at another speed", each);
-        const double first = each.knots.front();
-        expectRepeated(self, {{along(first, first + 1.0), against(first + 1.0, first + 2.0)}}, 0.0);
-        EXPECT_TRUE(self.meetings.empty());
+    std::vector<Point2> points{{0.0, 0.0}};
+    for (int i = 0; i < times; ++i) {
+        for (int k = 1; k <= 10; ++k) {
+            points.push_back({252.0 * k, 126.0 * k * (k - 1)});
+        }
+        for (std::size_t k = 1; k <= 10; ++k) {
+            points.push_back({2520.0 - 10.0 * choose[k],
+                              11340.0 - 90.0 * choose[k] + (k == 10 ? 11340.0 : 0.0)});
+        }
+        knots.insert(knots.end(), 10, 2.0 * i + 1.0);
+        knots.insert(knots.end(), 10, 2.0 * i + 2.0);
+    }
+    knots.push_back(2.0 * times);
+    return spline(10, std::move(knots), std::move(points));
+}
+
+TEST(SplineSelfTest, EndsInTimeOnAnArcRunBackAtAnotherSpeed) {
+    for (const int times : {1, 4, 8}) {
+        SCOPED_TRACE(times);
+        const Spline s = parabolaAndBack(times);
+        for (const Spline& each : {s, reversed(s)}) {
+            const SplineSelf self = guarded("parabola and back at another speed", each);
+            // Every run is a traversal, one way and the other in turn.
+            std::vector<Traversal> runs;
+            for (int i = 0; i < 2 * times; ++i) {
+                const double from = each.knots.front() + i;
+                runs.push_back(i % 2 == 0 ? along(from, from + 1.0) : against(from, from + 1.0));
+            }
+            expectRepeated(self, {runs}, 0.0);
+            EXPECT_TRUE(self.meetings.empty());
+        }
     }
 
     // The same with y = x^2 / 16, x = 24 t and x = 24 (1 - t^2), of degree 4.
@@ -858,6 +873,32 @@ TEST(SplineSelfTest, EndsInTimeOnAnArcRunBackAtAnotherSpeed) {
                         {0.0, 0.0}}));
     expectRepeated(square, {{along(0.0, 1.0), against(1.0, 2.0)}}, 0.0);
     EXPECT_TRUE(square.meetings.empty());
+}
+
+// Two branches from (0, 0) to (1, 1): one runs along the diagonal, at a speed so
+// uneven that all but its start is next to (1, 1), the other at (0.5, y) in the
+// middle of its control points.
+Spline eye(double y) {
+    constexpr double kHeavy = 0x1p19;
+    return spline(2, {0.0, 0.0, 0.0, 1.0, 1.0, 2.0, 2.0, 2.0},
+                  {{0.0, 0.0}, {1.0, 1.0}, {1.0, 1.0}, {0.5, y}, {0.0, 0.0}},
+                  {1.0, kHeavy, kHeavy, kHeavy, kHeavy});
+}
+
+// The branches part by height * delta / sqrt(8), far more than the band: no
+// stretch is repeated, whichever of the two comes first.
+TEST(SplineSelfTest, AnEyeWithAnUnevenSideIsNotRepeated) {
+    for (const double height : {16.0, 512.0, 0x1p20}) {
+        SCOPED_TRACE(height);
+        const Spline s = eye(0.5 + height * kRelativeSplineBand);
+        expectNothing("eye", s);
+        expectNothing("eye the other way", reversed(s));
+    }
+    // On the diagonal the two branches are one stretch.
+    const Spline shut = eye(0.5);
+    expectRepeated(guarded("shut eye", shut), {{along(0.0, 1.0), against(1.0, 2.0)}}, 0.0);
+    expectRepeated(guarded("shut eye the other way", reversed(shut)),
+                   {{along(-2.0, -1.0), against(-1.0, 0.0)}}, 0.0);
 }
 
 // A comb of 1366 teeth, each run up and down: every knot divides the
