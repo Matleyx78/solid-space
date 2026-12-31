@@ -58,6 +58,8 @@ constexpr auto kLeft = PartClass::boundaryLeft;
 constexpr auto kRight = PartClass::boundaryRight;
 constexpr auto kNone = Extension::none;
 constexpr auto kExtended = Extension::extended;
+// The error of a rounded cut (LineCut), times the magnitude.
+constexpr double kCutError = 4 * kRelativePointError;
 
 #ifdef NDEBUG
 constexpr auto kTimeLimit = std::chrono::seconds(2);
@@ -325,7 +327,7 @@ TEST(LineParity, SplineCrossedTouchedAndMissed) {
     EXPECT_TRUE(at(upright.cuts[1].point, {3, 0}));
     EXPECT_FALSE(upright.cuts[1].rounded);
     EXPECT_TRUE(upright.cuts[2].rounded);
-    EXPECT_NEAR(detail::nearestPoint(upright.cuts[2].point).y, 3.75, 1e-14);
+    EXPECT_NEAR(detail::nearestPoint(upright.cuts[2].point).y, 3.75, kCutError * 9);
     // Tangent: a tiny stretch or none, never an open one.
     const auto tangent = partsOf({arch}, {{-1, 4}, {9, 4}});
     EXPECT_LT(lengthOf(insideOf(tangent)), 1e-5);
@@ -343,6 +345,52 @@ TEST(LineParity, SplineCrossedTouchedAndMissed) {
     ASSERT_EQ(below.size(), 1U);
     EXPECT_NEAR(below[0].first.x, 4 - 2e-5, 1e-10);
     EXPECT_NEAR(below[0].second.x, 4 + 2e-5, 1e-10);
+}
+
+TEST(LineParity, SplineAboveItsOwnChord) {
+    // The host meets the spline exactly at its two ends, and runs along the
+    // joint: the height is zero at both ends and not between them.
+    const LineMeaning host{{-1, 0}, {9, 0}};
+    const auto arch = single(clamped({{0, 0}, {4, 8}, {8, 0}}));
+    const auto along = partsOf({arch}, host);
+    EXPECT_EQ(along.classes, (Classes{kOut, kLeft, kOut}));
+    EXPECT_TRUE(at(along.cuts[1].point, {0, 0}));
+    EXPECT_TRUE(at(along.cuts[2].point, {8, 0}));
+    // The same with spans in the middle that stay away from the host.
+    Spline tall;
+    tall.degree = 2;
+    tall.knots = {0, 0, 0, 1, 2, 3, 3, 3};
+    tall.controlPoints = {{0, 0}, {0, 4}, {4, 8}, {8, 4}, {8, 0}};
+    EXPECT_EQ(classesOf({single(tall)}, host), (Classes{kOut, kLeft, kOut}));
+    // y = 12 u (1 - u) (1 - 2 u): above the joint, then below it.
+    const auto wave = partsOf({single(clamped({{0, 0}, {2, 4}, {6, -4}, {8, 0}}))}, host);
+    ASSERT_EQ(wave.classes, (Classes{kOut, kLeft, kRight, kOut}));
+    EXPECT_NEAR(detail::nearestPoint(wave.cuts[2].point).x, 4, kCutError * 9);
+}
+
+TEST(LineParity, RoundedCutsKeepTheirError) {
+    // The arch x = 8 u, y = 16 u (1 - u) is y = 2 x - x^2 / 4: the line
+    // y = m x + c through (4, 3) meets it at
+    // x = 2 (2 - m) +- 2 sqrt((2 - m)^2 - c). No coordinate is beyond 16.
+    const auto sides = sidesOf({single(clamped({{0, 0}, {4, 8}, {8, 0}}))});
+    const SideRegion region(sides);
+    for (int i = 0; i < 40; ++i) {
+        const double m = -1.5 + (i * 0.0625);
+        const double c = 3.0 - (m * 4);
+        const auto parts = region.lineParts({{0, c}, {8, c + (8 * m)}}, kExtended);
+        const auto inside = insideOf(parts);
+        ASSERT_EQ(inside.size(), 1U) << i;
+        const double root = 2 * std::sqrt(((2 - m) * (2 - m)) - c);
+        for (const auto& cut : parts.cuts) {
+            if (!cut.rounded) {
+                continue;
+            }
+            const double x = detail::nearestPoint(cut.point).x;
+            const double middle = 2 * (2 - m);
+            const double expected = x < middle ? middle - root : middle + root;
+            EXPECT_NEAR(x, expected, (kCutError * 16) + 1e-14) << i;
+        }
+    }
 }
 
 // A rectangle whose lower side is a straight spline at height y.

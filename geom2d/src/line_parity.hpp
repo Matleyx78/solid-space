@@ -55,8 +55,8 @@
 // outcome is that of a spline moved within the band. A stretch in the band is
 // one interval, never divided further, whatever its length. The crossing found
 // between two nodes of opposite signs is located on the exact spline and then
-// replaced by an exact point of the host within the rounding of the
-// parameter: from there on the order of the cuts is exact for these points.
+// replaced by an exact point of the host within the error of LineCut::rounded:
+// from there on the order of the cuts is exact for these points.
 //
 // The sample. The parity is counted on the half-line that runs from the point
 // toward +x at the height of the point plus an infinitely small amount, as in
