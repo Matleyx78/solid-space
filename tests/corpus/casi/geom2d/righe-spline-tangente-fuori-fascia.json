@@ -1,0 +1,110 @@
+{
+  "versione": 1,
+  "id": "righe-spline-tangente-fuori-fascia",
+  "componente": "geom2d",
+  "descrizione": "Due linee ai lati della tangente spline, fuori dalla fascia locale.",
+  "ingresso": {
+    "operazione": "anyClipToRegion",
+    "ospiti": [
+      {"segmento": {"inizio": [-3, 1.999755859375], "fine": [11, 1.999755859375]}},
+      {"segmento": {"inizio": [-3, 2.000244140625], "fine": [11, 2.000244140625]}}
+    ],
+    "prolunga_ospiti": "extended",
+    "regione": [
+      {"vertici": [[-2, -2, 0], [10, -2, 0], [10, 8, 0], [-2, 8, 0]], "chiusa": true},
+      {
+        "lati": [
+          {
+            "spline": {"grado": 2, "nodi": [0, 0, 0, 1, 1, 1], "punti_di_controllo": [[0, 4], [4, 0], [8, 4]]}
+          }
+        ]
+      }
+    ]
+  },
+  "atteso": {
+    "ospiti": [
+      {
+        "dentro": [
+          {
+            "da": {
+              "punto": [
+                {"valore": -2.0, "tolleranza": 3.9079850466805517e-14},
+                {"valore": 1.999755859375, "tolleranza": 3.9079850466805517e-14}
+              ],
+              "sull_ospite": {
+                "posizione": "inside",
+                "stazione": {"valore": 1.0, "tolleranza": 1.5631940186722207e-13}
+              }
+            },
+            "a": {
+              "punto": [
+                {"valore": 10.0, "tolleranza": 3.9079850466805517e-14},
+                {"valore": 1.999755859375, "tolleranza": 3.9079850466805517e-14}
+              ],
+              "sull_ospite": {
+                "posizione": "inside",
+                "stazione": {"valore": 13.0, "tolleranza": 1.8474111129762607e-13}
+              }
+            }
+          }
+        ],
+        "bordo": []
+      },
+      {
+        "dentro": [
+          {
+            "da": {
+              "punto": [
+                {"valore": -2.0, "tolleranza": 3.9079850466805517e-14},
+                {"valore": 2.000244140625, "tolleranza": 3.9079850466805517e-14}
+              ],
+              "sull_ospite": {
+                "posizione": "inside",
+                "stazione": {"valore": 1.0, "tolleranza": 1.5631940186722207e-13}
+              }
+            },
+            "a": {
+              "punto": [
+                {"valore": 3.955805826175841, "tolleranza": 6.253647920604786e-13},
+                {"valore": 2.000244140625, "tolleranza": 6.252776074688883e-13}
+              ],
+              "sull_ospite": {
+                "posizione": "inside",
+                "stazione": {"valore": 6.95580582617584, "tolleranza": 6.25634512087148e-13}
+              }
+            }
+          },
+          {
+            "da": {
+              "punto": [
+                {"valore": 4.04419417382416, "tolleranza": 6.25634512087148e-13},
+                {"valore": 2.000244140625, "tolleranza": 6.252776074688883e-13}
+              ],
+              "sull_ospite": {
+                "posizione": "inside",
+                "stazione": {"valore": 7.04419417382416, "tolleranza": 6.25634512087148e-13}
+              }
+            },
+            "a": {
+              "punto": [
+                {"valore": 10.0, "tolleranza": 3.9079850466805517e-14},
+                {"valore": 2.000244140625, "tolleranza": 3.9079850466805517e-14}
+              ],
+              "sull_ospite": {
+                "posizione": "inside",
+                "stazione": {"valore": 13.0, "tolleranza": 1.8474111129762607e-13}
+              }
+            }
+          }
+        ],
+        "bordo": []
+      }
+    ],
+    "ospiti_scartati": [],
+    "loop_scartati": []
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Con fractions, y=2+(x-4)^2/8 e la distanza 2^-12 dal minimo supera delta. Sotto il minimo resta un tratto da x=-2 a x=10; sopra, il vuoto fra x=4±sqrt(8*(y-2)) separa due tratti. Le radici sono valutate con decimal a 100 cifre; agli estremi sulla spline vale kRelativeNearestError. Stazioni con decimal a 100 cifre, proiezione firmata sulla direzione unitaria. Estremi costruiti con i limiti relativi di clipping.hpp e any_region.hpp, più l'arrotondamento del riferimento a double."
+  }
+}

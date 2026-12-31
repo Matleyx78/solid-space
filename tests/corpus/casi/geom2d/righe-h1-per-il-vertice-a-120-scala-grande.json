@@ -1,0 +1,34 @@
+{
+  "versione": 1,
+  "id": "righe-h1-per-il-vertice-a-120-scala-grande",
+  "componente": "geom2d",
+  "descrizione": "Riga di H1 a 120 gradi per il vertice con giunzione. Coordinate alla scala grande dell'ADR 0009.",
+  "ingresso": {
+    "operazione": "anyClipToRegion",
+    "ospiti": [{"segmento": {"inizio": [122880, 245760], "fine": [40960, 387649.6021560424]}}],
+    "prolunga_ospiti": "extended",
+    "regione": [
+      {
+        "lati": [
+          {
+            "ellisse": {
+              "centro": [327680, 245760],
+              "asse_maggiore": [204800, 0],
+              "rapporto": 0.48,
+              "parametro_iniziale": 0,
+              "parametro_finale": 3.141592653589792
+            }
+          },
+          {"segmento": {"inizio": [122880, 245760], "fine": [532480, 245760]}}
+        ]
+      }
+    ],
+    "unisci_vuoti": 1.6384e-06
+  },
+  "atteso": {"ospiti": [{"dentro": [], "bordo": []}], "ospiti_scartati": [], "loop_scartati": []},
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "procedimento": "HATCH 9B, semiasse orizzontale 25, semiasse verticale esatto 25*double(0.48) e corda y=30. Parametro finale dell'arco come nella prova a secco di PS3. Da un lato del vertice la retta ha x<15, dall'altro y<30. Un eventuale tratto vicino all'estremo arrotondato è limitato dalla fascia locale (delta al più 65*2^-44) e cade sotto la soglia unisci_vuoti. La giunzione non può essere un tratto di bordo sulla riga: la griglia locale dei double ha passi 2^-49 in x e 2^-48 in y; il rapporto razionale dei passi nella direzione della retta impone uno scarto in x di almeno 5 fra punti distinti. Coordinate, lunghezze e limiti moltiplicati per 8192, potenza di due, così si conservano anche i rapporti fra scarti in double e fascia locale.",
+    "sorgente": "autocad-retini-curvi"
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "versione": 1,
+  "id": "righe-h2-per-il-vertice",
+  "componente": "geom2d",
+  "descrizione": "Riga di H2 per il vertice con vuoto di circa 2,1e-14.",
+  "ingresso": {
+    "operazione": "anyClipToRegion",
+    "ospiti": [{"segmento": {"inizio": [170, 50], "fine": [180, 10]}}],
+    "prolunga_ospiti": "extended",
+    "regione": [
+      {
+        "lati": [
+          {
+            "spline": {
+              "grado": 3,
+              "nodi": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                26.6270539113887,
+                45.83642662368723,
+                67.37708585222525,
+                90.80783487994525,
+                90.80783487994525,
+                90.80783487994525,
+                90.80783487994525
+              ],
+              "punti_di_controllo": [
+                [175.0, 30.0],
+                [170.4436509808552, 42.15104112114421],
+                [162.6002463675264, 63.06812442312061],
+                [145.2733803154983, 30.85892177262961],
+                [122.581613070779, 57.06813953927582],
+                [114.309756152886, 39.27202897357497],
+                [110.0, 30.0]
+              ]
+            }
+          },
+          {"segmento": {"inizio": [110.0, 30.00000000000001], "fine": [110.0, 15.0]}},
+          {"segmento": {"inizio": [110.0, 15.0], "fine": [175.0, 15.0]}},
+          {"segmento": {"inizio": [175.0, 15.0], "fine": [175.0, 29.99999999999998]}}
+        ]
+      }
+    ],
+    "unisci_vuoti": 2e-09
+  },
+  "atteso": {"ospiti": [{"dentro": [], "bordo": []}], "ospiti_scartati": [], "loop_scartati": []},
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "procedimento": "HATCH A5, spline agganciata con i controlli, i nodi e gli estremi dei tre lati diritti come memorizzati. La riga y=30+4*(175-x) sta sopra la retta y=30+3*(175-x) per x<175. Tutti i controlli stanno al più su questa seconda retta, per confronto esatto con fractions. Per l'inviluppo convesso, l'eventuale tratto dopo una perturbazione di ampiezza delta è confinato a |x-175|<=4*delta. La lunghezza sulla riga è al più 8*sqrt(17)*delta, inferiore a unisci_vuoti anche con N=180. Sul tratto verticale in x=175 l'estremo y=29.99999999999998 è fuori dalla riga, quindi la giunzione non può avere lunghezza positiva sulla riga.",
+    "sorgente": "autocad-retini-curvi"
+  }
+}
