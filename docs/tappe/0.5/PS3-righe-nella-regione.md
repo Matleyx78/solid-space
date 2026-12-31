@@ -14,15 +14,15 @@
 - **Contratto:** `geom2d/include/solid_space/geom2d/any_region.hpp`
   (`clipToRegion`, `toAnyLoop`); usa `clipping.hpp` (`RegionClipping`)
 - **Dipende da:** la revisione del contratto `[0.5-CS]` (#505, chiusa); PS1
-  (#515); PS2 (#516); RS3a (#517), RS3b (#518)
+  (#515); PS2 (#516); PS12 (#548); RS3a (#517), RS3b (#518)
 - **Sblocca in Tecnigrafo:** le righe dei retini con lati curvi (`core`) della
   0.8.5, e dietro di loro il DXF e `-HATCH`: è il primo del percorso
 - **Componente:** `geom2d`
 - **Da leggere:** [ADR 0026](../../adr/0026-regioni-con-lati-di-ellissi-e-spline.md)
   («I casi della richiesta»; Decisione, punti 3, 4, 8 e 9); `any_region.hpp`
-  (`clipToRegion`); `clipping.hpp`; la scheda [PS2](PS2-contorni-e-retta.md) e le
-  sue intestazioni; `geom2d/src/clipping.cpp` e `region_parts.hpp`
-  (`RegionIndex`)
+  (`clipToRegion`); `clipping.hpp`; le schede [PS2](PS2-contorni-e-retta.md) e
+  [PS12](PS12-parita-lungo-una-retta.md) e le loro intestazioni;
+  `geom2d/src/clipping.cpp` e `region_parts.hpp` (`RegionIndex`)
 
 ## File
 
@@ -111,7 +111,7 @@ soli `cerchio` e polilinee confronta anche con `clipToRegion` della 0.3.
 
 - **Contratto:** `any_region.hpp` e `clipping.hpp` non cambiano, commenti
   compresi. Se qualcosa manca o non torna, fermati come dice AGENTS.md.
-- **Le intestazioni di PS2** e gli interni delle tappe chiuse si usano senza
+- **Le intestazioni di PS2 e PS12** e gli interni delle tappe chiuse si usano senza
   cambiarli.
 - **Fascia:** nessun caso impone un esito libero (ADR 0013, punto 4).
 - **Una riga lungo un tratto diritto di una spline:** l'intestazione sposta
@@ -161,7 +161,7 @@ La riga per il vertice di H1 a 120°, con i lati del retino `9B`:
 
 - **Strumenti:** il contorno qualsiasi di PS1, in «Dipende da» dei due RS; il
   validatore di `main`. Il file lo registra RS0.
-- **Dipendenze:** PS2.
+- **Dipendenze:** PS2, PS12.
 - **Regole già scritte:** la fascia locale (#506), le percorrenze (#507),
   l'ellisse esatta (ADR 0026, punto 4), le classi (`clipping.hpp`, passo 2).
 - **Risposte condivise:** nessuna. I casi di `clipToRegion` della 0.3 non
