@@ -12,12 +12,13 @@
 - **Contratto:** usa `geom2d/include/solid_space/geom2d/any_region.hpp`
   («Bands»); non realizza funzioni pubbliche
 - **Dipende da:** la revisione del contratto `[0.5-CS]` (#505, chiusa); PS2
-  (#516)
+  (#516); PS13 (#549)
 - **Sblocca in Tecnigrafo:** niente direttamente; con PS3, le righe dei retini
   con lati curvi della 0.8.5
 - **Componente:** `geom2d` (interno)
-- **Da leggere:** la scheda [PS2](PS2-contorni-e-retta.md), da cui nasce, e
-  `loop_sides.hpp`; [ADR 0026](../../adr/0026-regioni-con-lati-di-ellissi-e-spline.md)
+- **Da leggere:** le schede [PS2](PS2-contorni-e-retta.md), da cui nasce, e
+  [PS13](PS13-archi-di-spline.md), con `loop_sides.hpp` e `spline_arcs.hpp`;
+  [ADR 0026](../../adr/0026-regioni-con-lati-di-ellissi-e-spline.md)
   («Prove eseguite»; Decisione, punti 2, 4 e 8);
   [ADR 0015](../../adr/0015-parti-di-una-curva-dentro-una-regione.md) (le classi
   delle parti); `any_region.hpp` fino a «Checking a loop»; `clipping.hpp` (i tre
@@ -37,15 +38,20 @@ Nessun `CMakeLists.txt`, nessun file del corpus.
 
 Con una spline di mezzo contare i tagli non basta: serve una parità che si chiude
 **per costruzione** (scheda PS2, «Perché serve»). PS2 dà il contorno come percorso
-chiuso esatto; qui se ne legge la parità.
+chiuso esatto e PS13 gli archi esatti delle spline; qui se ne legge la parità.
 
 Il codice è già scritto: era nella #547, con le correzioni del suo giro di
 revisione 1 (una spline entro la fascia a qualunque altezza, le percorrenze
 ripetute che si annullano, l'errore dei tagli indipendente dai nodi, i campioni
 oltre i limiti certificati). Si parte dai tre file com'erano nel commit
-`714975822cbc7cccaa3132d31d9cdf70ce6ccdb3` di quella pull request
-(`git fetch origin pull/547/head`), con i loro test. Lì clang-tidy non è stato
-rieseguito dopo le ultime correzioni a `line_parity.cpp`.
+`3af67ab46449b7ea9abbf3c65b78ff76534f3ae8` di quella pull request
+(`git fetch origin pull/547/head`), che prende già gli archi da `splineArcs()`,
+con i loro test. Lì clang-tidy non è stato rieseguito dopo le ultime correzioni a
+`line_parity.cpp`.
+
+**Misura.** Quei file hanno circa 1.500 righe di codice, oltre la misura: chi
+prende il pacchetto lo divide ancora prima di aprire la pull request, per esempio
+fra la retta e il campione, e registra la divisione in «Modifiche al piano».
 
 ## Cosa fare
 
@@ -112,8 +118,8 @@ end»).
   manca o non torna, fermati come dice AGENTS.md.
 - **Interfaccia interna:** l'intestazione la usano tre pacchetti (piano, «File
   comuni»). Scrivila completa e documentata; chi viene dopo non la cambia.
-- **Gli interni** delle tappe 0.2, 0.3 e 0.4 e `loop_sides.hpp` si usano senza
-  cambiarli.
+- **Gli interni** delle tappe 0.2, 0.3 e 0.4, `loop_sides.hpp` e `spline_arcs.hpp`
+  si usano senza cambiarli.
 - **Determinismo** (ADR 0008, punto 5): calcolo nei `.cpp`, nessuna funzione
   trigonometrica di `<cmath>`.
 - File comuni: nessuno.
