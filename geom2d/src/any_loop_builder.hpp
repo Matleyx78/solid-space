@@ -27,7 +27,11 @@
 //    for a spline: the start and the end of a closed spline have different
 //    places, so a stretch through the seam gives two pieces (#508). They meet
 //    at the seam, which is then a vertex of the loop: the caller gives it with
-//    its place;
+//    its place. Where a spline rests at the vertex (a knot span with all its
+//    control points equal, along which the curve is exactly constant), the two
+//    stretches have different places and still follow each other: the rest is
+//    no stretch, and belongs to the piece. A rest at an end of the data
+//    belongs to the piece that reaches it, which has that end;
 // 3. pieces, with the doubles of the data when they are the whole curve;
 // 4. short pieces: one whose points are all within delta of one of its ends is
 //    not listed;
@@ -51,6 +55,14 @@
 // (AnyPosition, kRelativeNearestError), and a vertex the one of FoundVertex:
 // both within kRelativeLoopError * max(M, S). A bulge and a middle are those
 // of boundary_rule.hpp.
+//
+// Domain. The whole circle of a circular piece of a CurveLoop is within
+// kMaxCoordinate, as nestContours and clipToRegion ask (any_region.hpp,
+// "Checking a loop"). Where the bulge of boundary_rule.hpp would leave it, near
+// the border, the piece takes the nearest bulge that does not; when none does
+// (a circle that touches opposite sides), its ends move inside too, and leave
+// their vertices for a joint. Each change is at most kRelativePointError * K,
+// K = kMaxCoordinate. The Polylines keep the doubles of boundary.hpp.
 //
 // Determinism (ADR 0008, point 5): all the computation is in
 // any_loop_builder.cpp; the loop is first turned to start at its vertex of
@@ -78,7 +90,8 @@ struct FoundVertex {
     /// when they have the same doubles.
     std::size_t place = 0;
     /// The vertex as it is returned: the doubles of the data when it is an end
-    /// of the data, a rounded point otherwise.
+    /// of the data, a rounded point otherwise. Within the domain: a rounding
+    /// beyond robust::kMaxCoordinate is brought back to it (ADR 0013, point 1).
     Point2 point;
     /// A bound of the distance from `point` to the exact vertex; read only
     /// without an exact form.
