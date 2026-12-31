@@ -1,0 +1,89 @@
+{
+  "versione": 1,
+  "id": "contorno-da-punto-spline-a-otto-razionale-sulla-cucitura",
+  "componente": "geom2d",
+  "descrizione": "Occhio sulla cucitura della variante razionale della #508.",
+  "ingresso": {
+    "operazione": "anyDetectBoundary",
+    "punto": [-1.5, 0],
+    "curve": [
+      {
+        "spline": {
+          "grado": 1,
+          "nodi": [0, 0, 1, 2, 3, 4, 4],
+          "punti_di_controllo": [[-2, -1], [2, 1], [2, -1], [-2, 1], [-2, -1]],
+          "pesi": [4095, 1, 1, 4095, 1]
+        }
+      }
+    ],
+    "unita_in_metri": 0.001,
+    "prove": [[-1, 0], [1, 0], [0, 2]]
+  },
+  "atteso": {
+    "esito": "enclosed",
+    "loop": [
+      {
+        "loop": {
+          "lati": [
+            {
+              "spline": {
+                "grado": "1",
+                "nodi": [
+                  "0",
+                  "0",
+                  {"valore": 0.999755859375, "tolleranza": 3e-17},
+                  {"valore": 0.999755859375, "tolleranza": 3e-17}
+                ],
+                "punti_di_controllo": [
+                  ["-2", "-1"],
+                  [{"valore": 0, "tolleranza": 1.137e-13}, {"valore": 0, "tolleranza": 1.137e-13}]
+                ]
+              },
+              "invertito": false
+            },
+            {
+              "spline": {
+                "grado": "1",
+                "nodi": [
+                  {"valore": 2.000244140625, "tolleranza": 3e-17},
+                  {"valore": 2.000244140625, "tolleranza": 3e-17},
+                  "3",
+                  "4",
+                  "4"
+                ],
+                "punti_di_controllo": [
+                  [{"valore": 0, "tolleranza": 1.137e-13}, {"valore": 0, "tolleranza": 1.137e-13}],
+                  ["-2", "1"],
+                  ["-2", "-1"]
+                ]
+              },
+              "invertito": false
+            }
+          ]
+        },
+        "origini": [
+          {
+            "fonte": "curve",
+            "curva": "0",
+            "altra_curva": "0",
+            "invertito": false
+          },
+          {
+            "fonte": "curve",
+            "curva": "0",
+            "altra_curva": "0",
+            "invertito": false
+          }
+        ],
+        "profondita": "0"
+      }
+    ],
+    "estremi_liberi": [],
+    "scartate": [],
+    "prove": [true, false, false]
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Su una campata di grado 1 il punto medio si ha quando (1−t)w₀ = tw₁. Quindi O è a u = 4095/4096 e a v = 2 + 1/4096. Le campate hanno gli stessi supporti del caso senza pesi e il loop antiorario parte da A. Nei due pezzi agganciati i pesi omogenei sono [4095, h] e [h, 4095, 1], con h = 8190/4096. Per saldare la cucitura il primo elenco va diviso per 4095 per condividere il peso finale 1 del secondo. Il rapporto 4095²/h = 8386560 supera 2^20 (#444). I due pezzi separati restano nel dominio. Per O vale 2^-44·2, arrotondato per eccesso. Vicino a ciascun taglio |dx/du| supera 4000, quindi l'errore del nodo è minore di 3e-17."
+  }
+}
