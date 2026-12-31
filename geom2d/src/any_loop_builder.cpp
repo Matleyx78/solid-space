@@ -251,11 +251,43 @@ double parameterOf(const Spline& spline, const AnyPosition& position) {
     return position.location == Location::atEnd ? endParameter(spline) : position.parameter;
 }
 
+// The exponent of the largest weight of a spline, 0 without weights.
+int weightExponent(const Spline& spline) {
+    if (spline.weights.empty()) {
+        return 0;
+    }
+    return std::ilogb(*std::max_element(spline.weights.begin(), spline.weights.end()));
+}
+
+// The same curve with all its weights multiplied by a power of two. Weights may
+// have any size (spline.hpp, kMaxSplineWeightRatio): with the largest one in
+// [1, 2) their products with the coordinates do not overflow, and bringing them
+// there is exact.
+Spline scaledWeights(Spline spline, int exponent) {
+    for (double& weight : spline.weights) {
+        weight = std::ldexp(weight, exponent);
+    }
+    return spline;
+}
+
+// part() for weights of any size: the same doubles, wherever its products stay
+// within the normal range.
+Result<Spline> partOfAnyScale(const Spline& spline, const SplinePosition& first,
+                              const SplinePosition& second) {
+    const int exponent = weightExponent(spline);
+    auto piece = part(scaledWeights(spline, -exponent), first, second);
+    if (!piece.hasValue()) {
+        return piece;
+    }
+    return scaledWeights(std::move(piece).value(), exponent);
+}
+
 // True when a spline rests at one point between two parameters low <= high: a
 // knot span with all its control points equal, where the curve is exactly
 // constant, meets [low, high], and what else lies between them is within
 // delta of that point. That remainder is only the rounding of the
-// parameters, which may fall just outside the span.
+// parameters, which may fall just outside the span: only there is the curve
+// measured, and not on the spans that rest at the same point.
 bool restsBetween(const Spline& spline, double low, double high) {
     const auto degree = static_cast<std::size_t>(spline.degree);
     std::optional<Point2> rest;
@@ -275,7 +307,7 @@ bool restsBetween(const Spline& spline, double low, double high) {
     if (!rest) {
         return false;
     }
-    const auto checked = checkedSpline(spline, 0);
+    const auto checked = checkedSpline(scaledWeights(spline, -weightExponent(spline)), 0);
     assert(checked.hasValue() && "the curves of a loop are valid");
     if (!checked.hasValue()) {
         return false;
@@ -285,7 +317,8 @@ bool restsBetween(const Spline& spline, double low, double high) {
     return std::all_of(meaning.spans.begin(), meaning.spans.end(), [&](const BezierSpan& span) {
         const double from = std::max(low, span.start);
         const double to = std::min(high, span.end);
-        if (!(from < to)) {
+        const Point2 control = spline.controlPoints[span.knot];
+        if (!(from < to) || (span.constant && control.x == rest->x && control.y == rest->y)) {
             return true;
         }
         const auto [x, y] = envelope(meaning, from, to).point;
@@ -495,22 +528,55 @@ std::optional<PolylineSegment> fittedBulge(const PolylineSegment& piece) {
 // of the domain the same with another bulge or, when no bulge is enough, with
 // its ends brought onto a circle smaller by at most kRelativePointError * K / 2.
 // The ends then leave their vertices, and joints of the CurveLoop fill the gaps.
-PolylineSegment fittedPiece(const PolylineSegment& piece, const FoundCircle& found) {
+//
+// The stretch turns by at most half a turn, but its rounded ends may turn by
+// more: the piece is then half of the smaller circle. The end with the smaller
+// error stays (`keepsStart` says which), and the other one goes opposite to it.
+// With a and b the angles by which the end that stays and the other one pass
+// their exact points, and t <= pi the exact turn, the rounded turn t + a + b is
+// above pi, so 0 <= pi - t < a + b: the end that moves goes from b to
+// pi - t - a, in [-a, b), no farther from its exact point than the larger of
+// the two errors.
+PolylineSegment fittedPiece(const PolylineSegment& piece, const FoundCircle& found,
+                            bool keepsStart) {
     if (const auto fitted = fittedBulge(piece)) {
         return *fitted;
     }
     const Circle circle = roundedCircle(found.support);
+    const Point2 centre = circle.center;
+    const double fromX = piece.start.x - centre.x;
+    const double fromY = piece.start.y - centre.y;
+    const double toX = piece.end.x - centre.x;
+    const double toY = piece.end.y - centre.y;
+    const double cross = fromX * toY - fromY * toX;
+    // The ends of a short stretch may be out of order by their errors as well,
+    // but on the same side of the centre.
+    const double dot = fromX * toX + fromY * toY;
+    const bool aboveHalfTurn = dot < 0.0 && (found.counterclockwise ? cross < 0.0 : cross > 0.0);
     for (const double step : {0x1p-52, 0x1p-51, 0x1p-50, kRelativePointError / 2.0}) {
         const double radius = circle.radius - step * kMaxCoordinate;
         const auto inside = [&](Point2 point) {
-            const double dx = point.x - circle.center.x;
-            const double dy = point.y - circle.center.y;
+            const double dx = point.x - centre.x;
+            const double dy = point.y - centre.y;
             const double scale = radius / std::sqrt(dx * dx + dy * dy);
-            return Point2{circle.center.x + scale * dx, circle.center.y + scale * dy};
+            return Point2{centre.x + scale * dx, centre.y + scale * dy};
         };
-        const Point2 start = inside(piece.start);
-        const Point2 end = inside(piece.end);
-        const double bulge = arcBulge(start, end, circle.center, radius, found.counterclockwise);
+        const auto opposite = [&](Point2 point) {
+            return Point2{centre.x - (point.x - centre.x), centre.y - (point.y - centre.y)};
+        };
+        Point2 start = inside(piece.start);
+        Point2 end = inside(piece.end);
+        double bulge = 0.0;
+        if (aboveHalfTurn) {
+            if (keepsStart) {
+                end = opposite(start);
+            } else {
+                start = opposite(end);
+            }
+            bulge = found.counterclockwise ? 1.0 : -1.0;
+        } else {
+            bulge = arcBulge(start, end, centre, radius, found.counterclockwise);
+        }
         if (const auto fitted = fittedBulge({start, end, bulge})) {
             return *fitted;
         }
@@ -967,8 +1033,9 @@ void Assembly::makeSpline(Unit& unit, const Spline& given) const {
         if (!(low < high)) {
             return;
         }
-        auto piece = part(given, SplinePosition{fromStart ? Location::atStart : from.location, low},
-                          SplinePosition{toEnd ? Location::atEnd : to.location, high});
+        auto piece = partOfAnyScale(
+            given, SplinePosition{fromStart ? Location::atStart : from.location, low},
+            SplinePosition{toEnd ? Location::atEnd : to.location, high});
         if (!piece.hasValue()) {
             // Within the useful interval and never through the seam, the only
             // diagnosis is that the stretch is exactly a point.
@@ -1071,14 +1138,17 @@ void Assembly::list(const Unit& unit, std::vector<Listed>& listed) const {
     }
     const CircularParts parts =
         circularParts(*stretch.found->circle, from, to, stretch.found->aboveHalfTurn);
-    const auto add = [&](std::size_t place, const PolylineSegment& piece, SequencePoint start) {
-        const PolylineSegment fitted = fittedPiece(piece, *stretch.found->circle);
+    const auto add = [&](std::size_t place, SequencePoint start, const SequencePoint& end,
+                         double bulge) {
+        const PolylineSegment piece{start.point, end.point, bulge};
+        const bool keepsStart = start.error <= end.error;
+        const PolylineSegment fitted = fittedPiece(piece, *stretch.found->circle, keepsStart);
         listed.push_back({place, {fitted, false}, origin, movedTo(std::move(start), fitted.start)});
     };
-    const Point2 end = parts.middle ? parts.middle->point : to.point;
-    add(slot, {from.point, end, parts.firstBulge}, sequencePoint(from));
+    const SequencePoint last = sequencePoint(to);
+    add(slot, sequencePoint(from), parts.middle ? *parts.middle : last, parts.firstBulge);
     if (parts.middle) {
-        add(slot + 1, {end, to.point, parts.secondBulge}, *parts.middle);
+        add(slot + 1, *parts.middle, last, parts.secondBulge);
     }
 }
 

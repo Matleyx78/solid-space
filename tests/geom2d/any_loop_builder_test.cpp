@@ -627,6 +627,65 @@ TEST(AnyLoopBuilder, ARestDoesNotDivideASpline) {
     }
 }
 
+TEST(AnyLoopBuilder, TheSizeOfTheWeightsChangesNothing) {
+    // Equal weights of any size, and weights with the largest ratio: the
+    // products with the coordinates may leave the doubles.
+    const Point2 a{0.0, 0.0};
+    const Point2 b{10.0, 0.0};
+    const Point2 c{10.0, 10.0};
+    const auto weighted = [](std::vector<Point2> points, double first, double others) {
+        Spline spline = chain(std::move(points));
+        spline.weights.assign(spline.controlPoints.size(), others);
+        spline.weights.front() = first;
+        return spline;
+    };
+    const double smallest = std::numeric_limits<double>::denorm_min();
+    const std::vector<std::pair<double, double>> scales{
+        {1.0, 1.0},           {0x1p1023, 0x1p1023}, {0x1p-1020, 0x1p-1020}, {smallest, smallest},
+        {0x1p1023, 0x1p1003}, {0x1p1003, 0x1p1023}, {0x1p-1022, 0x1p-1002}};
+    for (const auto& [first, others] : scales) {
+        SCOPED_TRACE(first);
+        // The whole spline of ARestDoesNotDivideASpline, with exact parameters
+        // and, for equal weights, with rounded ones: at the largest ratio the
+        // next double is a point too far from B to stand for it.
+        const Curves rest{weighted({a, b, b, c}, first, others), Segment{c, a}};
+        const bool equal = first == others;
+        for (const double arrival : {1.0, equal ? std::nextafter(1.0, 0.0) : 1.0}) {
+            for (const double departure : {2.0, equal ? std::nextafter(2.0, 3.0) : 2.0}) {
+                FoundPassage before = passage(0.0, 1.0, 3.0);
+                FoundPassage after = passage(2.0, 3.0, 3.0);
+                before.to.position.parameter = arrival;
+                after.from.position.parameter = departure;
+                const auto pieces =
+                    piecesOf(build(rest, {splined(at(0, a), 0, {before}),
+                                          splined(at(1, b), 0, {after}), straight(at(2, c), 1)}));
+                ASSERT_EQ(pieces.size(), 2U);
+                EXPECT_EQ(bitsOf(pieces[0].curve), bitsOf(rest[0]));
+            }
+        }
+
+        // A part of the spline, up to the middle of its last span.
+        const Point2 middle{10.0, 5.0};
+        const Curves cut{rest[0], Segment{middle, a}};
+        const auto part = piecesOf(build(
+            cut, {splined(at(0, a), 0, {passage(0.0, 1.0, 3.0)}),
+                  splined(at(1, b), 0, {passage(2.0, 2.5, 3.0)}), straight(at(2, middle), 1)}));
+        ASSERT_EQ(part.size(), 2U);
+        const auto& piece = std::get<Spline>(part[0].curve);
+        EXPECT_EQ(piece.knots, (std::vector<double>{0.0, 0.0, 1.0, 2.0, 2.5, 2.5}));
+        EXPECT_EQ(piece.weights, (std::vector<double>{first, others, others, others}));
+        EXPECT_EQ(distance(endpoints(piece).value().end, middle), 0.0);
+
+        // A stretch within the band, 10 * 2^-44, is still a joint.
+        const Point2 above{10.0, 0x1p-46};
+        const Curves shortest{Segment{a, b}, weighted({b, above}, first, others), Segment{above, c},
+                              Segment{c, a}};
+        const Loop triangle{straight(at(0, a), 0), splined(at(1, b), 1, {passage(0.0, 1.0, 1.0)}),
+                            straight(at(2, above), 2), straight(at(3, c), 3)};
+        EXPECT_EQ(piecesOf(build(shortest, triangle)).size(), 3U);
+    }
+}
+
 TEST(AnyLoopBuilder, AnEyeOutsideTheLoopIsNoRest) {
     // Between AB and BC the spline runs an eye that the loop does not, with a
     // rest inside it, and comes back to B.
@@ -1242,6 +1301,82 @@ TEST(AnyLoopBuilder, CirclesThatTouchTheBorderStayWithinTheDomain) {
     // Both corrections are reached.
     EXPECT_GT(otherBulge, 20U);
     EXPECT_GT(movedEnds, 20U);
+}
+
+TEST(AnyLoopBuilder, AHalfTurnStaysWithinTheDomain) {
+    // Half of the circle that touches the four sides: the rounded ends turn by
+    // more than half a turn, and no circle through both fits.
+    const double k = robust::kMaxCoordinate;
+    const Circle circle{{0.0, 0.0}, k};
+    const Spline spline =
+        chain({{k / 2.0, -k / 2.0}, {0.0, -k}, {k / 4.0, 0.0}, {0.0, k}, {k / 2.0, k / 2.0}});
+    const Point2 up{8.0, k};
+    const Point2 down{8.0, -k};
+    // The end with the larger error moves, the end of the stretch at a tie.
+    for (const double error : {8.0, 16.0}) {
+        const Loop loop{circular(near(1, up, error), 0, circle, true, false),
+                        splined(near(0, down, 8.0), 1, {passage(1.0, 3.0, 4.0)})};
+        const auto pieces = piecesOf(build({circle, spline}, loop));
+        ASSERT_EQ(pieces.size(), 2U);
+        const auto& arc = std::get<PolylineSegment>(pieces[1].curve);
+        EXPECT_EQ(arc.bulge, 1.0);
+        EXPECT_LE(distance(arc.start, {0.0, k}), 8.5);
+        EXPECT_LE(distance(arc.end, {0.0, -k}), 8.5);
+        EXPECT_LE(distance(error > 8.0 ? arc.end : arc.start, error > 8.0 ? down : up), 0.5);
+    }
+}
+
+TEST(AnyLoopBuilder, StretchesOfAboutHalfATurnStayWithinTheDomain) {
+    // Circles as in CirclesThatTouchTheBorderStayWithinTheDomain, with the
+    // errors of the ends up to the largest that any_region.hpp allows.
+    const double k = robust::kMaxCoordinate;
+    const double largest = kRelativeNearestError * k;
+    // What a circle moved inside adds to the error of an end.
+    const double inside = kRelativePointError * k;
+    Generator random(522);
+    std::size_t halves = 0;
+    for (int n = 0; n < 400; ++n) {
+        const double radius = n % 3 == 0 ? k : std::floor(std::ldexp(1.0, 14 + n % 35) * 1.375);
+        const double free = std::floor(random.uniform(-0.5, 0.5) * (k - radius));
+        const Circle circle{{k - radius, n % 3 == 1 ? radius - k : free}, radius};
+        // Towards a side that the circle touches, or anywhere.
+        const double from = n % 2 == 0 ? kQuarterTurn * std::floor(random.uniform(0.0, 4.0))
+                                       : random.uniform(0.0, kFullTurn);
+        const double turn =
+            2.0 * kQuarterTurn - (n % 5 == 0 ? 0.0 : random.uniform(0.0, 2.0 * largest / radius));
+        const bool counterclockwise = n / 2 % 2 == 0;
+        const auto exactAt = [&](double angle) {
+            const robust::SinCos direction = robust::sinCos(angle);
+            return Point2{circle.center.x + radius * direction.cosine,
+                          circle.center.y + radius * direction.sine};
+        };
+        const auto roundedAt = [&](Point2 exact, double error) {
+            const robust::SinCos direction = robust::sinCos(random.uniform(0.0, kFullTurn));
+            const double length = random.uniform(0.0, error);
+            return Point2{std::clamp(exact.x + length * direction.cosine, -k, k),
+                          std::clamp(exact.y + length * direction.sine, -k, k)};
+        };
+        const Point2 exactStart = exactAt(counterclockwise ? from : from + turn);
+        const Point2 exactEnd = exactAt(counterclockwise ? from + turn : from);
+        const double startError = random.uniform(1.0, largest);
+        const double endError = random.uniform(1.0, largest);
+        const Point2 start = roundedAt(exactStart, startError);
+        const Point2 end = roundedAt(exactEnd, endError);
+        const Curves curves{circle, chain({end, start})};
+        const auto pieces = piecesOf(
+            build(curves, {circular(near(0, start, startError), 0, circle, counterclockwise, false),
+                           splined(near(1, end, endError), 1, {passage(0.0, 1.0, 1.0)})}));
+        ASSERT_EQ(pieces.size(), 2U);
+        const auto& arc = std::get<PolylineSegment>(pieces[0].curve);
+        EXPECT_LE(distance(arc.start, exactStart), startError + inside) << n;
+        EXPECT_LE(distance(arc.end, exactEnd), endError + inside) << n;
+        const ExactVector middle = arcMidpoint(arc);
+        EXPECT_LE(distance({middle.x.toDouble(), middle.y.toDouble()}, exactAt(from + turn / 2.0)),
+                  2.0 * largest + inside)
+            << n;
+        halves += std::fabs(arc.bulge) == 1.0 ? 1 : 0;
+    }
+    EXPECT_GT(halves, 40U);
 }
 
 TEST(AnyLoopBuilder, WithoutNewCurvesTheLoopsAreThoseOfToday) {

@@ -62,7 +62,14 @@
 // the border, the piece takes the nearest bulge that does not; when none does
 // (a circle that touches opposite sides), its ends move inside too, and leave
 // their vertices for a joint. Each change is at most kRelativePointError * K,
-// K = kMaxCoordinate. The Polylines keep the doubles of boundary.hpp.
+// K = kMaxCoordinate. A stretch of about half a turn may turn by more between
+// its rounded ends: moved inside, it is exactly half a circle, with the end of
+// larger error brought opposite to the other one, still within that error of its
+// exact vertex. The Polylines keep the doubles of boundary.hpp.
+//
+// Weights. The size of the weights of a spline changes nothing, only their
+// ratios do (spline.hpp, kMaxSplineWeightRatio): the products with them are made
+// after a scaling by a power of two, which is exact.
 //
 // Determinism (ADR 0008, point 5): all the computation is in
 // any_loop_builder.cpp; the loop is first turned to start at its vertex of
