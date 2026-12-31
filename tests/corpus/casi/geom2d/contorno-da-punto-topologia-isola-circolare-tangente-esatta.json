@@ -1,0 +1,74 @@
+{
+  "versione": 1,
+  "id": "contorno-da-punto-topologia-isola-circolare-tangente-esatta",
+  "componente": "geom2d",
+  "descrizione": "#531, RS10b. Un’isola circolare tocca il bordo in un solo punto esatto.",
+  "ingresso": {
+    "operazione": "anyDetectBoundary",
+    "punto": [5, 3],
+    "curve": [
+      {
+        "segmento": {"inizio": [-8, 0], "fine": [8, 0]}
+      },
+      {
+        "segmento": {"inizio": [8, 0], "fine": [8, 8]}
+      },
+      {
+        "segmento": {"inizio": [8, 8], "fine": [-8, 8]}
+      },
+      {
+        "segmento": {"inizio": [-8, 8], "fine": [-8, 0]}
+      },
+      {
+        "cerchio": {"centro": [0, 2], "raggio": 2}
+      },
+      {
+        "ellisse": {
+          "centro": [562949953421312, 562949953421312],
+          "asse_maggiore": [512, 0],
+          "rapporto": 0.5,
+          "parametro_iniziale": 0,
+          "parametro_finale": 6.283185307179586
+        }
+      }
+    ],
+    "unita_in_metri": 0.001,
+    "prove": [
+      [5, 3],
+      [0, 2],
+      [0, 6],
+      [0, -1]
+    ]
+  },
+  "atteso": {
+    "esito": "enclosed",
+    "prove": [true, false, true, false],
+    "estremi_liberi": [],
+    "scartate": [],
+    "loop": [
+      {
+        "origini": [
+          {"fonte": "curve", "curva": "0", "altra_curva": "0", "invertito": false},
+          {"fonte": "curve", "curva": "0", "altra_curva": "0", "invertito": false},
+          {"fonte": "curve", "curva": "1", "altra_curva": "1", "invertito": false},
+          {"fonte": "curve", "curva": "2", "altra_curva": "2", "invertito": false},
+          {"fonte": "curve", "curva": "3", "altra_curva": "3", "invertito": false}
+        ],
+        "profondita": "0"
+      },
+      {
+        "loop": {
+          "cerchio": {"centro": ["0", "2"], "raggio": "2"}
+        },
+        "origini": [
+          {"fonte": "curve", "curva": "4", "altra_curva": "4", "invertito": false}
+        ],
+        "profondita": "1"
+      }
+    ]
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Il cerchio x² + (y − 2)² = 4 è interno al rettangolo e tocca y = 0 soltanto in (0,0). I due cicli della faccia condividono quel vertice: il segmento basso si spezza lì e il cerchio resta un’isola di profondità 1. La tangenza fra curve di oggi è esatta anche con l’ellisse lontana (#506)."
+  }
+}

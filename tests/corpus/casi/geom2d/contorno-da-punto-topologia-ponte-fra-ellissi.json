@@ -1,0 +1,93 @@
+{
+  "versione": 1,
+  "id": "contorno-da-punto-topologia-ponte-fra-ellissi",
+  "componente": "geom2d",
+  "descrizione": "#531, RS10b. Un tratto collega il contorno a un’isola dello stesso gruppo.",
+  "ingresso": {
+    "operazione": "anyDetectBoundary",
+    "punto": [0, 3],
+    "curve": [
+      {
+        "ellisse": {
+          "centro": [0, 0],
+          "asse_maggiore": [8, 0],
+          "rapporto": 0.5,
+          "parametro_iniziale": 0,
+          "parametro_finale": 6.283185307179586
+        }
+      },
+      {
+        "segmento": {"inizio": [2, 0], "fine": [9, 0]}
+      },
+      {
+        "ellisse": {
+          "centro": [0, 0],
+          "asse_maggiore": [3, 0],
+          "rapporto": 0.5,
+          "parametro_iniziale": 0,
+          "parametro_finale": 6.283185307179586
+        }
+      }
+    ],
+    "unita_in_metri": 0.001,
+    "prove": [
+      [0, 3],
+      [5, 1],
+      [0, 0],
+      [4, -1],
+      [9, 1]
+    ]
+  },
+  "atteso": {
+    "esito": "enclosed",
+    "prove": [true, true, false, true, false],
+    "estremi_liberi": [],
+    "scartate": [],
+    "loop": [
+      {
+        "loop": {
+          "lati": [
+            {
+              "ellisse": {
+                "centro": ["0", "0"],
+                "asse_maggiore": ["8", "0"],
+                "rapporto": "1/2",
+                "parametro_iniziale": "0",
+                "parametro_finale": "884279719003555/140737488355328"
+              },
+              "invertito": false
+            }
+          ]
+        },
+        "origini": [
+          {"fonte": "curve", "curva": "0", "altra_curva": "0", "invertito": false}
+        ],
+        "profondita": "0"
+      },
+      {
+        "loop": {
+          "lati": [
+            {
+              "ellisse": {
+                "centro": ["0", "0"],
+                "asse_maggiore": ["3", "0"],
+                "rapporto": "1/2",
+                "parametro_iniziale": "0",
+                "parametro_finale": "884279719003555/140737488355328"
+              },
+              "invertito": false
+            }
+          ]
+        },
+        "origini": [
+          {"fonte": "curve", "curva": "2", "altra_curva": "2", "invertito": false}
+        ],
+        "profondita": "1"
+      }
+    ]
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "La retta y = 0 incontra le due ellissi a x = ±8 e x = ±3. Il segmento copre il tratto [3,8] e lo oltrepassa a entrambi i capi. Il ponte ha la stessa faccia sui due lati, quindi si omette insieme alle sue code. I due cicli restano interi e l’isola ha profondità 1; i campioni sopra e sotto il ponte sono entrambi pieni."
+  }
+}

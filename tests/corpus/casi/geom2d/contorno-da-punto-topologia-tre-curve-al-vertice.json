@@ -1,0 +1,55 @@
+{
+  "versione": 1,
+  "id": "contorno-da-punto-topologia-tre-curve-al-vertice",
+  "componente": "geom2d",
+  "descrizione": "#531, RS10b. Ellisse e due segmenti concorrono nello stesso vertice.",
+  "ingresso": {
+    "operazione": "anyDetectBoundary",
+    "punto": [1, 1.5],
+    "curve": [
+      {
+        "ellisse": {
+          "centro": [0, 3],
+          "asse_maggiore": [6, 0],
+          "rapporto": 0.5,
+          "parametro_iniziale": -2.1,
+          "parametro_finale": -1
+        }
+      },
+      {
+        "segmento": {"inizio": [0, 4], "fine": [0, -4]}
+      },
+      {
+        "segmento": {"inizio": [-1, -0.5], "fine": [3, 1.5]}
+      },
+      {
+        "segmento": {"inizio": [2, -1], "fine": [2, 2]}
+      },
+      {
+        "segmento": {"inizio": [2, 2], "fine": [-1, 2]}
+      },
+      {
+        "ellisse": {
+          "centro": [562949953421312, 562949953421312],
+          "asse_maggiore": [512, 0],
+          "rapporto": 0.5,
+          "parametro_iniziale": 0,
+          "parametro_finale": 6.283185307179586
+        }
+      }
+    ],
+    "unita_in_metri": 0.001,
+    "prove": [
+      [1, 1.5],
+      [1, 0.25],
+      [0.25, 0.75],
+      [-0.5, 1],
+      [2.5, 1]
+    ]
+  },
+  "atteso": {"esito": "enclosed", "prove": [true, false, true, false, false]},
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "L’origine appartiene al fondo dell’ellisse e alle rette x = 0 e y = x/2. Nel quadrato 0 < x,y < 2 il fondo dell’ellisse ha quota minore di x/2. La faccia indicata è sopra la diagonale, a destra della verticale e dentro i lati x = 2 e y = 2. I campioni conservano queste posizioni anche se i tre incontri si separano entro la fascia locale. L’ellisse lontana non partecipa al vertice (#506) e la sua grandezza non entra in δ."
+  }
+}

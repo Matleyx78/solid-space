@@ -1,0 +1,55 @@
+{
+  "versione": 1,
+  "id": "contorno-da-punto-topologia-vicini-segmento-spline",
+  "componente": "geom2d",
+  "descrizione": "#531, RS10b. Lati vicini segmento e spline sul bordo della faccia.",
+  "ingresso": {
+    "operazione": "anyDetectBoundary",
+    "punto": [1, 1],
+    "curve": [
+      {
+        "segmento": {"inizio": [-4, 0], "fine": [4, 0]}
+      },
+      {
+        "segmento": {"inizio": [2, -1], "fine": [2, 2]}
+      },
+      {
+        "segmento": {"inizio": [2, 2], "fine": [-1, 2]}
+      },
+      {
+        "spline": {"grado": 2, "nodi": [0, 0, 0, 1, 1, 1], "punti_di_controllo": [[1, 4], [-1, 0], [1, -4]]}
+      }
+    ],
+    "unita_in_metri": 0.001,
+    "prove": [
+      [1, 1],
+      [1.5, 0.0625],
+      [0.0625, 1.5],
+      [-0.5, 1],
+      [1, -0.5],
+      [2.5, 1],
+      [1, 2.5]
+    ]
+  },
+  "atteso": {
+    "esito": "enclosed",
+    "prove": [true, true, false, false, false, false, false],
+    "estremi_liberi": [],
+    "scartate": [],
+    "loop": [
+      {
+        "origini": [
+          {"fonte": "curve", "curva": "0", "altra_curva": "0", "invertito": false},
+          {"fonte": "curve", "curva": "1", "altra_curva": "1", "invertito": false},
+          {"fonte": "curve", "curva": "2", "altra_curva": "2", "invertito": false},
+          {"fonte": "curve", "curva": "3", "altra_curva": "3", "invertito": false}
+        ],
+        "profondita": "0"
+      }
+    ]
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Il lato basso è y = f(x) con f(t) = 0. Il lato sinistro è x = f(y) con f(t) = t²/16, ponendo t = 8u − 4 nella Bézier quadratica di quota (1 − 2u)² (scambiando gli assi). I rami interessati coprono l’intervallo [0,2] e si tagliano trasversalmente all’origine, unico incontro nel quadrato. Chiudono la faccia x ≤ 2 e y ≤ 2. Dal vertice minore si percorrono nell’ordine i lati basso, destro, alto e sinistro, tutti nel verso dato. A distanza orizzontale o verticale 1,5, la quota 1/16 supera il solo lato rettilineo. Gli ultimi quattro punti violano almeno una delle quattro disuguaglianze."
+  }
+}
