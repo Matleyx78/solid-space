@@ -98,10 +98,9 @@ struct LineCut {
     /// Lies exactly on the line of the host.
     ExactPoint point;
     /// True for a crossing with a spline between two of its nodes: the exact
-    /// crossing is within the rounding of the parameter of the spline
-    /// (kRelativePointError times the largest of the magnitudes of the spline
-    /// and of the host) of this point. False when the point is exact for the
-    /// path.
+    /// crossing is within 4 * kRelativePointError times the largest of the
+    /// magnitudes of the spline and of the host of this point. False when the
+    /// point is exact for the path.
     bool rounded = false;
 };
 

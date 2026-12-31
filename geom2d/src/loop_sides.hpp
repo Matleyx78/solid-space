@@ -115,6 +115,8 @@ struct SplineArc {
     std::vector<HomogeneousInterval> coefficients;
     /// Contains the control points of the stretch, and so the stretch.
     Box box;
+    /// No less than |C'| on the stretch; infinite when no bound is known.
+    double speed = 0.0;
 };
 
 /// One side of a loop. The members below `box` are prepared for line_parity.cpp.

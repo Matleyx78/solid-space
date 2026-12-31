@@ -17,6 +17,13 @@
 // next to it is known, and a stretch that touches the line lies on the side of
 // its centre.
 //
+// The rounding of a crossing with a spline (LineCut::rounded). The exact point
+// is C(u*) with |u - u*| <= kLocated M / |C'|, so within kLocated M = 2^-48 M of
+// C(u). Its foot on the line is no farther, and is rounded only along the line:
+// a dozen roundings on numbers below 2 sqrt(2) N, that is about 2^-47.4 N, with
+// N the largest magnitude of the spline and of the host. Less than 2^-46 N in
+// all.
+//
 // The crossing of a gap. Between P1 = p / v and P2 = (q + r sqrt(d)) / w, with
 // heights H1 / v and (a + b sqrt(d)) / w of opposite signs, the point of height
 // zero is (P1 h2 - P2 h1) / (h2 - h1), that is
@@ -65,10 +72,9 @@ constexpr double kGroupFraction = 0.25;
 constexpr double kSafety = 1.0 - 0x1p-40;
 // The halvings of a span before roots() takes it as it is.
 constexpr int kMaxDepth = 48;
-// A crossing is located on the spline within kLocated * M: below
-// kRelativePointError, above the errors of the interval coefficients, so that
-// few signs need the exact spline.
-constexpr double kLocated = 0x1p-50;
+// A crossing is located on the spline within kLocated * M: above the errors of
+// the interval coefficients, so that few signs need the exact spline.
+constexpr double kLocated = 0x1p-48;
 // The steps to guess a crossing in doubles before its signs are checked.
 constexpr int kGuessSteps = 24;
 // The most halvings to locate it: more than the doubles of a parameter allow,
@@ -110,11 +116,6 @@ ExactVector alongOf(const LineMeaning& line) {
 
 bool opposite(Sign a, Sign b) {
     return a != Sign::zero && b != Sign::zero && a != b;
-}
-
-double upperOf(const Interval& value) {
-    return exact::isKnown(value) ? std::nextafter(value.centre + value.radius, kInfinity)
-                                 : kInfinity;
 }
 
 double lowerOf(const Interval& value) {
@@ -248,9 +249,10 @@ public:
             const double bound = kGroupFraction * kRelativeSplineBand * m_spline.magnitude *
                                  m_length * weight * kSafety;
             const double threshold = std::isfinite(bound) && bound > 0.0 ? bound : 0.0;
-            // roots() ends at once on a stretch in the band only when the errors
-            // are well below the threshold: they shrink with the stretch.
-            if (!(4.0 * radius < threshold) && task.depth < kMaxDepth &&
+            // roots() ends at once on a clear crossing. On a stretch in the
+            // band it does only when the errors are well below the threshold:
+            // they shrink with the stretch.
+            if (!clearCrossing(height) && !(4.0 * radius < threshold) && task.depth < kMaxDepth &&
                 splittable(task.from, task.to)) {
                 const double middle = task.from + (0.5 * (task.to - task.from));
                 tasks.push_back({middle, task.to, task.depth + 1});
@@ -274,11 +276,7 @@ public:
 
     // A parameter where the height crosses zero in an outcome with opposite
     // signs at its ends, `before` at the lower one.
-    [[nodiscard]] double crossingIn(const Outcome& outcome, Sign before) const {
-        const auto velocity = envelope(m_spline, outcome.root.lower, outcome.root.upper).derivative;
-        const double speed =
-            std::max(std::fabs(lowerOf(velocity.x)), std::fabs(upperOf(velocity.x))) +
-            std::max(std::fabs(lowerOf(velocity.y)), std::fabs(upperOf(velocity.y)));
+    [[nodiscard]] double crossingIn(const Outcome& outcome, Sign before, double speed) const {
         const double fine = (kLocated * m_spline.magnitude) / speed;
         const double reach = std::isfinite(fine) ? fine : 0.0;
         // A guess with opposite signs within reach on its two sides will do.
@@ -326,6 +324,23 @@ public:
     }
 
 private:
+    // True when the height certainly has opposite signs at the two ends and is
+    // certainly monotone between them, since its coefficients are.
+    [[nodiscard]] static bool clearCrossing(const BernsteinPolynomial& height) {
+        const auto coefficients = height.coefficients();
+        const auto first = exact::certainSign(coefficients.front());
+        const auto last = exact::certainSign(coefficients.back());
+        if (!first || !last || !opposite(*first, *last)) {
+            return false;
+        }
+        for (std::size_t i = 1; i < coefficients.size(); ++i) {
+            if (exact::certainSign(coefficients[i] - coefficients[i - 1]) != last) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     // An approximate crossing in the interval of the outcome: Newton steps on
     // the centres of the coefficients, kept within a bracket and replaced by
     // its middle where they leave it. Not certified.
@@ -594,7 +609,7 @@ private:
                 const auto before = last.sign;
                 auto next = nodeAt(spline, height, outcome, outcome.root.upper);
                 if (opposite(before, next.sign)) {
-                    cross(height.footAt(height.crossingIn(outcome, before)), true);
+                    cross(height.footAt(height.crossingIn(outcome, before, arc.speed)), true);
                 }
                 step(last, std::move(next));
             }

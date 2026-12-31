@@ -163,6 +163,9 @@ void addArcs(LoopSide& side, const SplineMeaning& spline) {
         arc.coefficients =
             wholeSpan ? span.points : stretchCoefficients(spline, i, arc.from, arc.to);
         arc.box = boxOfControls(arc.coefficients);
+        const auto velocity = envelope(spline, arc.from, arc.to).derivative;
+        arc.speed = std::max(std::fabs(lowerOf(velocity.x)), std::fabs(upperOf(velocity.x))) +
+                    std::max(std::fabs(lowerOf(velocity.y)), std::fabs(upperOf(velocity.y)));
         side.arcs.push_back(std::move(arc));
     }
 }
