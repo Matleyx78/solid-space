@@ -1,0 +1,46 @@
+{
+  "versione": 1,
+  "id": "contorni-curvi-due-contatti-sullo-stesso-double-da-fuori",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #329, ADR 0026, punto 4: due ellissi, una da fuori, un double oltre la tangenza, con il centro a y = 2^31: i due contatti sono distinti ma si arrotondano allo stesso double. La parte fra i due conta: crossing.",
+  "ingresso": {
+    "operazione": "anyNestContours",
+    "contorni": [
+      {
+        "lati": [
+          {
+            "ellisse": {
+              "centro": [0, 2147483648],
+              "asse_maggiore": [10, 0],
+              "rapporto": 0.5,
+              "parametro_iniziale": 0,
+              "parametro_finale": 6.283185307179586
+            }
+          }
+        ]
+      },
+      {
+        "lati": [
+          {
+            "ellisse": {
+              "centro": ["0x1.dffffffffffffp+3", 2147483648],
+              "asse_maggiore": [5, 0],
+              "rapporto": 0.5,
+              "parametro_iniziale": 0,
+              "parametro_finale": 6.283185307179586
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "atteso": {
+    "profondita": ["0", "0"],
+    "conflitti": [{"primo": "0", "secondo": "1", "tipo": "crossing"}],
+    "scartati": []
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Simmetriche rispetto a y = 2^31: vicino a (10, 2^31), con y misurata da lì, i due archi sono circa x = 10 - k + y^2/2.5 e x = 10 - y^2/5, con k = 2^-49. I due contatti hanno la stessa x e y = 2^31 ± meno di 7e-8, mentre il double più vicino a 2^31 sta a 2,4e-7: si arrotondano allo stesso punto (controllato con fractions sulle radici isolate). Fra i due una parte di ciascuna ellisse sta dall'altro lato dell'altra. Oracolo indipendente (mai solid-space), con fractions di Python. Ogni lato è una curva razionale del parametro (ellissi e cerchi con (1-s^2)/(1+s^2) e 2s/(1+s^2), con b = rapporto*(-a.y, a.x) esatto; spline in archi di Bézier). Per ogni coppia A, B i lati di B si tagliano dove si annulla l'equazione implicita di ogni lato di A (risultante di Bezout, radici isolate esattamente) e negli estremi dei lati di A; ogni parte aperta di B si giudica in un parametro razionale strettamente fra due tagli: su A, oppure dentro o fuori con la parità esatta. Da lì racchiude, same e crossing come in boundary.hpp."
+  }
+}

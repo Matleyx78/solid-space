@@ -1,0 +1,49 @@
+{
+  "versione": 1,
+  "id": "contorni-curvi-h4-rettangolo-e-spline",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #329, ADR 0026: H4 di autocad-retini-curvi, rettangolo (LWPOLYLINE 92) e spline chiusa (SPLINE 93) scelti come oggetti: profondità 0 e 1, anche se un punto di controllo sta sotto il rettangolo.",
+  "ingresso": {
+    "operazione": "anyNestContours",
+    "contorni": [
+      {"vertici": [[310, 5, 0], [390, 5, 0], [390, 60, 0], [310, 60, 0]], "chiusa": true},
+      {
+        "lati": [
+          {
+            "spline": {
+              "grado": 3,
+              "nodi": [
+                0,
+                0,
+                0,
+                0,
+                32.01562118716424,
+                57.97713115865858,
+                82.01876171900119,
+                120.3462975124748,
+                120.3462975124748,
+                120.3462975124748,
+                120.3462975124748
+              ],
+              "punti_di_controllo": [
+                [330, 20],
+                [329.8129916869214, 30.670235085495],
+                [345.2182405729998, 50.7597427517015],
+                [381.7324270317122, 42.72691788248677],
+                [371.337074711964, 4.331983470579414],
+                [330.2238772057958, 7.226116439432079],
+                [330, 20]
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "atteso": {"profondita": ["0", "1"], "conflitti": [], "scartati": []},
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "procedimento": "Dati di LWPOLYLINE 92 e SPLINE 93 come memorizzati. Un punto di controllo ha y = 4.33 < 5, ma la curva no: gli archi di Bézier, calcolati con fractions, non incontrano nemmeno il rettangolo ridotto [311, 389]x[8, 59]: la spline resta a più di 1 dai lati, contro una fascia delta di circa 2,3e-11. Oracolo indipendente (mai solid-space), con fractions di Python. Ogni lato è una curva razionale del parametro (ellissi e cerchi con (1-s^2)/(1+s^2) e 2s/(1+s^2), con b = rapporto*(-a.y, a.x) esatto; spline in archi di Bézier). Per ogni coppia A, B i lati di B si tagliano dove si annulla l'equazione implicita di ogni lato di A (risultante di Bezout, radici isolate esattamente) e negli estremi dei lati di A; ogni parte aperta di B si giudica in un parametro razionale strettamente fra due tagli: su A, oppure dentro o fuori con la parità esatta. Da lì racchiude, same e crossing come in boundary.hpp.",
+    "sorgente": "autocad-retini-curvi"
+  }
+}

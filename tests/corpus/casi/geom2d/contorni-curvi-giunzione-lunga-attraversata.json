@@ -1,0 +1,73 @@
+{
+  "versione": 1,
+  "id": "contorni-curvi-giunzione-lunga-attraversata",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #329, ADR 0026, punto 2: il solo arco di H1 di autocad-retini-curvi (HATCH 9B), chiuso dalla sua giunzione lunga 50: un'ellisse che attraversa solo la giunzione è in conflitto, una sopra ha profondità 1, una sotto 0.",
+  "ingresso": {
+    "operazione": "anyNestContours",
+    "contorni": [
+      {
+        "lati": [
+          {
+            "ellisse": {
+              "centro": [40, 30],
+              "asse_maggiore": [25, 0],
+              "rapporto": 0.48,
+              "parametro_iniziale": 0,
+              "parametro_finale": 3.141592653589792
+            }
+          }
+        ]
+      },
+      {
+        "lati": [
+          {
+            "ellisse": {
+              "centro": [40, 30],
+              "asse_maggiore": [5, 0],
+              "rapporto": 0.5,
+              "parametro_iniziale": 0,
+              "parametro_finale": 6.283185307179586
+            }
+          }
+        ]
+      },
+      {
+        "lati": [
+          {
+            "ellisse": {
+              "centro": [40, 36],
+              "asse_maggiore": [5, 0],
+              "rapporto": 0.5,
+              "parametro_iniziale": 0,
+              "parametro_finale": 6.283185307179586
+            }
+          }
+        ]
+      },
+      {
+        "lati": [
+          {
+            "ellisse": {
+              "centro": [40, 24],
+              "asse_maggiore": [5, 0],
+              "rapporto": 0.5,
+              "parametro_iniziale": 0,
+              "parametro_finale": 6.283185307179586
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "atteso": {
+    "profondita": ["0", "0", "1", "0"],
+    "conflitti": [{"primo": "0", "secondo": "1", "tipo": "crossing"}],
+    "scartati": []
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "procedimento": "Arco come memorizzato: da (65, 30) a (15, 30) a meno di 2e-14, sopra y = 30 e fino a y = 42. La giunzione chiude lungo y = 30: la prima ellisse la attraversa di traverso in (35, 30) e (45, 30), le altre stanno a più di 3 da essa. Gli estremi arrotondati non cambiano nessuna risposta. Oracolo indipendente (mai solid-space), con fractions di Python. Ogni lato è una curva razionale del parametro (ellissi e cerchi con (1-s^2)/(1+s^2) e 2s/(1+s^2), con b = rapporto*(-a.y, a.x) esatto; spline in archi di Bézier). Per ogni coppia A, B i lati di B si tagliano dove si annulla l'equazione implicita di ogni lato di A (risultante di Bezout, radici isolate esattamente) e negli estremi dei lati di A; ogni parte aperta di B si giudica in un parametro razionale strettamente fra due tagli: su A, oppure dentro o fuori con la parità esatta. Da lì racchiude, same e crossing come in boundary.hpp.",
+    "sorgente": "autocad-retini-curvi"
+  }
+}

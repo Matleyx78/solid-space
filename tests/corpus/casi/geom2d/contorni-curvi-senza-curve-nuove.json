@@ -1,0 +1,32 @@
+{
+  "versione": 1,
+  "id": "contorni-curvi-senza-curve-nuove",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #329, ADR 0026, punto 3: i contorni di contorni-farfalla-e-parti (tappa 0.3), senza ellissi né spline né contorni a lati: lo stesso risultato di nestContours di boundary.hpp.",
+  "ingresso": {
+    "operazione": "anyNestContours",
+    "contorni": [
+      {"vertici": [[0, 0, 0], [8, 8, 0], [8, 0, 0], [0, 8, 0]], "chiusa": true},
+      {
+        "vertici": [
+          ["0x1.0000000000000p-1", "0x1.c000000000000p+1", 0],
+          ["0x1.8000000000000p+0", "0x1.c000000000000p+1", 0],
+          ["0x1.8000000000000p+0", "0x1.2000000000000p+2", 0],
+          ["0x1.0000000000000p-1", "0x1.2000000000000p+2", 0]
+        ],
+        "chiusa": true
+      },
+      {"vertici": [[3, 6, 0], [5, 6, 0], [5, 7, 0], [3, 7, 0]], "chiusa": true},
+      {"vertici": [[3, 3, 0], [5, 3, 0], [5, 5, 0], [3, 5, 0]], "chiusa": true}
+    ]
+  },
+  "atteso": {
+    "profondita": ["0", "1", "0", "0"],
+    "conflitti": [{"primo": "0", "secondo": "3", "tipo": "crossing"}],
+    "scartati": []
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Dati e risposta del caso contorni-farfalla-e-parti, ricalcolati con questo oracolo. Oracolo indipendente (mai solid-space), con fractions di Python. Ogni lato è una curva razionale del parametro (ellissi e cerchi con (1-s^2)/(1+s^2) e 2s/(1+s^2), con b = rapporto*(-a.y, a.x) esatto; spline in archi di Bézier). Per ogni coppia A, B i lati di B si tagliano dove si annulla l'equazione implicita di ogni lato di A (risultante di Bezout, radici isolate esattamente) e negli estremi dei lati di A; ogni parte aperta di B si giudica in un parametro razionale strettamente fra due tagli: su A, oppure dentro o fuori con la parità esatta. Da lì racchiude, same e crossing come in boundary.hpp."
+  }
+}

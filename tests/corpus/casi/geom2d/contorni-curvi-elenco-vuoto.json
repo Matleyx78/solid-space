@@ -1,0 +1,12 @@
+{
+  "versione": 1,
+  "id": "contorni-curvi-elenco-vuoto",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #329: nessun contorno scelto: profondità, conflitti e scartati vuoti.",
+  "ingresso": {"operazione": "anyNestContours", "contorni": []},
+  "atteso": {"profondita": [], "conflitti": [], "scartati": []},
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Senza contorni ContourNesting ha un elemento per contorno, quindi nessuno, e nessuna coppia."
+  }
+}
