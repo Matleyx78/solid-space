@@ -1,0 +1,56 @@
+{
+  "versione": 1,
+  "id": "contorno-da-punto-topologia-lato-doppio-prima-segmento",
+  "componente": "geom2d",
+  "descrizione": "#531, RS10b. Lato rettilineo dato due volte, con segmento all’indice minore.",
+  "ingresso": {
+    "operazione": "anyDetectBoundary",
+    "punto": [3, 2],
+    "curve": [
+      {
+        "segmento": {"inizio": [0, 0], "fine": [6, 0]}
+      },
+      {
+        "spline": {"grado": 2, "nodi": [0, 0, 0, 1, 1, 1], "punti_di_controllo": [[6, 0], [3, 0], [0, 0]]}
+      },
+      {
+        "segmento": {"inizio": [6, 0], "fine": [6, 4]}
+      },
+      {
+        "segmento": {"inizio": [6, 4], "fine": [0, 4]}
+      },
+      {
+        "segmento": {"inizio": [0, 4], "fine": [0, 0]}
+      }
+    ],
+    "unita_in_metri": 0.001,
+    "prove": [
+      [3, 2],
+      [3, 0.5],
+      [3, -0.5],
+      [7, 2]
+    ]
+  },
+  "atteso": {
+    "esito": "enclosed",
+    "prove": [true, true, false, false],
+    "estremi_liberi": [],
+    "scartate": [],
+    "loop": [
+      {
+        "loop": {"vertici": [["0", "0", "0"], ["6", "0", "0"], ["6", "4", "0"], ["0", "4", "0"]], "chiusa": true},
+        "origini": [
+          {"fonte": "curve", "curva": "0", "altra_curva": "0", "invertito": false},
+          {"fonte": "curve", "curva": "2", "altra_curva": "2", "invertito": false},
+          {"fonte": "curve", "curva": "3", "altra_curva": "3", "invertito": false},
+          {"fonte": "curve", "curva": "4", "altra_curva": "4", "invertito": false}
+        ],
+        "profondita": "0"
+      }
+    ]
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "La Bézier di grado 2 è (6 − 6u, 0), per 0 ≤ u ≤ 1: ha gli stessi punti del segmento basso in verso opposto. Il tratto comune conta una volta ed è accreditato a 0. Dal vertice (0,0) il rettangolo si percorre in senso antiorario. L’origine 0 è un segmento concorde, quindi il contorno è una polilinea chiusa con bulge zero. Gli altri lati conservano i loro estremi e la regione è il rettangolo in entrambi gli ordini."
+  }
+}
