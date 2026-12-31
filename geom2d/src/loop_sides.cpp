@@ -18,7 +18,11 @@
 // opposite one, and the same for y. So the box of the arc is the hull of its
 // ends and of those among the four points that lie strictly inside it, all
 // exact points; boxOfPoint() contains each. The box of a stretch of a spline is
-// that of its envelope(), which contains every point of it.
+// the part of its envelope() within the box of the control points: both contain
+// every point of the stretch. The envelope is the tighter one, but its
+// intervals say nothing where the weights times the coordinates overflow, and
+// little or nothing where they are near the subnormal numbers, though only the
+// ratios of the weights count; the box of the control points is always finite.
 
 #include "loop_sides.hpp"
 
@@ -119,6 +123,30 @@ Box boxOfIntervals(const Interval& x, const Interval& y) {
     return Box{lowerOf(x), lowerOf(y), upperOf(x), upperOf(y)};
 }
 
+// The box of the control points that the curve uses. The weights are positive,
+// so every point of the curve is a convex combination of them, whatever the
+// scale of the weights; their coordinates are doubles, so the box is exact.
+Box controlBox(const SplineMeaning& spline) {
+    const auto& points = spline.spline.controlPoints;
+    const Point2 first = points[spline.firstUsed];
+    Box box{first.x, first.y, first.x, first.y};
+    for (std::size_t i = spline.firstUsed + 1; i <= spline.lastUsed; ++i) {
+        box = boxHull(box, Box{points[i].x, points[i].y, points[i].x, points[i].y});
+    }
+    return box;
+}
+
+// The box of the points of a spline between two parameters: what the envelope
+// and the control box have in common. Along an axis where the envelope says
+// nothing it is the control box.
+Box boxOfSpline(const SplineMeaning& spline, double from, double to) {
+    const auto around = envelope(spline, from, to).point;
+    const auto tight = boxOfIntervals(around.x, around.y);
+    const auto sure = controlBox(spline);
+    return Box{std::max(tight.minX, sure.minX), std::max(tight.minY, sure.minY),
+               std::min(tight.maxX, sure.maxX), std::min(tight.maxY, sure.maxY)};
+}
+
 // The box of a stretch of a circle or of an ellipse, and its turns.
 void boundArc(LoopSide& side) {
     std::array<ExactVector, 2> widest{ExactVector{kOne, Dyadic()}, ExactVector{Dyadic(), kOne}};
@@ -162,9 +190,8 @@ std::optional<Box> gapBox(const LoopVertex& vertex, const ExactPoint& end) {
 // vertices are set.
 void finish(LoopSide& side, std::span<const LoopVertex> vertices) {
     if (const auto* spline = std::get_if<std::shared_ptr<const SplineMeaning>>(&side.carrier)) {
-        const auto around = envelope(**spline, side.firstParameter, side.secondParameter).point;
         side.box = boxHull(boxHull(boxOfPoint(side.first), boxOfPoint(side.second)),
-                           boxOfIntervals(around.x, around.y));
+                           boxOfSpline(**spline, side.firstParameter, side.secondParameter));
     } else if (std::holds_alternative<LineMeaning>(side.carrier)) {
         side.box = boxHull(boxOfPoint(side.first), boxOfPoint(side.second));
     } else {

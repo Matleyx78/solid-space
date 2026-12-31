@@ -460,5 +460,34 @@ TEST(LoopSides, SplineBoxHoldsTheCurve) {
     }
 }
 
+TEST(LoopSides, SplineBoxIsFiniteWhateverTheScaleOfTheWeights) {
+    // Equal weights give the same parabola as no weights. At the first scale the
+    // products with the coordinates overflow, at the last one the weights are
+    // lost in the errors of the intervals, and in both the envelope says
+    // nothing; at 2^-1017 it is finite, but eight times as wide as the curve.
+    for (const double weight : {0x1p1023, 1.0, 0x1p-1017, 0x1p-1074}) {
+        SCOPED_TRACE(weight);
+        Spline spline;
+        spline.degree = 2;
+        spline.knots = {0, 0, 0, 1, 1, 1};
+        spline.controlPoints = {{0, 0}, {4, 8}, {8, 0}};
+        spline.weights = {weight, weight, weight};
+        const auto loop = sidesOf(CurveLoop{{{spline}}});
+        expectClosed(loop);
+        const auto& side = loop.sides.front();
+        EXPECT_TRUE(std::isfinite(side.box.minX) && std::isfinite(side.box.minY) &&
+                    std::isfinite(side.box.maxX) && std::isfinite(side.box.maxY));
+        const auto& meaning = *std::get<std::shared_ptr<const detail::SplineMeaning>>(side.carrier);
+        for (int i = 0; i <= 64; ++i) {
+            EXPECT_TRUE(holds(side.box, detail::exactPointAt(meaning, i * 0x1p-6))) << i;
+        }
+        // The control points, but for the roundings of the two ends.
+        EXPECT_GE(side.box.minX, -1e-12);
+        EXPECT_GE(side.box.minY, -1e-12);
+        EXPECT_LE(side.box.maxX, 8.0 + 1e-12);
+        EXPECT_LE(side.box.maxY, 8.0);
+    }
+}
+
 }  // namespace
 }  // namespace solid_space::geom2d

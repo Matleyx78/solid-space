@@ -129,7 +129,7 @@ struct LoopSide {
     ExactPoint first;
     ExactPoint second;
     /// Contains every point of the side, its gaps and the boxes of its
-    /// vertices.
+    /// vertices. Always finite, whatever the scale of the weights of a spline.
     Box box;
     /// The boxes of the gaps next to first and to second, with the box of the
     /// vertex if it has one; nothing where the vertex is the end of the
