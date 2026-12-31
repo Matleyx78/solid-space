@@ -243,15 +243,25 @@ Interval roundedQuotient(const Dyadic& value, const Dyadic& divisor) {
     return {centre, exactly ? 0.0 : std::nextafter(size, kInfinity) - size};
 }
 
-// True when the coefficients come before in the reverse order.
-bool lessReversed(std::span<const HomogeneousInterval> coefficients) {
-    for (std::size_t i = 0; i < coefficients.size(); ++i) {
-        const auto& a = coefficients[i];
-        const auto& b = coefficients[coefficients.size() - 1 - i];
-        const std::array there{a.x.centre, a.y.centre, a.w.centre};
-        const std::array back{b.x.centre, b.y.centre, b.w.centre};
-        if (there != back) {
-            return back < there;
+// The order of x, then y, then w; exact.
+Sign compareControls(const ExactControl& a, const ExactControl& b) {
+    if (const auto order = compare(a.x, b.x); order != Sign::zero) {
+        return order;
+    }
+    if (const auto order = compare(a.y, b.y); order != Sign::zero) {
+        return order;
+    }
+    return compare(a.w, b.w);
+}
+
+// True when the control points come before in the reverse order. They are
+// compared exactly, not by the rounded coefficients: two that round to the same
+// doubles may differ in their radii, and would keep both orders.
+bool lessReversed(std::span<const ExactControl> controls) {
+    for (std::size_t i = 0; i < controls.size() / 2; ++i) {
+        const auto order = compareControls(controls[controls.size() - 1 - i], controls[i]);
+        if (order != Sign::zero) {
+            return order == Sign::negative;
         }
     }
     return false;
@@ -299,7 +309,7 @@ SplineArc arcOf(const SplineMeaning& spline, const BezierSpan& span, double from
                                     roundedQuotient(control.y, largest),
                                     roundedQuotient(control.w, largest)});
     }
-    arc.backward = lessReversed(arc.coefficients);
+    arc.backward = lessReversed(arc.controls);
     if (arc.backward) {
         std::ranges::reverse(arc.controls);
         std::ranges::reverse(arc.coefficients);

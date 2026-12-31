@@ -444,6 +444,45 @@ detail::SplineArc arcOf(const Spline& spline) {
     return loop.sides.front().arcs.front();
 }
 
+// The same coefficients, bit for bit, with their radii.
+void expectSameArc(const detail::SplineArc& a, const detail::SplineArc& b) {
+    ASSERT_EQ(a.coefficients.size(), b.coefficients.size());
+    for (std::size_t i = 0; i < a.coefficients.size(); ++i) {
+        const auto& p = a.coefficients[i];
+        const auto& q = b.coefficients[i];
+        EXPECT_EQ(p.x.centre, q.x.centre) << i;
+        EXPECT_EQ(p.x.radius, q.x.radius) << i;
+        EXPECT_EQ(p.y.centre, q.y.centre) << i;
+        EXPECT_EQ(p.y.radius, q.y.radius) << i;
+        EXPECT_EQ(p.w.centre, q.w.centre) << i;
+        EXPECT_EQ(p.w.radius, q.w.radius) << i;
+    }
+    EXPECT_EQ(a.speed, b.speed);
+    EXPECT_EQ(a.box.minX, b.box.minX);
+    EXPECT_EQ(a.box.minY, b.box.minY);
+    EXPECT_EQ(a.box.maxX, b.box.maxX);
+    EXPECT_EQ(a.box.maxY, b.box.maxY);
+}
+
+// The first and the last control points of the arc, (2, 4) and (2 + 2^-52, 4),
+// round to the same doubles: only the radius of x tells them apart.
+TEST(LoopSides, ASplineArcWithEqualRoundedEndsIsWrittenInOneWay) {
+    Spline spline;
+    spline.degree = 2;
+    spline.knots = {-2, -1, 0, 1, 2, 3};
+    spline.controlPoints = {{2, 0}, {2, 8}, {2 + 0x1p-51, 0}};
+    auto back = spline;
+    std::ranges::reverse(back.controlPoints);
+    const auto arc = arcOf(spline);
+    const auto other = arcOf(back);
+    ASSERT_EQ(arc.coefficients.size(), 3U);
+    EXPECT_EQ(arc.coefficients.front().x.centre, arc.coefficients.back().x.centre);
+    EXPECT_EQ(arc.coefficients.front().y.centre, arc.coefficients.back().y.centre);
+    EXPECT_NE(arc.coefficients.front().x.radius, arc.coefficients.back().x.radius);
+    expectSameArc(other, arc);
+    EXPECT_NE(other.backward, arc.backward);
+}
+
 TEST(LoopSides, ASplineArcIsWrittenInOneWay) {
     const auto spline = clamped({{0.1, 0}, {4, 8.3}, {8, 0.7}});
     const auto arc = arcOf(spline);
@@ -458,15 +497,7 @@ TEST(LoopSides, ASplineArcIsWrittenInOneWay) {
     auto close = spline;
     close.knots = {1, 1, 1, 1 + 0x1p-52, 1 + 0x1p-52, 1 + 0x1p-52};
     for (const auto& other : {arcOf(back), arcOf(shifted), arcOf(close)}) {
-        ASSERT_EQ(other.coefficients.size(), arc.coefficients.size());
-        for (std::size_t i = 0; i < arc.coefficients.size(); ++i) {
-            EXPECT_EQ(other.coefficients[i].x.centre, arc.coefficients[i].x.centre);
-            EXPECT_EQ(other.coefficients[i].x.radius, arc.coefficients[i].x.radius);
-            EXPECT_EQ(other.coefficients[i].y.centre, arc.coefficients[i].y.centre);
-            EXPECT_EQ(other.coefficients[i].y.radius, arc.coefficients[i].y.radius);
-        }
-        EXPECT_EQ(other.speed, arc.speed);
-        EXPECT_EQ(other.box.maxY, arc.box.maxY);
+        expectSameArc(other, arc);
     }
     EXPECT_NE(arcOf(back).backward, arc.backward);
     EXPECT_EQ(arcOf(shifted).backward, arc.backward);
