@@ -515,7 +515,10 @@ constexpr bool kAddressSanitizer = false;
 #ifdef NDEBUG
 constexpr auto kCrossingDeadline = std::chrono::seconds(2);
 constexpr auto kSeparatedDeadline = std::chrono::seconds(5);
-constexpr auto kTransverseDeadline = std::chrono::seconds(kAddressSanitizer ? 300 : 10);
+// The three searches take about 6 s in all on an idle machine. The limit is wall
+// clock time for each of them, and 10 s were too few on a busy Windows runner of
+// the CI: 30 s still stop a search that does not end.
+constexpr auto kTransverseDeadline = std::chrono::seconds(kAddressSanitizer ? 300 : 30);
 #else
 constexpr auto kCrossingDeadline = std::chrono::seconds(60);
 constexpr auto kSeparatedDeadline = std::chrono::seconds(60);
