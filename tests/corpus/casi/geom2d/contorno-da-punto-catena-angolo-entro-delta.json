@@ -1,0 +1,115 @@
+{
+  "versione": 1,
+  "id": "contorno-da-punto-catena-angolo-entro-delta",
+  "componente": "geom2d",
+  "descrizione": "Angolo a tre estremi entro δ, con i dati P, Q e R del giro 1 della #511.",
+  "ingresso": {
+    "operazione": "anyDetectBoundary",
+    "punto": [150, 30],
+    "curve": [
+      {
+        "segmento": {
+          "inizio": [125, 15],
+          "fine": [175, 15]
+        }
+      },
+      {
+        "segmento": {
+          "inizio": [175, 15.000000000000021],
+          "fine": [175, 45]
+        }
+      },
+      {
+        "spline": {
+          "grado": 1,
+          "nodi": [0, 0, 1, 2, 2],
+          "punti_di_controllo": [[125, 45], [150, 50], [175, 45]]
+        }
+      },
+      {
+        "segmento": {
+          "inizio": [125, 45],
+          "fine": [125, 15]
+        }
+      },
+      {
+        "segmento": {
+          "inizio": [174.99999999999997, 15.00000000000001],
+          "fine": [165, 25]
+        }
+      }
+    ],
+    "unita_in_metri": 0.001,
+    "prove": [[150, 30], [170, 20], [176, 20], [150, 14]]
+  },
+  "atteso": {
+    "esito": "enclosed",
+    "loop": [
+      {
+        "loop": {
+          "lati": [
+            {
+              "segmento": {
+                "inizio": ["125", "15"],
+                "fine": ["175", "15"]
+              },
+              "invertito": false
+            },
+            {
+              "segmento": {
+                "inizio": ["175", "2111062325329923/140737488355328"]
+              },
+              "invertito": false
+            },
+            {
+              "spline": {
+                "grado": "1"
+              },
+              "invertito": true
+            },
+            {
+              "segmento": {
+                "fine": ["125", "15"]
+              },
+              "invertito": false
+            }
+          ]
+        },
+        "origini": [
+          {
+            "fonte": "curve",
+            "curva": "0",
+            "altra_curva": "0",
+            "invertito": false
+          },
+          {
+            "fonte": "curve",
+            "curva": "1",
+            "altra_curva": "1",
+            "invertito": false
+          },
+          {
+            "fonte": "curve",
+            "curva": "2",
+            "altra_curva": "2",
+            "invertito": true
+          },
+          {
+            "fonte": "curve",
+            "curva": "3",
+            "altra_curva": "3",
+            "invertito": false
+          }
+        ],
+        "profondita": "0"
+      }
+    ],
+    "estremi_liberi": [],
+    "scartate": [],
+    "prove": [true, true, false, false]
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Nei double Q_y − P_y = 12·2^-49, R_y − P_y = 6·2^-49 e P_x − R_x = 2^-45. Le tre coppie sono collegate entro epsilon. La faccia grande sta a sinistra di P→R→Q, e il ramo da R verso (165, 25) ha quella faccia dai due lati. La distanza massima dalla giunzione P→Q è 2^-45, molto sotto 175·2^-44. Il loop inizia in (125, 15), usa la giunzione all'angolo e percorre la spline superiore al contrario. I quattro punti sono rispettivamente dentro, dentro, a destra e sotto."
+  }
+}

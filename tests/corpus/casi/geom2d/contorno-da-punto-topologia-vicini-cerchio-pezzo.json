@@ -1,0 +1,64 @@
+{
+  "versione": 1,
+  "id": "contorno-da-punto-topologia-vicini-cerchio-pezzo",
+  "componente": "geom2d",
+  "descrizione": "#531, RS10b. Lati vicini cerchio e pezzo sul bordo della faccia.",
+  "ingresso": {
+    "operazione": "anyDetectBoundary",
+    "punto": [1, 1],
+    "curve": [
+      {
+        "cerchio": {"centro": [0, 5], "raggio": 5}
+      },
+      {
+        "segmento": {"inizio": [2, -1], "fine": [2, 2]}
+      },
+      {
+        "segmento": {"inizio": [2, 2], "fine": [-1, 2]}
+      },
+      {
+        "pezzo": {"inizio": [1, 4], "fine": [1, -4], "bulge": 0.25}
+      },
+      {
+        "ellisse": {
+          "centro": [562949953421312, 562949953421312],
+          "asse_maggiore": [512, 0],
+          "rapporto": 0.5,
+          "parametro_iniziale": 0,
+          "parametro_finale": 6.283185307179586
+        }
+      }
+    ],
+    "unita_in_metri": 0.001,
+    "prove": [
+      [1, 1],
+      [1.5, 0.0625],
+      [0.0625, 1.5],
+      [-0.5, 1],
+      [1, -0.5],
+      [2.5, 1],
+      [1, 2.5]
+    ]
+  },
+  "atteso": {
+    "esito": "enclosed",
+    "prove": [true, false, false, false, false, false, false],
+    "estremi_liberi": [],
+    "scartate": [],
+    "loop": [
+      {
+        "origini": [
+          {"fonte": "curve", "curva": "0", "altra_curva": "0", "invertito": false},
+          {"fonte": "curve", "curva": "1", "altra_curva": "1", "invertito": false},
+          {"fonte": "curve", "curva": "2", "altra_curva": "2", "invertito": false},
+          {"fonte": "curve", "curva": "3", "altra_curva": "3", "invertito": false}
+        ],
+        "profondita": "0"
+      }
+    ]
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Il lato basso è y = f(x) con f(t) = 5 − √(25 − t²) sul ramo basso del cerchio di raggio 5. Il lato sinistro è x = f(y) con f(t) = 8,5 − √(8,5² − t²), dalla corda 8 e dalla freccia 8·0,25/2 = 1 (scambiando gli assi). I rami interessati coprono l’intervallo [0,2] e si tagliano trasversalmente all’origine, unico incontro nel quadrato. Chiudono la faccia x ≤ 2 e y ≤ 2. Dal vertice minore si percorrono nell’ordine i lati basso, destro, alto e sinistro, tutti nel verso dato. A distanza orizzontale o verticale 1,5, la quota 1/16 supera il solo lato rettilineo. Gli ultimi quattro punti violano almeno una delle quattro disuguaglianze. L’ellisse lontana non partecipa ai giudizi della faccia (#506)."
+  }
+}

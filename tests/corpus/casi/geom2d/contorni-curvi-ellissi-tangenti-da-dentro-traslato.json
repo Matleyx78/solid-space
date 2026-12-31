@@ -1,0 +1,42 @@
+{
+  "versione": 1,
+  "id": "contorni-curvi-ellissi-tangenti-da-dentro-traslato",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #329, ADR 0026, punto 4: due ellissi intere ruotate, tangenti da dentro in un punto: esatto, quella interna ha profondità 1. Coordinate intorno a 1e5 (ADR 0009).",
+  "ingresso": {
+    "operazione": "anyNestContours",
+    "contorni": [
+      {
+        "lati": [
+          {
+            "ellisse": {
+              "centro": [100000, 200000],
+              "asse_maggiore": [15, 20],
+              "rapporto": 0.5,
+              "parametro_iniziale": 0,
+              "parametro_finale": 6.283185307179586
+            }
+          }
+        ]
+      },
+      {
+        "lati": [
+          {
+            "ellisse": {
+              "centro": [100000.5, 200009],
+              "asse_maggiore": [7.5, 10],
+              "rapporto": 0.5,
+              "parametro_iniziale": 0,
+              "parametro_finale": 6.283185307179586
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "atteso": {"profondita": ["0", "1"], "conflitti": [], "scartati": []},
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "E ha centro C, a = (15, 20), b = (-10, 7.5); il punto P = C + 3/5 a + 4/5 b = C + (1, 18) è un double. La seconda è l'omotetica di E da P con fattore 1/2: tocca E solo in P e sta dentro. Dati traslati di (100000, 200000), senza arrotondamenti; un double di distanza è preso alle coordinate traslate. Oracolo indipendente (mai solid-space), con fractions di Python. Ogni lato è una curva razionale del parametro (ellissi e cerchi con (1-s^2)/(1+s^2) e 2s/(1+s^2), con b = rapporto*(-a.y, a.x) esatto; spline in archi di Bézier). Per ogni coppia A, B i lati di B si tagliano dove si annulla l'equazione implicita di ogni lato di A (risultante di Bezout, radici isolate esattamente) e negli estremi dei lati di A; ogni parte aperta di B si giudica in un parametro razionale strettamente fra due tagli: su A, oppure dentro o fuori con la parità esatta. Da lì racchiude, same e crossing come in boundary.hpp."
+  }
+}

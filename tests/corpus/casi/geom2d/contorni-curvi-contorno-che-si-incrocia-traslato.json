@@ -1,0 +1,94 @@
+{
+  "versione": 1,
+  "id": "contorni-curvi-contorno-che-si-incrocia-traslato",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #329, ADR 0026, punto 2: un contorno di due ellissi intere che si attraversano nel loro inizio comune: un'ellisse dentro una sola delle due è racchiusa, una nella parte comune no (pari-dispari), una a cavallo dell'incrocio è in conflitto crossing. Coordinate intorno a 1e5 (ADR 0009).",
+  "ingresso": {
+    "operazione": "anyNestContours",
+    "contorni": [
+      {
+        "lati": [
+          {
+            "ellisse": {
+              "centro": [100000, 200000],
+              "asse_maggiore": [10, 0],
+              "rapporto": 0.5,
+              "parametro_iniziale": 0,
+              "parametro_finale": 6.283185307179586
+            }
+          },
+          {
+            "ellisse": {
+              "centro": [100010, 199990],
+              "asse_maggiore": [0, 10],
+              "rapporto": 0.5,
+              "parametro_iniziale": 0,
+              "parametro_finale": 6.283185307179586
+            }
+          }
+        ]
+      },
+      {
+        "lati": [
+          {
+            "ellisse": {
+              "centro": [99995, 200000],
+              "asse_maggiore": [2, 0],
+              "rapporto": 0.5,
+              "parametro_iniziale": 0,
+              "parametro_finale": 6.283185307179586
+            }
+          }
+        ]
+      },
+      {
+        "lati": [
+          {
+            "ellisse": {
+              "centro": [100008, 199998.5],
+              "asse_maggiore": [0.25, 0],
+              "rapporto": 0.5,
+              "parametro_iniziale": 0,
+              "parametro_finale": 6.283185307179586
+            }
+          }
+        ]
+      },
+      {
+        "lati": [
+          {
+            "ellisse": {
+              "centro": [100010, 199990],
+              "asse_maggiore": [2, 0],
+              "rapporto": 0.5,
+              "parametro_iniziale": 0,
+              "parametro_finale": 6.283185307179586
+            }
+          }
+        ]
+      },
+      {
+        "lati": [
+          {
+            "ellisse": {
+              "centro": [100010, 200000],
+              "asse_maggiore": [1, 0],
+              "rapporto": 0.5,
+              "parametro_iniziale": 0,
+              "parametro_finale": 6.283185307179586
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "atteso": {
+    "profondita": ["0", "1", "0", "1", "0"],
+    "conflitti": [{"primo": "0", "secondo": "4", "tipo": "crossing"}],
+    "scartati": []
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Le due ellissi cominciano entrambe in (10, 0) esatto, quindi non c'è giunzione. Nella parte comune, intorno a (8, -1.5), la parità è 2: fuori. Dati traslati di (100000, 200000), senza arrotondamenti; un double di distanza è preso alle coordinate traslate. Oracolo indipendente (mai solid-space), con fractions di Python. Ogni lato è una curva razionale del parametro (ellissi e cerchi con (1-s^2)/(1+s^2) e 2s/(1+s^2), con b = rapporto*(-a.y, a.x) esatto; spline in archi di Bézier). Per ogni coppia A, B i lati di B si tagliano dove si annulla l'equazione implicita di ogni lato di A (risultante di Bezout, radici isolate esattamente) e negli estremi dei lati di A; ogni parte aperta di B si giudica in un parametro razionale strettamente fra due tagli: su A, oppure dentro o fuori con la parità esatta. Da lì racchiude, same e crossing come in boundary.hpp."
+  }
+}

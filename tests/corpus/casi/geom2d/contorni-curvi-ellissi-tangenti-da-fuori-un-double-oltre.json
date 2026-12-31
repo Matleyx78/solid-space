@@ -1,0 +1,46 @@
+{
+  "versione": 1,
+  "id": "contorni-curvi-ellissi-tangenti-da-fuori-un-double-oltre",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #329, ADR 0026, punto 4: come la tangenza da fuori, con il centro della seconda ellisse un double più in basso: si attraversano appena (crossing).",
+  "ingresso": {
+    "operazione": "anyNestContours",
+    "contorni": [
+      {
+        "lati": [
+          {
+            "ellisse": {
+              "centro": [0, 0],
+              "asse_maggiore": [15, 20],
+              "rapporto": 0.5,
+              "parametro_iniziale": 0,
+              "parametro_finale": 6.283185307179586
+            }
+          }
+        ]
+      },
+      {
+        "lati": [
+          {
+            "ellisse": {
+              "centro": [1.5, "0x1.affffffffffffp+4"],
+              "asse_maggiore": [7.5, 10],
+              "rapporto": 0.5,
+              "parametro_iniziale": 0,
+              "parametro_finale": 6.283185307179586
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "atteso": {
+    "profondita": ["0", "0"],
+    "conflitti": [{"primo": "0", "secondo": "1", "tipo": "crossing"}],
+    "scartati": []
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "E ha centro C, a = (15, 20), b = (-10, 7.5); il punto P = C + 3/5 a + 4/5 b = C + (1, 18) è un double. La normale esterna in P ha y > 0: con il centro dell'omotetica un double più in basso una parte entra in E. Oracolo indipendente (mai solid-space), con fractions di Python. Ogni lato è una curva razionale del parametro (ellissi e cerchi con (1-s^2)/(1+s^2) e 2s/(1+s^2), con b = rapporto*(-a.y, a.x) esatto; spline in archi di Bézier). Per ogni coppia A, B i lati di B si tagliano dove si annulla l'equazione implicita di ogni lato di A (risultante di Bezout, radici isolate esattamente) e negli estremi dei lati di A; ogni parte aperta di B si giudica in un parametro razionale strettamente fra due tagli: su A, oppure dentro o fuori con la parità esatta. Da lì racchiude, same e crossing come in boundary.hpp."
+  }
+}

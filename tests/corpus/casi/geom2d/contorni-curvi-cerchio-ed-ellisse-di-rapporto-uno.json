@@ -1,0 +1,43 @@
+{
+  "versione": 1,
+  "id": "contorni-curvi-cerchio-ed-ellisse-di-rapporto-uno",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #329, ADR 0026, punto 7: lo stesso cerchio scritto come cerchio, come ellisse di rapporto 1, come contorno di un solo lato e come polilinea di due semicerchi: same a due a due.",
+  "ingresso": {
+    "operazione": "anyNestContours",
+    "contorni": [
+      {"cerchio": {"centro": [0, 0], "raggio": 5}},
+      {
+        "lati": [
+          {
+            "ellisse": {
+              "centro": [0, 0],
+              "asse_maggiore": [3, 4],
+              "rapporto": 1,
+              "parametro_iniziale": 0,
+              "parametro_finale": 6.283185307179586
+            }
+          }
+        ]
+      },
+      {"lati": [{"cerchio": {"centro": [0, 0], "raggio": 5}}]},
+      {"vertici": [[-3, -4, 1], [3, 4, 1]], "chiusa": true}
+    ]
+  },
+  "atteso": {
+    "profondita": ["0", "0", "0", "0"],
+    "conflitti": [
+      {"primo": "0", "secondo": "1", "tipo": "same"},
+      {"primo": "0", "secondo": "2", "tipo": "same"},
+      {"primo": "0", "secondo": "3", "tipo": "same"},
+      {"primo": "1", "secondo": "2", "tipo": "same"},
+      {"primo": "1", "secondo": "3", "tipo": "same"},
+      {"primo": "2", "secondo": "3", "tipo": "same"}
+    ],
+    "scartati": []
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "|(3, 4)| = 5; i due bulge 1 danno i semicerchi di diametro da (-3, -4) a (3, 4). Oracolo indipendente (mai solid-space), con fractions di Python. Ogni lato è una curva razionale del parametro (ellissi e cerchi con (1-s^2)/(1+s^2) e 2s/(1+s^2), con b = rapporto*(-a.y, a.x) esatto; spline in archi di Bézier). Per ogni coppia A, B i lati di B si tagliano dove si annulla l'equazione implicita di ogni lato di A (risultante di Bezout, radici isolate esattamente) e negli estremi dei lati di A; ogni parte aperta di B si giudica in un parametro razionale strettamente fra due tagli: su A, oppure dentro o fuori con la parità esatta. Da lì racchiude, same e crossing come in boundary.hpp."
+  }
+}

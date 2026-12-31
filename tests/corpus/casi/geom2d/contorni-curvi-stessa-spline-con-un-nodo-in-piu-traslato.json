@@ -1,0 +1,92 @@
+{
+  "versione": 1,
+  "id": "contorni-curvi-stessa-spline-con-un-nodo-in-piu-traslato",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #329, ADR 0026, punto 7: la stessa spline chiusa com'è, con un nodo in più, con i pesi tutti uguali a 2 e rovesciata con il verso invertito: same a due a due; un'ellisse dentro ha profondità 4. Coordinate intorno a 1e5 (ADR 0009).",
+  "ingresso": {
+    "operazione": "anyNestContours",
+    "contorni": [
+      {
+        "lati": [
+          {
+            "spline": {
+              "grado": 3,
+              "nodi": [0, 0, 0, 0, 1, 1, 1, 1],
+              "punti_di_controllo": [[100000, 200000], [100024, 200008], [99976, 200024], [100000, 200000]]
+            }
+          }
+        ]
+      },
+      {
+        "lati": [
+          {
+            "spline": {
+              "grado": 3,
+              "nodi": [0, 0, 0, 0, 0.5, 1, 1, 1, 1],
+              "punti_di_controllo": [
+                [100000, 200000],
+                [100012, 200004],
+                [100000, 200016],
+                [99988, 200012],
+                [100000, 200000]
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "lati": [
+          {
+            "spline": {
+              "grado": 3,
+              "nodi": [0, 0, 0, 0, 1, 1, 1, 1],
+              "punti_di_controllo": [[100000, 200000], [100024, 200008], [99976, 200024], [100000, 200000]],
+              "pesi": [2, 2, 2, 2]
+            }
+          }
+        ]
+      },
+      {
+        "lati": [
+          {
+            "spline": {
+              "grado": 3,
+              "nodi": [0, 0, 0, 0, 1, 1, 1, 1],
+              "punti_di_controllo": [[100000, 200000], [99976, 200024], [100024, 200008], [100000, 200000]]
+            },
+            "invertito": true
+          }
+        ]
+      },
+      {
+        "lati": [
+          {
+            "ellisse": {
+              "centro": [100000, 200009],
+              "asse_maggiore": [2, 0],
+              "rapporto": 0.5,
+              "parametro_iniziale": 0,
+              "parametro_finale": 6.283185307179586
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "atteso": {
+    "profondita": ["0", "0", "0", "0", "4"],
+    "conflitti": [
+      {"primo": "0", "secondo": "1", "tipo": "same"},
+      {"primo": "0", "secondo": "2", "tipo": "same"},
+      {"primo": "0", "secondo": "3", "tipo": "same"},
+      {"primo": "1", "secondo": "2", "tipo": "same"},
+      {"primo": "1", "secondo": "3", "tipo": "same"},
+      {"primo": "2", "secondo": "3", "tipo": "same"}
+    ],
+    "scartati": []
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Nodo inserito in 1/2 con l'algoritmo di Boehm: controlli P0, (P0+P1)/2, (P1+P2)/2, (P2+P3)/2, P3, tutti double esatti. Con gli stessi punti le curve si spostano insieme (any_region.hpp, «Bands»), quindi same è fissato. L'ellisse interna sta nel cerchio di centro (0, 9) e raggio 2.5, che è dentro la spline (stesso oracolo). Dati traslati di (100000, 200000), senza arrotondamenti; un double di distanza è preso alle coordinate traslate. Oracolo indipendente (mai solid-space), con fractions di Python. Ogni lato è una curva razionale del parametro (ellissi e cerchi con (1-s^2)/(1+s^2) e 2s/(1+s^2), con b = rapporto*(-a.y, a.x) esatto; spline in archi di Bézier). Per ogni coppia A, B i lati di B si tagliano dove si annulla l'equazione implicita di ogni lato di A (risultante di Bezout, radici isolate esattamente) e negli estremi dei lati di A; ogni parte aperta di B si giudica in un parametro razionale strettamente fra due tagli: su A, oppure dentro o fuori con la parità esatta. Da lì racchiude, same e crossing come in boundary.hpp."
+  }
+}

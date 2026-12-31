@@ -1,0 +1,36 @@
+{
+  "versione": 1,
+  "id": "contorno-da-punto-topologia-ellisse-tangente-a-linea",
+  "componente": "geom2d",
+  "descrizione": "#531, RS10b. Una linea esterna è tangente al contorno ellittico nella fascia.",
+  "ingresso": {
+    "operazione": "anyDetectBoundary",
+    "punto": [0, 0],
+    "curve": [
+      {
+        "ellisse": {
+          "centro": [0, 0],
+          "asse_maggiore": [6, 0],
+          "rapporto": 0.5,
+          "parametro_iniziale": 0,
+          "parametro_finale": 6.283185307179586
+        }
+      },
+      {
+        "segmento": {"inizio": [-9, 3], "fine": [9, 3]}
+      }
+    ],
+    "unita_in_metri": 0.001,
+    "prove": [
+      [0, 0],
+      [0, 2],
+      [0, 4],
+      [7, 0]
+    ]
+  },
+  "atteso": {"esito": "enclosed", "prove": [true, true, false, false]},
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "L’ellisse x²/36 + y²/9 = 1 ha quota massima 3 in (0,3). Il segmento a quota 3 può toccare, restare esterno o separare una calotta nella fascia. I punti di prova sono lontani dalla calotta e la faccia scelta contiene (0,0) e (0,2)."
+  }
+}

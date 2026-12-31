@@ -1,0 +1,34 @@
+{
+  "versione": 1,
+  "id": "contorni-curvi-cerchio-osculatore-un-double-oltre",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #329, ADR 0026, punto 4: come il cerchio osculatore, con il raggio più grande di un double del centro e lo stesso punto di contatto: esce dall'ellisse ai due lati del vertice (crossing).",
+  "ingresso": {
+    "operazione": "anyNestContours",
+    "contorni": [
+      {
+        "lati": [
+          {
+            "ellisse": {
+              "centro": [0, 0],
+              "asse_maggiore": [10, 0],
+              "rapporto": 0.5,
+              "parametro_iniziale": 0,
+              "parametro_finale": 6.283185307179586
+            }
+          }
+        ]
+      },
+      {"cerchio": {"centro": [7.499999999999999, 0], "raggio": 2.500000000000001}}
+    ]
+  },
+  "atteso": {
+    "profondita": ["0", "0"],
+    "conflitti": [{"primo": "0", "secondo": "1", "tipo": "crossing"}],
+    "scartati": []
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Raggio 2.5 + k e centro 7.5 - k, con k un double del centro: ancora tangente in (10, 0), ma con un raggio di curvatura maggiore; esce dall'ellisse vicino al vertice e rientra in due punti simmetrici. Oracolo indipendente (mai solid-space), con fractions di Python. Ogni lato è una curva razionale del parametro (ellissi e cerchi con (1-s^2)/(1+s^2) e 2s/(1+s^2), con b = rapporto*(-a.y, a.x) esatto; spline in archi di Bézier). Per ogni coppia A, B i lati di B si tagliano dove si annulla l'equazione implicita di ogni lato di A (risultante di Bezout, radici isolate esattamente) e negli estremi dei lati di A; ogni parte aperta di B si giudica in un parametro razionale strettamente fra due tagli: su A, oppure dentro o fuori con la parità esatta. Da lì racchiude, same e crossing come in boundary.hpp."
+  }
+}

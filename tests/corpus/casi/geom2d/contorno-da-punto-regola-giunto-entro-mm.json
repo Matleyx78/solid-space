@@ -1,0 +1,35 @@
+{
+  "versione": 1,
+  "id": "contorno-da-punto-regola-giunto-entro-mm",
+  "componente": "geom2d",
+  "descrizione": "L'arco d'ellisse superiore e una spline a V formano il contorno.",
+  "ingresso": {
+    "operazione": "anyDetectBoundary",
+    "punto": [0, 1],
+    "curve": [
+      {
+        "ellisse": {
+          "centro": [0, 0],
+          "asse_maggiore": [4, 0],
+          "rapporto": 0.5,
+          "parametro_iniziale": 0,
+          "parametro_finale": 3.141592653589793
+        }
+      },
+      {
+        "spline": {
+          "grado": 1,
+          "nodi": [0, 0, 1, 2, 2],
+          "punti_di_controllo": [[-4, 0], [0, -2], [4, "-0x1.0c6f7a0b5ed8dp-23"]]
+        }
+      }
+    ],
+    "unita_in_metri": 0.001,
+    "prove": [[0, 1], [0, -1], [0, 3]]
+  },
+  "atteso": {"esito": "enclosed", "estremi_liberi": [], "scartate": [], "prove": [true, true, false]},
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Il pavimento 1 nm domina: epsilon = 0x1.0c6f7a0b5ed8dp-20 mm. A destra il divario è epsilon/8 e il collegamento lo chiude. A sinistra 2 sin(kHalfTurn) è entro 3·10^-16 da zero. Con la fascia locale i due lati possono incontrarsi o essere collegati; il punto sopra l'asse e quello nella V restano dentro, quello a quota 3 resta sopra tutto l'arco."
+  }
+}

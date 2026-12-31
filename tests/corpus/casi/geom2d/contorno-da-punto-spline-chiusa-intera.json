@@ -1,0 +1,57 @@
+{
+  "versione": 1,
+  "id": "contorno-da-punto-spline-chiusa-intera",
+  "componente": "geom2d",
+  "descrizione": "Lo stesso contorno semplice, senza il tagliente, conserva i double della spline.",
+  "ingresso": {
+    "operazione": "anyDetectBoundary",
+    "punto": [0, 0],
+    "curve": [
+      {
+        "spline": {
+          "grado": 1,
+          "nodi": [-1, -1, 1, 2, 3, 4, 5, 5],
+          "punti_di_controllo": [[-4, 0], [-2, -3], [4, -3], [4, 3], [-2, 3], [-4, 0]]
+        }
+      }
+    ],
+    "unita_in_metri": 0.001,
+    "prove": [[0, 0], [3, 0], [-5, 0]]
+  },
+  "atteso": {
+    "esito": "enclosed",
+    "loop": [
+      {
+        "loop": {
+          "lati": [
+            {
+              "spline": {
+                "grado": "1",
+                "nodi": ["-1", "-1", "1", "2", "3", "4", "5", "5"],
+                "punti_di_controllo": [["-4", "0"], ["-2", "-3"], ["4", "-3"], ["4", "3"], ["-2", "3"], ["-4", "0"]],
+                "pesi": []
+              },
+              "invertito": false
+            }
+          ]
+        },
+        "origini": [
+          {
+            "fonte": "curve",
+            "curva": "0",
+            "altra_curva": "0",
+            "invertito": false
+          }
+        ],
+        "profondita": "0"
+      }
+    ],
+    "estremi_liberi": [],
+    "scartate": [],
+    "prove": [true, true, false]
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Le cinque campate formano un pentagono antiorario senza incroci. A quota zero la sezione interna è −4 < x < 4. Il loop percorre tutto l'intervallo [−1, 5] e il caso dell'intera spline richiede una sola copia dei dati, con i nodi originali."
+  }
+}

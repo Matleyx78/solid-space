@@ -1,0 +1,148 @@
+{
+  "versione": 1,
+  "id": "contorno-da-punto-topologia-isole-ellittiche-annidate",
+  "componente": "geom2d",
+  "descrizione": "#531, RS10b. Due isole a pari profondità e un’ellisse dentro la prima.",
+  "ingresso": {
+    "operazione": "anyDetectBoundary",
+    "punto": [0, 4],
+    "curve": [
+      {
+        "ellisse": {
+          "centro": [0, 0],
+          "asse_maggiore": [10, 0],
+          "rapporto": 0.5,
+          "parametro_iniziale": 0,
+          "parametro_finale": 6.283185307179586
+        }
+      },
+      {
+        "ellisse": {
+          "centro": [-2, 0],
+          "asse_maggiore": [4, 0],
+          "rapporto": 0.5,
+          "parametro_iniziale": 0,
+          "parametro_finale": 6.283185307179586
+        }
+      },
+      {
+        "ellisse": {
+          "centro": [-2, 0],
+          "asse_maggiore": [1, 0],
+          "rapporto": 0.5,
+          "parametro_iniziale": 0,
+          "parametro_finale": 6.283185307179586
+        }
+      },
+      {
+        "ellisse": {
+          "centro": [6, 0],
+          "asse_maggiore": [2, 0],
+          "rapporto": 0.5,
+          "parametro_iniziale": 0,
+          "parametro_finale": 6.283185307179586
+        }
+      }
+    ],
+    "unita_in_metri": 0.001,
+    "prove": [
+      [0, 4],
+      [-2, 1],
+      [-2, 0],
+      [6, 0],
+      [11, 0]
+    ]
+  },
+  "atteso": {
+    "esito": "enclosed",
+    "prove": [true, false, true, false, false],
+    "estremi_liberi": [],
+    "scartate": [],
+    "loop": [
+      {
+        "loop": {
+          "lati": [
+            {
+              "ellisse": {
+                "centro": ["0", "0"],
+                "asse_maggiore": ["10", "0"],
+                "rapporto": "1/2",
+                "parametro_iniziale": "0",
+                "parametro_finale": "884279719003555/140737488355328"
+              },
+              "invertito": false
+            }
+          ]
+        },
+        "origini": [
+          {"fonte": "curve", "curva": "0", "altra_curva": "0", "invertito": false}
+        ],
+        "profondita": "0"
+      },
+      {
+        "loop": {
+          "lati": [
+            {
+              "ellisse": {
+                "centro": ["-2", "0"],
+                "asse_maggiore": ["4", "0"],
+                "rapporto": "1/2",
+                "parametro_iniziale": "0",
+                "parametro_finale": "884279719003555/140737488355328"
+              },
+              "invertito": false
+            }
+          ]
+        },
+        "origini": [
+          {"fonte": "curve", "curva": "1", "altra_curva": "1", "invertito": false}
+        ],
+        "profondita": "1"
+      },
+      {
+        "loop": {
+          "lati": [
+            {
+              "ellisse": {
+                "centro": ["6", "0"],
+                "asse_maggiore": ["2", "0"],
+                "rapporto": "1/2",
+                "parametro_iniziale": "0",
+                "parametro_finale": "884279719003555/140737488355328"
+              },
+              "invertito": false
+            }
+          ]
+        },
+        "origini": [
+          {"fonte": "curve", "curva": "3", "altra_curva": "3", "invertito": false}
+        ],
+        "profondita": "1"
+      },
+      {
+        "loop": {
+          "lati": [
+            {
+              "ellisse": {
+                "centro": ["-2", "0"],
+                "asse_maggiore": ["1", "0"],
+                "rapporto": "1/2",
+                "parametro_iniziale": "0",
+                "parametro_finale": "884279719003555/140737488355328"
+              },
+              "invertito": false
+            }
+          ]
+        },
+        "origini": [
+          {"fonte": "curve", "curva": "2", "altra_curva": "2", "invertito": false}
+        ],
+        "profondita": "2"
+      }
+    ]
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Nell’ellisse grande x²/100 + y²/25 < 1. Il rettangolo d’ingombro della prima isola [−6,2] × [−2,2] e quello della seconda [4,8] × [−1,1] stanno strettamente al suo interno e sono disgiunti. L’ellisse piccola con centro (−2,0) è omotetica alla prima con rapporto 1/4. I tre gruppi interni sono distinti; la parità alle profondità 0, 1 e 2 dà pieno, vuoto e pieno. Le isole di profondità 1 iniziano rispettivamente a (2,0) e (8,0). Ogni ellisse intera conserva i propri dati."
+  }
+}

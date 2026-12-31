@@ -1,0 +1,69 @@
+{
+  "versione": 1,
+  "id": "contorno-da-punto-spline-a-otto-occhio-senza-cucitura",
+  "componente": "geom2d",
+  "descrizione": "Occhio destro della spline a otto della #508.",
+  "ingresso": {
+    "operazione": "anyDetectBoundary",
+    "punto": [1.5, 0],
+    "curve": [
+      {
+        "spline": {
+          "grado": 1,
+          "nodi": [0, 0, 1, 2, 3, 4, 4],
+          "punti_di_controllo": [[-2, -1], [2, 1], [2, -1], [-2, 1], [-2, -1]]
+        }
+      }
+    ],
+    "unita_in_metri": 0.001,
+    "prove": [[-1, 0], [1, 0], [0, 2]]
+  },
+  "atteso": {
+    "esito": "enclosed",
+    "loop": [
+      {
+        "loop": {
+          "lati": [
+            {
+              "spline": {
+                "grado": "1",
+                "nodi": [
+                  {"valore": 0.5, "tolleranza": 2.843e-14},
+                  {"valore": 0.5, "tolleranza": 2.843e-14},
+                  "1",
+                  "2",
+                  {"valore": 2.5, "tolleranza": 2.843e-14},
+                  {"valore": 2.5, "tolleranza": 2.843e-14}
+                ],
+                "punti_di_controllo": [
+                  [{"valore": 0, "tolleranza": 1.137e-13}, {"valore": 0, "tolleranza": 1.137e-13}],
+                  ["2", "1"],
+                  ["2", "-1"],
+                  [{"valore": 0, "tolleranza": 1.137e-13}, {"valore": 0, "tolleranza": 1.137e-13}]
+                ],
+                "pesi": []
+              },
+              "invertito": true
+            }
+          ]
+        },
+        "origini": [
+          {
+            "fonte": "curve",
+            "curva": "0",
+            "altra_curva": "0",
+            "invertito": true
+          }
+        ],
+        "profondita": "0"
+      }
+    ],
+    "estremi_liberi": [],
+    "scartate": [],
+    "prove": [false, true, false]
+  },
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Le diagonali y = x/2 e y = −x/2 si tagliano in (0, 0) ai parametri 1/2 e 5/2. Il pezzo [1/2, 5/2] descrive O→B→C→O in senso orario. Il loop lo inverte, comincia in O e ha un solo pezzo. A quota zero contiene 0 < x < 2. Per l'incrocio costruito si arrotonda per eccesso 2^-44·2 = circa 1,137e-13. Su quelle campate |dx/du| = 4, quindi l'errore dei nodi di taglio è al più 2^-44·2/4, arrotondato per eccesso."
+  }
+}

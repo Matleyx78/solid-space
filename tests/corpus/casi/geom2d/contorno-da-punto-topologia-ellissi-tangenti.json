@@ -1,0 +1,42 @@
+{
+  "versione": 1,
+  "id": "contorno-da-punto-topologia-ellissi-tangenti",
+  "componente": "geom2d",
+  "descrizione": "#531, RS10b. Due ellissi esterne si toccano nella fascia.",
+  "ingresso": {
+    "operazione": "anyDetectBoundary",
+    "punto": [-0.25, 0],
+    "curve": [
+      {
+        "ellisse": {
+          "centro": [-4.25, 0],
+          "asse_maggiore": [4, 0],
+          "rapporto": 0.5,
+          "parametro_iniziale": 0,
+          "parametro_finale": 6.283185307179586
+        }
+      },
+      {
+        "ellisse": {
+          "centro": [3.75, 0],
+          "asse_maggiore": [4, 0],
+          "rapporto": 0.5,
+          "parametro_iniziale": 0,
+          "parametro_finale": 6.283185307179586
+        }
+      }
+    ],
+    "unita_in_metri": 0.001,
+    "prove": [
+      [-0.25, 0],
+      [-1.25, 1],
+      [3.75, 0],
+      [-0.25, 3]
+    ]
+  },
+  "atteso": {"esito": "enclosed", "prove": [true, true, false, false]},
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Le ellissi di semiassi 4 e 2 hanno centri distanti 8. Si toccano a (−1/4,0); il contatto può aprirsi o diventare una lente entro la fascia. Le sostituzioni in (x − xc)²/16 + y²/4 mostrano che i primi due campioni stanno solo nella prima ellisse, il terzo solo nella seconda e l’ultimo fuori da entrambe."
+  }
+}

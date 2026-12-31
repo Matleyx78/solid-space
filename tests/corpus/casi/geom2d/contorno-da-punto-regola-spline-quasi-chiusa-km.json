@@ -1,0 +1,26 @@
+{
+  "versione": 1,
+  "id": "contorno-da-punto-regola-spline-quasi-chiusa-km",
+  "componente": "geom2d",
+  "descrizione": "I due estremi della stessa spline aperta si collegano.",
+  "ingresso": {
+    "operazione": "anyDetectBoundary",
+    "punto": [100002, 2],
+    "curve": [
+      {
+        "spline": {
+          "grado": 1,
+          "nodi": [0, 0, 1, 2, 3, 4, 4],
+          "punti_di_controllo": [[100000, 0], [100004, 0], [100004, 4], [100000, 4], [100000, "0x1.86a4000000000p-28"]]
+        }
+      }
+    ],
+    "unita_in_metri": 1000,
+    "prove": [[100002, 2], [100005, 2]]
+  },
+  "atteso": {"esito": "enclosed", "estremi_liberi": [], "scartate": [], "prove": [true, false]},
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "Domina il termine relativo: epsilon = (100000 + 4)·2^-42 km. I controlli di grado 1 percorrono tre lati del quadrato e quasi tutto il quarto. Gli estremi agganciati sono separati da epsilon/4 lungo l'ultimo lato. Lo spostamento dei controlli lascia gli estremi entro epsilon, oppure provoca un incontro vicino all'angolo. Il centro resta dentro e il punto a destra del quadrato resta fuori."
+  }
+}

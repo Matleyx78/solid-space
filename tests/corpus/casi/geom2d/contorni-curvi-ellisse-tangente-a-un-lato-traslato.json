@@ -1,0 +1,63 @@
+{
+  "versione": 1,
+  "id": "contorni-curvi-ellisse-tangente-a-un-lato-traslato",
+  "componente": "geom2d",
+  "descrizione": "Richiesta #329, ADR 0026, punto 4: tre ellissi ruotate e un rettangolo: tangente a un lato da dentro (profondità 1), da fuori (0), e un double oltre la tangenza da dentro (crossing). Coordinate intorno a 1e5 (ADR 0009).",
+  "ingresso": {
+    "operazione": "anyNestContours",
+    "contorni": [
+      {
+        "vertici": [[100000, 200000, 0], [100050, 200000, 0], [100050, 200080, 0], [100000, 200080, 0]],
+        "chiusa": true
+      },
+      {
+        "lati": [
+          {
+            "ellisse": {
+              "centro": [100020, 200015],
+              "asse_maggiore": [16, 9],
+              "rapporto": 0.75,
+              "parametro_iniziale": 0,
+              "parametro_finale": 6.283185307179586
+            }
+          }
+        ]
+      },
+      {
+        "lati": [
+          {
+            "ellisse": {
+              "centro": [100024, 199985],
+              "asse_maggiore": [16, 9],
+              "rapporto": 0.75,
+              "parametro_iniziale": 0,
+              "parametro_finale": 6.283185307179586
+            }
+          }
+        ]
+      },
+      {
+        "lati": [
+          {
+            "ellisse": {
+              "centro": [100025, "0x1.86c0800000001p+17"],
+              "asse_maggiore": [16, 9],
+              "rapporto": 0.75,
+              "parametro_iniziale": 0,
+              "parametro_finale": 6.283185307179586
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "atteso": {
+    "profondita": ["0", "1", "0", "0"],
+    "conflitti": [{"primo": "0", "secondo": "3", "tipo": "crossing"}],
+    "scartati": []
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "a = (16, 9), b = 3/4*(-9, 16) = (-6.75, 12): la semiampiezza in y è sqrt(81 + 144) = 15, raggiunta con coseno 3/5 e seno 4/5, in un punto che non è un double. I centri sono a 15 esatti dai lati y = 0 (da dentro e da fuori) e y = 80; il terzo ha il centro un double più in alto. Dati traslati di (100000, 200000), senza arrotondamenti; un double di distanza è preso alle coordinate traslate. Oracolo indipendente (mai solid-space), con fractions di Python. Ogni lato è una curva razionale del parametro (ellissi e cerchi con (1-s^2)/(1+s^2) e 2s/(1+s^2), con b = rapporto*(-a.y, a.x) esatto; spline in archi di Bézier). Per ogni coppia A, B i lati di B si tagliano dove si annulla l'equazione implicita di ogni lato di A (risultante di Bezout, radici isolate esattamente) e negli estremi dei lati di A; ogni parte aperta di B si giudica in un parametro razionale strettamente fra due tagli: su A, oppure dentro o fuori con la parità esatta. Da lì racchiude, same e crossing come in boundary.hpp."
+  }
+}

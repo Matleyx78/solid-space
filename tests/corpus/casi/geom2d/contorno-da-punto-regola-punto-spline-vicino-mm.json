@@ -1,0 +1,20 @@
+{
+  "versione": 1,
+  "id": "contorno-da-punto-regola-punto-spline-vicino-mm",
+  "componente": "geom2d",
+  "descrizione": "Il punto è entro epsilon dalla spline.",
+  "ingresso": {
+    "operazione": "anyDetectBoundary",
+    "punto": [0, "0x1.0c6f7a0b5ed8dp-22"],
+    "curve": [
+      {"segmento": {"inizio": [-16, -12], "fine": [-12, -12]}},
+      {"spline": {"grado": 1, "nodi": [0, 0, 1, 1], "punti_di_controllo": [[-4, 0], [4, 0]]}}
+    ],
+    "unita_in_metri": 0.001
+  },
+  "atteso": {"esito": "onCurve", "loop": [], "curva_vicina": "1", "estremi_liberi": [], "scartate": []},
+  "provenienza": {
+    "tipo": "calcolo-a-mano",
+    "procedimento": "La spline di grado 1 è il segmento orizzontale a quota zero e il piede è nel suo interno. La distanza è la differenza di quota. La distanza è epsilon/4 e resta entro epsilon con gli spostamenti della fascia. Il segmento lontano di indice 0 non concorre. La curva vicina ha indice 1."
+  }
+}
