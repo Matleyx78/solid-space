@@ -1,0 +1,59 @@
+{
+  "versione": 1,
+  "id": "contorno-da-punto-autocad-h1-semiellisse",
+  "componente": "geom2d",
+  "descrizione": "#531, RS10d. H1 di autocad-retini-curvi, punto (40, 36) della ricetta. La corda e la semiellisse formano il contorno.",
+  "ingresso": {
+    "operazione": "anyDetectBoundary",
+    "punto": [40, 36],
+    "curve": [
+      {
+        "ellisse": {
+          "centro": [40.0, 30.0],
+          "asse_maggiore": [25.0, 0.0],
+          "rapporto": 0.48,
+          "parametro_iniziale": 0.0,
+          "parametro_finale": 3.141592653589792
+        }
+      },
+      {"segmento": {"inizio": [15.0, 30.0], "fine": [65.0, 30.0]}}
+    ],
+    "unita_in_metri": 0.001,
+    "prove": [[40, 36], [40, 28], [40, 45]]
+  },
+  "atteso": {
+    "esito": "enclosed",
+    "loop": [
+      {
+        "loop": {
+          "lati": [
+            {"segmento": {"inizio": ["15", "30"], "fine": ["65", "30"]}, "invertito": false},
+            {
+              "ellisse": {
+                "centro": ["40", "30"],
+                "asse_maggiore": ["25", "0"],
+                "rapporto": "1080863910568919/2251799813685248",
+                "parametro_iniziale": "0",
+                "parametro_finale": "7074237752028437/2251799813685248"
+              },
+              "invertito": false
+            }
+          ]
+        },
+        "origini": [
+          {"fonte": "curve", "curva": "1", "altra_curva": "1", "invertito": false},
+          {"fonte": "curve", "curva": "0", "altra_curva": "0", "invertito": false}
+        ],
+        "profondita": "0"
+      }
+    ],
+    "estremi_liberi": [],
+    "scartate": [],
+    "prove": [true, false, false]
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-retini-curvi",
+    "procedimento": "ELLIPSE 8C e LINE 8D, gli stessi due lati di HATCH 9B. Rotazione ciclica dal vertice minimo (15, 30): corda verso destra, poi ellisse antioraria. Il parametro finale del DXF differisce da π per meno di 1,5e-15 rad; sul semiasse minore di lunghezza 12 il vuoto a sinistra è inferiore a 1,8e-14, contro epsilon = 1e-6 mm. ADR 0026, «I casi della richiesta»: una giunzione e due lati, con i double dell’arco intero di 8C; le frazioni esatte rappresentano i double letti. A x = 40 il pieno va da y = 30 a y = 42, salvo l’arrotondamento del semiasse minore. La chiave autocad-retini-curvi-ricetta identifica lo script dei punti indicati."
+  }
+}

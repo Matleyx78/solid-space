@@ -1,0 +1,102 @@
+{
+  "versione": 1,
+  "id": "contorno-da-punto-autocad-h2-spline-e-polilinea",
+  "componente": "geom2d",
+  "descrizione": "#531, RS10d. H2 di autocad-retini-curvi, punto (140, 25) della ricetta. L'uscita percorre la spline intera al contrario.",
+  "ingresso": {
+    "operazione": "anyDetectBoundary",
+    "punto": [140, 25],
+    "curve": [
+      {
+        "spline": {
+          "grado": 3,
+          "nodi": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            23.43074902771996,
+            44.97140825625797,
+            64.1807809685565,
+            90.8078348799452,
+            90.8078348799452,
+            90.8078348799452,
+            90.8078348799452
+          ],
+          "punti_di_controllo": [
+            [110.0, 30.0],
+            [114.309756152886, 39.27202897357496],
+            [122.581613070779, 57.06813953927583],
+            [145.2733803154982, 30.85892177262961],
+            [162.6002463675264, 63.06812442312062],
+            [170.4436509808552, 42.15104112114423],
+            [175.0, 30.0]
+          ]
+        }
+      },
+      {"pezzo": {"inizio": [175.0, 30.0], "fine": [175.0, 15.0], "bulge": 0}},
+      {"pezzo": {"inizio": [175.0, 15.0], "fine": [110.0, 15.0], "bulge": 0}},
+      {"pezzo": {"inizio": [110.0, 15.0], "fine": [110.0, 30.0], "bulge": 0}}
+    ],
+    "unita_in_metri": 0.001,
+    "prove": [[140, 25], [140, 12], [180, 25]]
+  },
+  "atteso": {
+    "esito": "enclosed",
+    "loop": [
+      {
+        "loop": {
+          "lati": [
+            {"segmento": {"inizio": ["110", "15"], "fine": ["175", "15"]}, "invertito": false},
+            {"segmento": {"inizio": ["175", "15"], "fine": ["175", "30"]}, "invertito": false},
+            {
+              "spline": {
+                "grado": "3",
+                "nodi": [
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "6595169536890701/281474976710656",
+                  "197786345180869/4398046511104",
+                  "4516320957099039/70368744177664",
+                  "3195016650997209/35184372088832",
+                  "3195016650997209/35184372088832",
+                  "3195016650997209/35184372088832",
+                  "3195016650997209/35184372088832"
+                ],
+                "punti_di_controllo": [
+                  ["110", "30"],
+                  ["2010958496933397/17592186044416", "2763523360179305/70368744177664"],
+                  ["8625914171063041/70368744177664", "4015813311934533/70368744177664"],
+                  ["5111352667622891/35184372088832", "8686014287266875/281474976710656"],
+                  ["5720987569930803/35184372088832", "2219012356647829/35184372088832"],
+                  ["5996952836289425/35184372088832", "1483057914737997/35184372088832"],
+                  ["175", "30"]
+                ],
+                "pesi": []
+              },
+              "invertito": true
+            },
+            {"segmento": {"inizio": ["110", "30"], "fine": ["110", "15"]}, "invertito": false}
+          ]
+        },
+        "origini": [
+          {"fonte": "curve", "curva": "2", "altra_curva": "2", "invertito": true},
+          {"fonte": "curve", "curva": "1", "altra_curva": "1", "invertito": true},
+          {"fonte": "curve", "curva": "0", "altra_curva": "0", "invertito": true},
+          {"fonte": "curve", "curva": "3", "altra_curva": "3", "invertito": true}
+        ],
+        "profondita": "0"
+      }
+    ],
+    "estremi_liberi": [],
+    "scartate": [],
+    "prove": [true, false, false]
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-retini-curvi",
+    "procedimento": "SPLINE 8E e pezzi di LWPOLYLINE 8F. La spline agganciata ha x crescente (ascisse di controllo strettamente crescenti), y ≥ 30 (inviluppo convesso) e gli estremi esatti di 8F. Dal minimo (110, 15) l’ordine antiorario è fondo, destra, spline verso sinistra, sinistra, una rotazione ciclica di HATCH A5. A5 inverte la parametrizzazione della spline e arrotonda alcuni nodi, controlli ed estremi dei segmenti. Riflettendo il parametro u in u_max − u, ciascun intervallo di nodi corrisponde a quello di A5. Il confronto dei controlli di Bézier sui quattro intervalli normalizzati dà scarti geometrici inferiori a 2e-13, entro 2^-44 · 175; i segmenti differiscono agli estremi al più di 3e-14, entro 2^-48 · 175. Per l’atteso i dati copiati da 8E e 8F sono esatti. Il punto e le prove sono sotto tutta la spline, sopra o sotto il fondo e dentro o fuori dalle due ascisse laterali. La chiave autocad-retini-curvi-ricetta identifica lo script dei punti indicati."
+  }
+}
