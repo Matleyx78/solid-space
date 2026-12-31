@@ -72,6 +72,16 @@ passano prima dal confronto dei coefficienti, come fa `nearPairs()`; se quella
 funzione non si presta a due archi della stessa spline, il metodo lo scegli tu e
 lo scrivi nel commento.
 
+I tempi da clic valgono per l'**uso reale** ([CONTRATTI.md](../../CONTRATTI.md),
+«Ingressi fuori dall'uso reale»). Per una curva generata che ne sta fuori basta
+che la chiamata finisca: il limite accettato è quello dichiarato in
+[`spline_self.hpp`](../../../geom2d/src/spline_self.hpp), «The end» (per esempio
+un arco di grado 10 ripercorso sei volte, che si incrocia, con pesi disordinati:
+fino a circa 15 s). Vale anche per [PS7](PS7-arrangiamento.md),
+[PS8](PS8-regola-del-contorno.md) e [PS10](PS10-contorno-da-un-punto.md), che
+usano questo interno, e chi rivede non riapre casi generati dello stesso tipo
+(decisione del responsabile del 2026-12-31, #520).
+
 ## Regole della tappa che valgono qui
 
 - **Contratto:** `any_region.hpp` e `spline.hpp` non cambiano, commenti compresi.
