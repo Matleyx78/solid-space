@@ -1432,18 +1432,19 @@ public:
         }
         // The box is convex, so its directions span less than half a turn, and
         // the sign of the cross product orders them.
-        std::optional<ExactVector> low;
-        std::optional<ExactVector> high;
-        for (const auto& corner : cornersOf(*box)) {
+        const auto corners = cornersOf(*box);
+        auto low = directionOf(m_carrier, exactPoint(corners.front())).rational;
+        auto high = low;
+        for (const auto& corner : corners) {
             const auto direction = directionOf(m_carrier, exactPoint(corner)).rational;
-            if (!low || crossSign(direction, *low) == Sign::positive) {
+            if (crossSign(direction, low) == Sign::positive) {
                 low = direction;
             }
-            if (!high || crossSign(*high, direction) == Sign::positive) {
+            if (crossSign(high, direction) == Sign::positive) {
                 high = direction;
             }
         }
-        return Range{*low, *high, true};
+        return Range{low, high, true};
     }
 
     // True when two bounds may be the same point: of two ranges of less than

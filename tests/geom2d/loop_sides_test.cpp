@@ -13,6 +13,7 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <array>
 #include <cmath>
 #include <cstddef>
@@ -434,6 +435,41 @@ TEST(LoopSides, StretchesWithRootsAndSplineParameters) {
     ASSERT_EQ(cap.sides[0].arcs.size(), 1U);
     EXPECT_LE(cap.sides[0].box.maxY, 6.0);
     EXPECT_GE(cap.sides[0].box.maxY, 4.0);
+}
+
+// The arc of an open spline alone in its loop.
+detail::SplineArc arcOf(const Spline& spline) {
+    const auto loop = sidesOf(CurveLoop{{{spline}}});
+    EXPECT_EQ(loop.sides.front().arcs.size(), 1U);
+    return loop.sides.front().arcs.front();
+}
+
+TEST(LoopSides, ASplineArcIsWrittenInOneWay) {
+    const auto spline = clamped({{0.1, 0}, {4, 8.3}, {8, 0.7}});
+    const auto arc = arcOf(spline);
+    ASSERT_EQ(arc.controls.size(), 3U);
+    EXPECT_FALSE(arc.rational);
+    EXPECT_GT(arc.speed, 0.0);
+    // Run back, and with other knots, close to each other too.
+    auto back = spline;
+    std::ranges::reverse(back.controlPoints);
+    auto shifted = spline;
+    shifted.knots = {3, 3, 3, 7, 7, 7};
+    auto close = spline;
+    close.knots = {1, 1, 1, 1 + 0x1p-52, 1 + 0x1p-52, 1 + 0x1p-52};
+    for (const auto& other : {arcOf(back), arcOf(shifted), arcOf(close)}) {
+        ASSERT_EQ(other.coefficients.size(), arc.coefficients.size());
+        for (std::size_t i = 0; i < arc.coefficients.size(); ++i) {
+            EXPECT_EQ(other.coefficients[i].x.centre, arc.coefficients[i].x.centre);
+            EXPECT_EQ(other.coefficients[i].x.radius, arc.coefficients[i].x.radius);
+            EXPECT_EQ(other.coefficients[i].y.centre, arc.coefficients[i].y.centre);
+            EXPECT_EQ(other.coefficients[i].y.radius, arc.coefficients[i].y.radius);
+        }
+        EXPECT_EQ(other.speed, arc.speed);
+        EXPECT_EQ(other.box.maxY, arc.box.maxY);
+    }
+    EXPECT_NE(arcOf(back).backward, arc.backward);
+    EXPECT_EQ(arcOf(shifted).backward, arc.backward);
 }
 
 }  // namespace
