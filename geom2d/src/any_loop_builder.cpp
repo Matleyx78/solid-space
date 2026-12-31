@@ -270,18 +270,6 @@ Spline scaledWeights(Spline spline, int exponent) {
     return spline;
 }
 
-// part() for weights of any size: the same doubles, wherever its products stay
-// within the normal range.
-Result<Spline> partOfAnyScale(const Spline& spline, const SplinePosition& first,
-                              const SplinePosition& second) {
-    const int exponent = weightExponent(spline);
-    auto piece = part(scaledWeights(spline, -exponent), first, second);
-    if (!piece.hasValue()) {
-        return piece;
-    }
-    return scaledWeights(std::move(piece).value(), exponent);
-}
-
 // True when a spline rests at one point between two parameters low <= high: a
 // knot span with all its control points equal, where the curve is exactly
 // constant, meets [low, high], and what else lies between them is within
@@ -1033,16 +1021,19 @@ void Assembly::makeSpline(Unit& unit, const Spline& given) const {
         if (!(low < high)) {
             return;
         }
-        auto piece = partOfAnyScale(
-            given, SplinePosition{fromStart ? Location::atStart : from.location, low},
-            SplinePosition{toEnd ? Location::atEnd : to.location, high});
+        // The doubles of part() on the data, wherever its products with the
+        // weights stay within the normal range.
+        const int exponent = weightExponent(given);
+        auto piece = part(scaledWeights(given, -exponent),
+                          SplinePosition{fromStart ? Location::atStart : from.location, low},
+                          SplinePosition{toEnd ? Location::atEnd : to.location, high});
         if (!piece.hasValue()) {
             // Within the useful interval and never through the seam, the only
             // diagnosis is that the stretch is exactly a point.
             assert(piece.diagnosis().code == DiagnosisCode::degenerateCurve);
             return;
         }
-        unit.piece.curve = std::move(piece).value();
+        unit.piece.curve = scaledWeights(std::move(piece).value(), exponent);
     }
     const double delta = deltaOf(unit);
     const FoundVertex& tail = vertex(unit.first);
