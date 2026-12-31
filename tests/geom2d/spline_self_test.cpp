@@ -58,6 +58,9 @@ constexpr auto kTimeLimit = std::chrono::seconds(2);
 #else
 constexpr auto kTimeLimit = std::chrono::seconds(60);
 #endif
+// Where the outcome matters and not the time: some curves take half a second or
+// have thousands of sides, too near the limit for a slow computer.
+constexpr auto kLongLimit = 5 * kTimeLimit;
 
 // --- The curves -------------------------------------------------------------
 
@@ -605,6 +608,63 @@ TEST(SplineSelfTest, ARepeatedCrossingGivesEveryPair) {
     expectRepeated(self, {{along(0.0, 4.0), along(4.0, 8.0)}}, 0.0);
 }
 
+// Sides from x = 0 to x = 1 and back, delta / 16 above each other: each is
+// within the band of the next ones, the first and the last are not.
+TEST(SplineSelfTest, ManyNearSidesAreNotOneStretch) {
+    constexpr int kSides = 97;
+    constexpr double kStep = kRelativeSplineBand / 16.0;
+    // Every side once, then every side there and back at one height.
+    for (const int runs : {1, 2}) {
+        SCOPED_TRACE(runs);
+        std::vector<Point2> points;
+        for (int i = 0; i < kSides * runs; ++i) {
+            const double y = kStep * (i / runs);
+            const double x = i % 2 == 0 ? 0.0 : 1.0;
+            points.push_back({x, y});
+            points.push_back({1.0 - x, y});
+        }
+        const Spline s = polyline(points);
+        const SplineSelf self = guarded("near sides", s, {}, kLongLimit);
+        EXPECT_EQ(self.delta, kRelativeSplineBand);
+        // The side of each traversal, and the stretch that it is in.
+        std::vector<std::size_t> stretchOf(static_cast<std::size_t>(kSides * runs),
+                                           self.repeated.size());
+        for (std::size_t k = 0; k < self.repeated.size(); ++k) {
+            const auto& traversals = self.repeated[k].traversals;
+            ASSERT_GE(traversals.size(), 2U);
+            double lowest = 1.0;
+            double highest = 0.0;
+            // Side i runs from 2 i to 2 i + 1, and the steps beside it are
+            // points within the band: a traversal may take them in.
+            const auto sideOf = [](const Traversal& t) {
+                return static_cast<std::size_t>(0.5 * (t.from + t.to)) / 2;
+            };
+            for (const Traversal& t : traversals) {
+                const std::size_t side = sideOf(t);
+                const double from = 2.0 * static_cast<double>(side);
+                EXPECT_GE(t.from, from - 1.0);
+                EXPECT_LE(t.from, from);
+                EXPECT_GE(t.to, from + 1.0);
+                EXPECT_LE(t.to, from + 2.0);
+                EXPECT_EQ(t.reversed, (side + sideOf(traversals.front())) % 2 == 1);
+                EXPECT_EQ(stretchOf.at(side), self.repeated.size());
+                stretchOf.at(side) = k;
+                lowest = std::min(lowest, points.at(2 * side).y);
+                highest = std::max(highest, points.at(2 * side).y);
+            }
+            EXPECT_LE(highest - lowest, 0.25 * self.delta);
+        }
+        EXPECT_GT(self.repeated.size(), 1U);
+        if (runs == 2) {
+            // The two at one height are always one stretch.
+            for (std::size_t i = 0; i < stretchOf.size(); i += 2) {
+                EXPECT_LT(stretchOf[i], self.repeated.size());
+                EXPECT_EQ(stretchOf[i], stretchOf[i + 1]);
+            }
+        }
+    }
+}
+
 TEST(SplineSelfTest, ACurveThatGoesBackOverAParabola) {
     const std::vector<double> knots{0.0, 0.0, 0.0, 1.0, 1.0, 2.0, 2.0, 2.0};
     const SplineSelf whole =
@@ -756,6 +816,64 @@ TEST(SplineSelfTest, EndsInTimeOnCurvesThatRetraceThemselves) {
                                                       {4.0, 0.0},
                                                       {7.0, 1.0},
                                                       {8.0, 3.0}}));
+}
+
+// Out along the parabola y = x^2 / 560, x = 2520 t, and back along it at another
+// speed, x = 2520 (1 - t^5), as one spline of degree 10. The coefficients of t^5
+// are C(k, 5) / 252, so the control points are integers.
+TEST(SplineSelfTest, EndsInTimeOnAnArcRunBackAtAnotherSpeed) {
+    std::vector<Point2> points;
+    for (int k = 0; k <= 10; ++k) {
+        points.push_back({252.0 * k, 126.0 * k * (k - 1)});
+    }
+    const std::vector<double> choose{0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 6.0, 21.0, 56.0, 126.0, 252.0};
+    for (std::size_t k = 1; k <= 10; ++k) {
+        points.push_back(
+            {2520.0 - 10.0 * choose[k], 11340.0 - 90.0 * choose[k] + (k == 10 ? 11340.0 : 0.0)});
+    }
+    std::vector<double> knots(11, 0.0);
+    knots.insert(knots.end(), 10, 1.0);
+    knots.insert(knots.end(), 11, 2.0);
+    const Spline s = spline(10, std::move(knots), std::move(points));
+    for (const Spline& each : {s, reversed(s)}) {
+        const SplineSelf self = guarded("parabola and back at another speed", each);
+        const double first = each.knots.front();
+        expectRepeated(self, {{along(first, first + 1.0), against(first + 1.0, first + 2.0)}}, 0.0);
+        EXPECT_TRUE(self.meetings.empty());
+    }
+
+    // The same with y = x^2 / 16, x = 24 t and x = 24 (1 - t^2), of degree 4.
+    const SplineSelf square =
+        guarded("parabola and back with a square",
+                spline(4, {0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0, 2.0, 2.0, 2.0, 2.0, 2.0},
+                       {{0.0, 0.0},
+                        {6.0, 0.0},
+                        {12.0, 6.0},
+                        {18.0, 18.0},
+                        {24.0, 36.0},
+                        {24.0, 36.0},
+                        {20.0, 24.0},
+                        {12.0, 0.0},
+                        {0.0, 0.0}}));
+    expectRepeated(square, {{along(0.0, 1.0), against(1.0, 2.0)}}, 0.0);
+    EXPECT_TRUE(square.meetings.empty());
+}
+
+// A comb of 1366 teeth, each run up and down: every knot divides the
+// traversals, and they are more than 4096.
+TEST(SplineSelfTest, EveryToothOfALongCombIsRunTwice) {
+    constexpr int kTeeth = 1366;
+    std::vector<Point2> points{{0.0, 0.0}};
+    std::vector<std::vector<Traversal>> expected;
+    for (int i = 0; i < kTeeth; ++i) {
+        const double x = i;
+        points.insert(points.end(), {{x, 1.0}, {x, 0.0}, {x + 1.0, 0.0}});
+        const double u = 3.0 * i;
+        expected.push_back({along(u, u + 1.0), against(u + 1.0, u + 2.0)});
+    }
+    const SplineSelf self = guarded("comb", polyline(std::move(points)), {}, kLongLimit);
+    expectRepeated(self, expected, 0.0);
+    EXPECT_TRUE(self.meetings.empty());
 }
 
 // Curves with cusps and folds, where the speed almost vanishes: found by
@@ -1081,9 +1199,6 @@ TEST(SplineSelfTest, PropertiesOfClosedCurves) {
 // Control points on a grid of 3 x 3: stops, cusps, folds, stretches on one line
 // and points passed more than once are common.
 TEST(SplineSelfTest, PropertiesOfCurvesOnACoarseGrid) {
-    // The outcomes matter here, not the time: some of these curves take half a
-    // second, too near the limit for a slow computer.
-    constexpr auto kLongLimit = 5 * kTimeLimit;
     std::mt19937 generator = generatorFrom(523);
     int repeated = 0;
     for (int i = 0; i < 16; ++i) {

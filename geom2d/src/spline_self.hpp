@@ -60,9 +60,12 @@
 //   traversals that share it: RepeatedStretch says it already.
 //
 // The repeated stretches. A stretch of the plane, longer than delta, that the
-// curve runs more than once (each traversal within delta / 8 of the others),
-// with all its traversals: an interval of parameters each, in order, with
-// disjoint interiors. It is divided where another traversal begins or ends, so
+// curve runs more than once (every two traversals within delta / 4 of each
+// other), with all its traversals: an interval of parameters each, in order, with
+// disjoint interiors. Of many branches, each near the next one, only those that
+// are all near each other are one stretch: which ones is free, but traversals
+// that run the same points exactly are always together. A traversal is in one
+// stretch at most. It is divided where another traversal begins or ends, so
 // the traversals of one stretch all run the whole of it; and at the start of a
 // closed spline, which no traversal contains in its interior. The bounds of the
 // traversals are parameters of the data (knots, ends) or divisions wherever a
@@ -77,12 +80,13 @@
 // The end. Every call ends in a time of a click: two stretches that run near
 // each other go through nearPairs() (spline_pairs_near.hpp), which compares
 // their coefficients, in parts prepared so that it is always fast, and only
-// where they do not simply cross and are not on one line. Measured in Release:
-// less than a millisecond for a simple curve, about 0.1 s for a cubic with a
-// hundred crossings and for a circle run three times; for a curve that goes
-// back over itself about 0.02 s for each pair of curved stretches that overlap,
-// so half a second for a cubic of twenty control points run there and back and
-// more in proportion; about a second at worst for a small curve with stops.
+// where they do not simply cross and do not share a stretch. Two that share one
+// are compared point by point, at any speed. Measured in Release: less than a
+// millisecond for a simple curve, about 0.1 s for a cubic with a hundred
+// crossings, about 0.2 s for an arc of degree 10 run back at another speed, about
+// a second at worst for a small curve with stops, and less than three seconds
+// for a polyline of four thousand sides with 1366 of them run twice (the pairs
+// of stretches grow with the square of their number).
 //
 // Determinism (ADR 0008, point 5): all the computation is in spline_self.cpp,
 // with the operations of exact/interval.hpp, the four operations, std::sqrt,

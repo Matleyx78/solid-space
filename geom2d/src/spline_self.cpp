@@ -72,6 +72,23 @@
 // certified one are the same. A solution near an end of its arc, an angle below
 // kClearSine, or too many parts send the whole pair to step 2.
 //
+// Two arcs that share a stretch (sharedCurve()) come before step 2: the
+// comparison of coefficients is fast only when a simple map relates their
+// parameters, and an arc run back at another speed may have none. As in
+// "Repeated stretches" below, such a stretch goes from an end of one of the arcs
+// to an end of one of them. So the ends that lie on the other arc are found
+// first (with fewer than two there is no such stretch), and then the points of
+// the first arc between them are compared with the second. With the equation of
+// the second arc, of degree at most p, the first one gives a polynomial of
+// degree at most n = p q in its parameter, zero where the arcs meet: two arcs of
+// different curves have n common points at most. The points compared are the
+// n + 1 or more of cos(k pi / m), m >= n a power of two, where a polynomial that
+// is small is small everywhere between them too (within a factor of about 4).
+// All within kSharedFraction * delta: the arcs run together there, at any speed.
+// Beyond the shared stretch they have no other common point: each runs along it
+// in one direction, for it is monotone, so what is left of the one is before
+// it and what is left of the other after it, or an arc has nothing left.
+//
 // 2. Near branches (searchArcs()): nearPairs() (spline_pairs_near.hpp, PS18),
 // which compares the coefficients of two arcs, and what makes a stretch run
 // twice, or two branches a few delta apart, a matter of a few cells. It reads
@@ -144,11 +161,21 @@
 // are still within kSharedFraction * delta. The pieces of consecutive pairs
 // that go on from each other are joined; the ends of what remains divide the
 // parameters, together with their images through the pieces, until nothing new
-// appears (a point of the plane has finitely many passages; kMaxBreaks bounds a
-// set of pieces that contradict each other within the band). The intervals
-// between them are then the traversals: two that a piece puts in
-// correspondence are traversals of one stretch. Since they are intervals of
-// one partition of the parameters, they never overlap.
+// appears. A point of the plane has at most one passage on a stretch, so an end
+// gives at most one division to each: the divisions are finitely many, as many
+// as the curve needs, also when some pieces contradict each other within the
+// band. The intervals between them are then the traversals: two that a piece
+// puts in correspondence may be traversals of one stretch. Since they are
+// intervals of one partition of the parameters, they never overlap.
+//
+// To be near is not transitive: many branches, each within the band of the next
+// one, may be many delta apart from the first to the last. So the intervals that
+// the pieces relate are divided in groups where every two are within
+// kGroupFraction * delta of each other (nearGroups()): the nearest two are put
+// together first, and a group takes another only when all their members are
+// near. Traversals that run one stretch exactly are at the distance of the
+// roundings, so they come first and are never divided; which of the others go
+// together is free (the band). An interval left alone is not repeated.
 //
 // Meetings. The zones that are not shared pieces are grouped again across the
 // pairs, where they touch along the curve on both branches: a crossing at a
@@ -200,6 +227,7 @@
 #include <cstddef>
 #include <limits>
 #include <optional>
+#include <set>
 #include <utility>
 #include <vector>
 
@@ -230,6 +258,8 @@ constexpr double kFarFraction = 0.25;
 // this fraction of delta of the other arc; the number of those points.
 constexpr double kSharedFraction = 0.125;
 constexpr int kSharedSamples = 5;
+// The least number of steps between the points compared along two curved arcs.
+constexpr std::size_t kLeastSharedSteps = 8;
 // Two arcs are on one line when their control points are within this fraction of
 // delta of it, and known within this other one.
 constexpr double kStraightFraction = 0.0625;
@@ -289,8 +319,11 @@ constexpr int kCertifySteps = 16;
 // chord, over this fraction of the stretch.
 constexpr double kSlowTangent = 0x1p-16;
 constexpr double kChordFraction = 0x1p-6;
-// The most breaks of the traversals.
-constexpr std::size_t kMaxBreaks = 4096;
+// The traversals of one repeated stretch are within this fraction of delta of
+// each other: more than kSharedFraction, so that the two of a piece always are.
+constexpr double kGroupFraction = 0.25;
+// The most points of a traversal where its distance from the others is taken.
+constexpr std::size_t kGroupSamples = 8;
 
 // --- Numbers ----------------------------------------------------------------
 
@@ -364,7 +397,19 @@ struct Box {
     }
 
     [[nodiscard]] double diagonal() const { return norm(maxX - minX, maxY - minY); }
+
+    [[nodiscard]] bool fartherThan(double r, const Box& other) const {
+        return minX - other.maxX > r || other.minX - maxX > r || minY - other.maxY > r ||
+               other.minY - maxY > r;
+    }
 };
+
+Box boxOf(Point2 a, Point2 b) {
+    Box box;
+    box.include(a);
+    box.include(b);
+    return box;
+}
 
 // --- The curve on parameters that go beyond the useful interval ----------------
 
@@ -377,6 +422,12 @@ struct Local {
 struct Nearest {
     double parameter = 0.0;
     double distance = kInfinity;
+};
+
+// A parameter with its point.
+struct Passage {
+    double parameter = 0.0;
+    Point2 point;
 };
 
 // The curve with its rays (an open spline), or around itself (a closed one: a
@@ -465,6 +516,10 @@ public:
             around.erase(std::unique(around.begin(), around.end()), around.end());
             m_cuts = std::move(around);
         }
+        m_cutPoints.clear();
+        for (const double cut : m_cuts) {
+            m_cutPoints.push_back(at(cut));
+        }
     }
 
     // The parameter in the useful interval, for a closed spline.
@@ -545,8 +600,9 @@ public:
 
     // The diagonal of the box of the control points of the curve on [a, b], in
     // doubles (their centres: the roundings of the coefficients would hide a
-    // stretch as short as delta / 16).
-    [[nodiscard]] double extent(double a, double b) const {
+    // stretch as short as delta / 16). Beyond `most` it may be only that of a
+    // part of them.
+    [[nodiscard]] double extent(double a, double b, double most) const {
         if (!(a < b)) {
             return 0.0;
         }
@@ -559,7 +615,7 @@ public:
         forCurveParts(a, b, [&](double lo, double hi) {
             const auto from = spanAt(*m_spline, lo, SpanSide::after);
             const auto to = std::max(from, spanAt(*m_spline, hi, SpanSide::before));
-            for (auto i = from; i <= to; ++i) {
+            for (auto i = from; i <= to && box.diagonal() <= most; ++i) {
                 const auto& span = m_spline->spans[i];
                 for (const auto& c : stretchCoefficients(*m_spline, i, std::max(lo, span.start),
                                                          std::min(hi, span.end))) {
@@ -574,18 +630,52 @@ public:
     [[nodiscard]] bool within(double a, double b, double r) const {
         const double lo = std::min(a, b);
         const double hi = std::max(a, b);
+        return lo == hi || within(lo, at(lo), hi, at(hi), r);
+    }
+
+    // The same with the points of lo < hi.
+    [[nodiscard]] bool within(double lo, Point2 p, double hi, Point2 q, double r) const {
         const double most = r + slackOf(lo) + slackOf(hi);
-        return lo == hi || (distance(at(lo), at(hi)) <= most && extent(lo, hi) <= most);
+        return distance(p, q) <= most && !(leaves(lo, p, r) < hi) && extent(lo, hi, most) <= most;
+    }
+
+    // The first cut after u, whose point is p, that is farther than r from p,
+    // whatever the steps of the parameters; infinity when there is none. No
+    // passage beyond it is the same as u within r.
+    [[nodiscard]] double leaves(double u, Point2 p, double r) const {
+        const double most = r + (2.0 * m_largestStep);
+        for (auto k = stretchAt(u); k < m_cuts.size(); ++k) {
+            if (distance(p, m_cutPoints[k]) > most) {
+                return m_cuts[k];
+            }
+        }
+        return kInfinity;
     }
 
     // The same, also through the start of a closed spline.
     [[nodiscard]] bool samePassage(double a, double b, double r) const {
-        return within(a, b, r) ||
-               (closed() && within(std::max(a, b), std::min(a, b) + m_period, r));
+        return samePassage(passageAt(a), passageAt(b), r);
     }
+
+    [[nodiscard]] bool samePassage(const Passage& a, const Passage& b, double r) const {
+        const auto& lo = a.parameter <= b.parameter ? a : b;
+        const auto& hi = a.parameter <= b.parameter ? b : a;
+        return lo.parameter == hi.parameter ||
+               within(lo.parameter, lo.point, hi.parameter, hi.point, r) ||
+               (closed() && within(hi.parameter, hi.point, lo.parameter + m_period, lo.point, r));
+    }
+
+    [[nodiscard]] Passage passageAt(double u) const { return {u, at(u)}; }
 
     [[nodiscard]] bool isCut(double u) const {
         return std::binary_search(m_cuts.begin(), m_cuts.end(), u);
+    }
+
+    // The place among the cuts of the stretch that holds u, the later of the two
+    // at a cut.
+    [[nodiscard]] std::size_t stretchAt(double u) const {
+        return static_cast<std::size_t>(
+            std::distance(m_cuts.begin(), std::upper_bound(m_cuts.begin(), m_cuts.end(), u)));
     }
 
     // The cut nearest to u within r along the curve, or u.
@@ -601,7 +691,7 @@ public:
             if (distance(at(cut), at(u)) > most) {
                 return;
             }
-            const double length = extent(std::min(u, cut), std::max(u, cut));
+            const double length = extent(std::min(u, cut), std::max(u, cut), most);
             if (length <= most && length < reach) {
                 best = cut;
                 reach = length;
@@ -852,6 +942,7 @@ private:
     Ray m_startRay;
     Ray m_endRay;
     std::vector<double> m_cuts;
+    std::vector<Point2> m_cutPoints;
 };
 
 // --- The monotone stretches ------------------------------------------------------
@@ -1344,6 +1435,10 @@ struct Placed {
     Point2 firstHigh;
     Point2 secondLow;
     Point2 secondHigh;
+    // Where the curve has left the upper end of each interval (Track::leaves()):
+    // beyond, no zone touches this one.
+    double firstLeft = kInfinity;
+    double secondLeft = kInfinity;
 };
 
 struct ZoneGroup {
@@ -1353,8 +1448,13 @@ struct ZoneGroup {
 };
 
 Placed placed(const Track& track, const PathBox& box) {
-    return {box, track.at(box.firstLower), track.at(box.firstUpper), track.at(box.secondLower),
-            track.at(box.secondUpper)};
+    return {box,
+            track.at(box.firstLower),
+            track.at(box.firstUpper),
+            track.at(box.secondLower),
+            track.at(box.secondUpper),
+            kInfinity,
+            kInfinity};
 }
 
 // The zone seen with its branches swapped, the first one moved by `one` and the
@@ -1365,10 +1465,19 @@ Placed swappedZone(const Placed& z, double one, double two) {
             z.secondLow,
             z.secondHigh,
             z.firstLow,
-            z.firstHigh};
+            z.firstHigh,
+            z.secondLeft + one,
+            z.firstLeft + two};
 }
 
+// Whether two zones touch along the curve, within r, on both branches.
 bool touch(const Track& track, const Placed& a, const Placed& b, double r) {
+    const auto& p = a.box;
+    const auto& q = b.box;
+    if (q.firstLower > a.firstLeft || p.firstLower > b.firstLeft || q.secondLower > a.secondLeft ||
+        p.secondLower > b.secondLeft) {
+        return false;
+    }
     const double most = r + (2.0 * track.largestStep());
     const auto meets = [&](double aLow, double aHigh, Point2 pLow, Point2 pHigh, double bLow,
                            double bHigh, Point2 qLow, Point2 qHigh) {
@@ -1376,9 +1485,9 @@ bool touch(const Track& track, const Placed& a, const Placed& b, double r) {
             return true;
         }
         if (aHigh < bLow) {
-            return distance(pHigh, qLow) <= most && track.within(aHigh, bLow, r);
+            return distance(pHigh, qLow) <= most && track.within(aHigh, pHigh, bLow, qLow, r);
         }
-        return distance(qHigh, pLow) <= most && track.within(bHigh, aLow, r);
+        return distance(qHigh, pLow) <= most && track.within(bHigh, qHigh, aLow, pLow, r);
     };
     return meets(a.box.firstLower, a.box.firstUpper, a.firstLow, a.firstHigh, b.box.firstLower,
                  b.box.firstUpper, b.firstLow, b.firstHigh) &&
@@ -1389,10 +1498,17 @@ bool touch(const Track& track, const Placed& a, const Placed& b, double r) {
 // The groups of zones that touch, also around the seam of a closed spline when
 // `around` says so.
 std::vector<ZoneGroup> groupsOf(const Track& track, const std::vector<Zone>& zones, bool around) {
+    double most = 0.0;
+    for (const auto& z : zones) {
+        most = std::max(most, kTouchFraction * z.delta);
+    }
     std::vector<Placed> raw;
     raw.reserve(zones.size());
     for (const auto& z : zones) {
-        raw.push_back(placed(track, z.box));
+        auto here = placed(track, z.box);
+        here.firstLeft = track.leaves(z.box.firstUpper, here.firstHigh, most);
+        here.secondLeft = track.leaves(z.box.secondUpper, here.secondHigh, most);
+        raw.push_back(here);
     }
     std::vector<bool> taken(zones.size(), false);
     std::vector<ZoneGroup> groups;
@@ -2165,6 +2281,65 @@ std::optional<Piece> sharedOnLine(const Track& track, const Arc& a, const Arc& b
     return Piece{from.first, to.first, from.second, to.second, delta};
 }
 
+// The stretch that two curved arcs share, longer than delta, or nothing when
+// they do not run together from an end of one of them to another such end (see
+// the top).
+std::optional<Piece> sharedCurve(const Track& track, const SplineMeaning& a, const SplineMeaning& b,
+                                 double delta) {
+    const double most = kSharedFraction * delta;
+    std::vector<Junction> ends;
+    for (const double u : {a.first, a.last}) {
+        const auto foot = track.nearest(track.at(u), b.first, b.last);
+        if (foot.distance <= most) {
+            ends.push_back({u, foot.parameter});
+        }
+    }
+    for (const double v : {b.first, b.last}) {
+        const auto foot = track.nearest(track.at(v), a.first, a.last);
+        if (foot.distance <= most) {
+            ends.push_back({foot.parameter, v});
+        }
+    }
+    if (ends.size() < 2) {
+        return std::nullopt;
+    }
+    const auto [low, high] = std::minmax_element(
+        ends.begin(), ends.end(), [](const Junction& p, const Junction& q) { return p.u < q.u; });
+    const Piece piece{track.snapped(low->u, delta), track.snapped(high->u, delta),
+                      track.snapped(low->v, delta), track.snapped(high->v, delta), delta};
+    if (!(piece.a0 < piece.a1) || piece.b0 == piece.b1 ||
+        !(distance(track.at(piece.a0), track.at(piece.a1)) > delta)) {
+        return std::nullopt;
+    }
+    // The places cos(k pi / count), from the cosine of the first angle: that of
+    // a right angle halved as many times as needed.
+    const auto degrees =
+        static_cast<std::size_t>(a.spline.degree) * static_cast<std::size_t>(b.spline.degree);
+    std::size_t count = 2;
+    double first = 0.0;
+    while (count < std::max(degrees, kLeastSharedSteps)) {
+        count *= 2;
+        first = std::sqrt(0.5 * (1.0 + first));
+    }
+    std::vector<double> places{1.0, first};
+    while (places.size() < count) {
+        const auto last = places.size() - 1;
+        places.push_back((2.0 * first * places[last]) - places[last - 1]);
+    }
+    // The middle first, then the quarters and so on: most arcs that part are
+    // seen at once.
+    for (std::size_t step = count / 2; step > 0; step /= 2) {
+        for (std::size_t k = step; k < count; k += 2 * step) {
+            const double part = 0.5 * (1.0 - places[k]);
+            const auto p = track.at(piece.a0 + ((piece.a1 - piece.a0) * part));
+            if (!(track.nearest(p, piece.lowB(), piece.highB()).distance <= most)) {
+                return std::nullopt;
+            }
+        }
+    }
+    return piece;
+}
+
 Search searchAll(const Track& track, const std::vector<MonotoneStretch>& stretches) {
     Search search;
     std::vector<std::size_t> moving;
@@ -2216,6 +2391,10 @@ Search searchAll(const Track& track, const std::vector<MonotoneStretch>& stretch
                 }
                 continue;
             }
+            if (const auto piece = sharedCurve(track, arcA.meaning, arcB.meaning, delta)) {
+                search.pieces.push_back(*piece);
+                continue;
+            }
             searchArcs(track, arcA, arcB, delta, search);
         }
     }
@@ -2250,40 +2429,89 @@ Found foundAt(const Track& track, SelfMeetingKind kind, const PathBox& box, doub
     return {{kind, first.second, second.second, first.first, second.first, certified}, delta};
 }
 
+// A shared piece with the box of its ends. It is monotone, so it lies there but
+// for the sags and what its ends were moved by, well below 2 delta.
+struct PlacedPiece {
+    Piece piece;
+    Box box;
+    // The passages at a0 and b0, and those at a1 and b1.
+    std::array<std::pair<Passage, Passage>, 2> ends;
+};
+
+std::vector<PlacedPiece> placedPieces(const Track& track, const std::vector<Piece>& pieces) {
+    std::vector<PlacedPiece> result;
+    result.reserve(pieces.size());
+    for (const auto& piece : pieces) {
+        const std::pair start{track.passageAt(piece.a0), track.passageAt(piece.b0)};
+        const std::pair end{track.passageAt(piece.a1), track.passageAt(piece.b1)};
+        result.push_back({piece, boxOf(start.first.point, end.first.point), {start, end}});
+    }
+    return result;
+}
+
+// How far two points may be when they are the same within r along the curve, one
+// of them known within 2 delta: what is farther is left out at once.
+double reachOf(const Track& track, double r, double delta) {
+    return r + (2.0 * delta) + (4.0 * track.largestStep());
+}
+
 // Whether the pair (u, v) lies on a shared piece within r (its ends included).
-bool onPiece(const Track& track, const std::vector<Piece>& pieces, double u, double v, double r) {
-    const auto on = [&](const Piece& piece, double a, double b) {
-        if (track.samePassage(a, piece.a0, r) && track.samePassage(b, piece.b0, r)) {
-            return true;
+bool onPiece(const Track& track, const std::vector<PlacedPiece>& pieces, double u, double v,
+             double r) {
+    const auto on = [&](const PlacedPiece& placed, const Passage& a, const Passage& b) {
+        for (const auto& [first, second] : placed.ends) {
+            if (track.samePassage(a, first, r) && track.samePassage(b, second, r)) {
+                return true;
+            }
         }
-        if (track.samePassage(a, piece.a1, r) && track.samePassage(b, piece.b1, r)) {
-            return true;
-        }
-        if (!holds(piece.a0, piece.a1, a) || !holds(piece.lowB(), piece.highB(), b)) {
+        const auto& piece = placed.piece;
+        if (!holds(piece.a0, piece.a1, a.parameter) ||
+            !holds(piece.lowB(), piece.highB(), b.parameter)) {
             return false;
         }
-        const auto foot = track.nearest(track.at(a), piece.lowB(), piece.highB());
-        return track.samePassage(foot.parameter, b, r);
+        const auto foot = track.nearest(a.point, piece.lowB(), piece.highB());
+        return track.samePassage(track.passageAt(foot.parameter), b, r);
     };
-    return std::any_of(pieces.begin(), pieces.end(), [&](const Piece& piece) {
-        return on(piece, u, v) || (track.closed() && on(piece, v, u));
+    const auto one = track.passageAt(u);
+    const auto two = track.passageAt(v);
+    const auto boxOne = boxOf(one.point, one.point);
+    const auto boxTwo = boxOf(two.point, two.point);
+    return std::any_of(pieces.begin(), pieces.end(), [&](const PlacedPiece& placed) {
+        const double most = reachOf(track, r, placed.piece.delta);
+        if (placed.box.fartherThan(most, boxOne) || placed.box.fartherThan(most, boxTwo)) {
+            return false;
+        }
+        return on(placed, one, two) || (track.closed() && on(placed, two, one));
     });
 }
 
 // Whether a zone touches a shared piece: an end of the piece in the zone or
 // next to it, or the middle of the zone on the piece.
-bool zoneOnPiece(const Track& track, const std::vector<Piece>& pieces, const PathBox& zone,
+bool zoneOnPiece(const Track& track, const std::vector<PlacedPiece>& pieces, const Placed& place,
                  double delta) {
-    const auto next = [&](double lower, double upper, double u) {
-        return (lower <= u && u <= upper) || track.samePassage(lower, u, delta) ||
-               track.samePassage(upper, u, delta);
+    const auto& zone = place.box;
+    const auto firstBox = boxOf(place.firstLow, place.firstHigh);
+    const auto secondBox = boxOf(place.secondLow, place.secondHigh);
+    const auto next = [&](const Passage& lower, const Passage& upper, const Passage& at) {
+        return holds(lower.parameter, upper.parameter, at.parameter) ||
+               track.samePassage(lower, at, delta) || track.samePassage(upper, at, delta);
     };
-    const double u0 = track.wrapped(zone.firstLower);
-    const double u1 = std::max(u0, track.wrapped(zone.firstUpper));
-    const double v0 = track.wrapped(zone.secondLower);
-    const double v1 = std::max(v0, track.wrapped(zone.secondUpper));
-    for (const auto& piece : pieces) {
-        for (const auto& [a, b] : {std::pair{piece.a0, piece.b0}, std::pair{piece.a1, piece.b1}}) {
+    const auto low = [&](double lower) {
+        return track.passageAt(track.wrapped(lower));
+    };
+    const auto high = [&](const Passage& lower, double upper) {
+        return track.passageAt(std::max(lower.parameter, track.wrapped(upper)));
+    };
+    const auto u0 = low(zone.firstLower);
+    const auto u1 = high(u0, zone.firstUpper);
+    const auto v0 = low(zone.secondLower);
+    const auto v1 = high(v0, zone.secondUpper);
+    for (const auto& placed : pieces) {
+        const double most = reachOf(track, delta, std::max(delta, placed.piece.delta));
+        if (placed.box.fartherThan(most, firstBox) || placed.box.fartherThan(most, secondBox)) {
+            continue;
+        }
+        for (const auto& [a, b] : placed.ends) {
             if (next(u0, u1, a) && next(v0, v1, b)) {
                 return true;
             }
@@ -2292,7 +2520,8 @@ bool zoneOnPiece(const Track& track, const std::vector<Piece>& pieces, const Pat
             }
         }
     }
-    return onPiece(track, pieces, middleOf(u0, u1), middleOf(v0, v1), delta);
+    return onPiece(track, pieces, middleOf(u0.parameter, u1.parameter),
+                   middleOf(v0.parameter, v1.parameter), delta);
 }
 
 // Whether one branch of the group changes side of the other along it.
@@ -2358,8 +2587,8 @@ Pair closestOf(const Track& track, const ZoneGroup& group) {
     return found.distance < best.distance ? found : best;
 }
 
-void meetingOfGroup(const Track& track, const std::vector<Piece>& pieces, const ZoneGroup& group,
-                    std::vector<Found>& found) {
+void meetingOfGroup(const Track& track, const std::vector<PlacedPiece>& pieces,
+                    const ZoneGroup& group, std::vector<Found>& found) {
     const double delta = group.delta;
     for (const auto& zone : group.zones) {
         const auto& box = zone.box;
@@ -2369,7 +2598,7 @@ void meetingOfGroup(const Track& track, const std::vector<Piece>& pieces, const 
         const double again = box.firstLower + track.period();
         const bool around = track.closed() && (again <= box.secondUpper ||
                                                track.within(box.secondUpper, again, delta));
-        if (diagonal || around || zoneOnPiece(track, pieces, box, delta)) {
+        if (diagonal || around || zoneOnPiece(track, pieces, zone, delta)) {
             return;
         }
     }
@@ -2391,6 +2620,7 @@ void meetingOfGroup(const Track& track, const std::vector<Piece>& pieces, const 
 
 std::vector<SelfMeeting> meetingsOf(const Track& track, const Search& search) {
     std::vector<Found> found;
+    const auto pieces = placedPieces(track, search.pieces);
     for (const auto& crossing : search.crossings) {
         const auto& box = crossing.box;
         const auto at = refined(track, box, middleOf(box.firstLower, box.firstUpper),
@@ -2403,12 +2633,12 @@ std::vector<SelfMeeting> meetingsOf(const Track& track, const Search& search) {
         auto one = foundAt(track, SelfMeetingKind::crossing, within ? *small : box, at.u, at.v,
                            true, crossing.delta);
         const double r = kBreakFactor * crossing.delta;
-        if (!onPiece(track, search.pieces, one.meeting.u, one.meeting.v, r)) {
+        if (!onPiece(track, pieces, one.meeting.u, one.meeting.v, r)) {
             found.push_back(one);
         }
     }
     for (const auto& group : groupsOf(track, search.zones, track.closed())) {
-        meetingOfGroup(track, search.pieces, group, found);
+        meetingOfGroup(track, pieces, group, found);
     }
     // The certified crossings first, then the others, then the contacts: each
     // is kept when none before it is the same meeting.
@@ -2422,6 +2652,8 @@ std::vector<SelfMeeting> meetingsOf(const Track& track, const Search& search) {
         return rank(a.meeting) < rank(b.meeting);
     });
     std::vector<SelfMeeting> result;
+    // The point of each: the two passages of a meeting are within delta or so.
+    std::vector<Point2> points;
     for (const auto& [meeting, delta] : found) {
         // A loop within the band.
         if (meeting.u == meeting.v || track.samePassage(meeting.u, meeting.v, delta)) {
@@ -2429,13 +2661,19 @@ std::vector<SelfMeeting> meetingsOf(const Track& track, const Search& search) {
         }
         const double r = delta * (meeting.certified ? kBreakFactor : kSameMeetingFactor);
         const auto& m = meeting;
-        const bool known = std::any_of(result.begin(), result.end(), [&](const SelfMeeting& o) {
-            return (track.samePassage(m.u, o.u, r) && track.samePassage(m.v, o.v, r)) ||
-                   (track.closed() && track.samePassage(m.u, o.v, r) &&
-                    track.samePassage(m.v, o.u, r));
-        });
+        const auto p = track.at(m.u);
+        const double most = reachOf(track, r, delta);
+        bool known = false;
+        for (std::size_t i = 0; i < result.size() && !known; ++i) {
+            const auto& o = result[i];
+            known = distance(p, points[i]) <= most &&
+                    ((track.samePassage(m.u, o.u, r) && track.samePassage(m.v, o.v, r)) ||
+                     (track.closed() && track.samePassage(m.u, o.v, r) &&
+                      track.samePassage(m.v, o.u, r)));
+        }
         if (!known) {
             result.push_back(meeting);
+            points.push_back(p);
         }
     }
     std::stable_sort(result.begin(), result.end(), [](const SelfMeeting& a, const SelfMeeting& b) {
@@ -2451,17 +2689,28 @@ std::vector<Piece> joined(const Track& track, std::vector<Piece> pieces) {
     std::stable_sort(pieces.begin(), pieces.end(),
                      [](const Piece& a, const Piece& b) { return a.a0 < b.a0; });
     std::vector<Piece> result;
+    // The point where each of them ends.
+    std::vector<Point2> ends;
     for (const auto& piece : pieces) {
         const double r = kJoinFactor * piece.delta;
-        const auto before = std::find_if(result.begin(), result.end(), [&](const Piece& p) {
-            return p.reversed() == piece.reversed() && track.within(p.a1, piece.a0, r) &&
-                   track.within(p.b1, piece.b0, r);
-        });
-        if (before == result.end()) {
+        const double most = reachOf(track, r, piece.delta);
+        const auto from = track.at(piece.a0);
+        std::size_t before = 0;
+        while (before < result.size()) {
+            const auto& p = result[before];
+            if (distance(ends[before], from) <= most && p.reversed() == piece.reversed() &&
+                track.within(p.a1, piece.a0, r) && track.within(p.b1, piece.b0, r)) {
+                break;
+            }
+            ++before;
+        }
+        if (before == result.size()) {
             result.push_back(piece);
+            ends.push_back(track.at(piece.a1));
         } else {
-            before->a1 = piece.a1;
-            before->b1 = piece.b1;
+            result[before].a1 = piece.a1;
+            result[before].b1 = piece.b1;
+            ends[before] = track.at(piece.a1);
         }
     }
     return result;
@@ -2490,58 +2739,207 @@ std::vector<Image> imagesOf(const Track& track, const std::vector<Piece>& pieces
 
 // The parameters that divide the traversals (see the top of this file), in
 // order.
-std::vector<double> breaksOf(const Track& track, const std::vector<Piece>& pieces) {
-    std::vector<double> breaks;
-    double band = 0.0;
-    for (const auto& piece : pieces) {
-        band = std::max(band, piece.delta);
-    }
-    const auto add = [&](double u) {
-        const bool known = std::any_of(breaks.begin(), breaks.end(), [&](double b) {
-            return track.within(b, u, kBreakFactor * band);
-        });
-        if (!known && breaks.size() < kMaxBreaks) {
-            breaks.push_back(u);
+std::vector<double> breaksOf(const Track& track, const std::vector<Piece>& pieces, double band) {
+    // A break, and the end of a piece whose image it is.
+    struct Break {
+        double parameter;
+        std::size_t root;
+    };
+
+    std::set<double> known;
+    std::vector<Break> pending;
+    // The stretches where the point of a root already has a passage.
+    std::set<std::pair<std::size_t, std::size_t>> passed;
+    // The known breaks nearest along the curve are the two next to it.
+    const auto isKnown = [&](double u) {
+        const auto next = known.lower_bound(u);
+        return (next != known.end() && track.within(u, *next, kBreakFactor * band)) ||
+               (next != known.begin() && track.within(*std::prev(next), u, kBreakFactor * band));
+    };
+    const auto add = [&](double u, std::size_t root) {
+        if (!isKnown(u) && passed.insert({root, track.stretchAt(u)}).second) {
+            known.insert(u);
+            pending.push_back({u, root});
         }
     };
+    std::size_t roots = 0;
     for (const auto& piece : joined(track, pieces)) {
         for (const double u : {piece.a0, piece.a1, piece.b0, piece.b1}) {
-            add(u);
+            add(u, roots);
+            ++roots;
         }
     }
     // add() makes the list longer while it is read.
     std::size_t next = 0;
-    while (next < breaks.size()) {
-        const double from = breaks[next];
+    while (next < pending.size()) {
+        const auto from = pending[next];
         ++next;
-        for (const auto& image : imagesOf(track, pieces, from)) {
-            add(track.snapped(image.parameter, band));
+        for (const auto& image : imagesOf(track, pieces, from.parameter)) {
+            add(track.snapped(image.parameter, band), from.root);
         }
     }
-    std::sort(breaks.begin(), breaks.end());
-    return breaks;
+    return {known.begin(), known.end()};
+}
+
+// Some parameters of the interval between two breaks, on every stretch of it,
+// in case one falls between two pieces; at least one. Next to a break the image
+// of a point may be in the interval beyond the one that corresponds: the points
+// there are left out, or all but the farthest in an interval that has no others.
+std::vector<double> samplesOf(const Track& track, double from, double to, double band) {
+    const auto start = track.at(from);
+    const auto end = track.at(to);
+    std::vector<double> result;
+    double farthest = middleOf(from, to);
+    double most = 0.0;
+    const auto bounds = track.dividedAtCuts(from, to);
+    for (std::size_t i = 0; i + 1 < bounds.size(); ++i) {
+        for (const double part : {0.375, 0.5, 0.6875}) {
+            const double u = bounds[i] + ((bounds[i + 1] - bounds[i]) * part);
+            const auto p = track.at(u);
+            const double d = std::min(distance(p, start), distance(p, end));
+            if (d > kJoinFactor * band) {
+                result.push_back(u);
+            } else if (d > most) {
+                most = d;
+                farthest = u;
+            }
+        }
+    }
+    if (result.empty()) {
+        result.push_back(farthest);
+    }
+    return result;
+}
+
+// An interval between two consecutive breaks, by its index, and its sense.
+struct Member {
+    std::size_t interval = 0;
+    bool reversed = false;
+};
+
+// The distances between the intervals that the pieces relate to each other.
+class Spacing {
+public:
+    Spacing(const Track& track, const std::vector<double>& breaks,
+            const std::vector<Member>& members, double band) {
+        // Some points of the first interval, and the points of each interval
+        // next to them.
+        const double from = breaks[members.front().interval];
+        const double to = breaks[members.front().interval + 1];
+        const auto all = samplesOf(track, from, to, band);
+        std::vector<Point2> samples;
+        const auto step = (all.size() / kGroupSamples) + 1;
+        for (std::size_t i = step / 2; i < all.size(); i += step) {
+            samples.push_back(track.at(all[i]));
+        }
+        for (const auto& member : members) {
+            std::vector<Point2> feet;
+            for (const auto& p : samples) {
+                const auto foot =
+                    track.nearest(p, breaks[member.interval], breaks[member.interval + 1]);
+                feet.push_back(track.at(foot.parameter));
+            }
+            m_feet.push_back(std::move(feet));
+        }
+    }
+
+    // The distance between two of the intervals, by their places in the list.
+    [[nodiscard]] double between(std::size_t i, std::size_t j) const {
+        double most = 0.0;
+        for (std::size_t k = 0; k < m_feet[i].size(); ++k) {
+            most = std::max(most, distance(m_feet[i][k], m_feet[j][k]));
+        }
+        return most;
+    }
+
+private:
+    std::vector<std::vector<Point2>> m_feet;
+};
+
+// The intervals that the pieces relate to each other, in order, divided in
+// groups whose members are all near each other (see the top).
+std::vector<std::vector<Member>> nearGroups(const Track& track, const std::vector<double>& breaks,
+                                            const std::vector<Member>& members, double band) {
+    struct Link {
+        double distance;
+        std::size_t a;
+        std::size_t b;
+    };
+
+    const Spacing spacing(track, breaks, members, band);
+    const double most = kGroupFraction * band;
+    std::vector<Link> links;
+    for (std::size_t i = 0; i < members.size(); ++i) {
+        for (std::size_t j = i + 1; j < members.size(); ++j) {
+            const double d = spacing.between(i, j);
+            if (d <= most) {
+                links.push_back({d, i, j});
+            }
+        }
+    }
+    if (links.size() == members.size() * (members.size() - 1) / 2) {
+        return {members};
+    }
+    // The nearest first: intervals that run one stretch exactly stay together.
+    std::stable_sort(links.begin(), links.end(),
+                     [](const Link& a, const Link& b) { return a.distance < b.distance; });
+    std::vector<std::vector<std::size_t>> groups;
+    std::vector<std::size_t> groupOf;
+    for (std::size_t i = 0; i < members.size(); ++i) {
+        groups.push_back({i});
+        groupOf.push_back(i);
+    }
+    const auto allNear = [&](const std::vector<std::size_t>& one,
+                             const std::vector<std::size_t>& two) {
+        return std::all_of(one.begin(), one.end(), [&](std::size_t i) {
+            return std::all_of(two.begin(), two.end(),
+                               [&](std::size_t j) { return spacing.between(i, j) <= most; });
+        });
+    };
+    for (const auto& link : links) {
+        const auto a = std::min(groupOf[link.a], groupOf[link.b]);
+        const auto b = std::max(groupOf[link.a], groupOf[link.b]);
+        if (a == b || !allNear(groups[a], groups[b])) {
+            continue;
+        }
+        for (const auto j : groups[b]) {
+            groupOf[j] = a;
+            groups[a].push_back(j);
+        }
+        groups[b].clear();
+    }
+    std::vector<std::vector<Member>> result;
+    for (auto& group : groups) {
+        std::sort(group.begin(), group.end());
+        std::vector<Member> chosen;
+        chosen.reserve(group.size());
+        for (const auto i : group) {
+            chosen.push_back(members[i]);
+        }
+        if (!chosen.empty()) {
+            result.push_back(std::move(chosen));
+        }
+    }
+    return result;
 }
 
 std::vector<RepeatedStretch> repeatedOf(const Track& track, const std::vector<Piece>& pieces) {
-    struct Link {
-        std::size_t to;
-        bool reversed;
-    };
-
     std::vector<RepeatedStretch> result;
     if (pieces.empty()) {
         return result;
     }
-    const auto breaks = breaksOf(track, pieces);
+    double band = 0.0;
+    for (const auto& piece : pieces) {
+        band = std::max(band, piece.delta);
+    }
+    const auto breaks = breaksOf(track, pieces, band);
     if (breaks.size() < 2) {
         return result;
     }
     const std::size_t count = breaks.size() - 1;
-    std::vector<std::vector<Link>> links(count);
+    std::vector<std::vector<Member>> links(count);
     for (std::size_t i = 0; i < count; ++i) {
-        // Some points of the interval, in case one falls between two pieces.
-        for (const double part : {0.5, 0.375, 0.6875}) {
-            const double u = breaks[i] + ((breaks[i + 1] - breaks[i]) * part);
+        for (const double u : samplesOf(track, breaks[i], breaks[i + 1], band)) {
             for (const auto& image : imagesOf(track, pieces, u)) {
                 const auto next = std::upper_bound(breaks.begin(), breaks.end(), image.parameter);
                 if (next == breaks.begin() || next == breaks.end()) {
@@ -2561,25 +2959,35 @@ std::vector<RepeatedStretch> repeatedOf(const Track& track, const std::vector<Pi
             continue;
         }
         taken[start] = true;
-        std::vector<Link> members{{start, false}};
+        std::vector<Member> members{{start, false}};
         for (std::size_t k = 0; k < members.size(); ++k) {
             const auto from = members[k];
-            for (const auto& link : links[from.to]) {
-                if (!taken[link.to]) {
-                    taken[link.to] = true;
-                    members.push_back({link.to, link.reversed != from.reversed});
+            for (const auto& link : links[from.interval]) {
+                if (!taken[link.interval]) {
+                    taken[link.interval] = true;
+                    members.push_back({link.interval, link.reversed != from.reversed});
                 }
             }
         }
         std::sort(members.begin(), members.end(),
-                  [](const Link& a, const Link& b) { return a.to < b.to; });
-        RepeatedStretch stretch;
-        for (const auto& member : members) {
-            stretch.traversals.push_back(
-                {breaks[member.to], breaks[member.to + 1], member.reversed});
+                  [](const Member& a, const Member& b) { return a.interval < b.interval; });
+        for (const auto& group : nearGroups(track, breaks, members, band)) {
+            if (group.size() < 2) {
+                continue;
+            }
+            RepeatedStretch stretch;
+            for (const auto& member : group) {
+                stretch.traversals.push_back({breaks[member.interval], breaks[member.interval + 1],
+                                              member.reversed != group.front().reversed});
+            }
+            result.push_back(std::move(stretch));
         }
-        result.push_back(std::move(stretch));
     }
+    // The groups of one start may begin after a later start.
+    std::stable_sort(result.begin(), result.end(),
+                     [](const RepeatedStretch& a, const RepeatedStretch& b) {
+                         return a.traversals.front().from < b.traversals.front().from;
+                     });
     return result;
 }
 
