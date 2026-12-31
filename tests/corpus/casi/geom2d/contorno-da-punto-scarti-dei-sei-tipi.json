@@ -1,0 +1,86 @@
+{
+  "versione": 1,
+  "id": "contorno-da-punto-scarti-dei-sei-tipi",
+  "componente": "geom2d",
+  "descrizione": "#531, RS10d. Una curva di ciascun tipo viene scartata. L’ellisse e il cerchio validi conservano gli indici originali.",
+  "ingresso": {
+    "operazione": "anyDetectBoundary",
+    "punto": [0, 2],
+    "curve": [
+      {"cerchio": {"centro": [0, 0], "raggio": 1}},
+      {"segmento": {"inizio": [2, 1], "fine": [2, 1]}},
+      {"arco": {"centro": [0, 0], "raggio": -2, "angolo_iniziale": 0, "ampiezza": 1}},
+      {"cerchio": {"centro": [0, 0], "raggio": 0}},
+      {
+        "ellisse": {
+          "centro": [0, 0],
+          "asse_maggiore": [8, 0],
+          "rapporto": 0.5,
+          "parametro_iniziale": 0,
+          "parametro_finale": 6.283185307179586
+        }
+      },
+      {"pezzo": {"inizio": [0, 1], "fine": [0, 2], "bulge": "nan"}},
+      {
+        "ellisse": {
+          "centro": [1125899906842624, 0],
+          "asse_maggiore": [8, 0],
+          "rapporto": 0.5,
+          "parametro_iniziale": 2,
+          "parametro_finale": 4
+        }
+      },
+      {
+        "spline": {"grado": 1, "nodi": [0, 0, 1, 1], "punti_di_controllo": [[0, 0], [1, 1]], "pesi": [1, 0]}
+      }
+    ],
+    "unita_in_metri": 0.001,
+    "prove": [[0, 2], [0, 0], [0, 5]]
+  },
+  "atteso": {
+    "esito": "enclosed",
+    "loop": [
+      {
+        "loop": {
+          "lati": [
+            {
+              "ellisse": {
+                "centro": ["0", "0"],
+                "asse_maggiore": ["8", "0"],
+                "rapporto": "1/2",
+                "parametro_iniziale": "0",
+                "parametro_finale": "884279719003555/140737488355328"
+              },
+              "invertito": false
+            }
+          ]
+        },
+        "origini": [
+          {"fonte": "curve", "curva": "4", "altra_curva": "4", "invertito": false}
+        ],
+        "profondita": "0"
+      },
+      {
+        "loop": {"cerchio": {"centro": ["0", "0"], "raggio": "1"}},
+        "origini": [
+          {"fonte": "curve", "curva": "0", "altra_curva": "0", "invertito": false}
+        ],
+        "profondita": "1"
+      }
+    ],
+    "estremi_liberi": [],
+    "scartate": [
+      {"indice": "1", "diagnosi": {"codice": "degenerateCurve", "dato": "2"}},
+      {"indice": "2", "diagnosi": {"codice": "invalidValue", "dato": "3"}},
+      {"indice": "3", "diagnosi": {"codice": "degenerateCurve", "dato": "4"}},
+      {"indice": "5", "diagnosi": {"codice": "invalidValue", "dato": "6"}},
+      {"indice": "6", "diagnosi": {"codice": "outOfDomain", "dato": "7"}},
+      {"indice": "7", "diagnosi": {"codice": "invalidValue", "dato": "8"}}
+    ],
+    "prove": [true, false, false]
+  },
+  "provenienza": {
+    "tipo": "aritmetica-esatta",
+    "procedimento": "Il segmento ha estremi uguali, l’arco ha raggio negativo, il cerchio ha raggio zero e il pezzo ha bulge NaN. L’arco d’ellisse ha centro nel dominio e angoli che lo tengono a sinistra del centro, ma l’ellisse portante arriva a 2^50 + 8. La spline ha un peso nullo. Si scartano nell’ordine degli indici nel vettore, con numero di dato indice + 1. Il cerchio unitario è interno all’ellisse di semiassi 8 e 4. A x = 0 la parità lascia dentro (0, 2), esclude il centro ed esclude (0, 5)."
+  }
+}
