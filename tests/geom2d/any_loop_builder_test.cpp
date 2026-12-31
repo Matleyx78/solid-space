@@ -686,6 +686,58 @@ TEST(AnyLoopBuilder, TheSizeOfTheWeightsChangesNothing) {
     }
 }
 
+TEST(AnyLoopBuilder, ACutKeepsTheRatiosOfTheWeights) {
+    // Cut at 1/2, the weights (1, 3, 3) become (1, 2, 5/2): times the smallest
+    // double, 5/2 has no double, and rounding it would move the curve.
+    const auto weighted = [](double size) {
+        return Spline{2,
+                      {0.0, 0.0, 0.0, 1.0, 1.0, 1.0},
+                      {{0.0, 0.0}, {0.0, 12.0}, {12.0, 12.0}},
+                      {size, 3.0 * size, 3.0 * size}};
+    };
+    const Spline reference = weighted(1.0);
+    const Point2 origin{0.0, 0.0};
+    const Point2 corner{12.0, 12.0};
+    const Point2 middle = pointAt(reference, 0.5).value();
+    const double tolerance = 12.0 * kRelativeLoopError;
+    const auto cutOf = [&](const Spline& spline) {
+        const Curves curves{spline, Segment{origin, middle}};
+        const auto pieces = piecesOf(build(
+            curves, {straight(at(0, origin), 1),
+                     splined(near(1, middle, tolerance), 0, {passage(0.0, 0.5, 1.0, true)})}));
+        EXPECT_EQ(pieces.size(), 2U);
+        return pieces.size() == 2 ? std::get<Spline>(pieces[1].curve) : Spline{};
+    };
+    const Spline expected = cutOf(reference);
+    ASSERT_EQ(expected.weights, (std::vector<double>{1.0, 2.0, 2.5}));
+
+    const double smallest = std::numeric_limits<double>::denorm_min();
+    for (const double size : {smallest, 2.0 * smallest, 0x1p-1022, 0x1p1021}) {
+        SCOPED_TRACE(size);
+        const Spline spline = weighted(size);
+        const Spline cut = cutOf(spline);
+        ASSERT_EQ(cut.weights.size(), 3U);
+        EXPECT_EQ(cut.weights[1], 2.0 * cut.weights[0]);
+        EXPECT_EQ(cut.weights[2], 2.5 * cut.weights[0]);
+        // The size of the data, wherever it holds the three weights.
+        EXPECT_EQ(cut.weights[0] == size, size != smallest);
+        for (int k = 0; k <= 64; ++k) {
+            const double parameter = k / 128.0;
+            const Point2 point = pointAt(cut, parameter).value();
+            EXPECT_LE(distance(point, pointAt(expected, parameter).value()), tolerance);
+            EXPECT_LE(distance(point, pointAt(reference, parameter).value()), tolerance);
+        }
+
+        // The whole spline keeps the doubles of the data at any size.
+        const Curves curves{spline, Segment{origin, corner}};
+        const auto whole =
+            piecesOf(build(curves, {straight(at(0, origin), 1),
+                                    splined(at(1, corner), 0, {passage(0.0, 1.0, 1.0, true)})}));
+        ASSERT_EQ(whole.size(), 2U);
+        EXPECT_EQ(bitsOf(whole[1].curve), bitsOf(curves[0]));
+    }
+}
+
 TEST(AnyLoopBuilder, AnEyeOutsideTheLoopIsNoRest) {
     // Between AB and BC the spline runs an eye that the loop does not, with a
     // rest inside it, and comes back to B.

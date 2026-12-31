@@ -270,6 +270,19 @@ Spline scaledWeights(Spline spline, int exponent) {
     return spline;
 }
 
+// A cut piece with the size of the weights of the data back, when that is
+// exact. The weights of a cut are new doubles: near the smallest double the size
+// of the data may not hold them, and rounding them there would change their
+// ratios, that is the curve. The piece then keeps the scaled weights, which
+// stand for the same curve.
+Spline withWeightsOfData(Spline scaled, int exponent) {
+    Spline restored = scaledWeights(scaled, exponent);
+    if (scaledWeights(restored, -exponent).weights == scaled.weights) {
+        return restored;
+    }
+    return scaled;
+}
+
 // True when a spline rests at one point between two parameters low <= high: a
 // knot span with all its control points equal, where the curve is exactly
 // constant, meets [low, high], and what else lies between them is within
@@ -1033,7 +1046,7 @@ void Assembly::makeSpline(Unit& unit, const Spline& given) const {
             assert(piece.diagnosis().code == DiagnosisCode::degenerateCurve);
             return;
         }
-        unit.piece.curve = scaledWeights(std::move(piece).value(), exponent);
+        unit.piece.curve = withWeightsOfData(std::move(piece).value(), exponent);
     }
     const double delta = deltaOf(unit);
     const FoundVertex& tail = vertex(unit.first);

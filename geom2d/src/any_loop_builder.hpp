@@ -69,7 +69,10 @@
 //
 // Weights. The size of the weights of a spline changes nothing, only their
 // ratios do (spline.hpp, kMaxSplineWeightRatio): the products with them are made
-// after a scaling by a power of two, which is exact.
+// after a scaling by a power of two, which is exact. A cut piece then takes back
+// the size of the data, unless that would round one of its weights (near the
+// smallest double): it keeps the scaled weights, with the same ratios. A whole
+// spline always has the doubles of the data.
 //
 // Determinism (ADR 0008, point 5): all the computation is in
 // any_loop_builder.cpp; the loop is first turned to start at its vertex of
