@@ -1,0 +1,132 @@
+{
+  "versione": 1,
+  "id": "taglio-qualsiasi-h2-ansi37",
+  "componente": "geom2d",
+  "descrizione": "H2, ANSI37 in scala 0,8. Rette intere del motivo contro i contorni salvati dal HATCH A5.",
+  "ingresso": {
+    "operazione": "anyClipToRegion",
+    "ospiti": [
+      {
+        "segmento": {
+          "inizio": [57.47363917484256, -57.47363917484256],
+          "fine": [89.47363917484256, -25.47363917484256]
+        }
+      },
+      {
+        "segmento": {
+          "inizio": [82.61835631383617, 82.61835631383617],
+          "fine": [50.61835631383618, 114.61835631383617]
+        }
+      },
+      {
+        "segmento": {
+          "inizio": [80.82230508962235, -80.82230508962235],
+          "fine": [112.82230508962235, -48.82230508962235]
+        }
+      }
+    ],
+    "prolunga_ospiti": "extended",
+    "regione": [
+      {
+        "lati": [
+          {
+            "spline": {
+              "grado": 3,
+              "nodi": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                26.6270539113887,
+                45.83642662368723,
+                67.37708585222525,
+                90.80783487994525,
+                90.80783487994525,
+                90.80783487994525,
+                90.80783487994525
+              ],
+              "punti_di_controllo": [
+                [175.0, 30.0],
+                [170.4436509808552, 42.15104112114421],
+                [162.6002463675264, 63.06812442312061],
+                [145.2733803154983, 30.85892177262961],
+                [122.581613070779, 57.06813953927582],
+                [114.309756152886, 39.27202897357497],
+                [110.0, 30.0]
+              ]
+            }
+          },
+          {"segmento": {"inizio": [110.0, 30.00000000000001], "fine": [110.0, 15.0]}},
+          {"segmento": {"inizio": [110.0, 15.0], "fine": [175.0, 15.0]}},
+          {"segmento": {"inizio": [175.0, 15.0], "fine": [175.0, 29.99999999999998]}}
+        ]
+      }
+    ]
+  },
+  "atteso": {
+    "ospiti": [
+      {
+        "dentro": [
+          {
+            "da": {
+              "punto": [
+                {"valore": 129.94727834968512, "tolleranza": 6.217248937900878e-13},
+                {"valore": 15.0, "tolleranza": 6.217248937900878e-13}
+              ],
+              "sull_ospite": {
+                "posizione": "afterEnd",
+                "stazione": {"valore": 102.4932034355964, "tolleranza": 2.486899575160351e-12}
+              }
+            },
+            "a": {
+              "punto": [
+                {"valore": 165.2399050262015, "tolleranza": 9.947598300641404e-12},
+                {"valore": 50.292626676516385, "tolleranza": 9.947598300641404e-12}
+              ],
+              "sull_ospite": {
+                "posizione": "afterEnd",
+                "stazione": {"valore": 152.40451473329637, "tolleranza": 9.947598300641404e-12}
+              }
+            }
+          }
+        ],
+        "bordo": []
+      },
+      {
+        "dentro": [
+          {
+            "da": {
+              "punto": [
+                {"valore": 150.23671262767232, "tolleranza": 6.217248937900878e-13},
+                {"valore": 15.0, "tolleranza": 6.217248937900878e-13}
+              ],
+              "sull_ospite": {
+                "posizione": "beforeStart",
+                "stazione": {"valore": -95.6267965644035, "tolleranza": 2.486899575160351e-12}
+              }
+            },
+            "a": {
+              "punto": [
+                {"valore": 119.42472498347664, "tolleranza": 9.947598300641404e-12},
+                {"valore": 45.8119876441957, "tolleranza": 9.947598300641404e-12}
+              ],
+              "sull_ospite": {
+                "posizione": "beforeStart",
+                "stazione": {"valore": -52.052065754309716, "tolleranza": 9.947598300641404e-12}
+              }
+            }
+          }
+        ],
+        "bordo": []
+      },
+      {"dentro": [], "bordo": []}
+    ],
+    "ospiti_scartati": [],
+    "loop_scartati": []
+  },
+  "provenienza": {
+    "tipo": "file-pubblico",
+    "sorgente": "autocad-retini-curvi",
+    "procedimento": "HATCH A5, ANSI37. Dalle famiglie del DXF (codici 53 e 43–46), già trasformate per angolo e scala, righe 45° (k=-32), 135° (k=-46), 45° (k=-45). Per ciascuna P=base+k·offset, Q=P+32·D, con D=(1,1) a 45°, (-1,1) a 135°, (1/2,√3/2) a 60° e versore sugli assi. P e Q sono arrotondati separatamente a double. Le intersezioni usano la retta dei double pubblicati. Si ordinano i tagli trasversali e si accoppiano per parità partendo da fuori. Dati della spline nel verso di A5. Per ogni intervallo dei nodi, de Boor con frazioni esatte dà la cubica dell’altezza rispetto alla retta. I coefficienti di Bernstein escludono gli zeri fuori dagli intervalli monotoni, anche spostando i controlli nella fascia. Negli intervalli monotoni si isola ogni zero per bisezione razionale. Le rette restano lontane dalle giunzioni tra spline e segmenti. Punti P+t(Q−P) e stazioni t|Q−P| valutati con Decimal a 95 cifre. Tolleranze delle coordinate e delle stazioni arrotondate per eccesso: 2^-48·max(M,|p|) e 2^-46·max(M,|s|) per le intersezioni ordinarie, 2^-44·max(N,|p|) per entrambe sulle spline."
+  }
+}
