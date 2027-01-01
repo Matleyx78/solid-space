@@ -1,6 +1,6 @@
 ---
 name: Pacchetto di lavoro (solo responsabile)
-about: Un pacchetto della tappa aperta. Lo crea il responsabile all'apertura della tappa.
+about: Un pacchetto di una tappa aperta. Lo crea il responsabile all'apertura della tappa.
 title: "[X.Y-PN] "
 labels: pacchetto
 ---

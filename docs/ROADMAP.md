@@ -6,11 +6,12 @@ tappa di Tecnigrafo ha bisogno di qualcosa, Tecnigrafo lo chiede e qui si decide
 come soddisfarlo. A ogni tappa di Tecnigrafo che chiede qualcosa corrisponde una
 sola tappa di solid-space, che raccoglie tutte le sue richieste («solid-space 0.2
 per Tecnigrafo 0.7»). Non ci sono tappe pianificate in anticipo. Ogni tappa ha un
-obiettivo, confini precisi e criteri di chiusura verificabili; qui è aperta una
-tappa alla volta, insieme alla tappa di Tecnigrafo a cui corrisponde.
+obiettivo, confini precisi e criteri di chiusura verificabili. Le tappe si
+percorrono per **linee**, e in ogni linea ne è aperta al più una, salvo una tappa
+finita che aspetta solo la chiusura ([ADR 0028](adr/0028-linee.md)).
 
 Le tappe le definisce e le pubblica il responsabile del progetto. Chi contribuisce
-lavora **solo** sui pacchetti della tappa aperta.
+lavora **solo** sui pacchetti di una tappa aperta.
 
 ## Stato
 
@@ -52,9 +53,11 @@ e non indicano un componente.
    [CONTRATTI.md](CONTRATTI.md) e ne chiude i buchi, anche con la tappa in
    preparazione. Tecnigrafo scrive le schede che usano il contratto dopo questa
    revisione.
-5. **Apertura.** Quando le valutazioni sono accettate e la tappa precedente di
-   solid-space è chiusa. Da quel momento la tappa avanza insieme a quella di
-   Tecnigrafo.
+5. **Apertura.** Servono sempre due cose: le valutazioni accettate e la linea
+   libera. La linea è libera quando la tappa precedente della stessa linea è chiusa,
+   o per un'eccezione dell'[ADR 0028](adr/0028-linee.md), punto 3. Da quel momento
+   la tappa avanza insieme a quella di Tecnigrafo; una gemella anticipata comincia
+   prima ([DECISIONI.md](DECISIONI.md), 2026-12-12).
 
 ### Stati
 
@@ -62,22 +65,26 @@ e non indicano un componente.
   il contratto, la scheda e il piano, e si rivede il contratto (`[X.Y-C]`). Non
   si scrive codice, a parte le intestazioni in bozza del contratto e le loro
   correzioni.
-- **Aperta**: la scheda è pubblicata con l'elenco dei pacchetti. È l'unica tappa di
-  solid-space su cui si lavora; la tappa di Tecnigrafo a cui corrisponde è aperta
-  nello stesso tempo.
+- **Aperta**: la scheda è pubblicata con l'elenco dei pacchetti. È l'unica tappa
+  della sua linea su cui si lavora: se la linea si è liberata prima della chiusura,
+  quella finita resta aperta in attesa, e se ne correggono solo gli errori. La tappa
+  di Tecnigrafo a cui corrisponde è aperta nello stesso tempo, salvo una gemella
+  anticipata ([ADR 0028](adr/0028-linee.md), punto 3).
 - **Chiusa**: tutti i criteri sono verificati. Il documento della tappa diventa
   storia e non si modifica.
 
 ### Aprire una tappa
 
-Solo il responsabile, e solo dopo aver chiuso la precedente: completa la scheda
+Solo il responsabile, e solo dopo aver chiuso la precedente della stessa linea,
+salvo le eccezioni dell'[ADR 0028](adr/0028-linee.md), punto 3: completa la scheda
 (`docs/tappe/X.Y-nome.md`) e il piano a partire dagli ADR di valutazione, scrive e
 accetta gli ADR che servono, elenca i pacchetti e aggiorna la tabella. Se la tappa
 realizza intestazioni del contratto, il primo pacchetto è la loro revisione,
 `[X.Y-C]`, da cui dipendono i riferimenti e il lavoro che le toccano
 ([CONTRATTI.md](CONTRATTI.md)). Una
 richiesta che nasce mentre la tappa di Tecnigrafo è in corso entra nella tappa
-aperta, dopo la sua valutazione, con una riga in "Modifiche al piano".
+aperta che le corrisponde, dopo la sua valutazione, con una riga in
+"Modifiche al piano".
 
 ### Durante la tappa
 
@@ -94,15 +101,22 @@ operativi senza avvisi. Si aggiorna la tabella e si crea il tag `vX.Y.0`; il
 responsabile controlla dal lato di Tecnigrafo i criteri delle richieste ancora
 aperte e ne chiude le issue. La pull request di chiusura della tappa gemella di
 Tecnigrafo porta il suo sottomodulo a quel tag ([DECISIONI.md](DECISIONI.md),
-2026-11-21). Poi la **pausa tra le tappe**: con tutto fermo, il
+2026-11-21).
+
+Le versioni si pubblicano **in ordine di numero**: se una tappa finisce quando una
+con il numero minore, su un'altra linea, non è ancora chiusa, la sua chiusura
+aspetta, e intanto la sua linea è libera ([ADR 0028](adr/0028-linee.md), punto 3).
+
+Dopo la chiusura viene la **pausa tra le tappe**: con la linea ferma, il
 responsabile decide le idee aperte, le proposte di metodo e le correzioni dei
 documenti, che una pull request di soli documenti per repository applica (guida
 del responsabile, in Tecnigrafo:
 [GUIDA-RESPONSABILE.md](https://github.com/Matleyx78/tecnigrafo/blob/main/docs/GUIDA-RESPONSABILE.md),
-B13). Solo dopo, se ci sono richieste della tappa successiva di Tecnigrafo, si
-prepara la tappa successiva.
+B13). Solo dopo, se ci sono richieste di una tappa successiva di Tecnigrafo, si
+prepara la tappa successiva della linea, salvo le eccezioni
+dell'[ADR 0028](adr/0028-linee.md), punto 3. Le altre linee non si fermano.
 
-### Cosa si può fare fuori dalla tappa aperta
+### Cosa si può fare fuori dalle tappe aperte
 
 - correggere errori delle tappe chiuse;
 - migliorare documentazione e test;

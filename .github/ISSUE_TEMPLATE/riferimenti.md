@@ -1,6 +1,6 @@
 ---
 name: Riferimenti di un pacchetto (solo responsabile)
-about: I casi di verifica di un pacchetto della tappa aperta, scritti prima del lavoro (ADR 0004). Li crea il responsabile all'apertura della tappa.
+about: I casi di verifica di un pacchetto di una tappa aperta, scritti prima del lavoro (ADR 0004). Li crea il responsabile all'apertura della tappa.
 title: "[X.Y-RN] Riferimenti: "
 labels: riferimenti
 ---

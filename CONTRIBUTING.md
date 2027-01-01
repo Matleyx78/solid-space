@@ -7,8 +7,8 @@ iniziare: le pull request che non lo rispettano vengono chiuse senza revisione.
 
 ## In cinque minuti
 
-1. Apri [docs/ROADMAP.md](docs/ROADMAP.md) e guarda quale tappa è **aperta**.
-2. Apri il documento della tappa in `docs/tappe/`: contiene i **pacchetti di
+1. Apri [docs/ROADMAP.md](docs/ROADMAP.md) e guarda quali tappe sono **aperte**.
+2. Apri il documento di una tappa aperta in `docs/tappe/`: contiene i **pacchetti di
    lavoro**. Ognuno ha una scheda che dice quali file toccare, quali interfacce
    rispettare, quali test scrivere e quando è "fatto".
 3. Su GitHub, nel milestone della tappa, scegli la issue di un pacchetto libero.

@@ -1,6 +1,7 @@
 # Tappa X.Y — Titolo
 
 - **Stato:** in preparazione | aperta | chiusa
+- **Linea:** L1 | L2 | L3 | L4 | L5 | L6
 - **Componente:** uno o più componenti, oppure "tutti"
 - **Per la tappa di Tecnigrafo:** X.Y
 - **Nasce da:** richieste #…, #…, ciascuna con il suo [ADR NNNN](../adr/NNNN-titolo-breve.md) di valutazione
@@ -98,6 +99,11 @@ pacchetto che Tecnigrafo aspetta; separa le decisioni dal codice). Regole in
 i `CMakeLists.txt` e `AGENTS.md`): ognuno aggiunge solo le sue righe, in ordine
 alfabetico, e chi arriva dopo si aggiorna. Si elencano qui e si ripetono nelle
 schede che li toccano.
+
+**File in comune con altre tappe aperte.** Se un'altra tappa è già aperta,
+qui si elencano i file che i due piani toccano, e i pacchetti che li modificano si
+legano con "Dipende da". Nei documenti dove si aggiungono solo righe basta aggiornare
+il ramo ([ADR 0028](../adr/0028-linee.md), punto 1).
 
 ## 7. Prova manuale
 
