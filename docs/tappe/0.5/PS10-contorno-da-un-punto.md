@@ -132,7 +132,7 @@ delle issue e del primo verbale della PR #511:
 
 - **Contratto:** nessuna intestazione pubblica cambia. Se qualcosa manca o non
   torna, fermati come dice AGENTS.md.
-- **Le intestazioni di PS2, PS5–PS9 e PS12** e gli interni delle tappe chiuse si
+- **Le intestazioni di PS2, PS5–PS9, PS12, PS14 e PS15** e gli interni delle tappe chiuse si
   usano senza cambiarli.
 - **Fascia:** nessun caso impone un esito libero.
 - **Determinismo** (ADR 0026, punto 10).
