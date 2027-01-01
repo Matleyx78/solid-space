@@ -449,6 +449,37 @@ TEST_P(AnyBoundaryRule2, AFarFirstMeetingLeavesTheEndFree) {
     EXPECT_EQ(leftFree(rule(fromSpline)), (Ends{0, 1, 2, 3}));
 }
 
+TEST_P(AnyBoundaryRule2, AFarFirstMeetingOfSmallMagnitudeLeavesTheEndFree) {
+    // The small curve crosses y = 0 at a, hundreds of times its own tolerance
+    // from the end; the tall segment at b, within its own one, which is 2^10
+    // times as large. The small curve is met first, so the end stays free. The
+    // three points are farther apart than delta of the tall one, wide / 4.
+    const double tall = eps() / robust::kRelativeTolerance * 0x1p10;
+    const double wide = policy().epsilon(tall);
+    const double a = 0.3125 * wide;
+    const double b = 0.875 * wide;
+    ASSERT_GT(a, 100 * eps());
+    const Segment wall = segment({b, -tall}, {b, tall});
+    const std::vector<AnyCurve> rays{segment({-1, 0}, {0, 0}), polyline({{-1, 0}, {0, 0}})};
+    const std::vector<AnyCurve> small{Ellipse{at(1 + a, 0), {1, 0}, 0.5, 0, kFullTurn},
+                                      polyline({{a, -1}, {a, 1}})};
+    for (std::size_t r = 0; r < rays.size(); ++r) {
+        const std::string where = "ray " + std::to_string(r);
+        const auto alone = rule({rays[r], wall});
+        EXPECT_FALSE(alone.leftFree(1)) << where;
+        expectNear(movedEnd(alone, 1).point, {b, 0}, where);
+        for (const AnyCurve& first : small) {
+            const auto found = rule({rays[r], first, wall});
+            EXPECT_TRUE(found.leftFree(1)) << where;
+            EXPECT_TRUE(found.extensions.empty()) << where;
+            EXPECT_TRUE(rule({wall, first, rays[r]}).leftFree(5)) << where;
+        }
+    }
+    // A small plain curve in front of a wide spline, from a spline.
+    const auto plain = rule({rays[1], segment({a, -1}, {a, 1}), polyline({{b, -tall}, {b, tall}})});
+    EXPECT_TRUE(plain.leftFree(1));
+}
+
 TEST_P(AnyBoundaryRule2, AFlatEllipseComesBackNearItsEnd) {
     // Semi-axes 4 and b = epsilon / 3: the arc ends at (0, b), and the rest of
     // the ellipse turns at (-4, 0) and comes back at (0, -b). The spline crosses
@@ -638,6 +669,43 @@ TEST(AnyBoundaryRulePlain, TheSameRuleWithAndWithoutAFarCurve) {
     // The drawings do reach steps 2 and 3.
     EXPECT_GT(links, 100U);
     EXPECT_GT(moves, 10U);
+}
+
+TEST(AnyBoundaryRuleBorder, ARayCutAtTheBorderStillMeetsItsOwnSpline) {
+    // The end side runs along +x up to e, 333 before the border, and the first
+    // side stands 160 beyond it: epsilon is 1000, so the ray is cut at the border,
+    // at the parameter 4.333, whose double is a little beyond it.
+    const auto policy = TolerancePolicy::forUnit(1e-12).value();
+    const double e = robust::kMaxCoordinate - 333;
+    ASSERT_GT(policy.epsilon(e), 333.0);
+    const Spline hook{1,
+                      {0, 0, 1, 2, 3, 4, 4},
+                      {{e + 160, -1000}, {e + 160, 1000}, {e - 1000, 1000}, {e - 1000, 0}, {e, 0}},
+                      {}};
+    const double delta = 2 * kRelativeSplineBand * robust::kMaxCoordinate;
+    const auto expectRay = [&](const Spline& spline, std::size_t end, double sign, bool swapped) {
+        const std::string where = "end " + std::to_string(end) + " sign " + std::to_string(sign) +
+                                  (swapped ? " along y" : " along x");
+        const auto found = applyAnyRule(std::vector<AnyCurve>{spline}, policy);
+        EXPECT_FALSE(found.leftFree(end)) << where;
+        EXPECT_TRUE(found.leftFree(1 - end)) << where;
+        EXPECT_TRUE(touches(found, end, 0)) << where;
+        const Point2 to = movedEnd(found, end).point;
+        EXPECT_NEAR(swapped ? to.y : to.x, sign * (e + 160), delta) << where;
+        EXPECT_NEAR(swapped ? to.x : to.y, 0.0, delta) << where;
+    };
+    // At the four borders, from the end and, run backward, from the start.
+    for (const bool swapped : {false, true}) {
+        for (const double sign : {1.0, -1.0}) {
+            Spline turned = hook;
+            for (Point2& p : turned.controlPoints) {
+                p = swapped ? Point2{p.y, sign * p.x} : Point2{sign * p.x, p.y};
+            }
+            expectRay(turned, 1, sign, swapped);
+            std::ranges::reverse(turned.controlPoints);
+            expectRay(turned, 0, sign, swapped);
+        }
+    }
 }
 
 TEST(AnyBoundaryRulePlain, AThousandCurvesTakeTheTimeOfAClick) {

@@ -15,9 +15,13 @@
 // its end e, so where no curve passes near e there is nothing to do, whatever
 // the curves farther along the extension: most ends stop at this test, already
 // made in step 1 (compareWith()). Otherwise a curve met before P changes the
-// answer even far from e, since a flat ellipse, or a circle as small as
-// epsilon, comes back near e from the other side: every curve near the carrier
-// is read.
+// answer even beyond its own epsilon, which may be much smaller than the one of
+// P. On a straight extension such a curve is not farther than P, so the search
+// goes as far as the widest window() of the curves near e (reachOf()), for all
+// the curves alike; the epsilon of the first point found is read only then
+// (settle()). On a circle or an ellipse it may be anywhere, since a flat ellipse,
+// or a circle as small as epsilon, comes back near e from the other side: every
+// curve near the carrier is read.
 //
 // The errors. A common point of intersectPair() is within delta of the exact
 // one. The ray of a spline is taken as the Segment from its rounded end e to a
@@ -264,6 +268,30 @@ std::optional<Ray> rayOf(const SplineMeaning& spline, bool atStart, double run) 
     const exact::Interval speed = lengthOf(end.velocity);
     const bool known = exact::isKnown(speed) && speed.centre > 0.0;
     return Ray{{from, to}, known ? (atStart ? -1.0 : 1.0) / speed.centre : 0.0};
+}
+
+// The parameter of the far end of a ray, or the last double toward the end `u`
+// of the spline whose point is within the domain: a ray cut at the border ends
+// on it, and the roundings of its parameter, and of the end itself, may cross
+// it. What is lost is below a few roundings of the coordinates. `u` when no
+// double in between is within the domain.
+double withinBorder(const SplineMeaning& spline, double u, double far) {
+    if (!checkParameter(spline, far, 0)) {
+        return far;
+    }
+    // Each step halves the doubt: these reach the doubles next to each other
+    // wherever the border is not nearer to the end than a rounding.
+    constexpr int kSteps = 64;
+    double inside = u;
+    double outside = far;
+    for (int step = 0; step < kSteps; ++step) {
+        const double middle = inside + (0.5 * (outside - inside));
+        if (middle == inside || middle == outside) {
+            break;
+        }
+        (checkParameter(spline, middle, 0) ? outside : inside) = middle;
+    }
+    return inside;
 }
 
 // Boxes that together contain a spline: on a monotone stretch the curve between
@@ -612,6 +640,27 @@ private:
         return overlaps(around, m_rule.curves[j].box);
     }
 
+    // How far from an end a straight extension is looked at: the widest window
+    // of the curves near it. P, whose tolerance reaches the end, is not farther.
+    [[nodiscard]] double reachOf(std::size_t end) const {
+        double reach = 0.0;
+        for (std::size_t j = 0; j < m_rule.curves.size(); ++j) {
+            if (j != end / 2 && nearEnd(end, j)) {
+                reach = std::max(reach, window(end, j));
+            }
+        }
+        return reach;
+    }
+
+    // True when the curve j may pass within `reach` of an end that is not on
+    // it, whatever its own tolerance. A curve that is not near the end is beyond
+    // its own window.
+    [[nodiscard]] bool withinReach(std::size_t end, std::size_t j, double reach) const {
+        return nearEnd(end, j) ||
+               (window(end, j) < reach &&
+                overlaps(grown(boxAt(m_rule.endPoint(end)), reach), m_rule.curves[j].box));
+    }
+
     // Step 3 on the carrier: a line, a circle or an ellipse.
     void extendCarrier(std::size_t end) {
         const std::size_t k = end / 2;
@@ -622,14 +671,15 @@ private:
             byRule = m_base.moved[2 * m_piece[k] + end % 2];
         }
         const Box carrier = curve.plain ? curve.box : carrierBox(std::get<Ellipse>(curve.curve));
-        const auto crosses = [&](std::size_t j) {
-            return straight ? nearEnd(end, j)
-                            : overlaps(grown(carrier, band(k, j, {})), m_rule.curves[j].box);
-        };
         // Only a curve near the end can be P; where applyRule() found P, one
         // met before it can take its place.
-        const bool matters =
-            !curvesNear(end).empty() || (byRule && std::ranges::any_of(m_new, crosses));
+        const bool nearNew = !curvesNear(end).empty();
+        const double reach = straight && (nearNew || byRule) ? reachOf(end) : 0.0;
+        const auto crosses = [&](std::size_t j) {
+            return straight ? withinReach(end, j, reach)
+                            : overlaps(grown(carrier, band(k, j, {})), m_rule.curves[j].box);
+        };
+        const bool matters = nearNew || (byRule && std::ranges::any_of(m_new, crosses));
         Findings found;
         for (std::size_t j = 0; j < m_rule.curves.size() && matters; ++j) {
             if (j != k && crosses(j)) {
@@ -696,12 +746,9 @@ private:
         const std::size_t k = end / 2;
         const bool atStart = end % 2 == 0;
         const SplineMeaning& spline = *m_rule.curves[k].spline;
-        double tolerance = epsilon(k, k);
-        const auto others = curvesNear(end);
-        for (const std::size_t j : others) {
-            tolerance = std::max(tolerance, epsilon(k, j));
-        }
-        const auto ray = rayOf(spline, atStart, kWindowFactor * tolerance);
+        // The spline itself may be met within its own tolerance.
+        const double reach = std::max(kWindowFactor * epsilon(k, k), reachOf(end));
+        const auto ray = rayOf(spline, atStart, reach);
         if (!ray) {
             return;
         }
@@ -719,7 +766,10 @@ private:
             const Location location = atStart ? Location::beforeStart : Location::afterEnd;
             found.beyond.push_back({j, run, p, {location, parameter}, std::nullopt, false});
         };
-        for (const std::size_t j : others) {
+        for (std::size_t j = 0; j < m_rule.curves.size(); ++j) {
+            if (j == k || !withinReach(end, j, reach)) {
+                continue;
+            }
             const auto pair = intersectPair(ray->segment, Extension::none, m_rule.curves[j].curve,
                                             Extension::none);
             assert(pair.hasValue() && "a ray within the domain and a curve of step 1");
@@ -733,13 +783,12 @@ private:
         }
         // The spline itself (spline_self.hpp, SelfRays), unless the doubles
         // cannot hold the parameters of the ray (#337).
-        const double far = parameterAt(ray->segment.end);
+        const double far = withinBorder(spline, u, parameterAt(ray->segment.end));
         const auto onRay = [&](double at) {
             return atStart ? at < u : at > u;
         };
         const Box box = boxHull(boxAt(ray->segment.start), boxAt(ray->segment.end));
-        if (nearAnother(m_traces[k], box, atStart) && onRay(far) &&
-            !checkParameter(spline, far, 0)) {
+        if (nearAnother(m_traces[k], box, atStart) && onRay(far)) {
             SelfRays rays;
             (atStart ? rays.start : rays.end) = far;
             const auto addAt = [&](double at) {
