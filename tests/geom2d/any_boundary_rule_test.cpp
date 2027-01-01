@@ -708,6 +708,78 @@ TEST(AnyBoundaryRuleBorder, ARayCutAtTheBorderStillMeetsItsOwnSpline) {
     }
 }
 
+// A spline turned around the origin by quarters, which keep the doubles.
+Spline quarterTurned(Spline spline, int quarters) {
+    for (Point2& p : spline.controlPoints) {
+        for (int i = 0; i < quarters; ++i) {
+            p = Point2{-p.y, p.x};
+        }
+    }
+    return spline;
+}
+
+// A far wall enlarges the window of the search of step 3, not the band of a
+// meeting before it (any_region.hpp, "Bands"; #506). The waves below cross the
+// ray of an open spline by 4e-12: seventy times their delta, but about a tenth of
+// the one of a ray as long as the window, 600. In four directions.
+class AnyBoundaryRuleWideWindow : public testing::TestWithParam<int> {
+protected:
+    static constexpr double kHeight = 4e-12;
+    static constexpr double kTall = 0x1.ep49;
+
+    [[nodiscard]] static TolerancePolicy policy() {
+        return TolerancePolicy::forUnit(1000.0).value();
+    }
+
+    // The wall at x = 220, as a segment and as a spline.
+    [[nodiscard]] static std::vector<AnyCurve> walls() {
+        const Spline wall =
+            quarterTurned({1, {0, 0, 1, 1}, {{220, -kTall}, {220, kTall}}, {}}, GetParam());
+        return {Segment{wall.controlPoints[0], wall.controlPoints[1]}, wall};
+    }
+};
+
+TEST_P(AnyBoundaryRuleWideWindow, AShallowSplineIsStillMetFirst) {
+    // The parabola crosses the ray at 0.5 -+ sqrt(1/32), the polyline at 0.375
+    // and 0.625: much beyond their epsilon, so the end stays free.
+    const std::vector<Spline> waves{
+        {2, {0, 0, 0, 1, 1, 1}, {{0.25, kHeight}, {0.5, -3 * kHeight}, {0.75, kHeight}}, {}},
+        {1, {0, 0, 1, 2, 2}, {{0.25, kHeight}, {0.5, -kHeight}, {0.75, kHeight}}, {}}};
+    // The ray leaves from the end 1 and, run backward, from the end 0.
+    const std::vector<Spline> sides{{1, {0, 0, 1, 1}, {{0, 0}, {-1, 0}}, {}},
+                                    {1, {0, 0, 1, 1}, {{-1, 0}, {0, 0}}, {}}};
+    ASSERT_GT(policy().epsilon(kTall), 220.0);
+    for (const AnyCurve& wall : walls()) {
+        for (std::size_t end = 0; end < sides.size(); ++end) {
+            const Spline side = quarterTurned(sides[end], GetParam());
+            const auto alone = applyAnyRule(std::vector<AnyCurve>{side, wall}, policy());
+            EXPECT_TRUE(alone.moved[end].has_value()) << end;
+            for (const Spline& wave : waves) {
+                const Spline first = quarterTurned(wave, GetParam());
+                const auto found = applyAnyRule(std::vector<AnyCurve>{side, first, wall}, policy());
+                EXPECT_TRUE(found.leftFree(end)) << end << " degree " << wave.degree;
+                const auto last = applyAnyRule(std::vector<AnyCurve>{wall, first, side}, policy());
+                EXPECT_TRUE(last.leftFree(4 + end)) << end << " degree " << wave.degree;
+            }
+        }
+    }
+}
+
+TEST_P(AnyBoundaryRuleWideWindow, AShallowPartOfTheSplineItselfIsStillMetFirst) {
+    // The spline starts with the wave and goes around to its end side.
+    const Spline spline = quarterTurned(
+        {1,
+         {0, 0, 1, 2, 3, 4, 5, 6, 6},
+         {{0.25, kHeight}, {0.5, -kHeight}, {0.75, kHeight}, {0.75, 1}, {-1, 1}, {-1, 0}, {0, 0}},
+         {}},
+        GetParam());
+    for (const AnyCurve& wall : walls()) {
+        EXPECT_TRUE(applyAnyRule(std::vector<AnyCurve>{spline, wall}, policy()).leftFree(1));
+    }
+}
+
+INSTANTIATE_TEST_SUITE_P(Quarters, AnyBoundaryRuleWideWindow, testing::Values(0, 1, 2, 3));
+
 TEST(AnyBoundaryRulePlain, AThousandCurvesTakeTheTimeOfAClick) {
     // 2 300 segments of a grid and 100 curves among them: ellipses and wavy
     // splines, closed and open.

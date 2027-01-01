@@ -24,10 +24,17 @@
 // curve near the carrier is read.
 //
 // The errors. A common point of intersectPair() is within delta of the exact
-// one. The ray of a spline is taken as the Segment from its rounded end e to a
-// point at a distance of 2 epsilon >= 2^-41 M, rounded by at most 2^-53 M per
-// coordinate: the points of the ray within epsilon of e move by less than that
-// rounding, far below delta = 2^-44 M.
+// one. The ray of a spline is taken as a Segment from its rounded end e, whose
+// other end is rounded by at most 2^-53 of its own coordinates: a point of the
+// ray moves by about 2^-53 of the coordinates of e and of its own, far below
+// delta.
+//
+// The band of a ray. The window a ray is looked at in may be much larger than the
+// curves near e, and intersectPair() reads delta from the two curves given to it.
+// Against another spline the ray is therefore cut where it leaves the box of that
+// spline (rayOf()): it does not meet it beyond, and delta is then the one of the
+// two splines, whatever the window. Against the other curves a Segment is
+// exact, and splineSelf() keeps the band of its own rays local.
 
 #include "any_boundary_rule.hpp"
 
@@ -239,8 +246,13 @@ struct Ray {
     double pace = 0.0;
 };
 
-// The ray up to `run` or to the border of the domain; nothing without room.
-std::optional<Ray> rayOf(const SplineMeaning& spline, bool atStart, double run) {
+constexpr Box kDomain{-robust::kMaxCoordinate, -robust::kMaxCoordinate, robust::kMaxCoordinate,
+                      robust::kMaxCoordinate};
+
+// The ray up to `run`, or to where it leaves for good a box or the domain;
+// nothing without room. No coordinate of its far end is beyond those of its
+// start and of the box.
+std::optional<Ray> rayOf(const SplineMeaning& spline, bool atStart, double run, const Box& box) {
     const SplineEnd& end = atStart ? spline.start : spline.end;
     const ExactVector& velocity = end.velocity.rational;
     // Scaled by the larger coordinate: a velocity may be beyond the range of
@@ -252,11 +264,15 @@ std::optional<Ray> rayOf(const SplineMeaning& spline, bool atStart, double run) 
     const double vy = quotientToDouble(velocity.y, large);
     const double outward = (atStart ? -1.0 : 1.0) / length(vx, vy);
     const Point2 from = end.rounded;
-    const auto room = [](double at, double along) {
-        return std::max(robust::kMaxCoordinate - (along > 0.0 ? at : -at), 0.0) / std::fabs(along);
+    const auto cut = [&](double at, double along, double lowest, double highest) {
+        if (along != 0.0) {
+            const double room = along > 0.0 ? highest - at : at - lowest;
+            run = std::min(run, std::max(room, 0.0) / std::fabs(along));
+        }
     };
-    for (const auto& [at, along] : {std::pair{from.x, vx * outward}, {from.y, vy * outward}}) {
-        run = along == 0.0 ? run : std::min(run, room(at, along));
+    for (const Box& limits : {box, kDomain}) {
+        cut(from.x, vx * outward, limits.minX, limits.maxX);
+        cut(from.y, vy * outward, limits.minY, limits.maxY);
     }
     const auto inside = [](double value) {
         return std::clamp(value, -robust::kMaxCoordinate, robust::kMaxCoordinate);
@@ -748,7 +764,7 @@ private:
         const SplineMeaning& spline = *m_rule.curves[k].spline;
         // The spline itself may be met within its own tolerance.
         const double reach = std::max(kWindowFactor * epsilon(k, k), reachOf(end));
-        const auto ray = rayOf(spline, atStart, reach);
+        const auto ray = rayOf(spline, atStart, reach, kDomain);
         if (!ray) {
             return;
         }
@@ -770,8 +786,16 @@ private:
             if (j == k || !withinReach(end, j, reach)) {
                 continue;
             }
-            const auto pair = intersectPair(ray->segment, Extension::none, m_rule.curves[j].curve,
-                                            Extension::none);
+            // Grown by delta, so that the cut is not an end near the other spline.
+            const AnyRuleCurve& other = m_rule.curves[j];
+            const auto part = other.spline ? rayOf(spline, atStart, reach,
+                                                   grown(other.box, band(k, j, ray->segment.start)))
+                                           : ray;
+            if (!part) {
+                continue;
+            }
+            const auto pair =
+                intersectPair(part->segment, Extension::none, other.curve, Extension::none);
             assert(pair.hasValue() && "a ray within the domain and a curve of step 1");
             for (const AnyIntersectionPoint& at : pair.value().intersections.points) {
                 add(j, at.point, parameterAt(at.point));
