@@ -150,21 +150,19 @@ il dato che la riporterebbe nel piano.
 ## Come si lavora
 
 Con lo stesso metodo di Tecnigrafo, ma in un progetto che vive anche da solo: il
-progetto avanza per **tappe**, al più una aperta per linea, ciascuna nata dalle
-richieste di una tappa di Tecnigrafo e divisa in **pacchetti di lavoro**; le scelte di
-struttura si scrivono in **ADR** ([docs/adr/](docs/adr/)); un lavoro è finito quando i test confermano i
-casi di verifica scritti prima. Il responsabile del progetto ha l'ultima parola
-([GOVERNANCE.md](GOVERNANCE.md)).
+progetto avanza per **tappe**, al più una in lavoro per linea, ciascuna nata dalle
+richieste di una tappa di Tecnigrafo e divisa in **pacchetti di lavoro**; le scelte
+di struttura si scrivono in **ADR** ([docs/adr/](docs/adr/)); un lavoro è finito
+quando i test confermano i casi di verifica scritti prima. Il responsabile del
+progetto ha l'ultima parola ([GOVERNANCE.md](GOVERNANCE.md)).
 
 Tappe chiuse: 0.1, le fondamenta ([note di rilascio](docs/rilasci/0.1.md),
-`v0.1.0`); 0.2, la geometria del piano per la tappa 0.7 di Tecnigrafo
-([note di rilascio](docs/rilasci/0.2.md), `v0.2.0`); 0.3, regioni, ellisse e
-funzioni elementari per la tappa 0.8 di Tecnigrafo
-([note di rilascio](docs/rilasci/0.3.md), `v0.3.0`). In chiusura: 0.4, spline
-e curve libere per la tappa 0.8.2 di Tecnigrafo
-([note di rilascio](docs/rilasci/0.4.md), `v0.4.0` prevista), con tutti i
-pacchetti uniti e le prove del responsabile da fare. Lo stato di ogni tappa è
-nella tabella di [docs/ROADMAP.md](docs/ROADMAP.md).
+`v0.1.0`); 0.2, la geometria del piano per la tappa 0.7 di Tecnigrafo ([note di
+rilascio](docs/rilasci/0.2.md), `v0.2.0`); 0.3, regioni, ellisse e funzioni
+elementari per la tappa 0.8 di Tecnigrafo ([note di rilascio](docs/rilasci/0.3.md),
+`v0.3.0`); 0.4, spline e curve libere per la tappa 0.8.2 di Tecnigrafo ([note di
+rilascio](docs/rilasci/0.4.md), `v0.4.0`). Lo stato di ogni tappa è nella tabella di
+[docs/ROADMAP.md](docs/ROADMAP.md).
 
 Come contribuire: [CONTRIBUTING.md](CONTRIBUTING.md). Persone e assistenti IA
 lavorano con le stesse regole: per gli agenti sono in [AGENTS.md](AGENTS.md), lo

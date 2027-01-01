@@ -7,8 +7,8 @@ come soddisfarlo. A ogni tappa di Tecnigrafo che chiede qualcosa corrisponde una
 sola tappa di solid-space, che raccoglie tutte le sue richieste («solid-space 0.2
 per Tecnigrafo 0.7»). Non ci sono tappe pianificate in anticipo. Ogni tappa ha un
 obiettivo, confini precisi e criteri di chiusura verificabili. Le tappe si
-percorrono per **linee**, e in ogni linea ne è aperta al più una
-([ADR 0028](adr/0028-linee.md)).
+percorrono per **linee**, e in ogni linea ne è aperta al più una, salvo una tappa
+finita che aspetta solo la chiusura ([ADR 0028](adr/0028-linee.md)).
 
 Le tappe le definisce e le pubblica il responsabile del progetto. Chi contribuisce
 lavora **solo** sui pacchetti di una tappa aperta.
@@ -53,10 +53,11 @@ e non indicano un componente.
    [CONTRATTI.md](CONTRATTI.md) e ne chiude i buchi, anche con la tappa in
    preparazione. Tecnigrafo scrive le schede che usano il contratto dopo questa
    revisione.
-5. **Apertura.** Quando le valutazioni sono accettate e la tappa precedente della
-   stessa linea è chiusa, o la linea è libera per
-   l'[ADR 0028](adr/0028-linee.md), punto 3. Da quel momento la tappa avanza
-   insieme a quella di Tecnigrafo.
+5. **Apertura.** Servono sempre due cose: le valutazioni accettate e la linea
+   libera. La linea è libera quando la tappa precedente della stessa linea è chiusa,
+   o per un'eccezione dell'[ADR 0028](adr/0028-linee.md), punto 3. Da quel momento
+   la tappa avanza insieme a quella di Tecnigrafo; una gemella anticipata comincia
+   prima ([DECISIONI.md](DECISIONI.md), 2026-12-12).
 
 ### Stati
 
@@ -65,9 +66,10 @@ e non indicano un componente.
   si scrive codice, a parte le intestazioni in bozza del contratto e le loro
   correzioni.
 - **Aperta**: la scheda è pubblicata con l'elenco dei pacchetti. È l'unica tappa
-  della sua linea su cui si lavora. La tappa di Tecnigrafo a cui corrisponde è
-  aperta nello stesso tempo, salvo una gemella anticipata
-  ([ADR 0028](adr/0028-linee.md), punto 3).
+  della sua linea su cui si lavora: se la linea si è liberata prima della chiusura,
+  quella finita resta aperta in attesa, e se ne correggono solo gli errori. La tappa
+  di Tecnigrafo a cui corrisponde è aperta nello stesso tempo, salvo una gemella
+  anticipata ([ADR 0028](adr/0028-linee.md), punto 3).
 - **Chiusa**: tutti i criteri sono verificati. Il documento della tappa diventa
   storia e non si modifica.
 

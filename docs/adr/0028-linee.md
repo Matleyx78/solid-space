@@ -9,7 +9,9 @@
 
 L'ADR 0007, punto 12, ammette una sola tappa aperta per progetto. Finché vale, con
 la 0.5 aperta non possono partire né la tappa che porta la base 3D, sulla linea L4,
-né il risolutore dei vincoli, sulla L2.
+né il risolutore dei vincoli, sulla L2. Il percorso deciso in Tecnigrafo il
+2026-12-31 («tecnimech: percorso, decisioni e prove») mette invece per prima una
+fetta sottile ma completa del 3D, con il risolutore in parallelo.
 
 Il 2026-12-29 il responsabile ha diviso il lavoro dei due progetti in sei
 **linee**, da L1 a L6: una linea è una fila di tappe che si seguono, e linee diverse
@@ -23,7 +25,9 @@ La seconda decisione chiede prima un ADR di solid-space: è questo.
 
 ## Decisione
 
-1. **Una tappa aperta per linea**, non più una per progetto. Due tappe aperte
+1. **Una tappa aperta per linea**, non più una per progetto. Il limite vale per la
+   tappa **in lavoro**: quando la linea si libera prima della chiusura (punto 3), la
+   tappa finita resta aperta, in attesa, accanto a quella nuova. Due tappe aperte
    insieme possono avere file in comune solo se il piano della seconda li elenca e
    lega con «Dipende da» i pacchetti che li modificano, così non sono mai in lavoro
    nello stesso momento. Nei documenti dove si aggiungono solo righe basta
@@ -43,10 +47,11 @@ La seconda decisione chiede prima un ADR di solid-space: è questo.
        verde;
      - mancano solo le verifiche in Tecnigrafo, le prove manuali e il rilascio;
      - il responsabile lo scrive nella issue «Linee».
-4. **Gli errori della tappa in attesa** passano davanti ai pacchetti di quella
-   nuova. Il codice nuovo entra in `main` prima del rilascio vecchio: resta dietro
-   un'opzione che Tecnigrafo tiene spenta, e Tecnigrafo continua a configurarsi e a
-   compilarsi senza scaricare dipendenze nuove.
+4. **Dopo una gemella anticipata**, gli errori della tappa in attesa passano davanti
+   ai pacchetti di quella nuova. Il codice nuovo può entrare in `main` prima del
+   rilascio vecchio: resta dietro un'opzione che Tecnigrafo tiene spenta, e
+   Tecnigrafo continua a configurarsi e a compilarsi senza scaricare dipendenze
+   nuove.
 5. **La pausa tra le tappe** ferma solo la linea che chiude.
 6. **Il resto dell'ADR 0007 non cambia:** ogni tappa nasce dalle richieste di una
    tappa di Tecnigrafo, e ogni pacchetto unito è utilizzabile. Del punto 12 restano
@@ -65,16 +70,17 @@ La seconda decisione chiede prima un ADR di solid-space: è questo.
 
 ## Conseguenze
 
-- La base 3D può partire con la 0.5 aperta. Il risolutore dei vincoli può partire
-  quando la 0.5 ha finito i suoi pacchetti, senza aspettarne il rilascio.
+- Accettate le loro valutazioni, la base 3D può partire con la 0.5 aperta, e il
+  risolutore dei vincoli senza aspettare il rilascio della 0.5, ma solo con tutte e
+  tre le condizioni della gemella anticipata (punto 3).
 - Chi lavora trova più tappe aperte insieme: la tappa di un pacchetto si legge nel
   titolo della sua issue, e la linea nella sua etichetta.
 - Chi apre una tappa confronta il suo piano con quelli delle tappe già aperte, per
   trovare i file in comune.
 - Il tag di una tappa in attesa può contenere codice, spento, della tappa dopo.
 - `SOLID_SPACE_BUILD_KERNEL` ([ADR 0006](0006-build-ci-e-sottomoduli.md), punto 1),
-  che Tecnigrafo tiene spenta, copre già `kernel` e `features`. `solver` oggi non ha
-  un'opzione sua: la porta la tappa che lo realizza.
+  che Tecnigrafo tiene spenta, copre `kernel` e `features` ma non `solver`. Come
+  tenere spento il lavoro sul risolutore (punto 4) lo decide la sua valutazione.
 - Cambiano la [ROADMAP](../ROADMAP.md), [AGENTS.md](../../AGENTS.md), il
   [modello di tappa](../tappe/0000-modello.md) e gli altri documenti che davano per
   scontata una sola tappa aperta.

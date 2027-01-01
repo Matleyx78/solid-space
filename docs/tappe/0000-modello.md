@@ -102,7 +102,8 @@ schede che li toccano.
 
 **File in comune con altre tappe aperte.** Se un'altra tappa è già aperta,
 qui si elencano i file che i due piani toccano, e i pacchetti che li modificano si
-legano con "Dipende da" ([ADR 0028](../adr/0028-linee.md), punto 1).
+legano con "Dipende da". Nei documenti dove si aggiungono solo righe basta aggiornare
+il ramo ([ADR 0028](../adr/0028-linee.md), punto 1).
 
 ## 7. Prova manuale
 
