@@ -13,9 +13,11 @@
 //
 // Why an extension is looked for in two steps. P counts only within epsilon of
 // its end e, so where no curve passes near e there is nothing to do, whatever
-// the curves farther along the extension: most ends stop at this test.
-// Otherwise a curve met before P changes the answer even far from e, since an
-// ellipse and a circle come back: every curve near the carrier is read.
+// the curves farther along the extension: most ends stop at this test, already
+// made in step 1 (compareWith()). Otherwise a curve met before P changes the
+// answer even far from e, since a flat ellipse, or a circle as small as
+// epsilon, comes back near e from the other side: every curve near the carrier
+// is read.
 //
 // The errors. A common point of intersectPair() is within delta of the exact
 // one. The ray of a spline is taken as the Segment from its rounded end e to a
@@ -264,19 +266,56 @@ std::optional<Ray> rayOf(const SplineMeaning& spline, bool atStart, double run) 
     return Ray{{from, to}, known ? (atStart ? -1.0 : 1.0) / speed.centre : 0.0};
 }
 
-// True when a box is near a stretch of a spline other than the one at its start
-// (or at its end), which does not come back to that end.
-bool nearAnother(const SplineMeaning& spline, const Box& box, bool butFirst) {
+// Boxes that together contain a spline: on a monotone stretch the curve between
+// two parameters is in the box of its points there, grown by the sag of
+// spline_self.hpp (below delta). They are much tighter than the box of the
+// whole curve, so most ends never reach nearest().
+struct Trace {
+    /// In order of the parameter, the same number for each monotone stretch.
+    std::vector<Box> boxes;
+    std::size_t parts = 1;
+};
+
+Trace traceOf(const SplineMeaning& spline) {
+    constexpr std::size_t kMostParts = 4;
+    constexpr std::size_t kBoxes = 64;
     const auto stretches = monotoneStretches(spline);
-    const Box wide = grown(box, bandOf(spline.magnitude));
-    const std::size_t own = butFirst ? 0 : stretches.size() - 1;
-    for (std::size_t i = 0; i < stretches.size(); ++i) {
-        const MonotoneStretch& s = stretches[i];
-        if (i != own && overlaps(wide, Box{s.minX, s.minY, s.maxX, s.maxY})) {
-            return true;
+    const std::size_t parts = std::clamp(kBoxes / stretches.size(), std::size_t{1}, kMostParts);
+    std::vector<Box> boxes;
+    for (const MonotoneStretch& stretch : stretches) {
+        Point2 from = roundedPointAt(spline, stretch.from);
+        for (std::size_t i = 1; i <= parts; ++i) {
+            const double share = static_cast<double>(i) / static_cast<double>(parts);
+            const double u =
+                i == parts ? stretch.to : stretch.from + (share * (stretch.to - stretch.from));
+            const Point2 to = roundedPointAt(spline, u);
+            boxes.push_back(grown(boxHull(boxAt(from), boxAt(to)), bandOf(spline.magnitude)));
+            from = to;
         }
     }
-    return false;
+    return {std::move(boxes), parts};
+}
+
+// True when a box is near a stretch of a spline other than the one at its start
+// (or at its end), which does not come back to that end.
+bool nearAnother(const Trace& trace, const Box& box, bool butFirst) {
+    const std::span<const Box> boxes = trace.boxes;
+    const std::size_t others = boxes.size() - trace.parts;
+    return std::ranges::any_of(boxes.subspan(butFirst ? trace.parts : 0, others),
+                               [&](const Box& other) { return overlaps(box, other); });
+}
+
+// A lower bound of the distance of a point from a whole ellipse, but for a few
+// roundings of the coordinates: the affine map that takes the ellipse to the
+// circle of its minor semi-axis lengthens nothing.
+double apartFrom(const Ellipse& ellipse, Point2 p) {
+    const double major = length(ellipse.majorAxis.x, ellipse.majorAxis.y);
+    const double ux = ellipse.majorAxis.x / major;
+    const double uy = ellipse.majorAxis.y / major;
+    const double dx = p.x - ellipse.center.x;
+    const double dy = p.y - ellipse.center.y;
+    const double along = ellipse.ratio * ((dx * ux) + (dy * uy));
+    return std::fabs(length(along, (dy * ux) - (dx * uy)) - (ellipse.ratio * major));
 }
 
 // Steps 1, 2 and 3, in order.
@@ -404,17 +443,40 @@ private:
         touch(end, curve);
     }
 
-    // True when the end is a common point with the curve j, one of the two
-    // curves being an ellipse or a spline.
-    [[nodiscard]] bool isOn(std::size_t end, std::size_t j) const {
+    // Beyond this distance from an end, a curve is not within the tolerance.
+    [[nodiscard]] double window(std::size_t end, std::size_t j) const {
+        return kWindowFactor * (epsilon(end / 2, j) + band(end / 2, j, m_rule.endPoint(end)));
+    }
+
+    // Whether the end is a common point with the curve j, one of the two curves
+    // being an ellipse or a spline; if not, whether the curve passes near it.
+    void compareWith(std::size_t end, std::size_t j) {
+        const AnyRuleCurve& curve = m_rule.curves[j];
         const Point2 p = m_rule.endPoint(end);
-        const double delta = band(end / 2, j, p);
-        if (!overlaps(grown(m_rule.curves[j].box, delta), boxAt(p))) {
-            return false;
+        if (!overlaps(grown(curve.box, m_widest), boxAt(p))) {
+            return;
         }
-        const Nearest found = nearestOn(m_rule.curves[j], p);
-        return found.distance <= kContactFraction * delta &&
-               (!found.end || samePoints(*found.end, p));
+        // The common case of curves drawn end to end, where nearest() is slow.
+        if (samePoints(p, curve.start) || samePoints(p, curve.end)) {
+            settleOn(end, j);
+            return;
+        }
+        const double most = window(end, j);
+        const Box around = grown(boxAt(p), most);
+        const auto* ellipse = std::get_if<Ellipse>(&curve.curve);
+        if ((ellipse != nullptr && apartFrom(*ellipse, p) > most) ||
+            (curve.spline && std::ranges::none_of(m_traces[j].boxes, [&](const Box& box) {
+                 return overlaps(around, box);
+             }))) {
+            return;
+        }
+        const Nearest found = nearestOn(curve, p);
+        if (found.distance <= kContactFraction * band(end / 2, j, p) &&
+            (!found.end || samePoints(*found.end, p))) {
+            settleOn(end, j);
+        } else if (found.distance <= most) {
+            m_near.emplace(end, j);
+        }
     }
 
     void findFreeEnds() {
@@ -422,9 +484,15 @@ private:
         m_rule.freeEnd.assign(2 * count, false);
         m_rule.linked.assign(2 * count, false);
         m_rule.moved.assign(2 * count, std::nullopt);
+        m_traces.resize(count);
+        m_widest = kWindowFactor *
+                   (m_policy.epsilon(m_rule.largestMagnitude) + bandOf(m_rule.largestMagnitude));
         for (std::size_t j = 0; j < count; ++j) {
             if (m_rule.curves[j].isNew()) {
                 m_new.push_back(j);
+            }
+            if (m_rule.curves[j].spline) {
+                m_traces[j] = traceOf(*m_rule.curves[j].spline);
             }
         }
         for (std::size_t end = 0; end < 2 * count; ++end) {
@@ -438,8 +506,8 @@ private:
             const std::size_t others = curve.isNew() ? count : m_new.size();
             for (std::size_t i = 0; i < others; ++i) {
                 const std::size_t j = curve.isNew() ? i : m_new[i];
-                if (j != k && isOn(end, j)) {
-                    settleOn(end, j);
+                if (j != k) {
+                    compareWith(end, j);
                 }
             }
         }
@@ -455,8 +523,8 @@ private:
     void findSelfContacts(std::size_t k) {
         const AnyRuleCurve& curve = m_rule.curves[k];
         const SplineMeaning& spline = *curve.spline;
-        if (!nearAnother(spline, boxAt(curve.start), true) &&
-            !nearAnother(spline, boxAt(curve.end), false)) {
+        if (!nearAnother(m_traces[k], boxAt(curve.start), true) &&
+            !nearAnother(m_traces[k], boxAt(curve.end), false)) {
             return;
         }
         const SplineSelf self = splineSelf(spline);
@@ -493,18 +561,18 @@ private:
         std::stable_sort(ends.begin(), ends.end(), [&](std::size_t a, std::size_t b) {
             return before(a, m_rule.endPoint(b).x);
         });
-        const double window = kWindowFactor * m_policy.epsilon(m_rule.largestMagnitude);
         std::set<std::pair<std::size_t, std::size_t>> pairs;
         for (const std::size_t e : ends) {
             if (!m_rule.freeEnd[e]) {
                 continue;
             }
             const Point2 here = m_rule.endPoint(e);
-            for (auto it = std::lower_bound(ends.begin(), ends.end(), here.x - window, before);
-                 it != ends.end() && m_rule.endPoint(*it).x <= here.x + window; ++it) {
+            for (auto it = std::lower_bound(ends.begin(), ends.end(), here.x - m_widest, before);
+                 it != ends.end() && m_rule.endPoint(*it).x <= here.x + m_widest; ++it) {
                 const std::size_t f = *it;
                 const Point2 there = m_rule.endPoint(f);
-                const bool may = f / 2 != e / 2 || isCurved(e / 2);
+                const bool may =
+                    std::fabs(there.y - here.y) <= m_widest && (f / 2 != e / 2 || isCurved(e / 2));
                 if (may && !samePoints(here, there) && within(here, there, epsilon(e / 2, f / 2))) {
                     pairs.emplace(std::min(e, f), std::max(e, f));
                 }
@@ -525,11 +593,23 @@ private:
             });
     }
 
-    // True when the curve j passes within the tolerance of an end.
+    // The curves that compareWith() found near an end, by index.
+    [[nodiscard]] std::vector<std::size_t> curvesNear(std::size_t end) const {
+        std::vector<std::size_t> curves;
+        for (auto it = m_near.lower_bound({end, 0}); it != m_near.end() && it->first == end; ++it) {
+            curves.push_back(it->second);
+        }
+        return curves;
+    }
+
+    // True when the curve j may pass within the tolerance of an end that is not
+    // on it.
     [[nodiscard]] bool nearEnd(std::size_t end, std::size_t j) const {
-        const Point2 p = m_rule.endPoint(end);
-        const double window = kWindowFactor * (epsilon(end / 2, j) + band(end / 2, j, p));
-        return overlaps(grown(boxAt(p), window), m_rule.curves[j].box);
+        if (m_rule.curves[end / 2].isNew() || m_rule.curves[j].isNew()) {
+            return m_near.contains({end, j});
+        }
+        const Box around = grown(boxAt(m_rule.endPoint(end)), window(end, j));
+        return overlaps(around, m_rule.curves[j].box);
     }
 
     // Step 3 on the carrier: a line, a circle or an ellipse.
@@ -548,11 +628,8 @@ private:
         };
         // Only a curve near the end can be P; where applyRule() found P, one
         // met before it can take its place.
-        bool matters = false;
-        for (std::size_t j = 0; j < m_rule.curves.size() && !matters; ++j) {
-            matters = j != k && (curve.isNew() || m_rule.curves[j].isNew()) &&
-                      (nearEnd(end, j) || (byRule && crosses(j)));
-        }
+        const bool matters =
+            !curvesNear(end).empty() || (byRule && std::ranges::any_of(m_new, crosses));
         Findings found;
         for (std::size_t j = 0; j < m_rule.curves.size() && matters; ++j) {
             if (j != k && crosses(j)) {
@@ -619,12 +696,9 @@ private:
         const bool atStart = end % 2 == 0;
         const SplineMeaning& spline = *m_rule.curves[k].spline;
         double tolerance = epsilon(k, k);
-        std::vector<std::size_t> others;
-        for (std::size_t j = 0; j < m_rule.curves.size(); ++j) {
-            if (j != k && nearEnd(end, j)) {
-                others.push_back(j);
-                tolerance = std::max(tolerance, epsilon(k, j));
-            }
+        const auto others = curvesNear(end);
+        for (const std::size_t j : others) {
+            tolerance = std::max(tolerance, epsilon(k, j));
         }
         const auto ray = rayOf(spline, atStart, kWindowFactor * tolerance);
         if (!ray) {
@@ -663,7 +737,8 @@ private:
             return atStart ? at < u : at > u;
         };
         const Box box = boxHull(boxAt(ray->segment.start), boxAt(ray->segment.end));
-        if (onRay(far) && !checkParameter(spline, far, 0) && nearAnother(spline, box, atStart)) {
+        if (nearAnother(m_traces[k], box, atStart) && onRay(far) &&
+            !checkParameter(spline, far, 0)) {
             SelfRays rays;
             (atStart ? rays.start : rays.end) = far;
             const auto addAt = [&](double at) {
@@ -798,7 +873,13 @@ private:
     std::vector<std::size_t> m_piece;
     // The ellipses and the splines, by index in the rule.
     std::vector<std::size_t> m_new;
+    // The boxes of traceOf(), by index in the rule.
+    std::vector<Trace> m_traces;
+    // No window() is larger.
+    double m_widest = 0.0;
+    // Pairs (end, curve): the curves an end is on, and those that only pass near.
     std::set<std::pair<std::size_t, std::size_t>> m_contacts;
+    std::set<std::pair<std::size_t, std::size_t>> m_near;
 };
 
 }  // namespace
