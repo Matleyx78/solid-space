@@ -23,9 +23,9 @@ assegnate (file `.github/CODEOWNERS`). Il responsabile può revocare la nomina.
 
 1. **Una sola visione.** Le funzioni nascono dalla roadmap, non dalle preferenze di
    chi le scrive. Una buona idea fuori dalla roadmap si propone, non si implementa.
-2. **Prima il progetto, poi il codice.** Il progetto avanza per tappe, una alla
-   volta ([docs/ROADMAP.md](docs/ROADMAP.md)). Le tappe e i loro pacchetti di lavoro
-   li scrive e li pubblica il responsabile; le scelte architetturali si scrivono in
+2. **Prima il progetto, poi il codice.** Il progetto avanza per tappe, al più
+   una aperta per linea ([docs/ROADMAP.md](docs/ROADMAP.md)). Le tappe e i loro
+   pacchetti di lavoro li scrive e li pubblica il responsabile; le scelte architetturali si scrivono in
    un ADR (`docs/adr/`).
 3. **Le regole le fanno rispettare gli strumenti.** Formattazione, avvisi del
    compilatore, analisi statica e test girano in CI. Una pull request con la CI
@@ -64,7 +64,7 @@ regole di lavoro, e si compila e si prova senza Tecnigrafo.
   scheda e il piano dettagliato con i pacchetti di lavoro, apre la tappa e la chiude
   quando i criteri sono verificati (regole in [docs/ROADMAP.md](docs/ROADMAP.md)).
   Il piano si può discutere pubblicamente prima dell'apertura.
-- **Lavoro ordinario** (pacchetti della tappa aperta, correzioni, test): issue
+- **Lavoro ordinario** (pacchetti di una tappa aperta, correzioni, test): issue
   assegnata → pull request → revisione → merge
   ([docs/LAVORO-IN-PARALLELO.md](docs/LAVORO-IN-PARALLELO.md)).
 - **Decisioni architetturali** (nuovi componenti, dipendenze, formati di file,

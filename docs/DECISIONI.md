@@ -1374,5 +1374,6 @@ i rimandi ai documenti che cambia.
 
   I punti 2, 3 e 4 diventano ADR con le valutazioni della tappa che porta la base
   3D; fino ad allora nessun codice li attua. Cambiano anche la
-  [ROADMAP](ROADMAP.md), la [VISIONE](VISIONE.md), [AGENTS.md](../AGENTS.md) e
-  [agenti/pacchetto.md](agenti/pacchetto.md).
+  [ROADMAP](ROADMAP.md), la [VISIONE](VISIONE.md), [AGENTS.md](../AGENTS.md), il
+  [modello di tappa](tappe/0000-modello.md), con la linea e i file in comune, e gli
+  altri documenti che davano per scontata una sola tappa aperta.

@@ -15,8 +15,8 @@ issue aperta. Chi fa che cosa:
 
 Leggi, in quest'ordine:
 
-1. [docs/ROADMAP.md](../ROADMAP.md), solo la tabella "Stato": quale tappa è
-   **aperta**.
+1. [docs/ROADMAP.md](../ROADMAP.md), solo la tabella "Stato": quali tappe sono
+   **aperte**.
 2. La **scheda** di una tappa aperta, quella del tuo pacchetto,
    `docs/tappe/X.Y-nome.md`, e il pacchetto che ti è stato assegnato: file,
    interfacce, test e criterio di "fatto".

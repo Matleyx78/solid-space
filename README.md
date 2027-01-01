@@ -150,9 +150,9 @@ il dato che la riporterebbe nel piano.
 ## Come si lavora
 
 Con lo stesso metodo di Tecnigrafo, ma in un progetto che vive anche da solo: il
-progetto avanza per **tappe**, una alla volta, ciascuna nata da una richiesta di
-Tecnigrafo e divisa in **pacchetti di lavoro**; le scelte di struttura si scrivono
-in **ADR** ([docs/adr/](docs/adr/)); un lavoro è finito quando i test confermano i
+progetto avanza per **tappe**, al più una aperta per linea, ciascuna nata dalle
+richieste di una tappa di Tecnigrafo e divisa in **pacchetti di lavoro**; le scelte di
+struttura si scrivono in **ADR** ([docs/adr/](docs/adr/)); un lavoro è finito quando i test confermano i
 casi di verifica scritti prima. Il responsabile del progetto ha l'ultima parola
 ([GOVERNANCE.md](GOVERNANCE.md)).
 

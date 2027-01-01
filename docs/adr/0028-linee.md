@@ -75,5 +75,6 @@ La seconda decisione chiede prima un ADR di solid-space: è questo.
 - `SOLID_SPACE_BUILD_KERNEL` ([ADR 0006](0006-build-ci-e-sottomoduli.md), punto 1),
   che Tecnigrafo tiene spenta, copre già `kernel` e `features`. `solver` oggi non ha
   un'opzione sua: la porta la tappa che lo realizza.
-- Cambiano la [ROADMAP](../ROADMAP.md), [AGENTS.md](../../AGENTS.md) e
-  [pacchetto.md](../agenti/pacchetto.md).
+- Cambiano la [ROADMAP](../ROADMAP.md), [AGENTS.md](../../AGENTS.md), il
+  [modello di tappa](../tappe/0000-modello.md) e gli altri documenti che davano per
+  scontata una sola tappa aperta.

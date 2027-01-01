@@ -81,7 +81,8 @@ realizza intestazioni del contratto, il primo pacchetto è la loro revisione,
 `[X.Y-C]`, da cui dipendono i riferimenti e il lavoro che le toccano
 ([CONTRATTI.md](CONTRATTI.md)). Una
 richiesta che nasce mentre la tappa di Tecnigrafo è in corso entra nella tappa
-aperta, dopo la sua valutazione, con una riga in "Modifiche al piano".
+aperta che le corrisponde, dopo la sua valutazione, con una riga in
+"Modifiche al piano".
 
 ### Durante la tappa
 
@@ -109,10 +110,11 @@ responsabile decide le idee aperte, le proposte di metodo e le correzioni dei
 documenti, che una pull request di soli documenti per repository applica (guida
 del responsabile, in Tecnigrafo:
 [GUIDA-RESPONSABILE.md](https://github.com/Matleyx78/tecnigrafo/blob/main/docs/GUIDA-RESPONSABILE.md),
-B13). Solo dopo, se ci sono richieste della tappa successiva di Tecnigrafo, si
-prepara la tappa successiva.
+B13). Solo dopo, se ci sono richieste di una tappa successiva di Tecnigrafo, si
+prepara la tappa successiva della linea, salvo le eccezioni
+dell'[ADR 0028](adr/0028-linee.md), punto 3. Le altre linee non si fermano.
 
-### Cosa si può fare fuori dalla tappa aperta
+### Cosa si può fare fuori dalle tappe aperte
 
 - correggere errori delle tappe chiuse;
 - migliorare documentazione e test;
