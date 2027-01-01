@@ -11,10 +11,16 @@
 // quotients by the largest weight depend neither on that factor nor on the
 // knots, and an arc run back gives the same ones in the reverse order. Of the
 // two orders the lesser one is kept, by the exact control points: a common
-// positive factor does not change which one it is.
+// positive factor does not change which one it is. A Dyadic zero remembers a
+// sign, which depends on how it was computed (a -0.0 given, a negative number
+// times a zero gap): it is dropped, or the same arc could have either zero among
+// its coefficients.
 //
 // The box. An arc lies in the convex hull of its control points, since the
-// weights are positive; their quotients are rounded correctly, then outwards.
+// weights are positive; their quotients are rounded correctly, then outwards,
+// but not beyond the domain (ADR 0013, point 1). The control points of a
+// stretch are convex combinations of those of the spline, which lie in the
+// domain: brought back to it, the box still contains them.
 //
 // The speed. With A = (w x, w y) and W = w as polynomials of s,
 // C' = (A' - C W') / W. The coefficients of A' and W' are p times the
@@ -24,6 +30,7 @@
 #include "spline_arcs.hpp"
 
 #include "exact/interval.hpp"
+#include "solid_space/robust/point.hpp"
 
 #include <algorithm>
 #include <array>
@@ -110,6 +117,13 @@ std::vector<ExactControl> controlsOf(const SplineMeaning& spline, const BezierSp
     return controls;
 }
 
+// The same number; a zero becomes +0.
+void dropSignOfZero(Dyadic& value) {
+    if (value.isZero()) {
+        value = Dyadic{};
+    }
+}
+
 // The quotient by a positive number, rounded correctly.
 Interval roundedQuotient(const Dyadic& value, const Dyadic& divisor) {
     const double centre = quotientToDouble(value, divisor);
@@ -170,6 +184,10 @@ double speedOf(const SplineArc& arc, double magnitude) {
 SplineArc arcOf(const SplineMeaning& spline, const BezierSpan& span, double from, double to) {
     SplineArc arc;
     arc.controls = controlsOf(spline, span, from, to);
+    for (auto& control : arc.controls) {
+        dropSignOfZero(control.x);
+        dropSignOfZero(control.y);
+    }
     Dyadic largest = arc.controls.front().w;
     for (const auto& control : arc.controls) {
         const auto order = compare(control.w, largest);
@@ -210,12 +228,16 @@ std::vector<SplineArc> splineArcs(const SplineMeaning& spline, double from, doub
 }
 
 Box boxOfControls(std::span<const ExactControl> controls) {
+    constexpr double kLimit = robust::kMaxCoordinate;
     Box box{kInfinity, kInfinity, -kInfinity, -kInfinity};
     for (const auto& control : controls) {
         const double x = quotientToDouble(control.x, control.w);
         const double y = quotientToDouble(control.y, control.w);
-        box = boxHull(box, Box{std::nextafter(x, -kInfinity), std::nextafter(y, -kInfinity),
-                               std::nextafter(x, kInfinity), std::nextafter(y, kInfinity)});
+        assert(std::fabs(x) <= kLimit && std::fabs(y) <= kLimit);
+        box = boxHull(box, Box{std::max(std::nextafter(x, -kInfinity), -kLimit),
+                               std::max(std::nextafter(y, -kInfinity), -kLimit),
+                               std::min(std::nextafter(x, kInfinity), kLimit),
+                               std::min(std::nextafter(y, kInfinity), kLimit)});
     }
     return box;
 }

@@ -41,16 +41,18 @@ struct ExactControl {
 /// for bit.
 struct SplineArc {
     /// The control points, exact up to a common positive factor; the weights
-    /// are positive.
+    /// are positive, and a zero coordinate is +0.
     std::vector<ExactControl> controls;
     /// The same over the largest weight, rounded correctly: the radius is at
-    /// most an ulp, and zero where the quotient is a double.
+    /// most an ulp, and zero where the quotient is a double. An exact zero is
+    /// 0.0, also where the spline has -0.0.
     std::vector<HomogeneousInterval> coefficients;
     /// True when the weights are not all equal.
     bool rational = false;
     /// True when s runs against the parameter of the spline.
     bool backward = false;
-    /// Contains the control points, and so the arc.
+    /// Contains the control points, and so the arc; within
+    /// robust::kMaxCoordinate.
     Box box;
     /// No less than |dC/ds| on the arc; positive and finite. Its room for the
     /// roundings is a part of the magnitude of the spline: the same arc of two
@@ -65,7 +67,9 @@ struct SplineArc {
 [[nodiscard]] std::vector<SplineArc> splineArcs(const SplineMeaning& spline, double from,
                                                 double to);
 
-/// A box that contains these control points.
+/// A box that contains these control points, within robust::kMaxCoordinate.
+/// Precondition: the control points are within it too, as those of an arc of
+/// splineArcs() and of its parts are.
 [[nodiscard]] Box boxOfControls(std::span<const ExactControl> controls);
 
 }  // namespace solid_space::geom2d::detail

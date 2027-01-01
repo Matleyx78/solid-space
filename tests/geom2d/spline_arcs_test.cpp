@@ -7,11 +7,15 @@
 
 #include "spline_arcs.hpp"
 
+#include "solid_space/robust/point.hpp"
+
 #include <gtest/gtest.h>
 
 #include <algorithm>
+#include <bit>
 #include <cmath>
 #include <cstddef>
+#include <cstdint>
 #include <utility>
 #include <vector>
 
@@ -49,24 +53,43 @@ bool at(const ExactControl& control, Point2 place) {
            compare(control.y, Dyadic(place.y) * control.w) == robust::Sign::zero;
 }
 
-// The same coefficients, bit for bit, with their radii.
-void expectSameArc(const SplineArc& a, const SplineArc& b) {
+// True when the box contains the control point, exactly.
+bool contains(const detail::Box& box, const ExactControl& control) {
+    using robust::Sign;
+    return compare(Dyadic(box.minX) * control.w, control.x) != Sign::positive &&
+           compare(Dyadic(box.minY) * control.w, control.y) != Sign::positive &&
+           compare(Dyadic(box.maxX) * control.w, control.x) != Sign::negative &&
+           compare(Dyadic(box.maxY) * control.w, control.y) != Sign::negative;
+}
+
+// The same double, bit for bit: unlike ==, it tells -0.0 from 0.0.
+bool sameBits(double a, double b) {
+    return std::bit_cast<std::uint64_t>(a) == std::bit_cast<std::uint64_t>(b);
+}
+
+// The same coefficients, bit for bit, with their radii, and the same box.
+void expectSameCoefficients(const SplineArc& a, const SplineArc& b) {
     ASSERT_EQ(a.coefficients.size(), b.coefficients.size());
     for (std::size_t i = 0; i < a.coefficients.size(); ++i) {
         const auto& p = a.coefficients[i];
         const auto& q = b.coefficients[i];
-        EXPECT_EQ(p.x.centre, q.x.centre) << i;
-        EXPECT_EQ(p.x.radius, q.x.radius) << i;
-        EXPECT_EQ(p.y.centre, q.y.centre) << i;
-        EXPECT_EQ(p.y.radius, q.y.radius) << i;
-        EXPECT_EQ(p.w.centre, q.w.centre) << i;
-        EXPECT_EQ(p.w.radius, q.w.radius) << i;
+        EXPECT_PRED2(sameBits, p.x.centre, q.x.centre) << i;
+        EXPECT_PRED2(sameBits, p.x.radius, q.x.radius) << i;
+        EXPECT_PRED2(sameBits, p.y.centre, q.y.centre) << i;
+        EXPECT_PRED2(sameBits, p.y.radius, q.y.radius) << i;
+        EXPECT_PRED2(sameBits, p.w.centre, q.w.centre) << i;
+        EXPECT_PRED2(sameBits, p.w.radius, q.w.radius) << i;
     }
-    EXPECT_EQ(a.speed, b.speed);
-    EXPECT_EQ(a.box.minX, b.box.minX);
-    EXPECT_EQ(a.box.minY, b.box.minY);
-    EXPECT_EQ(a.box.maxX, b.box.maxX);
-    EXPECT_EQ(a.box.maxY, b.box.maxY);
+    EXPECT_PRED2(sameBits, a.box.minX, b.box.minX);
+    EXPECT_PRED2(sameBits, a.box.minY, b.box.minY);
+    EXPECT_PRED2(sameBits, a.box.maxX, b.box.maxX);
+    EXPECT_PRED2(sameBits, a.box.maxY, b.box.maxY);
+}
+
+// The same speed too, which needs two splines of the same magnitude.
+void expectSameArc(const SplineArc& a, const SplineArc& b) {
+    expectSameCoefficients(a, b);
+    EXPECT_PRED2(sameBits, a.speed, b.speed);
 }
 
 TEST(SplineArcs, StretchOfASpan) {
@@ -171,6 +194,54 @@ TEST(SplineArcs, RationalWrittenInOneWay) {
     auto heavy = spline;
     heavy.weights = {3, 9, 2.25};
     expectSameArc(arcOf(heavy), arcOf(light));
+}
+
+// The arc of control points (0, 0), (1, 4), (2, 0), with its zeros given with
+// either sign or computed from other knots.
+TEST(SplineArcs, WrittenInOneWayWithZeros) {
+    const auto arc = arcOf(clamped({{0.0, 0.0}, {1, 4}, {2, 0.0}}));
+    for (const auto& c : arc.coefficients) {
+        EXPECT_FALSE(std::signbit(c.x.centre));
+        EXPECT_FALSE(std::signbit(c.y.centre));
+    }
+    Spline inner;
+    inner.degree = 2;
+    inner.knots = {-3, -1, 0, 1, 3, 7};
+    inner.controlPoints = {{-1, -4}, {1, 4}, {4, -8}};
+    const std::vector<Spline> others{clamped({{-0.0, 0.0}, {1, 4}, {2, 0.0}}),
+                                     clamped({{-0.0, -0.0}, {1, 4}, {2, -0.0}}),
+                                     clamped({{2, -0.0}, {1, 4}, {-0.0, 0.0}}), inner};
+    for (const auto& other : others) {
+        expectSameCoefficients(arcOf(other), arc);
+    }
+}
+
+// The box is rounded outwards, but not beyond the domain, on each side.
+TEST(SplineArcs, BoxAtTheEndOfTheDomain) {
+    const double m = robust::kMaxCoordinate;
+    const std::vector<std::vector<Point2>> polygons{{{m - 8, 0}, {m, 8}, {m - 4, 0}},
+                                                    {{8 - m, 0}, {-m, 8}, {4 - m, 0}},
+                                                    {{0, m - 8}, {8, m}, {0, m - 4}},
+                                                    {{0, 8 - m}, {8, -m}, {0, 4 - m}}};
+    for (std::size_t i = 0; i < polygons.size(); ++i) {
+        const auto arc = arcOf(clamped(polygons[i]));
+        EXPECT_GE(arc.box.minX, -m) << i;
+        EXPECT_GE(arc.box.minY, -m) << i;
+        EXPECT_LE(arc.box.maxX, m) << i;
+        EXPECT_LE(arc.box.maxY, m) << i;
+        for (const auto& control : arc.controls) {
+            EXPECT_TRUE(contains(arc.box, control)) << i;
+        }
+    }
+    // The first half ends at m - 1/32, which is not a double and rounds to m.
+    const auto meaning =
+        detail::checkedSpline(clamped({{m, 0}, {m, 8}, {m - 0.125, 0}}), 0).value();
+    const auto arcs = detail::splineArcs(meaning, 0.0, 0.5);
+    ASSERT_EQ(arcs.size(), 1U);
+    EXPECT_EQ(arcs.front().box.maxX, m);
+    for (const auto& control : arcs.front().controls) {
+        EXPECT_TRUE(contains(arcs.front().box, control));
+    }
 }
 
 // The first and the last control points of the arc, (2, 4) and (2 + 2^-52, 4),
