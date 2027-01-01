@@ -57,7 +57,7 @@ scheletro). Dettagli nella tabella qui sotto e in
 | Componente | Contenuto | Dipende da | Stato |
 |---|---|---|---|
 | `robust` | predicati geometrici robusti, trigonometria e funzioni elementari deterministiche (`tan`, `acos`, `hypot`), politica delle tolleranze | solo libreria standard | in uso: tappe 0.2 (`v0.2.0`) e 0.3 (`v0.3.0`) |
-| `geom2d` | curve del piano: intersezioni, lato, tangenze e raccordi, curva parallela; contorni e isole di una regione, curve tagliate sulla regione; ellisse e arco d'ellisse; la spline del DXF, lunghezze e aree, intersezioni, parallele e raccordi con ellissi e spline, spline per punti di passaggio e unione in una spline | `robust` | in uso: tappe 0.2 (`v0.2.0`) e 0.3 (`v0.3.0`); spline e curve libere su `main`, tappa 0.4 in chiusura |
+| `geom2d` | curve del piano: intersezioni, lato, tangenze e raccordi, curva parallela; contorni e isole di una regione, curve tagliate sulla regione; ellisse e arco d'ellisse; la spline del DXF, lunghezze e aree, intersezioni, parallele e raccordi con ellissi e spline, spline per punti di passaggio e unione in una spline | `robust` | in uso: tappe chiuse 0.2 (`v0.2.0`), 0.3 (`v0.3.0`) e 0.4 (`v0.4.0`) |
 | `solver` | interfaccia del solver di vincoli e motore (libslvs, poi altro) | `robust`, `geom2d` (quando serve) | non ancora cominciato |
 | `naming` | identificativi stabili e grafo di genealogia | solo libreria standard | non ancora cominciato |
 | `kernel` | facciata su OCCT: forme, operazioni, STEP | `robust`, `naming`, `geom2d` (quando serve), OCCT | non ancora cominciato |
