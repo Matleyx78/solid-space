@@ -28,6 +28,9 @@
   lista prima del merge, da un agente diverso da chi l'ha scritta, e la lista
   ha due punti nuovi (scelte libere entro un errore, che cosa arriva al
   chiamante). Il principio del punto non cambia.
+- **Sostituito in parte:** 2027-01-01, dall'[ADR 0028](0028-linee.md) — il punto
+  12: una tappa aperta per linea, non più una per progetto. Le regole del punto 12
+  che restano valide sono nell'ADR 0028, punto 6.
 
 ## Contesto
 

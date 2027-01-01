@@ -112,14 +112,17 @@ dice, per ogni pacchetto:
 - **Contratto**: le intestazioni pubbliche del contratto che il pacchetto
   realizza o usa. Servono agli agenti per riconoscere le issue `contratto` che
   lo bloccano ([AGENTS.md](../AGENTS.md), condizione 5);
-- **Dipende da**: le issue che devono essere chiuse prima. Due pacchetti che
-  toccano gli stessi file sono **sempre** legati da "Dipende da", così non
-  possono partire insieme. Nessuna eccezione: nemmeno l'elenco dei casi in
-  attesa è un file condiviso, perché è la cartella `tests/corpus/in-attesa/` con
-  un file per blocco di riferimenti, che il pacchetto di riferimenti aggiunge e
-  quello di lavoro cancella (ADR 0005, punto 4). Una dipendenza da una pull
-  request si scrive come la issue che quella pull request chiude: GitHub non
-  accetta una issue «bloccata da» una pull request.
+- **Dipende da**: le issue che devono essere chiuse prima. Due pacchetti che toccano
+  gli stessi file sono **sempre** legati da "Dipende da", così non possono partire
+  insieme. Nessuna eccezione: nemmeno l'elenco dei casi in attesa è un file
+  condiviso, perché è la cartella `tests/corpus/in-attesa/` con un file per blocco
+  di riferimenti, che il pacchetto di riferimenti aggiunge e quello di lavoro
+  cancella (ADR 0005, punto 4). Una dipendenza da una pull request si scrive come la
+  issue che quella pull request chiude: GitHub non accetta una issue «bloccata da»
+  una pull request. La regola dei file comuni vale anche fra due tappe aperte
+  insieme: il piano della seconda elenca i file in comune e lega i pacchetti che li
+  modificano. Lì c'è una sola eccezione: nei documenti dove si aggiungono solo righe
+  basta aggiornare il ramo ([ADR 0028](adr/0028-linee.md), punto 1).
 
 **A nessun pacchetto deve mancare qualcosa il giorno in cui parte**
 ([DECISIONI.md](DECISIONI.md), 2026-11-21, dalle decisioni della pausa dopo la
@@ -478,9 +481,11 @@ compila la tabella, unisce la pull request e pubblica la versione (regole in
 [ROADMAP.md](ROADMAP.md), "Chiudere una tappa").
 
 La pull request di chiusura non decide le regole di metodo né le idee: lo si fa
-dopo, nella **pausa tra le tappe**. Con tutto fermo, il responsabile decide le
+dopo, nella **pausa tra le tappe**. Con la linea ferma, il responsabile decide le
 idee aperte, le proposte della issue «[X.Y] Proposte di metodo» e le correzioni
 dei documenti, che si applicano in una pull request di soli documenti; solo
-dopo si apre la tappa successiva (guida del responsabile, in Tecnigrafo:
+dopo si apre la tappa successiva della linea, salvo le eccezioni
+dell'[ADR 0028](adr/0028-linee.md), punto 3. Le altre linee non si fermano (guida
+del responsabile, in Tecnigrafo:
 [GUIDA-RESPONSABILE.md](https://github.com/Matleyx78/tecnigrafo/blob/main/docs/GUIDA-RESPONSABILE.md),
 B13).

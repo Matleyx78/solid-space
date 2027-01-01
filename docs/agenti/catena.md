@@ -378,7 +378,7 @@ e ora le hanno tutte chiuse, se non sono prese in carico, non hanno un
 commento di avvio e nessuna pull request aperta le nomina, **al più 8** catene
 aperte. Ogni ora, e al merge dell'apertura di una tappa, il workflow
 *Liberati* (`.github/workflows/liberati.yml`) avvia nello stesso modo tutte le
-issue libere della tappa aperta ([DECISIONI.md](../DECISIONI.md), 2026-12-12).
+issue libere delle tappe aperte ([DECISIONI.md](../DECISIONI.md), 2026-12-12).
 
 ## Sentinella
 
