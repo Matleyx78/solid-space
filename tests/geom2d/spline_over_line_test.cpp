@@ -34,7 +34,6 @@ namespace {
 
 using detail::Dyadic;
 using detail::ExactPoint;
-using detail::ExactVector;
 using detail::HeightStretch;
 using detail::LineMeaning;
 using detail::SplineMeaning;
@@ -136,8 +135,14 @@ std::size_t crossingsOf(const Stretches& stretches) {
         stretches, [](const HeightStretch& s) { return s.crossing.has_value(); }));
 }
 
+// The crossing of a stretch that must have one.
+detail::LineCrossing crossingOf(const HeightStretch& stretch) {
+    EXPECT_TRUE(stretch.crossing.has_value());
+    return stretch.crossing.value_or(detail::LineCrossing{});
+}
+
 double xOf(const HeightStretch& stretch) {
-    return detail::nearestPoint(stretch.crossing.value().point).x;
+    return detail::nearestPoint(crossingOf(stretch).point).x;
 }
 
 // The abscissas where the height changes sign, at a crossing or at a node
@@ -204,10 +209,9 @@ TEST(SplineOverLine, CrossedTouchedAndMissed) {
     ASSERT_EQ(upright.size(), 1U);
     EXPECT_EQ(upright[0].from.sign, Sign::positive);
     EXPECT_EQ(upright[0].to.sign, Sign::negative);
-    ASSERT_TRUE(upright[0].crossing.has_value());
-    EXPECT_EQ(upright[0].crossing->error, detail::kCrossingError * 8);
-    EXPECT_NEAR(detail::nearestPoint(upright[0].crossing->point).y, 3.75,
-                detail::kCrossingError * 8);
+    const auto crossing = crossingOf(upright[0]);
+    EXPECT_EQ(crossing.error, detail::kCrossingError * 8);
+    EXPECT_NEAR(detail::nearestPoint(crossing.point).y, 3.75, detail::kCrossingError * 8);
     // Tangent at the top, which is a point of height zero between two negative
     // signs.
     const auto tangent = over(arch(), level(4));
@@ -411,7 +415,7 @@ TEST(SplineOverLine, CrossingsKeepTheirError) {
         const auto stretches = over(arch(), line);
         ASSERT_EQ(stretches.size(), 2U) << i;
         for (const auto& stretch : stretches) {
-            const auto& crossing = stretch.crossing.value();
+            const auto crossing = crossingOf(stretch);
             EXPECT_EQ(crossing.error, detail::kCrossingError * 8);
             // A part of the line's vector (8, 8 m) not longer than the error.
             const double step = std::nextafter(crossing.error / (8 * std::hypot(1.0, m)), 0.0);
