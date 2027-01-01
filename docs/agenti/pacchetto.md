@@ -17,16 +17,17 @@ Leggi, in quest'ordine:
 
 1. [docs/ROADMAP.md](../ROADMAP.md), solo la tabella "Stato": quale tappa è
    **aperta**.
-2. La **scheda** della tappa aperta, `docs/tappe/X.Y-nome.md`, e il pacchetto che
-   ti è stato assegnato: file, interfacce, test e criterio di "fatto".
+2. La **scheda** di una tappa aperta, quella del tuo pacchetto,
+   `docs/tappe/X.Y-nome.md`, e il pacchetto che ti è stato assegnato: file,
+   interfacce, test e criterio di "fatto".
 3. Gli ADR citati dalla scheda e [docs/ARCHITETTURA.md](../ARCHITETTURA.md).
 4. [docs/CODING_STYLE.md](../CODING_STYLE.md).
 5. Le intestazioni pubbliche del contratto che il pacchetto realizza o usa, e la
    lista di controllo di [docs/CONTRATTI.md](../CONTRATTI.md): vedi "Il
    contratto", in [contratto.md](contratto.md).
 
-Lavora **su un solo pacchetto**. Se il compito non corrisponde a un pacchetto della
-tappa aperta, non scrivere codice: serve prima una decisione del responsabile. Una
+Lavora **su un solo pacchetto**. Se il compito non corrisponde a un pacchetto di
+una tappa aperta, non scrivere codice: serve prima una decisione del responsabile. Una
 buona idea fuori dalla roadmap si propone, non si implementa.
 
 Prima di cominciare controlla che non esista già un ramo o una pull request aperta

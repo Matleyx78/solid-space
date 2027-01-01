@@ -1347,3 +1347,32 @@ i rimandi ai documenti che cambia.
      un lato curvo toccato da fuori e una spline che si incrocia, con in più una
      spline chiusa percorsa attraverso il suo inizio. Non blocca l'apertura della
      tappa, e una differenza dal contratto diventa una issue.
+
+- **2027-01-01 — Una tappa aperta per linea, e il percorso del 3D.** Il
+  responsabile ha deciso in Tecnigrafo, il 2026-12-31, come si arriva al 3D e come
+  convivono le linee. Le decisioni stanno nel
+  [DECISIONI.md di Tecnigrafo](https://github.com/Matleyx78/tecnigrafo/blob/main/docs/DECISIONI.md)
+  e qui non si copiano: «tecnimech: percorso, decisioni e prove», «File in comune
+  fra due linee» e «Quando si libera la linea di una tappa gemella». A solid-space
+  toccano:
+
+  1. **Le linee.** Una tappa aperta per linea, non più una per progetto:
+     [ADR 0028](adr/0028-linee.md), accettato, che sostituisce in parte
+     l'[ADR 0007](adr/0007-tappe-su-richiesta.md), punto 12. Il responsabile lo
+     adotta con la 0.5 aperta, perché senza non partono né la base 3D sulla L4 né il
+     risolutore dei vincoli sulla L2.
+  2. **Nomi stabili** («tecnimech», punto 3). Il nome di una faccia dice la
+     lavorazione, l'entità dello schizzo e il ruolo. I nomi sono di solid-space:
+     dove OCCT non li dà, li ricava lui.
+  3. **Albero delle lavorazioni** («tecnimech», punto 4). Sta qui, come lista
+     ordinata di soli dati. Lo schizzo e i suoi vincoli restano in Tecnigrafo:
+     l'albero dà il piano e chiede le curve.
+  4. **Millimetri e tolleranze** («tecnimech», punto 7). Nel 3D il kernel lavora
+     sempre in millimetri, con misure garantite da 0,01 mm a 10 m; un risultato con
+     tolleranza oltre 0,001 mm si segnala. I risultati sono equivalenti fra i
+     sistemi, non uguali bit per bit.
+
+  I punti 2, 3 e 4 diventano ADR con le valutazioni della tappa che porta la base
+  3D; fino ad allora nessun codice li attua. Cambiano anche la
+  [ROADMAP](ROADMAP.md), la [VISIONE](VISIONE.md), [AGENTS.md](../AGENTS.md) e
+  [agenti/pacchetto.md](agenti/pacchetto.md).

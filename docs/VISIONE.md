@@ -34,14 +34,13 @@ quote), prima in 2D per il disegno e gli schizzi, poi in 3D per gli assiemi.
 È il problema che ha fatto soffrire di più i CAD liberi, e costa poco se si
 progetta prima della prima estrusione e moltissimo se si aggiunge dopo.
 
-Ogni operazione che crea o modifica elementi emette identificativi derivati in modo
-deterministico da tipo di operazione, genitori e ruolo:
+Ogni operazione che crea o modifica elementi dà loro, in modo deterministico, un
+nome che **porta la sua storia**: la lavorazione, l'entità dello schizzo e il ruolo;
+per una faccia divisa, anche le pareti che tocca e il lato. Un codice breve può
+servire solo come indice, non al posto del nome. I nomi sono di solid-space: dove
+OCCT non li dà, li ricava lui ([DECISIONI.md](DECISIONI.md), 2027-01-01).
 
-```text
-ID_nuovo = H(tipo_operazione, ID_genitore_1, ID_genitore_2, ruolo)
-```
-
-Vincoli, schizzi e feature puntano **solo** a queste chiavi, mai a indirizzi di
+Vincoli, schizzi e feature puntano **solo** a questi nomi, mai a indirizzi di
 memoria né a tipi di OCCT. Per il 2D la stessa idea si traduce nelle chiavi di
 Tecnigrafo: handle dell'entità più ruolo (estremo, centro).
 
@@ -81,8 +80,8 @@ Le regole sono nell'[ADR 0004](adr/0004-robustezza-e-verifica.md).
 | Tappa 0.7, comandi di modifica | decisioni e costruzioni geometriche robuste del piano per intersezioni, trim, raccordi e offset (richieste #20–#23) | 0.2, chiusa (`v0.2.0`) |
 | Tappa 0.8, quote, retini, blocchi | contorni e isole dei retini, righe tagliate sulla regione, tangente, arcocoseno e `hypot` deterministici, l'ellisse (richieste #214–#217) | 0.3, chiusa (`v0.3.0`) |
 | Tappa 0.8.2, curve | la spline del DXF, lunghezze e aree, intersezioni e tagli, parallele e raccordi con ellissi e spline, spline per punti di passaggio (richieste #324–#328, poi #466 e #482) | 0.4, in chiusura |
-| Tappa dei vincoli 2D | `solver` con chiavi handle più ruolo, senza OCCT | quella che nascerà dalle sue richieste |
-| Fase 2, modellatore 3D | `kernel`, `naming`, `features` | quelle che nasceranno dalle sue richieste |
+| Tappa 2.1, schizzi vincolati | `solver` con chiavi handle più ruolo, senza OCCT | quella che nascerà dalle sue richieste |
+| Tappe 2.0–2.6, modellatore 3D | `kernel`, `naming`, `features` | quelle che nasceranno dalle sue richieste |
 
 Dalla terza riga in giù la tabella è una previsione, non un impegno: che cosa
 Tecnigrafo prende davvero, e quando, lo stabiliscono le sue richieste. Le regole

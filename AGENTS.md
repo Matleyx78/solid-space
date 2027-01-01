@@ -43,7 +43,7 @@ gh api -X DELETE "repos/Matleyx78/solid-space/issues/<numero>/labels/AA-Presa%20
 
 ## Regole che non si possono violare
 
-- Se il compito non è un pacchetto della tappa aperta, non scrivere codice senza
+- Se il compito non è un pacchetto di una tappa aperta, non scrivere codice senza
   una decisione del responsabile.
 - Modifica solo i file del pacchetto, con i nomi, le firme e i comportamenti che
   scrive; se ne serve un altro, dillo all'utente con il motivo, prima.
