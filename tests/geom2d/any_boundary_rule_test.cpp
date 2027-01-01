@@ -128,6 +128,24 @@ bool touches(const AnyBoundaryRule& rule, std::size_t end, std::size_t curve) {
 
 using Ends = std::vector<std::size_t>;
 
+// Where step 3 moved an end; for an end that was not moved, a point that no
+// comparison accepts.
+MovedEnd movedEnd(const AnyBoundaryRule& rule, std::size_t end) {
+    constexpr double kNowhere = std::numeric_limits<double>::quiet_NaN();
+    return rule.moved[end].value_or(MovedEnd{{kNowhere, kNowhere}, {}, std::nullopt});
+}
+
+bool sameExactPoint(const std::optional<ExactPoint>& a, const std::optional<ExactPoint>& b) {
+    return a && b && samePoint(*a, *b);
+}
+
+// True when the exact point of a moved end is on the carrier of its curve.
+bool movedOnCarrier(const AnyBoundaryRule& rule, std::size_t end) {
+    const auto& plain = rule.curves[end / 2].plain;
+    const MovedEnd moved = movedEnd(rule, end);
+    return plain && moved.exact && onCarrier(plain->carrier, *moved.exact);
+}
+
 // --- Step 1: the data -------------------------------------------------------------
 
 TEST_P(AnyBoundaryRule2, WholeCurvesHaveNoEnds) {
@@ -300,10 +318,8 @@ TEST_P(AnyBoundaryRule2, AnArcOfEllipseReachesASegment) {
     const double turn = 0.25 * eps();
     const auto found = rule({ellipse(turn, kPi - turn), base});
     EXPECT_EQ(leftFree(found), (Ends{2, 3}));
-    ASSERT_TRUE(found.moved[0].has_value());
-    ASSERT_TRUE(found.moved[1].has_value());
-    expectNear(found.moved[0]->point, {4, 0}, "start");
-    expectNear(found.moved[1]->point, {-4, 0}, "end");
+    expectNear(movedEnd(found, 0).point, {4, 0}, "start");
+    expectNear(movedEnd(found, 1).point, {-4, 0}, "end");
     EXPECT_TRUE(touches(found, 0, 1));
     EXPECT_TRUE(touches(found, 1, 1));
     EXPECT_TRUE(found.extensions.empty());
@@ -319,9 +335,8 @@ TEST_P(AnyBoundaryRule2, TwoEndsOfAnArcReachingOnePointGiveTheWholeEllipse) {
     // The ends are 1.6 epsilon apart, each 0.8 epsilon from (4, 0).
     const double turn = 0.4 * eps();
     const auto found = rule({ellipse(turn, kFullTurn - turn), segment({0, 0}, {6, 0})});
-    ASSERT_TRUE(found.moved[0].has_value());
-    ASSERT_TRUE(found.moved[1].has_value());
-    expectNear(found.moved[0]->point, {4, 0}, "start");
+    expectNear(movedEnd(found, 0).point, {4, 0}, "start");
+    expectNear(movedEnd(found, 1).point, {4, 0}, "end");
     const Ellipse extended = extendedEllipse(found, 0);
     EXPECT_EQ(extended.startParameter, extended.endParameter);
 }
@@ -343,10 +358,10 @@ TEST_P(AnyBoundaryRule2, TheRaysOfASplineReachASegment) {
         expectNear(ray.to, {x, 0}, "ray");
         EXPECT_TRUE(touches(found, 2 + side, 0));
         // The position is on the extension of the spline.
-        const auto& moved = found.moved[2 + side];
-        ASSERT_TRUE(moved.has_value());
-        EXPECT_EQ(moved->position.location, side == 0 ? Location::beforeStart : Location::afterEnd);
-        expectNear(pointAt(gate, moved->position.parameter).value(), {x, 0}, "parameter");
+        ASSERT_TRUE(found.moved[2 + side].has_value());
+        const AnyPosition position = movedEnd(found, 2 + side).position;
+        EXPECT_EQ(position.location, side == 0 ? Location::beforeStart : Location::afterEnd);
+        expectNear(pointAt(gate, position.parameter).value(), {x, 0}, "parameter");
     }
     EXPECT_EQ(leftFree(rule({segment({-6, 0}, {6, 0}),
                              polyline({{-4, 2 * eps()}, {-4, 2}, {4, 2}, {4, 2 * eps()}})})),
@@ -395,23 +410,19 @@ TEST_P(AnyBoundaryRule2, ASegmentReachesAnEllipse) {
     };
     const auto found = towards(0.5 * eps(), {ellipse()});
     EXPECT_EQ(leftFree(found), (Ends{0}));
-    ASSERT_TRUE(found.moved[1].has_value());
-    expectNear(found.moved[1]->point, {-4, 0}, "ellipse");
-    ASSERT_TRUE(found.moved[1]->exact.has_value());
-    EXPECT_TRUE(onCarrier(found.curves[0].plain->carrier, *found.moved[1]->exact));
+    expectNear(movedEnd(found, 1).point, {-4, 0}, "ellipse");
+    EXPECT_TRUE(movedOnCarrier(found, 1));
     EXPECT_EQ(leftFree(towards(2 * eps(), {ellipse()})), (Ends{0, 1}));
 
     // With a segment through the same point, the vertex is their exact point.
     const auto three = towards(0.5 * eps(), {ellipse(), segment({-4, -1}, {-4, 1})});
-    ASSERT_TRUE(three.moved[1].has_value());
-    EXPECT_TRUE(samePoint(three.moved[1]->exact.value(), exactPoint(at(-4, 0))));
+    EXPECT_TRUE(sameExactPoint(movedEnd(three, 1).exact, exactPoint(at(-4, 0))));
     EXPECT_TRUE(touches(three, 1, 1));
     // With that segment farther, still within epsilon of the end but beyond
     // delta of the ellipse, the ellipse comes first.
     const double x = -4 + 0.4 * eps();
     const auto behind = towards(0.5 * eps(), {ellipse(), segment({x, -1}, {x, 1})});
-    ASSERT_TRUE(behind.moved[1].has_value());
-    expectNear(behind.moved[1]->point, {-4, 0}, "first");
+    expectNear(movedEnd(behind, 1).point, {-4, 0}, "first");
     EXPECT_TRUE(touches(behind, 1, 1));
 }
 
@@ -421,11 +432,9 @@ TEST_P(AnyBoundaryRule2, AHalfCircleReachesASpline) {
     const double y = -0.5 * eps();
     const auto found = rule({PolylineSegment{at(2, 0), at(-2, 0), 1}, polyline({{-3, y}, {3, y}})});
     EXPECT_EQ(leftFree(found), (Ends{2, 3}));
-    ASSERT_TRUE(found.moved[0].has_value());
-    ASSERT_TRUE(found.moved[1].has_value());
-    expectNear(found.moved[0]->point, {2, y}, "start");
-    expectNear(found.moved[1]->point, {-2, y}, "end");
-    EXPECT_TRUE(onCarrier(found.curves[0].plain->carrier, found.moved[1]->exact.value()));
+    expectNear(movedEnd(found, 0).point, {2, y}, "start");
+    expectNear(movedEnd(found, 1).point, {-2, y}, "end");
+    EXPECT_TRUE(movedOnCarrier(found, 1));
 }
 
 TEST_P(AnyBoundaryRule2, AFarFirstMeetingLeavesTheEndFree) {
@@ -448,8 +457,7 @@ TEST_P(AnyBoundaryRule2, AFlatEllipseComesBackNearItsEnd) {
     const Ellipse flat{at(0, 0), {4, 0}, b / 4, 0, kPi / 2};
     const Spline roof = polyline({{-1, -1}, {0, 0}, {1, -1}});
     const auto found = rule({flat, roof});
-    ASSERT_TRUE(found.moved[1].has_value());
-    expectNear(found.moved[1]->point, {-b, -b}, "the lower side");
+    expectNear(movedEnd(found, 1).point, {-b, -b}, "the lower side");
     // A segment across the far turn is met first, much beyond epsilon.
     const auto crossed = rule({flat, roof, segment({-3, -1}, {-3, 1})});
     EXPECT_FALSE(crossed.moved[1].has_value());
@@ -561,7 +569,7 @@ void expectSameRule(const AnyBoundaryRule& any, const BoundaryRule& plain, std::
             EXPECT_EQ(any.leftFree(a), plain.leftFree(p)) << where;
             ASSERT_EQ(any.moved[a].has_value(), plain.moved[p].has_value()) << where;
             if (plain.moved[p]) {
-                EXPECT_TRUE(samePoint(any.moved[a]->exact.value(), *plain.moved[p])) << where;
+                EXPECT_TRUE(sameExactPoint(movedEnd(any, a).exact, plain.moved[p])) << where;
             }
         }
     }
@@ -638,13 +646,15 @@ TEST(AnyBoundaryRulePlain, AThousandCurvesTakeTheTimeOfAClick) {
     const auto policy = TolerancePolicy::forUnit(0.001).value();
     std::vector<AnyCurve> curves;
     for (std::size_t i = 0; i < 2300; ++i) {
+        const std::size_t row = i / 50;
         const auto x = static_cast<double>(i % 50);
-        const auto y = static_cast<double>(i / 50);
+        const auto y = static_cast<double>(row);
         curves.emplace_back(Segment{{x, y}, {x + 1, y + (i % 2 == 0 ? 0.0 : 0.25)}});
     }
     for (std::size_t i = 0; i < 100; ++i) {
         const double x = 2.3 + 4.5 * static_cast<double>(i % 10);
-        const double y = 2.1 + 4.1 * static_cast<double>(i / 10);
+        const std::size_t row = i / 10;
+        const double y = 2.1 + 4.1 * static_cast<double>(row);
         if (i % 2 == 0) {
             curves.emplace_back(Ellipse{{x, y}, {2, 1}, 0.4, 0, i % 4 == 0 ? kFullTurn : 4.0});
         } else {

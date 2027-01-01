@@ -676,8 +676,9 @@ private:
         Location location = position.location;
         if (curve.plain) {
             const CurveMeaning& meaning = curve.plain->meaning;
-            candidate.exact = exact != nullptr ? *exact : onCarrierNear(meaning, point);
-            location = locate(meaning, *candidate.exact);
+            const ExactPoint on = exact != nullptr ? *exact : onCarrierNear(meaning, point);
+            location = locate(meaning, on);
+            candidate.exact = on;
         } else {
             const double turn = turnBeyond(std::get<Ellipse>(curve.curve), position.parameter);
             candidate.order = atStart ? -turn : turn;
@@ -763,7 +764,7 @@ private:
     // True when a candidate comes before another from the end outward.
     [[nodiscard]] bool earlier(std::size_t end, const Candidate& a, const Candidate& b) const {
         const auto& plain = m_rule.curves[end / 2].plain;
-        if (!plain) {
+        if (!plain || !a.exact || !b.exact) {
             return a.order < b.order;
         }
         const Sign order = compareAlong(plain->meaning, *a.exact, *b.exact);
@@ -790,14 +791,26 @@ private:
             }
             return first;
         };
+        auto& moved = m_rule.moved[end];
+        const auto keepRule = [&] {
+            const auto& plain = m_rule.curves[k].plain;
+            if (byRule && plain) {
+                const auto at = positionOn(plain->meaning, *byRule);
+                moved = MovedEnd{nearestPoint(*byRule), {at.location, at.station}, byRule};
+            }
+        };
         const Candidate* p = firstOf([](const Candidate&) { return true; });
+        if (p == nullptr) {
+            keepRule();
+            return;
+        }
         const auto near = [&](const Candidate& candidate) {
             return distance(candidate.point, p->point) <=
                    std::max(band(k, p->curve, p->point), band(k, candidate.curve, p->point));
         };
         // Where curves of curves.hpp meet exactly within the band of P, their
         // point is the vertex: step 5 is exact among them.
-        if (p != nullptr && !p->decided) {
+        if (!p->decided) {
             const Candidate* decided =
                 firstOf([&](const Candidate& c) { return c.decided && near(c); });
             p = decided != nullptr ? decided : p;
@@ -806,8 +819,9 @@ private:
         std::vector<std::size_t> there;
         for (const Candidate& candidate : found.beyond) {
             // Two exact points are one only when they are the same point.
-            if (candidate.decided ? p->decided && samePoint(*candidate.exact, *p->exact)
-                                  : near(candidate)) {
+            const bool same = candidate.decided && p->decided && candidate.exact && p->exact &&
+                              samePoint(*candidate.exact, *p->exact);
+            if (candidate.decided ? same : near(candidate)) {
                 magnitude = std::max(magnitude, m_rule.curves[candidate.curve].magnitude);
                 if (!candidate.decided) {
                     there.push_back(candidate.curve);
@@ -816,12 +830,8 @@ private:
         }
         // Without an ellipse or a spline at P the answer is the exact one, and
         // with one the tolerance of applyRule() can only grow.
-        auto& moved = m_rule.moved[end];
         if (there.empty() || (p->decided && byRule)) {
-            if (byRule) {
-                const auto at = positionOn(m_rule.curves[k].plain->meaning, *byRule);
-                moved = MovedEnd{nearestPoint(*byRule), {at.location, at.station}, byRule};
-            }
+            keepRule();
         } else if (within(m_rule.endPoint(end), p->point, m_policy.epsilon(magnitude))) {
             moved = MovedEnd{p->point, p->position, p->exact};
         }
