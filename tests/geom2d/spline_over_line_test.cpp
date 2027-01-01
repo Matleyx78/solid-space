@@ -374,6 +374,30 @@ TEST(SplineOverLine, ManyArcsInTheBandInTime) {
     }
 }
 
+TEST(SplineOverLine, SubnormalInTime) {
+    // The heights a (1 - 3 u)^2 and a (1 - 3 u)^3 over x = 4 a degree u: a
+    // multiple zero at u = 1/3, which no halving meets. The magnitude goes from
+    // small normal numbers, where its product by 2^-49 is normal too, to the
+    // last bit. No error is promised there, but the signs are (ADR 0013,
+    // point 2): none for the square, one change for the cube.
+    for (const int exponent : {-960, -1000, -1025, -1030, -1060, -1074}) {
+        const double a = std::ldexp(1.0, exponent);
+        const std::string name = "2^" + std::to_string(exponent);
+        const auto square = clamped({{0, a}, {4 * a, -2 * a}, {8 * a, 4 * a}});
+        const auto cube = clamped({{0, a}, {4 * a, -2 * a}, {8 * a, 4 * a}, {12 * a, -8 * a}});
+        for (const LineMeaning& line : {LineMeaning{{0, 0}, {1, 0}}, LineMeaning{{0, 0}, {a, 0}}}) {
+            const auto touched = guarded(name, [&] { return over(square, line); });
+            EXPECT_TRUE(touched.empty()) << name;
+            for (const auto& spline : {cube, backward(cube)}) {
+                const auto crossed = guarded(name, [&] { return over(spline, line); });
+                ASSERT_EQ(crossed.size(), 1U) << name;
+                EXPECT_TRUE(crossed[0].crossing.has_value()) << name;
+                expectChained(prepared(spline), line, crossed);
+            }
+        }
+    }
+}
+
 TEST(SplineOverLine, InTheBandAtAHeightInTime) {
     // Far from y = 0 no product is exact in doubles. The cubic lies closer than
     // delta / 4 to the line, the others are heavy or flat about their middle.

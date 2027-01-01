@@ -306,9 +306,13 @@ private:
     }
 
     // Two parameters of the arc at most this far apart give two points at most
-    // kLocated * M apart.
+    // kLocated * M apart. The quotient comes first, so the step is never zero and
+    // the division ends: kLocated * M may be zero for a subnormal M, while
+    // M / speed is a ratio that the weights keep far from the least double. Where
+    // that product is a normal number the order changes no bit, since kLocated is
+    // a power of two.
     [[nodiscard]] double reachOn(const SplineArc& arc) const {
-        return (kLocated * m_magnitude) / arc.speed;
+        return kLocated * (m_magnitude / arc.speed);
     }
 
     // A parameter within reachOn() of a zero of the height inside an arc whose

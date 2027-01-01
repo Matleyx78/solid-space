@@ -58,6 +58,14 @@ CurveLoop single(AnyCurve curve) {
     return loop;
 }
 
+// Exact: the control point is in homogeneous coordinates.
+bool isAt(const detail::ExactControl& control, Point2 place) {
+    detail::ExactPoint point;
+    point.rational = {control.x, control.y};
+    point.weight = control.w;
+    return samePoint(point, detail::exactPoint(place));
+}
+
 std::vector<SideRef> visited(const SideRegion& region, const LineMeaning& line) {
     std::vector<SideRef> result;
     region.visit([&line](const Box& box) { return !isApart(line, box); },
@@ -85,6 +93,62 @@ TEST(SideRegion, EverySideInOrderWithItsArcs) {
         sidesOf({polygon({{0, 0}, {4, 0}, {0, 4}}), polygon({{0, 0}, {4, 0}, {0, 4}})});
     EXPECT_EQ(visited(SideRegion(twice), {{2, -1}, {2, 9}}),
               (std::vector<SideRef>{{0, 0}, {0, 1}, {1, 0}, {1, 1}}));
+}
+
+TEST(SideRegion, TheArcsOfEachSide) {
+    // Splines with two arcs each: the ends of the arcs, exact, say which spline
+    // they are of and in which order. Each one from `at` has its knot at the
+    // middle of its inner control points, at + (2, 3). The first two share a
+    // loop, the second one run back by it; the third one is a loop with its
+    // joint, and its arcs, which go towards -x, are stored back.
+    CurveLoop pair;
+    pair.pieces.push_back({twoArcs({0, 0}), false});
+    pair.pieces.push_back({twoArcs({0, -20}), true});
+    Spline leftwards = twoArcs({20, 0});
+    std::ranges::reverse(leftwards.controlPoints);
+    const auto loops =
+        sidesOf({pair, polygon({{40, 0}, {44, 0}, {40, 4}}), single(std::move(leftwards))});
+    const SideRegion region(loops);
+    using Ends = std::vector<Point2>;
+    // By the left end of the spline: in the order of its parameter, which a loop
+    // that runs it back does not change.
+    const auto expectedOf = [&](SideRef ref) -> Ends {
+        const auto& curve = region.side(ref).curve;
+        const auto* spline = curve ? std::get_if<Spline>(&*curve) : nullptr;
+        if (spline == nullptr) {
+            return {};
+        }
+        if (ref.loop == 2) {
+            return {{24, 0}, {22, 3}, {22, 3}, {20, 0}};
+        }
+        const double y = spline->controlPoints.front().y;
+        return {{0, y}, {2, y + 3}, {2, y + 3}, {4, y}};
+    };
+    const auto check = [&](const auto& wanted) {
+        std::size_t splines = 0;
+        region.visit(wanted, [&](SideRef ref, std::span<const SplineArc> arcs) {
+            const auto expected = expectedOf(ref);
+            ASSERT_EQ(2 * arcs.size(), expected.size()) << ref.loop << ' ' << ref.side;
+            for (std::size_t i = 0; i < arcs.size(); ++i) {
+                const auto& arc = arcs[i];
+                const auto& start = arc.backward ? arc.controls.back() : arc.controls.front();
+                const auto& end = arc.backward ? arc.controls.front() : arc.controls.back();
+                EXPECT_TRUE(isAt(start, expected[2 * i])) << ref.loop << ' ' << ref.side << i;
+                EXPECT_TRUE(isAt(end, expected[(2 * i) + 1])) << ref.loop << ' ' << ref.side << i;
+            }
+            splines += arcs.empty() ? 0U : 1U;
+        });
+        return splines;
+    };
+    EXPECT_EQ(check([](const Box&) { return true; }), 3U);
+    // Only some of the sides: those that y = -18 and x = 21 meet.
+    const auto meeting = [](const LineMeaning& line) {
+        return [line](const Box& box) {
+            return !isApart(line, box);
+        };
+    };
+    EXPECT_EQ(check(meeting({{0, -18}, {1, -18}})), 1U);
+    EXPECT_EQ(check(meeting({{21, 0}, {21, 1}})), 1U);
 }
 
 TEST(SideRegion, WithoutSides) {

@@ -61,7 +61,9 @@ struct LineCrossing {
     /// Lies exactly on the line.
     ExactPoint point;
     /// The exact crossing of the spline is at most this far: kCrossingError
-    /// times the magnitude of the spline.
+    /// times the magnitude of the spline. As every bound of an error, for a
+    /// magnitude of at least 2^-50 (ADR 0013, point 2): below it the signs are
+    /// still exact, but this is no bound, and for a subnormal one it may be zero.
     double error = 0.0;
 };
 
