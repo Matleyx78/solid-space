@@ -86,12 +86,19 @@ struct HeightStretch {
 /// the order of its parameter, over a line taken whole. `magnitude` is that of
 /// the spline (SplineMeaning::magnitude).
 ///
-/// They hold every zero of the height on the closed arcs, so between two
-/// stretches, before the first and after the last one, the sign does not change:
-/// `to` of a stretch and `from` of the next one have the same sign, and with sign
-/// zero they are the same point. A point of height zero inside the spline is
-/// therefore given twice, as the end of a stretch and the start of the next one;
-/// the first and the last point of the arcs only once, at their side.
+/// They hold every zero of the height on the closed arcs, but for some that
+/// change no sign. An isolated tangency inside an arc, with the same sign on its
+/// two sides, may be left out: whether it is given, as a point of height zero,
+/// depends on the parameter where it falls. So may an even number of crossings
+/// within their error (see the top of this file). The parity is the same either
+/// way.
+///
+/// So between two stretches, before the first and after the last one, the sign
+/// does not change: `to` of a stretch and `from` of the next one have the same
+/// sign, and with sign zero they are the same point. A point of height zero that
+/// is given inside the spline is therefore given twice, as the end of a stretch
+/// and the start of the next one; the first and the last point of the arcs only
+/// once, at their side.
 ///
 /// Precondition: the ends of the line are distinct and within the domain.
 [[nodiscard]] std::vector<HeightStretch> stretchesOverLine(const LineMeaning& line,
